@@ -1,0 +1,107 @@
+{
+  "collapse-filter": true,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "tag:#ana-baslik OR file:\"Hoş geldiniz\"",
+      "color": {
+        "a": 1,
+        "rgb": 16511431
+      }
+    },
+    {
+      "query": "path:\"Hikaye/\" (tag:#karakter OR tag:#vertical-slice)",
+      "color": {
+        "a": 1,
+        "rgb": 16678937
+      }
+    },
+    {
+      "query": "path:\"Hikaye/\" (tag:#gizem OR tag:#ipucu OR tag:#genelge OR tag:#final)",
+      "color": {
+        "a": 1,
+        "rgb": 16468276
+      }
+    },
+    {
+      "query": "path:\"Hikaye/\" -tag:#karakter -tag:#vertical-slice -tag:#gizem -tag:#ipucu -tag:#genelge -tag:#final",
+      "color": {
+        "a": 1,
+        "rgb": 12674650
+      }
+    },
+    {
+      "query": "path:\"Oynanış/\" tag:#mekanik",
+      "color": {
+        "a": 1,
+        "rgb": 12106534
+      }
+    },
+    {
+      "query": "path:\"Oynanış/\" -tag:#mekanik",
+      "color": {
+        "a": 1,
+        "rgb": 6856042
+      }
+    },
+    {
+      "query": "path:\"Tasarım/\" (tag:#gorsel OR tag:#ses)",
+      "color": {
+        "a": 1,
+        "rgb": 8635864
+      }
+    },
+    {
+      "query": "path:\"Tasarım/\" -tag:#gorsel -tag:#ses",
+      "color": {
+        "a": 1,
+        "rgb": 4161461
+      }
+    },
+    {
+      "query": "path:\"Yol Haritası/\" -tag:#sorun",
+      "color": {
+        "a": 1,
+        "rgb": 16432431
+      }
+    },
+    {
+      "query": "path:\"Yol Haritası/\" tag:#sorun",
+      "color": {
+        "a": 1,
+        "rgb": 16736210
+      }
+    },
+    {
+      "query": "path:\"Değişiklikler/Kişiler/\"",
+      "color": {
+        "a": 1,
+        "rgb": 11625094
+      }
+    },
+    {
+      "query": "path:\"Değişiklikler/\" -path:\"Değişiklikler/Kişiler/\"",
+      "color": {
+        "a": 1,
+        "rgb": 9601908
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": false,
+  "textFadeMultiplier": -3,
+  "nodeSizeMultiplier": 1,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": true,
+  "centerStrength": 0.494243902439024,
+  "repelStrength": 12.1640648913376,
+  "linkStrength": 0.700292682926829,
+  "linkDistance": 194,
+  "scale": 0.36288736930121124,
+  "close": true
+}
