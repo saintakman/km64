@@ -29,6 +29,7 @@ km64/
 ├── scenes/                # .tscn sahneleri
 ├── assets/                # models/ textures/ audio/ fonts/ (Git LFS)
 ├── tests/smoke_test.gd    # Veri + çekirdek sistem duman testi
+├── vault/                 # Obsidian vault'u (kurulum: docs/obsidian/README.md)
 └── docs/                  # GDD ve tasarım belgeleri (Godot bu klasörü içe aktarmaz)
 ```
 

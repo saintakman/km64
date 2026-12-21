@@ -1,0 +1,26 @@
+---
+tags: [km64, roadmap]
+---
+# Yol Haritası
+
+Depo: https://github.com/saintakman/km64
+
+## Fazlar
+- [ ] **Faz 0 — Greybox.** Çekirdeğin keyifli olup olmadığını test eder.
+  - [ ] Kapı masası + zımba → [[Kapı Masası]]
+  - [ ] Kapı kapanınca "ilk nefes" geçişi (ses filtresi, müzik, kamera gevşemesi) → [[Sığınak ve Ses]]
+  - [ ] Sabit hız kolu + uyanıklık zili → [[Sürüş]]
+  - [ ] Seyir defteri ile tek bir karanlık köy ve `ERR_ORIGIN_CLAIM` → [[Seyir Defteri]]
+- [ ] **Faz 1 — Görsel ve ses kimliği.** → [[Görsel Dil]]
+- [ ] **Faz 2 — Gün 1 Vertical Slice.** → [[Gün 1 Yolcuları]]
+- [ ] **Faz 3 — A katmanı (Hafta 1–2), sonra B katmanı (Hafta 3–4).** → [[Kampanya Haftaları]]
+- [ ] **Faz 4 — Cila, Steam demosu (Gün 1–3).**
+
+Faz 0'daki üç madde keyifliyse oyunun çekirdeği doğrudur. Değilse Faz 1'e geçilmez.
+
+## Ön koşullar
+- [ ] Depo kurulumu ve çalışma düzeni → [[Çalışma Düzeni]]
+- [x] Godot 4.8 başlangıç projesi depoda: `data/`, `scripts/`, `DataLoader` autoload, duman testi → [[Teknik Mimari]]
+- [ ] [[Açık Sorunlar]] listesindeki kararlar verildi
+
+Bağlantılar: [[Oynanış]] · [[Hikaye]] · [[Tasarım]]

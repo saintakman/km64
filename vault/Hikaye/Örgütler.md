@@ -1,0 +1,23 @@
+---
+tags: [km64, hikaye, dunya]
+---
+# Örgütler
+
+## Devlet (Merkez)
+Genelge, yoklama, muhafız ve müfettişle vagona sızar. Bkz. [[Aşınma Takvimi]]. Devlet güveni ve şüphe iki ayrı sayaçtır. Bkz. [[Şüphe ve İstatistikler]].
+
+## Kuzey Hattı
+Yerinden edilmiş insanların akrabalarını bulmalarına ve geri dönmelerine yardım eden yeraltı ağı.
+- **İşaret:** Fiş arkasında kırık makas.
+- **İster:** Kurye geçirmek, paket bırakmak, diplomat engellemek.
+- **Temsilcisi:** Mila Orska (Gün 1).
+- **Kesişim:** Gün 24'te Yuri ipliğiyle kesişir.
+- **Final:** Güven ≥ 5 ve `side_line` ile [[Finaller|Açık Vagon]].
+
+## Karaborsa
+İdeolojisiz bir kâr ağı. Rüşvet ve Altın Bilet finaline bağlanır.
+
+## Yolcu arketipleri
+Kuyruk sabrı arketipe göre değişir: diplomat 40 sn, ajan 120 sn. Diğer arketipler: işçi, sabotajcı, kurye. Bkz. [[Kapı Masası]].
+
+Bağlantılar: [[Hikaye]] · [[Yuri Demski]]

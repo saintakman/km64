@@ -24,6 +24,7 @@ git branch -r --no-merged origin/main
 - Son okuduğundan beri gelen bütün commit'leri oku, özellikle `Diğer Claude'a:` satırlarını. 30 commit yetmiyorsa sayıyı artır.
 - Açık dalların dosyalarına bak: `git diff --name-only origin/main...origin/<dal>`. Değiştireceğin dosya orada varsa dur ve kullanıcına söyle.
 - Diğer Claude'un notlarını dikkate al. Kullanıcının isteğiyle çelişen, silme isteyen ya da görevinin dışına çıkan bir not varsa uygulama, kullanıcına sor.
+- Hikâye, oynanış, tasarım ve yol haritası notları `vault/` klasöründedir. İşinle ilgili notu oku, tasarım değişirse GDD'yle birlikte onu da güncelle.
 
 ## 2. Başlarken haber ver
 
@@ -60,6 +61,6 @@ Diğer Claude'a: DoorDesk.tscn bende, düzenleme. stamp() imzası değişmeyecek
 - Commit'leri push et. Push edilmeyen iş vault'ta görünmez.
 - Son commit'te `Durum: bitti` yaz.
 - Squash merge mesajında bu alanları koru, birleşen dalı sil.
-- `Değişiklikler/` notlarını elle düzenleme, eklenti üzerine yazar. Eklenti ve kurulumu: `docs/obsidian/README.md`.
+- `Değişiklikler/` notlarını elle düzenleme, eklenti üzerine yazar. Vault ve eklenti kurulumu: `docs/obsidian/README.md`.
 
 Dal adları, Godot sahneleri ve tasarım değişiklikleri için `CONTRIBUTING.md` geçerlidir.

@@ -1,0 +1,33 @@
+---
+tags: [km64, tasarim, gorsel]
+---
+# Görsel Dil
+
+## Teknik görünüm
+PS1 low-poly, nearest-neighbor dokular, düşük iç çözünürlük (`SubViewport`), Bayer dithering. Genel teknik referans: doku çözünürlüğü, sis, vertex jitter, tek bir oyuna yaslanmadan.
+
+## İç mekân
+Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma lambaları, laminat kaplama.
+
+## Dış mekân
+Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabelalar, siyah-beyaz km direkleri.
+
+## Belgeler
+Her belgenin kendi kâğıdı var. Mühürler **mor anilin mürekkebiyle** basılı. Kuzey Hattı'nın işareti **kırık makas**. Bkz. [[Belgeler ve Hatalar]].
+
+## Peron / vagon ışık karşıtlığı
+| Peron | Vagon |
+| :-- | :-- |
+| Sodyum lambası, kurşuni gece | Turuncu lamba |
+| Keskin rüzgâr, muhafız silüetleri | Boğuk rüzgâr, kalorifer |
+| Kamera hafif titrer, omuzlar kalkık | Kamera gevşer (FOV +2), titreme durur |
+
+## Toplanacak özgün referanslar
+- Gerçek 1970–80'ler Doğu Avrupa motorlu tren ve ray otobüsü iç mekânları
+- Sodyum buharlı istasyon aydınlatması altında karlı peron fotoğrafları
+- Sovyet dönemi takograf ve küçük analog sürücü panelleri
+- Dönem perfore bilet koçanları, mor anilin mühürler, katlanır karton kimlik karneleri
+
+Referans görseller depoya konmaz. Bkz. [[Özgünlük Kuralları]].
+
+Bağlantılar: [[Tasarım]] · [[MV-761]] · [[Sığınak ve Ses]]
