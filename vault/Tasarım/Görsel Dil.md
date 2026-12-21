@@ -28,6 +28,6 @@ Her belgenin kendi kâğıdı var. Mühürler **mor anilin mürekkebiyle** bası
 - Sovyet dönemi takograf ve küçük analog sürücü panelleri
 - Dönem perfore bilet koçanları, mor anilin mühürler, katlanır karton kimlik karneleri
 
-Referans görseller depoya konmaz. Bkz. [[Özgünlük Kuralları]].
+Referans görseller depoya konmaz. Bkz. [[Özgünlük Kuralları]]. Kendi ürettiğimiz görseller [[Konsept Görseller]] notundadır.
 
 Bağlantılar: [[Tasarım]] · [[MV-761]] · [[Sığınak ve Ses]]
