@@ -38,7 +38,7 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 - `DKCampaignCalendar`: `date_for_day()`
 
 ## Sahne ağacı
-`Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..3`, `ServiceCompartment_4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus`.
+`Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus`.
 
 ## Kurallar
 - JSON değişince doğrula (`python3 -m json.tool`).

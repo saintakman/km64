@@ -15,7 +15,7 @@ tags: [km64, hikaye, gizem]
 
 ## Kanıt parçaları
 - 1977 seyir defterinden yırtık sayfa: *"Km 64 — özel sefer, 41 yolcu, 3 vagon"*
-- Tahliye emrinin karbon kopyası (Yuri, Gün 20)
+- Tahliye emrinin karbon kopyası (Yuri, Gün 25)
 - Çamların arasındaki temel taşları (makas arızasında, fener ışığında)
 - Sinyal kulübesinde Şubat 1977'de kalmış takvim
 - Telefon kulübesindeki tahliye formları

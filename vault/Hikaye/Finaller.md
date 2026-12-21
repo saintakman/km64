@@ -4,9 +4,9 @@ tags: [km64, hikaye, final]
 # Finaller
 
 ## Üç kırılım
-- **Gün 16 — Geçersiz Karne** ([[Yuri Demski]])
-- **Gün 24 — Sıkıyönetim Mührü:** Askerler vagonda. Sektör-9 emri ile Kuzey Hattı'nın talebi çatışır.
-- **Gün 30 — Son Makas:** Tipide makas kolu fiziksel olarak çevrilir: `main_line` / `side_line` / `rusted_line`.
+- **Gün 21 — Geçersiz Karne** ([[Yuri Demski]])
+- **Gün 29 — Sıkıyönetim Mührü:** Askerler vagonda. Sektör-9 emri ile Kuzey Hattı'nın talebi çatışır.
+- **Gün 35 — Son Makas:** Tipide makas kolu fiziksel olarak çevrilir: `main_line` / `side_line` / `rusted_line`.
 
 ## Final tablosu
 Yüksek öncelikli koşul önce değerlendirilir (`DKCampaignState.resolve_ending()`).
@@ -25,6 +25,6 @@ Yüksek öncelikli koşul önce değerlendirilir (`DKCampaignState.resolve_endin
 Paslı hat çamların arasından geçer. Temel taşlarının ortasında tek bir kulübe var, sobası sıcak, kimse yok. Yuri iner ve kar üstünde yürüyüp gider. Kabinde onun fotoğrafı asılı kalır. Ertesi sabahki gazete: *"SEFER 761 KM 64'TE HATTAN ÇIKTI — Kurtarma ekipleri aracın boş olduğunu bildirdi."*
 
 ## Not
-Km 64 makası her haftanın seferinde var, ama Eve Dönüş için Gün 30 seferi Hafta 4 rotasında olmalı. Bkz. [[Kampanya Haftaları]].
+Km 64 makası her bölümün seferinde var, ama Eve Dönüş için Gün 35 seferi Bölüm 4 rotasında olmalı. Bkz. [[Kampanya Haftaları]].
 
 Bağlantılar: [[İpuçları]] · [[Belirsiz Anlar]] · [[Şüphe ve İstatistikler]]

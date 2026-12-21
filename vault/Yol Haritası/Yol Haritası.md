@@ -12,8 +12,8 @@ Depo: https://github.com/saintakman/km64
   - [ ] Sabit hız kolu + uyanıklık zili → [[Sürüş]]
   - [ ] Seyir defteri ile tek bir karanlık köy ve `ERR_ORIGIN_CLAIM` → [[Seyir Defteri]]
 - [ ] **Faz 1 — Görsel ve ses kimliği.** → [[Görsel Dil]]
-- [ ] **Faz 2 — Gün 1 Vertical Slice.** → [[Gün 1 Yolcuları]]
-- [ ] **Faz 3 — A katmanı (Hafta 1–2), sonra B katmanı (Hafta 3–4).** → [[Kampanya Haftaları]]
+- [ ] **Faz 2 — Gün 1 Vertical Slice.** → [[İlk 6 Gün Yolcuları]]
+- [ ] **Faz 3 — A katmanı (Bölüm 1–2), sonra B katmanı (Bölüm 3–4).** → [[Kampanya Haftaları]]
 - [ ] **Faz 4 — Cila, Steam demosu (Gün 1–3).**
 
 Faz 0'daki üç madde keyifliyse oyunun çekirdeği doğrudur. Değilse Faz 1'e geçilmez.

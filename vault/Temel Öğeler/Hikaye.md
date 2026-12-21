@@ -11,7 +11,7 @@ Km 64 hikâyesi anlatılmaz, belgelerden, gazete küpürlerinden, telsiz cızır
 - [[Dünya ve Ton]] — ton kuralları, dünya, kurgusal devlet
 - [[Km 64 Köyü]] — 1977 tahliyesi ve silinme
 - [[Yuri Demski]] — ana karakter, 8 ziyaret
-- [[Gün 1 Yolcuları]] — vertical slice'ın 5 yolcusu
+- [[İlk 6 Gün Yolcuları]] — öğrenme günleri ve 5 hikâye yolcusu
 - [[Örgütler]] — Kuzey Hattı, Karaborsa, devlet
 - [[Aşınma Takvimi]] — devletin vagona sızması
 - [[Belirsiz Anlar]] — en fazla 3, hiçbiri doğrulanmaz

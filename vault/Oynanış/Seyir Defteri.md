@@ -18,9 +18,9 @@ Yolcular her zaman istasyonda biner. Bu hata biniş yeriyle değil, **istasyona 
 Veri tarafında: `dark_settlements` listesi üreticiye bağlam olarak verilir.
 
 ## Açık nokta
-Km 14–41 arası köyler (Varnitsa, Lomka) yalnızca Hafta 1'de sefer güzergâhında. Bkz. [[Açık Sorunlar]].
+Km 14–41 arası köyler (Varnitsa, Lomka) yalnızca Bölüm 1'de sefer güzergâhında. Bkz. [[Açık Sorunlar]].
 
 ## Nöbet Devri
-Zaman atlama ücretsiz, ama atlanan yoldaki gözlemler deftere girmez. Bkz. [[Sürüş]].
+Eğitim bitince, Gün 4'te açılır. Zaman atlama ücretsiz, ama atlanan yoldaki gözlemler deftere girmez. Bkz. [[Sürüş]].
 
 Bağlantılar: [[İpuçları]] · [[Örtbas Maddeleri]] · [[Belgeler ve Hatalar]] · [[Hat Haritası]]
