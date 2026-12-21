@@ -18,7 +18,7 @@
 - **v4.2 — 4. Kompartıman açık:** Kilitli değil, normal bir yolcu kompartımanı. Toplam 8 ranza. Devlet Gün 15'ten itibaren bazı geceler ona el koyar.
 - **v4.2 — Kalkış süresi:** Yolcuların arketipe göre bekleme sabrı kalktı, yerine trenin kalkış saati geldi (§6).
 - **v4.2 — Nöbet Devri:** Zaman atlama eğitim bitince, Gün 4'te açılır (§8).
-- **v4.2 — Bölüm:** Kampanyanın dört parçası artık "hafta" değil "bölüm" (12 + 7 + 8 + 8 gün). `data/` dosyaları henüz eski 30 günlük düzende.
+- **v4.2 — Bölüm:** Kampanyanın dört parçası artık "hafta" değil "bölüm" (12 + 7 + 8 + 8 gün). `data/` içinde `weeks` adıyla durur.
 
 - **Doğaüstü öğeler çıktı.** "Hep boş 4. Kompartıman" ve yıllar geçtikçe fişi yenilenen Yolcu #0 kaldırıldı. Zorlamaydı: dünyanın içinde bir sebepleri yoktu.
 - **Tekinsizlik artık devletin sildiği şeylerden doğuyor.** Merkezde haritadan silinen Km 64 köyü ve o köyden kalan yaşlı Yuri Demski var.
@@ -162,7 +162,7 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 
 | Bölüm | Biyom | Yolcu/gün | Hata | Belgeler | Kapsam |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 (1–12) | Bozkır | 4–5 (Gün 1–3 daha az) | %40 (Gün 1: %0) | Fiş, Karne, Gün 4+ Bakanlık Kartı | A |
+| 1 (1–12) | Bozkır | 4–5 (Gün 1–3 daha az) | %40 (Gün 1–2: %0, Gün 3: %25) | Fiş, Karne, Gün 4+ Bakanlık Kartı | A |
 | 2 (13–19) | Tayga | 5–6 | %50 | + Görev Sevk Kâğıdı | A |
 | 3 (20–27) | Dağ geçitleri | 5–6 | %55 | Hepsi | B |
 | 4 (28–35) | Kapalı bölge | 4–5 | %65 | Hepsi (Gün 29+ ranza 6) | B |
@@ -291,7 +291,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 
 ## 13. Godot 4 Teknik Mimarisi
 
-- `data/`: `names_pool`, `error_excuses`, `passengers_story_day1`, `newspapers`, `upgrades_and_events`, `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
+- `data/`: `names_pool`, `error_excuses`, `passengers_story_intro` (ilk 6 gün), `newspapers`, `upgrades_and_events`, `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
 - `scripts/`: `DKDataLoader` (Autoload `DataLoader`), `DKPassengerGenerator` (yeni: `blocked_compartments`), `DKCampaignState` (yeni stat: `yuri_trust`), `DKCampaignCalendar`.
 
 **Sahne ağacı:** `Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus` (`Wind`, `RailLoop`, `Diesel`, `Heating`, `RadioMusic`, `Foley`). Kapı açılıp kapanınca `Wind` low-pass filtresi ve `RadioMusic` seviyesi birlikte değişir (ilk nefes).

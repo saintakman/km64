@@ -7,7 +7,8 @@
 - Yolcuların bekleme sabrı kalktı, kapıdaki süre sınırı artık **trenin kalkış saati**.
 - **Nöbet Devri** (zaman atlama) eğitim bitince, Gün 4'te açılır.
 - "Hafta" yerine "Bölüm": 12 + 7 + 8 + 8 gün.
-- Yalnızca GDD ve vault güncellendi. `data/`, `scripts/` ve `tests/` eski düzende.
+- **Veri:** `passengers_story_day1.json` → `passengers_story_intro.json` (ilk 6 gün). Öğrenme günleri `days_config.day_overrides` içinde. `queue_patience_seconds` → `departure_timer`. `day30_switch` → `final_switch`. Olay kimliklerindeki gün numaraları yeni günlere uydu (`CC_D16_KARNE` → `CC_D21_KARNE` gibi).
+- **Kademeler:** İlk yükseltmeler Gün 3 sonunda, diğer yükseltmeler ve hata türleri 5 gün ileri kaydı.
 
 ## v4.0 → v4.1 (Gece Motoru → Km 64)
 - Oyunun adı **Km 64** oldu.

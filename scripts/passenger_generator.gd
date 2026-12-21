@@ -7,7 +7,7 @@ extends RefCounted
 ##   dark_settlements: Array[String]   -> seyir defterinde karanlık/terk edilmiş kayıtlı, istasyonu olmayan hat kenarı köyleri
 ##                                        (o geceden ya da önceki gecelerden). Yolcu 'oradan geldim' der; biniş yeri değildir.
 ##   occupied_berths: Array[String]    -> "kompartıman:ranza" ör. ["1:1", "3:2"]; boş ranza seçimi
-##   blocked_compartments: Array[int]  -> ör. [1] (Gün 24+ askerler); bu kompartımanlara yolcu yerleştirilmez
+##   blocked_compartments: Array[int]  -> ör. [1] (Gün 29+ askerler), [4] (devletin el koyduğu geceler, Gün 15+); bu kompartımanlara yolcu yerleştirilmez
 
 var data: DKDataLoader
 var rng := RandomNumberGenerator.new()
@@ -28,7 +28,7 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 	var active_docs: Array = week.get("active_docs", ["travel_slip", "residence_card"])
 	var date_str: String = DKCampaignCalendar.date_for_day(data.days_config, day_num)
 	var year: int = DKCampaignCalendar.year_for_day(data.days_config, day_num)
-	var archetype: String = _pick_archetype(week_num)
+	var archetype: String = _pick_archetype(week_num, week.get("archetype_weights", {}))
 	var is_male: bool = rng.randf() < 0.52
 
 	# 1) Temiz kayıt
@@ -93,12 +93,12 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 	# 2) Kontrollü hata enjeksiyonu
 	if rng.randf() < float(week.get("error_rate", 0.45)):
 		var prev_date: String = DKCampaignCalendar.date_for_day(data.days_config, day_num - 1)
-		_inject_error(passenger, day_num, prev_date, year, active_docs, ctx)
+		_inject_error(passenger, day_num, prev_date, year, active_docs, ctx, bool(week.get("bribes_enabled", true)))
 
 	return passenger
 
 
-## İlk boş ranzayı döndürür (hizmet kompartımanı ve blocked listesi hariç). Yer yoksa Vector2i(-1, -1).
+## İlk boş ranzayı döndürür (reserved_compartment ve blocked listesi hariç). Yer yoksa Vector2i(-1, -1).
 func allocate_berth(occupied: Array, blocked: Array = []) -> Vector2i:
 	var train: Dictionary = data.days_config.get("train", {})
 	var comps: int = int(train.get("compartments", 4))
@@ -132,7 +132,7 @@ func build_newspaper_issue(day_num: int, biome: String, todays_flags: Array, con
 	}
 
 
-func _inject_error(p: Dictionary, day_num: int, prev_date_str: String, year: int, active_docs: Array, ctx: Dictionary) -> void:
+func _inject_error(p: Dictionary, day_num: int, prev_date_str: String, year: int, active_docs: Array, ctx: Dictionary, bribes_enabled: bool = true) -> void:
 	var owned: Array = ctx.get("owned_upgrades", [])
 	var dark: Array = ctx.get("dark_settlements", [])
 	var candidates: Array = []
@@ -214,7 +214,7 @@ func _inject_error(p: Dictionary, day_num: int, prev_date_str: String, year: int
 		"suspicion_if_approved": int(err.get("suspicion_if_approved", 0))
 	})
 
-	if bool(err.get("can_offer_bribe", false)) and (arch == "smuggler" or rng.randf() < 0.25):
+	if bribes_enabled and bool(err.get("can_offer_bribe", false)) and (arch == "smuggler" or rng.randf() < 0.25):
 		var br: Array = err.get("bribe_range", [90, 150])
 		p["bribe_amount"] = rng.randi_range(int(br[0]), int(br[1]))
 
@@ -264,8 +264,8 @@ func _roll_visuals(archetype: String, is_male: bool) -> Dictionary:
 	}
 
 
-func _pick_archetype(week_num: int) -> String:
-	var table: Dictionary = data.names_pool.get("archetype_weights_by_week", {}).get(str(week_num), {})
+func _pick_archetype(week_num: int, override: Dictionary = {}) -> String:
+	var table: Dictionary = override if not override.is_empty() else data.names_pool.get("archetype_weights_by_week", {}).get(str(week_num), {})
 	if table.is_empty():
 		return "citizen"
 	var total := 0.0

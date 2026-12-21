@@ -209,22 +209,22 @@
     "notes": "Aşınma takvimindeki günlerde propaganda dolgusu yerine bu manşetler önceliklidir (priority 20).",
     "items": [
       {
-        "day": 3,
+        "day": 8,
         "headline": "HER VAGONA BİR GENELGE PANOSU",
         "body": "Vatandaşların kuralları her an görebilmesi için gece seferlerine bilgilendirme panoları asılıyor."
       },
       {
-        "day": 14,
+        "day": 19,
         "headline": "HABERLEŞME GÜVENLİĞİNDE YENİ DÖNEM",
         "body": "Araç telsizlerine merkezi kayıt modülleri takılmaya başlandı."
       },
       {
-        "day": 20,
+        "day": 25,
         "headline": "GECE YAYINLARINDA MÜZİK KALDIRILDI",
         "body": "Enerji ve dikkat tasarrufu için gece frekanslarında yalnızca resmî anons yapılacak."
       },
       {
-        "day": 28,
+        "day": 33,
         "headline": "KAMU ARAÇLARINDA KİŞİSEL EŞYA YASAĞI",
         "body": "Devlet araçlarının kişisel amaçlarla düzenlenmesi disiplin suçu sayılacak."
       }

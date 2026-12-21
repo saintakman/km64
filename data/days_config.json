@@ -1,19 +1,19 @@
 {
   "meta": {
-    "schema_version": "4.1",
-    "total_days": 30,
+    "schema_version": "4.2",
+    "total_days": 35,
     "year": 1987,
     "start_month": 2,
     "start_day": 9,
     "date_format": "DD.MM.YYYY",
-    "notes": "Gün 1 = 09.02.1987, Gün 30 = 10.03.1987. Tarihler campaign_calendar.gd ile hesaplanır."
+    "notes": "Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. Tarihler campaign_calendar.gd ile hesaplanır. \"weeks\" tasarımdaki dört bölümdür (12 + 7 + 8 + 8 gün)."
   },
   "weeks": [
     {
       "week": 1,
       "days": [
         1,
-        7
+        12
       ],
       "biome": "steppe",
       "title": "Bozkır ve Düzlükler",
@@ -28,14 +28,14 @@
         "ministry_pass"
       ],
       "fault_chance": 0.45,
-      "notes": "Gün 1: Sabit Hız Kolu + Uyanıklık Zili. Gün 2 sonunda Nöbet Devri (zaman atlama) açılır.",
+      "notes": "Gün 1–3 öğrenme günleridir (day_overrides). Gün 1: Sabit Hız Kolu + Uyanıklık Zili. Gün 4'te Nöbet Devri (zaman atlama) açılır.",
       "scope_tier": "A_core"
     },
     {
       "week": 2,
       "days": [
-        8,
-        14
+        13,
+        19
       ],
       "biome": "taiga",
       "title": "Çam Ormanları (Tayga)",
@@ -57,8 +57,8 @@
     {
       "week": 3,
       "days": [
-        15,
-        22
+        20,
+        27
       ],
       "biome": "mountain",
       "title": "Dağ Geçitleri ve Viyadükler",
@@ -74,15 +74,15 @@
         "ministry_pass"
       ],
       "fault_chance": 0.75,
-      "key_pivot_day": 16,
-      "notes": "Gün 16 kırılımı: Geçersiz Karne (Yuri).",
+      "key_pivot_day": 21,
+      "notes": "Gün 21 kırılımı: Geçersiz Karne (Yuri).",
       "scope_tier": "B_reduced"
     },
     {
       "week": 4,
       "days": [
-        23,
-        30
+        28,
+        35
       ],
       "biome": "industrial",
       "title": "Kapalı Bölge ve Sanayi",
@@ -99,11 +99,104 @@
       ],
       "fault_chance": 0.8,
       "key_pivot_days": [
-        24,
-        30
+        29,
+        35
       ],
-      "notes": "Gün 24: Sıkıyönetim Mührü. Gün 30: Son Makas (Yuri: 'Beni eve götürür müsün?'). Gün 24'ten itibaren 1. Kompartımanda askerler kalır; kullanılabilir ranza 4'e düşer (ctx.blocked_compartments = [1]).",
+      "notes": "Gün 29: Sıkıyönetim Mührü. Gün 35: Son Makas (Yuri: 'Beni eve götürür müsün?'). Gün 29'dan itibaren 1. Kompartımanda askerler kalır; kullanılabilir ranza 6'ya düşer (ctx.blocked_compartments = [1]).",
       "scope_tier": "B_reduced"
+    }
+  ],
+  "day_overrides_notes": "Buradaki alanlar o günlerde bölüm ayarının üzerine yazılır (DataLoader.get_week_for_day). passengers_per_day hikâye yolcularını da sayar.",
+  "day_overrides": [
+    {
+      "days": [
+        1,
+        1
+      ],
+      "title": "Öğrenme: kapı, ranza, sürüş",
+      "passengers_per_day": [
+        2,
+        3
+      ],
+      "error_rate": 0.0,
+      "active_docs": [
+        "travel_slip",
+        "residence_card"
+      ],
+      "archetype_weights": {
+        "citizen": 0.55,
+        "worker": 0.45,
+        "smuggler": 0.0,
+        "diplomat": 0.0,
+        "agent": 0.0
+      },
+      "bribes_enabled": false,
+      "fault_chance": 0.0
+    },
+    {
+      "days": [
+        2,
+        2
+      ],
+      "title": "Öğrenme: ilk hatalı belge, çay, sohbet",
+      "passengers_per_day": [
+        2,
+        3
+      ],
+      "error_rate": 0.0,
+      "active_docs": [
+        "travel_slip",
+        "residence_card"
+      ],
+      "archetype_weights": {
+        "citizen": 0.55,
+        "worker": 0.45,
+        "smuggler": 0.0,
+        "diplomat": 0.0,
+        "agent": 0.0
+      },
+      "bribes_enabled": false,
+      "fault_chance": 0.0
+    },
+    {
+      "days": [
+        3,
+        3
+      ],
+      "title": "Öğrenme: arıza, seyir defteri, ilk yükseltme",
+      "passengers_per_day": [
+        3,
+        4
+      ],
+      "error_rate": 0.25,
+      "active_docs": [
+        "travel_slip",
+        "residence_card"
+      ],
+      "archetype_weights": {
+        "citizen": 0.55,
+        "worker": 0.45,
+        "smuggler": 0.0,
+        "diplomat": 0.0,
+        "agent": 0.0
+      },
+      "bribes_enabled": false,
+      "fault_chance": 1.0
+    },
+    {
+      "days": [
+        4,
+        5
+      ],
+      "title": "Hikâye açılıyor: rüşvet ve kaçakçı henüz yok",
+      "archetype_weights": {
+        "citizen": 0.5,
+        "worker": 0.4,
+        "smuggler": 0.0,
+        "diplomat": 0.1,
+        "agent": 0.0
+      },
+      "bribes_enabled": false
     }
   ],
   "train": {
@@ -112,9 +205,14 @@
     "display": "Sefer 761 — Motorlu Yataklı Vagon",
     "compartments": 4,
     "berths_per_compartment": 2,
-    "reserved_compartment": 4,
-    "usable_berths": 6,
-    "notes": "Kabin ve 4 kompartıman aynı gövdede. 4. Kompartıman 'HİZMET — GİRİLMEZ' levhalı, kilitli devlet kompartımanıdır; anahtarı merkezdedir. Devlet ara sıra orada muhafız eşliğinde birini taşır (world_arc.safe_zone.erosion). Yolcular 1–3. kompartımanlardaki 6 ranzaya yerleşir."
+    "reserved_compartment": 0,
+    "usable_berths": 8,
+    "notes": "Kabin ve 4 kompartıman aynı gövdede. Dört kompartıman da yolcular içindir, hiçbiri kilitli değildir: toplam 8 ranza. reserved_compartment 0 = ayrılmış kompartıman yok.",
+    "requisition": {
+      "compartment": 4,
+      "from_day": 15,
+      "notes": "Gün 15'ten itibaren devlet bazı geceler 4. Kompartımana el koyar. O gece ctx.blocked_compartments listesine 4 eklenir."
+    }
   },
   "scope_tiers": {
     "A_core": "Tam içerik: benzersiz biyom setleri, el yapımı hikâye günleri. Önce bitirilecek.",

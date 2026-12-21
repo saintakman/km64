@@ -22,14 +22,14 @@
     "route_map_ref": "route_map.json"
   },
   "safe_zone": {
-    "principle": "Kapı kapanınca nefes alınır. Oyunun duygusal ekseni bu sığınağın 30 gün içinde yavaş yavaş elden gitmesidir.",
+    "principle": "Kapı kapanınca nefes alınır. Oyunun duygusal ekseni bu sığınağın 35 gün içinde yavaş yavaş elden gitmesidir.",
     "contrast": {
       "platform": [
         "keskin rüzgâr sesi",
         "muhafız silüetleri",
         "sodyum lambası",
         "sorgu tonu",
-        "kuyruk sabrı ve tarife baskısı"
+        "kuyruk ve kalkış saati baskısı"
       ],
       "inside": [
         "boğuk rüzgâr",
@@ -44,7 +44,7 @@
       {
         "id": "CF_RADIO_MUSIC",
         "what": "Gece frekansında hafif müzik",
-        "lost_on_day": 20
+        "lost_on_day": 25
       },
       {
         "id": "CF_TEA",
@@ -59,52 +59,52 @@
       {
         "id": "CF_KEEPSAKES",
         "what": "Kabine iğnelenen hatıralar",
-        "threatened_on_day": 28
+        "threatened_on_day": 33
       },
       {
         "id": "CF_ONBOARD_TALK",
         "what": "Yolcuların vagonda açılması",
-        "reduced_on_day": 24
+        "reduced_on_day": 29
       }
     ],
     "erosion": [
       {
-        "day": 3,
+        "day": 8,
         "id": "ER_NOTICE_BOARD",
         "what": "Koridora genelge panosu asılır. Her gece yeni genelge oraya da iğnelenir."
       },
       {
-        "day": 7,
+        "day": 12,
         "id": "ER_STATE_VOICE",
         "what": "Telsiz Doğrulama Modülü alınmasa bile merkez her gece bir kez sesli yoklama yapar; müzik kesilir, sonra döner."
       },
       {
-        "day": 10,
-        "id": "ER_SERVICE_COMP_FIRST",
-        "what": "4. Kompartımana ilk kez iki muhafız, başı örtülü bir kişiyle biner. Kapıya yaklaşma yasağı. Koridor aynası görülen tek şeydir."
+        "day": 15,
+        "id": "ER_COMP4_REQUISITION",
+        "what": "Devlet ilk kez 4. Kompartımana el koyar: iki muhafız, başı örtülü bir kişiyle yerleşir. Kapı kilitli değildir ama yaklaşmak yasaktır. Koridor aynası görülen tek şeydir. O gece ranza 6'ya düşer."
       },
       {
-        "day": 14,
+        "day": 19,
         "id": "ER_RADIO_RECORDER",
         "what": "Telsize mühürlü kayıt modülü takılır. Kabinde söylenenler artık kayda girebilir; yolcular kabin kapısına yakın konuşmaz."
       },
       {
-        "day": 16,
+        "day": 21,
         "id": "ER_KARNE_INVALID",
         "what": "Genelge: KM64-YRL kayıtlı karneler geçersizdir, sahipleri ihbar edilecektir."
       },
       {
-        "day": 20,
+        "day": 25,
         "id": "ER_MUSIC_BAN",
         "what": "Gece yayınlarında müzik kaldırılır. Telsiz yalnızca cızırtı ve resmî anons."
       },
       {
-        "day": 24,
+        "day": 29,
         "id": "ER_MARTIAL_LAW",
-        "what": "Sıkıyönetim: 1. Kompartımana iki asker yerleşir. Kalan ranza 4'e düşer. Vagon sohbetleri fısıltıya döner."
+        "what": "Sıkıyönetim: 1. Kompartımana iki asker yerleşir. Kalan ranza 6'ya düşer. Vagon sohbetleri fısıltıya döner."
       },
       {
-        "day": 28,
+        "day": 33,
         "id": "ER_PERSONAL_ITEMS",
         "what": "Kişisel eşya yasağı genelgesi. Hatıralar kaldırılır ya da saklanır; müfettiş gelirse saklananlar bulunabilir (+1 şüphe)."
       }
@@ -119,7 +119,7 @@
     },
     {
       "id": "AM_RADIO_1977",
-      "where": "Gün 1, Km 64 sonrası",
+      "where": "Gün 5, Km 64 sonrası",
       "what": "Telsizde 1977 tarihli bir hava durumu okunur.",
       "possible_explanation": "Yetkisiz bir vericinin eski arşiv kasetlerini yayınlaması (gazete bunu ima eder). Kimin yaptığı söylenmez."
     },
@@ -127,14 +127,14 @@
       "id": "AM_KM64_HUT_LIGHT",
       "where": "Km 64 makas kulübesi, bazı geceler",
       "what": "Kimsenin olmaması gereken kulübede ışık.",
-      "possible_explanation": "Köye dönüp gizlice yaşayan biri. Gün 30 paslı hat finalinde ışığın kimin olduğu yine söylenmez; sadece sobanın sıcak olduğu görülür."
+      "possible_explanation": "Köye dönüp gizlice yaşayan biri. Gün 35 paslı hat finalinde ışığın kimin olduğu yine söylenmez; sadece sobanın sıcak olduğu görülür."
     }
   ],
   "yuri_thread": {
     "character": "Yuri Demski, 1914 doğumlu, karnesindeki kayıtlı yer KM64-YRL.",
     "visits": [
       {
-        "day": 1,
+        "day": 5,
         "board": "TEMRA-2",
         "beat": "Tanışma. Eski adı ağzından kaçırır ('Sevrak'). Km 64'te yavaşlamanı ister; makas durağında pencereden okulu anlatır.",
         "grants_clue_if": {
@@ -142,12 +142,12 @@
         }
       },
       {
-        "day": 5,
+        "day": 10,
         "board": "KORVAN",
         "beat": "Seni tanır. Çayını üfleyerek içer. Köyün üstündeki tesisi sorar: 'Bacası hâlâ sarı mı tütüyor?'"
       },
       {
-        "day": 9,
+        "day": 14,
         "board": "TEMRA-2",
         "beat": "1977'de bir gece karın sarı yağdığını anlatır. Çay ya da yuri_trust ≥ 2 gerekir.",
         "grants_clue": "CLUE_YELLOW_SNOW_STORY",
@@ -158,13 +158,13 @@
         ]
       },
       {
-        "day": 13,
+        "day": 18,
         "board": "TEMRA-2",
         "beat": "Ceketinin astarından bir fotoğraf çıkarır: yeşil damlı okul, önünde çocuklar. Kabinine asmanı ister.",
         "grants_clue": "KEEPSAKE_VILLAGE_PHOTO"
       },
       {
-        "day": 16,
+        "day": 21,
         "board": "TEMRA-2",
         "pivot": "Geçersiz Karne",
         "beat": "Bu sabahki genelgeyle karnesi geçersizdir. Peronda sana uzatırken elleri titrer; sorgu kartı otomatik açılmaz, sen açarsın.",
@@ -176,7 +176,7 @@
           "reject": {
             "state_trust": 1,
             "yuri_trust": -2,
-            "notes": "Gün 25'e kadar gelmez."
+            "notes": "Gün 30'a kadar gelmez."
           },
           "report": {
             "money": 30,
@@ -188,7 +188,7 @@
         }
       },
       {
-        "day": 20,
+        "day": 25,
         "board": "TEMRA-2",
         "beat": "Karnesinin içinde katlanmış ince bir kâğıt unutur: 1977 tarihli tahliye emrinin karbon kopyası.",
         "grants_clue": "CLUE_EVAC_ORDER_COPY",
@@ -197,7 +197,7 @@
         ]
       },
       {
-        "day": 25,
+        "day": 30,
         "board": "TEMRA-2",
         "beat": "Sıkıyönetim. Askerler 1. Kompartımanda. Yuri'yi ranzaya yerleştirmek için askerlerin önünden geçmen gerekir; koridor aynasından onları izlersin.",
         "choices": {
@@ -211,7 +211,7 @@
         }
       },
       {
-        "day": 30,
+        "day": 35,
         "board": "TEMRA-2",
         "pivot": "Son Makas",
         "beat": "'Beni eve götürür müsün?' Paslı hattın makası Km 64'te. Kararı fiziksel olarak, tipide makas kolunu çevirerek verirsin."
@@ -223,20 +223,20 @@
       "id": "CLUE_YURI_VILLAGE_NAME",
       "channel": "onboard_talk",
       "day_range": [
-        1,
-        1
+        5,
+        5
       ],
-      "how": "Gün 1'de Km 64'te yavaşlarsan Yuri köyün ve okulun adını söyler.",
+      "how": "Gün 5'te Km 64'te yavaşlarsan Yuri köyün ve okulun adını söyler.",
       "alternatives": [
-        "Gün 5'te de söyler (yuri_trust ≥ 1)"
+        "Gün 10'da de söyler (yuri_trust ≥ 1)"
       ]
     },
     {
       "id": "CLUE_KM64_RUINS_SEEN",
       "channel": "window",
       "day_range": [
-        1,
-        7
+        5,
+        12
       ],
       "how": "Makas arızası için Km 64'te dışarı inildiğinde, fener çamların arasındaki temel taşlarını aydınlatır. Durulduğu için hız eşiği yok.",
       "alternatives": [
@@ -247,8 +247,8 @@
       "id": "CLUE_RADIO_1977_LOGGED",
       "channel": "radio",
       "day_range": [
-        1,
-        3
+        5,
+        8
       ],
       "how": "1977 hava durumu anonsu deftere yazılırsa. Genelge yazılmamasını ister.",
       "ambiguous_moment": "AM_RADIO_1977"
@@ -257,8 +257,8 @@
       "id": "KEEPSAKE_ARCHIVE_TAPE",
       "channel": "radio",
       "day_range": [
-        8,
-        12
+        13,
+        17
       ],
       "how": "STOP_LOG_CABIN_1977: orman bekçisinin 1977 raporlarının okunduğu kaset."
     },
@@ -266,17 +266,17 @@
       "id": "CLUE_YELLOW_SNOW_STORY",
       "channel": "onboard_talk",
       "day_range": [
-        9,
-        9
+        14,
+        14
       ],
-      "how": "Yuri, Gün 9 (çay ya da güven)."
+      "how": "Yuri, Gün 14 (çay ya da güven)."
     },
     {
       "id": "CLUE_ERASED_OTHERS",
       "channel": "document",
       "day_range": [
-        9,
-        14
+        14,
+        19
       ],
       "how": "Yuri dışında KM64-YRL kayıtlı bir kadın (ANOM_ERASED_DISTRICT) kabul edilirse. Yalnız olmadığını anlarsın."
     },
@@ -284,17 +284,17 @@
       "id": "KEEPSAKE_VILLAGE_PHOTO",
       "channel": "onboard_talk",
       "day_range": [
-        13,
-        13
+        18,
+        18
       ],
-      "how": "Yuri, Gün 13."
+      "how": "Yuri, Gün 18."
     },
     {
       "id": "KEEPSAKE_1977_STAMP",
       "channel": "window",
       "day_range": [
-        15,
-        19
+        20,
+        24
       ],
       "how": "STOP_PHONE_BOOTH: kulübede '1977 TAHLİYE — SEVRAK ESKİ GAR' damgalı formlar."
     },
@@ -302,8 +302,8 @@
       "id": "CLUE_SIGNAL_BOX_CLOCK",
       "channel": "window",
       "day_range": [
-        18,
-        22
+        23,
+        27
       ],
       "how": "Terk edilmiş sinyal kulübesinin duvar takvimi 1977 Şubat'ında kalmış. Viyadük hız sınırı bölgesinde, normal sürüşte görülür."
     },
@@ -311,17 +311,17 @@
       "id": "CLUE_EVAC_ORDER_COPY",
       "channel": "document",
       "day_range": [
-        20,
-        20
+        25,
+        25
       ],
-      "how": "Yuri, Gün 20 (yuri_trust ≥ 3)."
+      "how": "Yuri, Gün 25 (yuri_trust ≥ 3)."
     },
     {
       "id": "KEEPSAKE_OLD_LEDGER_PAGE",
       "channel": "document",
       "day_range": [
-        23,
-        27
+        28,
+        32
       ],
       "how": "STOP_FROZEN_WAITROOM: 1977 seyir defterinden bir sayfa. 'Km 64 — özel sefer, 41 yolcu, 3 vagon.'"
     },
@@ -329,16 +329,16 @@
       "id": "CLUE_ARCHIVE_REQUEST",
       "channel": "radio",
       "day_range": [
-        28,
-        29
+        33,
+        34
       ],
       "how": "Genelgeye rağmen telsizden 1977 kaydı istenirse ertesi gün masada bir zarf olur."
     }
   ],
   "directive_cover_clauses": [
     {
-      "id": "CC_D1_KM64_LIGHT",
-      "day": 1,
+      "id": "CC_D5_KM64_LIGHT",
+      "day": 5,
       "text": "Km 64 makas kulübesinde görülen ışıklar seyir defterine işlenmeyecektir.",
       "obey": {
         "state_trust": 1
@@ -349,8 +349,8 @@
       }
     },
     {
-      "id": "CC_D5_OLD_NAMES",
-      "day": 5,
+      "id": "CC_D10_OLD_NAMES",
+      "day": 10,
       "text": "Eski yer adları (Sevrak vb.) kullanan yolcular düzeltilecek, ısrar edenler not edilecektir.",
       "obey": {
         "state_trust": 1,
@@ -361,8 +361,8 @@
       }
     },
     {
-      "id": "CC_D9_RADIO",
-      "day": 9,
+      "id": "CC_D14_RADIO",
+      "day": 14,
       "text": "Merkez dışı telsiz yayınları kayda geçirilmeyecek, frekans değiştirilecektir.",
       "obey": {
         "state_trust": 1
@@ -373,8 +373,8 @@
       }
     },
     {
-      "id": "CC_D13_LIGHTS",
-      "day": 13,
+      "id": "CC_D18_LIGHTS",
+      "day": 18,
       "text": "Tarifede yer almayan ışıklar rapor edilmeyecektir.",
       "obey": {
         "state_trust": 1
@@ -384,21 +384,21 @@
       }
     },
     {
-      "id": "CC_D16_KARNE",
-      "day": 16,
+      "id": "CC_D21_KARNE",
+      "day": 21,
       "text": "KM64-YRL kayıtlı İkamet Karneleri geçersizdir. Sahipleri araca alınmayacak ve ihbar edilecektir.",
-      "links_to": "yuri_thread.visits[day=16]"
+      "links_to": "yuri_thread.visits[day=21]"
     },
     {
-      "id": "CC_D20_RUSTED",
-      "day": 20,
+      "id": "CC_D25_RUSTED",
+      "day": 25,
       "text": "Km 64 paslı yan hattı haritalardan kaldırılmıştır. Bu hatta ilişkin soru sorulmayacaktır.",
       "obey": {},
       "defy": {}
     },
     {
-      "id": "CC_D28_ARCHIVE",
-      "day": 28,
+      "id": "CC_D33_ARCHIVE",
+      "day": 33,
       "text": "1977 yılına ait sefer kayıtları arşivden talep edilmeyecektir.",
       "obey": {
         "state_trust": 1
@@ -414,7 +414,7 @@
       "id": "OBS_KM38_LAMP",
       "day_range": [
         1,
-        3
+        8
       ],
       "km": 38,
       "max_speed_kmh": 90,
@@ -425,19 +425,19 @@
       "id": "OBS_KM64_HUT_LIGHT",
       "day_range": [
         1,
-        30
+        35
       ],
       "km": 64,
       "max_speed_kmh": 999,
       "lost_if_skipped": false,
-      "feeds": "CC_D1_KM64_LIGHT",
+      "feeds": "CC_D5_KM64_LIGHT",
       "ambiguous_moment": "AM_KM64_HUT_LIGHT"
     },
     {
       "id": "OBS_DARK_SETTLEMENT",
       "day_range": [
         3,
-        30
+        35
       ],
       "km": "trackside_settlement",
       "max_speed_kmh": 90,
@@ -448,8 +448,8 @@
     {
       "id": "OBS_KM64_RUINS",
       "day_range": [
-        1,
-        7
+        5,
+        12
       ],
       "km": 64,
       "max_speed_kmh": 0,
@@ -462,8 +462,8 @@
     {
       "id": "OBS_SILHOUETTE_HAT",
       "day_range": [
-        1,
-        30
+        5,
+        35
       ],
       "km": "fault_site",
       "max_speed_kmh": 0,
@@ -474,8 +474,8 @@
     {
       "id": "OBS_SIGNAL_BOX_CALENDAR",
       "day_range": [
-        18,
-        22
+        23,
+        27
       ],
       "km": "viaduct_approach",
       "max_speed_kmh": 40,
@@ -488,19 +488,19 @@
     {
       "id": "OBS_RUSTED_BRANCH",
       "day_range": [
-        20,
-        30
+        25,
+        35
       ],
       "km": 64,
       "max_speed_kmh": 999,
       "lost_if_skipped": false,
-      "feeds": "day30_switch"
+      "feeds": "final_switch"
     },
     {
       "id": "OBS_MIRROR_LISTENER",
       "day_range": [
-        8,
-        30
+        13,
+        35
       ],
       "km": "any",
       "channel": "cab_mirror",
@@ -512,8 +512,8 @@
   ],
   "radio_events": [
     {
-      "id": "RADIO_D1_1977",
-      "day": 1,
+      "id": "RADIO_D5_1977",
+      "day": 5,
       "after": "KM_64",
       "text": "...Kuzey bölgesi için hava durumu. Bugün Şubat 1977, gece eksi otuz bir... (kaset bandı sesi, sonra kesilir)",
       "loggable": true,
@@ -522,15 +522,15 @@
       "grant_condition": "Anons deftere yazıldığında"
     },
     {
-      "id": "RADIO_D9_NAMES",
-      "day": 9,
+      "id": "RADIO_D14_NAMES",
+      "day": 14,
       "text": "Cızırtı arasında bir ses, sırayla isim okuyor. Kırk bir isim. Yirmi üçüncüde kesiliyor.",
       "loggable": true,
       "feeds": null
     },
     {
-      "id": "RADIO_D24_CURFEW",
-      "day": 24,
+      "id": "RADIO_D29_CURFEW",
+      "day": 29,
       "text": "Sıkıyönetim anonsu. Ardından müzik yok, sadece cızırtı.",
       "loggable": false,
       "feeds": null
@@ -540,8 +540,8 @@
     {
       "id": "ANOM_ERASED_DISTRICT",
       "day_range": [
-        9,
-        14
+        14,
+        19
       ],
       "doc": "residence_card",
       "field": "registered_city",
@@ -557,8 +557,8 @@
     {
       "id": "ANOM_OLD_GAR_STAMP",
       "day_range": [
-        17,
-        22
+        22,
+        27
       ],
       "doc": "travel_slip",
       "field": "stamp",
@@ -595,12 +595,12 @@
       40,
       60
     ],
-    "queue_patience_seconds": {
-      "citizen": 90,
-      "worker": 70,
-      "diplomat": 40,
-      "smuggler": 80,
-      "agent": 120
+    "departure_timer": {
+      "seconds_per_passenger": 60,
+      "counts": "Kapıda işlem bekleyen yolcu sayısı (inen ve binen)",
+      "display": "Peron saati kalkışa kalan süreyi gösterir.",
+      "on_expire": "Yolcular gitmez. Aşılan süre tarife payından (days_config.driving.timetable_slack_minutes) düşer; pay bitince rötar başlar.",
+      "notes": "Yolcuların arketipe göre bekleme sabrı yoktur. 60 sn başlangıç değeridir, oynanış testinde ayarlanır."
     },
     "actions": {
       "request_docs": "Elini uzat; belgeler masaya düşer.",

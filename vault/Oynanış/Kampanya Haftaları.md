@@ -3,11 +3,11 @@ tags: [km64, oynanis, kampanya]
 ---
 # Kampanya Haftaları
 
-35 günlük "Kış Tarifesi", 4 bölüm, 4 biyom. Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür, bkz. [[İlk 6 Gün Yolcuları]]. Bölümler `data/` dosyalarında hâlâ `week` adıyla geçer. A ve B kapsam katmanları. Tahmini süre ~5–6 saat (zaman atlamalı) ya da ~8–10 saat (tam seyir).
+35 günlük "Kış Tarifesi", 4 bölüm, 4 biyom. Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür, bkz. [[İlk 6 Gün Yolcuları]]. Bölümler `data/` dosyalarında `week` adıyla geçer. A ve B kapsam katmanları. Tahmini süre ~5–6 saat (zaman atlamalı) ya da ~8–10 saat (tam seyir).
 
 | Bölüm | Günler | Biyom | Yolcu/gün | Hata | Belgeler | Kapsam |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1 Bozkır | 1–12 | steppe | 4–5 (Gün 1–3 daha az) | %40 (Gün 1: %0) | Fiş, Karne, Gün 4+ Bakanlık Kartı | A |
+| 1 Bozkır | 1–12 | steppe | 4–5 (Gün 1–3 daha az) | %40 (Gün 1–2: %0, Gün 3: %25) | Fiş, Karne, Gün 4+ Bakanlık Kartı | A |
 | 2 Tayga | 13–19 | taiga | 5–6 | %50 | + Görev Sevk Kâğıdı | A |
 | 3 Dağ geçitleri | 20–27 | mountain | 5–6 | %55 | Hepsi | B |
 | 4 Kapalı bölge | 28–35 | kapalı bölge | 4–5 | %65 | Hepsi (Gün 29+ ranza 6) | B |
