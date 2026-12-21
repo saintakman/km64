@@ -229,5 +229,35 @@
         "body": "Devlet araçlarının kişisel amaçlarla düzenlenmesi disiplin suçu sayılacak."
       }
     ]
+  },
+  "document_notices": {
+    "notes": "Belge değişiminden bir gece önceki gazetede, o günün bayrağına bağlı bir yan kutu yoksa çıkar.",
+    "items": [
+      {
+        "day": 8,
+        "label": "Duyuru",
+        "body": "Yabancı misafirlerimizin seyahatini kolaylaştırmak için mavi geçiş izni uygulaması yarın başlıyor."
+      },
+      {
+        "day": 12,
+        "label": "Duyuru",
+        "body": "Göreve giden işçilerimiz yarından itibaren sevk kâğıtlarını yanlarında bulunduracaktır."
+      },
+      {
+        "day": 16,
+        "label": "Duyuru",
+        "body": "Sahteleri görülen mavi geçiş izinleri yarın geçersiz olacaktır. Kırmızı kayıt cüzdanları dağıtılmaktadır."
+      },
+      {
+        "day": 22,
+        "label": "Duyuru",
+        "body": "Yol fişleri yenilendi. Sahteleri görülen Y-7 formu yarın geçersiz olacak, yerine Y-9 kullanılacaktır."
+      },
+      {
+        "day": 27,
+        "label": "Duyuru",
+        "body": "Sektör-9 yolcularının güvenliği için yarından itibaren tek gecelik Bölge Giriş İzni aranacaktır."
+      }
+    ]
   }
 }

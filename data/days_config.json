@@ -6,7 +6,7 @@
     "start_month": 2,
     "start_day": 9,
     "date_format": "DD.MM.YYYY",
-    "notes": "Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. Tarihler campaign_calendar.gd ile hesaplanır. \"weeks\" tasarımdaki dört bölümdür (12 + 7 + 8 + 8 gün)."
+    "notes": "Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. Tarihler campaign_calendar.gd ile hesaplanır. \"weeks\" tasarımdaki dört bölümdür (12 + 7 + 8 + 8 gün). Geçerli belgeler documents.json içindedir."
   },
   "weeks": [
     {
@@ -22,11 +22,6 @@
         5
       ],
       "error_rate": 0.4,
-      "active_docs": [
-        "travel_slip",
-        "residence_card",
-        "ministry_pass"
-      ],
       "fault_chance": 0.45,
       "notes": "Gün 1–3 öğrenme günleridir (day_overrides). Gün 1: Sabit Hız Kolu + Uyanıklık Zili. Gün 4'te Nöbet Devri (zaman atlama) açılır.",
       "scope_tier": "A_core"
@@ -44,14 +39,8 @@
         6
       ],
       "error_rate": 0.5,
-      "active_docs": [
-        "travel_slip",
-        "residence_card",
-        "duty_permit",
-        "ministry_pass"
-      ],
       "fault_chance": 0.6,
-      "notes": "Görev Sevk Kâğıdı devreye girer. Kuzey Hattı temasları ve ilk anomali belgeleri.",
+      "notes": "Görev Sevk Kâğıdı devreye girer (Gün 13). Kuzey Hattı temasları ve ilk anomali belgeleri.",
       "scope_tier": "A_core"
     },
     {
@@ -67,12 +56,6 @@
         6
       ],
       "error_rate": 0.55,
-      "active_docs": [
-        "travel_slip",
-        "residence_card",
-        "duty_permit",
-        "ministry_pass"
-      ],
       "fault_chance": 0.75,
       "key_pivot_day": 21,
       "notes": "Gün 21 kırılımı: Geçersiz Karne (Yuri).",
@@ -91,12 +74,6 @@
         5
       ],
       "error_rate": 0.65,
-      "active_docs": [
-        "travel_slip",
-        "residence_card",
-        "duty_permit",
-        "ministry_pass"
-      ],
       "fault_chance": 0.8,
       "key_pivot_days": [
         29,
@@ -119,10 +96,6 @@
         3
       ],
       "error_rate": 0.0,
-      "active_docs": [
-        "travel_slip",
-        "residence_card"
-      ],
       "archetype_weights": {
         "citizen": 0.55,
         "worker": 0.45,
@@ -144,10 +117,6 @@
         3
       ],
       "error_rate": 0.0,
-      "active_docs": [
-        "travel_slip",
-        "residence_card"
-      ],
       "archetype_weights": {
         "citizen": 0.55,
         "worker": 0.45,
@@ -169,10 +138,6 @@
         4
       ],
       "error_rate": 0.25,
-      "active_docs": [
-        "travel_slip",
-        "residence_card"
-      ],
       "archetype_weights": {
         "citizen": 0.55,
         "worker": 0.45,

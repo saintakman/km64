@@ -33,7 +33,7 @@ print(state.resolve_ending())
 
 ## Notlar
 - Yol Fişi kısa adları `_to_latin_slip_name()` ile Latinize edilir (`BRODEK O.`); Türkçe I/İ sorunu olmaz.
-- Üretici, hedef belge o hafta aktif değilse (`days_config.weeks[].active_docs`) o belgeyi oluşturmaz ve ona hata eklemez.
+- Üretici, hedef belge o gün geçerli değilse (`documents.json`) o belgeyi oluşturmaz ve ona hata eklemez.
 - Gazete yalnızca **o günün** bayraklarıyla çağrılmalı (`end_day()` dönüşü).
 - `portrait_matches == false` ise vesikalık kamerasına farklı şapka veya aksesuar ver.
 - Godot 4.3 headless ile derlendi ve test edildi: takvim, ranza dağıtımı, haftalık belge kuralları, gazete, şüphe azalması ve 3 final yolu.

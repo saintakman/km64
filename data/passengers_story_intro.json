@@ -89,6 +89,7 @@
           "has_error": false,
           "errors": [],
           "travel_slip": {
+            "form": "Y-7",
             "train_no": "761",
             "car": 1,
             "compartment": 2,
@@ -178,6 +179,7 @@
             }
           ],
           "travel_slip": {
+            "form": "Y-7",
             "train_no": "761",
             "car": 1,
             "compartment": 3,
@@ -291,6 +293,7 @@
           "has_error": false,
           "errors": [],
           "travel_slip": {
+            "form": "Y-7",
             "train_no": "761",
             "car": 1,
             "compartment": 1,
@@ -408,6 +411,7 @@
             "notes": "Gün 21'e kadar bu kod için kural yoktur; Kayıt Fihristi'nde de geçmez. Oyuncu tuhaflığı fark eder ama ceza ya da prim yoktur. Gün 21'de genelge bu karneleri geçersiz ilan eder."
           },
           "travel_slip": {
+            "form": "Y-7",
             "train_no": "761",
             "car": 1,
             "compartment": 2,
@@ -505,6 +509,7 @@
             }
           ],
           "travel_slip": {
+            "form": "Y-7",
             "train_no": "761",
             "car": 1,
             "compartment": 3,

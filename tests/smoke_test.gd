@@ -12,7 +12,7 @@ func _init() -> void:
 	data.load_all()
 
 	for key in ["names_pool", "error_excuses", "story_intro", "newspapers",
-			"upgrades_and_events", "days_config", "world_arc", "route_map"]:
+			"upgrades_and_events", "days_config", "world_arc", "route_map", "documents"]:
 		_check(not (data.get(key) as Dictionary).is_empty(), "data/%s yüklendi" % key)
 
 	_check(DKCampaignCalendar.date_for_day(data.days_config, 1) == "09.02.1987", "Gün 1 = 09.02.1987")
@@ -61,6 +61,8 @@ func _init() -> void:
 	_check(_count_berths(gen, [1]) == 6, "askerlerle 6 ranza")
 	_check(_count_berths(gen, [1, 4]) == 4, "askerler + el koyma: 4 ranza")
 
+	_check_documents(data, gen)
+
 	var state := DKCampaignState.new(data)
 	state.apply_outcome({"money": 150, "suspicion": 1, "bribes_taken": 1, "news_flag": "mila_passed"})
 	state.apply_outcome({"yuri_trust": 1, "grants_clue": "CLUE_YURI_VILLAGE_NAME"})
@@ -77,6 +79,51 @@ func _init() -> void:
 	data.free()
 	print("\n%s" % ("TÜM TESTLER GEÇTİ" if _failures == 0 else "%d TEST BAŞARISIZ" % _failures))
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_documents(data: DKDataLoader, gen: DKPassengerGenerator) -> void:
+	_check(data.active_docs_for_day(1) == ["travel_slip", "residence_card"], "Gün 1'de 2 belge")
+	_check(data.active_docs_for_day(28).size() == 6, "Gün 28'de 6 belge türü")
+
+	# Değişimler arasında yeterli gün var mı, forms ile uyuşuyor mu?
+	var prev := -99
+	var paced := true
+	var gap: int = int(data.documents["meta"]["pacing"]["min_days_between_changes"])
+	for c in data.documents["changes"]:
+		if int(c["day"]) - prev < gap or data.current_form(c["doc"], int(c["day"])).get("form") != c["form"]:
+			paced = false
+		prev = int(c["day"])
+	_check(paced, "belge değişimleri seyrek ve tutarlı")
+
+	var consistent := true
+	var seen := {}
+	var foreign_seen := {}
+	for d in range(1, 36):
+		for i in range(150):
+			var q := gen.generate_passenger(d, "TEMRA-2", "SEKTOR-9", {"force_foreign": i < 40, "owned_upgrades": ["UPG_UV_LAMP"]})
+			var err_id: String = q["errors"][0]["error_id"] if q["has_error"] else ""
+			if err_id != "":
+				seen[err_id] = seen.get(err_id, []) + [d]
+			if q["is_foreign"]:
+				foreign_seen[d] = true
+			if q.has("foreign_permit") == q.has("residence_card") or q["is_foreign"] != q.has("foreign_permit"):
+				consistent = false
+			if q.has("zone_permit") != (d >= 28 and q["archetype"] != "diplomat"):
+				consistent = false
+			for key in ["travel_slip", "foreign_permit"]:
+				if q.has(key) and err_id != "ERR_OBSOLETE_FORM" and q[key]["form"] != data.current_form(key, d).get("form"):
+					consistent = false
+			if err_id == "ERR_PHOTO_MISMATCH" and q["is_foreign"] and d < 17:
+				consistent = false
+	_check(consistent, "yolcuların belgeleri güne uyuyor")
+	_check(foreign_seen.keys().min() == 9, "yabancı yolcular Gün 9'da başlıyor")
+	var obsolete_days := {}
+	for d in seen.get("ERR_OBSOLETE_FORM", []):
+		obsolete_days[d] = true
+	_check(obsolete_days.keys() == [17, 18, 19, 23, 24, 25], "eski form yalnızca geçiş gecelerinde: %s" % str(obsolete_days.keys()))
+	_check(seen.has("ERR_FOREIGN_STATION") and seen.has("ERR_ZONE_DATE") and seen["ERR_ZONE_DATE"].min() >= 28, "yeni hatalar üretiliyor")
+	var notice := gen.build_newspaper_issue(16, "taiga", [], {})
+	_check(str(notice["side_body"]).contains("mavi"), "belge değişimi bir gece önce gazetede")
 
 
 func _count_berths(gen: DKPassengerGenerator, blocked: Array) -> int:

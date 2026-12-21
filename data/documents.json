@@ -1,0 +1,162 @@
+{
+  "meta": {
+    "schema_version": "4.2",
+    "notes": "Hangi belge hangi gün geçerli sorusunun tek kaynağı. until_day null = kampanya sonuna kadar.",
+    "pacing": {
+      "min_days_between_changes": 4,
+      "max_changes_per_day": 1,
+      "no_change_in_learning_days": [
+        1,
+        3
+      ],
+      "last_change_day": 28,
+      "notes": "Belge değişimi oyuncuyu bıktırmasın: 35 günde 3 yeni belge (Gün 4 kartı dışında) ve 2 değişim. Yeni bir değişim eklenecekse bu aralıklar korunur."
+    },
+    "transition_days": 3,
+    "transition_notes": "Değişimden sonraki ilk 3 gece (değişim gecesi dahil) bazı yolcular eski formla gelir.",
+    "transition_error_share": 0.5,
+    "foreign_share": 0.2,
+    "foreign_archetypes": [
+      "citizen",
+      "smuggler"
+    ]
+  },
+  "types": [
+    {
+      "key": "travel_slip",
+      "who": "Herkes",
+      "forms": [
+        {
+          "form": "Y-7",
+          "name": "Yol Fişi (Form Y-7)",
+          "from_day": 1,
+          "until_day": 22,
+          "look": "Dar, yeşilimsi kâğıt, perforeli koçan kenarı"
+        },
+        {
+          "form": "Y-9",
+          "name": "Yol Fişi (Form Y-9)",
+          "from_day": 23,
+          "until_day": null,
+          "look": "Aynı boy, gri kâğıt, sağ kenarda kesik çizgili denetim şeridi"
+        }
+      ]
+    },
+    {
+      "key": "residence_card",
+      "who": "Cumhuriyet vatandaşları",
+      "forms": [
+        {
+          "form": "KARNE",
+          "name": "İkamet Karnesi",
+          "from_day": 1,
+          "until_day": null,
+          "look": "Katlanır karton, iç sayfada vesikalık ve kayıtlı yer damgası"
+        }
+      ]
+    },
+    {
+      "key": "ministry_pass",
+      "who": "Bakanlık görevlileri",
+      "forms": [
+        {
+          "form": "KART",
+          "name": "Bakanlık Muafiyet Kartı",
+          "from_day": 4,
+          "until_day": null,
+          "look": "Kalın, kabartmalı, köşesi kesik kart"
+        }
+      ]
+    },
+    {
+      "key": "foreign_permit",
+      "who": "Yabancı vatandaşlar (İkamet Karnesi yerine)",
+      "forms": [
+        {
+          "form": "MAVI",
+          "name": "Yabancı Geçiş İzni (mavi)",
+          "from_day": 9,
+          "until_day": 16,
+          "look": "Tek yaprak mavi kâğıt, fotoğrafsız; ülke, ad ve izinli istasyon"
+        },
+        {
+          "form": "KIRMIZI",
+          "name": "Yabancı Kayıt Cüzdanı (kırmızı)",
+          "from_day": 17,
+          "until_day": null,
+          "look": "Kırmızı kapaklı küçük defter; vesikalık, ülke, ad ve izinli istasyon"
+        }
+      ]
+    },
+    {
+      "key": "duty_permit",
+      "who": "İşçiler",
+      "forms": [
+        {
+          "form": "SEVK",
+          "name": "Görev Sevk Kâğıdı",
+          "from_day": 13,
+          "until_day": null,
+          "look": "Daktilo yazılı A5 form, tesis kodu kutusu"
+        }
+      ]
+    },
+    {
+      "key": "zone_permit",
+      "who": "Sektör-9'da inenler (Bakanlık Kartı taşıyanlar hariç)",
+      "exit_stations": [
+        "SEKTOR-9"
+      ],
+      "forms": [
+        {
+          "form": "BOLGE",
+          "name": "Bölge Giriş İzni",
+          "from_day": 28,
+          "until_day": null,
+          "look": "Sarı karton, tek gecelik büyük tarih damgası"
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "day": 9,
+      "kind": "add",
+      "doc": "foreign_permit",
+      "form": "MAVI",
+      "directive_text": "Yabancı uyruklu yolcular İkamet Karnesi yerine mavi Yabancı Geçiş İzni gösterecektir. İzinli istasyon dışında inemezler.",
+      "guarantee": "foreign_passenger"
+    },
+    {
+      "day": 13,
+      "kind": "add",
+      "doc": "duty_permit",
+      "form": "SEVK",
+      "directive_text": "Göreve giden işçiler Görev Sevk Kâğıdı gösterecektir."
+    },
+    {
+      "day": 17,
+      "kind": "replace",
+      "doc": "foreign_permit",
+      "old_form": "MAVI",
+      "form": "KIRMIZI",
+      "directive_text": "Sahteleri tespit edildiğinden mavi Yabancı Geçiş İzinleri geçersizdir. Yalnızca kırmızı Yabancı Kayıt Cüzdanı kabul edilecektir.",
+      "guarantee": "foreign_passenger"
+    },
+    {
+      "day": 23,
+      "kind": "replace",
+      "doc": "travel_slip",
+      "old_form": "Y-7",
+      "form": "Y-9",
+      "directive_text": "Sahteleri tespit edildiğinden Y-7 formlu Yol Fişleri geçersizdir. Yalnızca Y-9 formu kabul edilecektir."
+    },
+    {
+      "day": 28,
+      "kind": "add",
+      "doc": "zone_permit",
+      "form": "BOLGE",
+      "directive_text": "Sektör-9'da inecek yolcular o geceye ait Bölge Giriş İzni gösterecektir. Bakanlık Muafiyet Kartı taşıyanlar bundan muaftır."
+    }
+  ]
+}

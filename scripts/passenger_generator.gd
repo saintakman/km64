@@ -9,6 +9,8 @@ extends RefCounted
 ##   occupied_berths: Array[String]    -> "kompartıman:ranza" ör. ["1:1", "3:2"]; boş ranza seçimi
 ##   blocked_compartments: Array[int]  -> ör. [1] (Gün 29+ askerler), [4] (devletin el koyduğu geceler, Gün 15+); bu kompartımanlara yolcu yerleştirilmez
 
+##   force_foreign: bool               -> yabancı yolcu üretir (documents.changes[].guarantee günleri için)
+
 var data: DKDataLoader
 var rng := RandomNumberGenerator.new()
 var _id_counter: int = 0
@@ -31,9 +33,21 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 	var archetype: String = _pick_archetype(week_num, week.get("archetype_weights", {}))
 	var is_male: bool = rng.randf() < 0.52
 
+	var doc_meta: Dictionary = data.documents.get("meta", {})
+	var foreign_ok: Array = doc_meta.get("foreign_archetypes", [])
+	var is_foreign := false
+	if active_docs.has("foreign_permit"):
+		if bool(ctx.get("force_foreign", false)):
+			is_foreign = true
+			if not foreign_ok.has(archetype):
+				archetype = "citizen"
+		elif foreign_ok.has(archetype):
+			is_foreign = rng.randf() < float(doc_meta.get("foreign_share", 0.0))
+
 	# 1) Temiz kayıt
-	var first_names: Array = data.names_pool.get("first_names_male" if is_male else "first_names_female", [])
-	var last_names: Array = data.names_pool.get("last_names", [])
+	var names: Dictionary = data.names_pool.get("foreign", {}) if is_foreign else data.names_pool
+	var first_names: Array = names.get("first_names_male" if is_male else "first_names_female", [])
+	var last_names: Array = names.get("last_names", [])
 	var reserved: Array = data.names_pool.get("reserved_story_names", [])
 	var first_name: String = "Pavel"
 	var last_name: String = "Novik"
@@ -51,6 +65,7 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 	var passenger := {
 		"id": "PROC_D%02d_%03d" % [day_num, _id_counter],
 		"is_story": false,
+		"is_foreign": is_foreign,
 		"archetype": archetype,
 		"board_station": board_code,
 		"exit_station": exit_code,
@@ -59,6 +74,7 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 		"has_error": false,
 		"errors": [],
 		"travel_slip": {
+			"form": str(data.current_form("travel_slip", day_num).get("form", "")),
 			"train_no": str(data.days_config.get("train", {}).get("id", "MV-761")).trim_prefix("MV-"),
 			"car": 1,
 			"compartment": berth.x,
@@ -84,6 +100,24 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 		"claimed_origin": "",
 		"bribe_amount": 0
 	}
+
+	if is_foreign:
+		var card: Dictionary = passenger["residence_card"]
+		passenger.erase("residence_card")
+		passenger["foreign_permit"] = {
+			"form": str(data.current_form("foreign_permit", day_num).get("form", "")),
+			"country": str(_pick(names.get("countries", ["Yabancı"]))),
+			"last_name": last_name,
+			"first_name": first_name,
+			"dob": card["dob"],
+			"permitted_station": exit_code,
+			"stamp_status": "clean",
+			"portrait_matches": true
+		}
+
+	if active_docs.has("zone_permit") and archetype != "diplomat" \
+			and data.get_document("zone_permit").get("exit_stations", []).has(exit_code):
+		passenger["zone_permit"] = {"zone_code": exit_code, "date": date_str, "stamp_status": "clean"}
 
 	if archetype == "worker" and active_docs.has("duty_permit"):
 		passenger["duty_permit"] = _build_duty_permit(exit_code, year)
@@ -117,6 +151,10 @@ func allocate_berth(occupied: Array, blocked: Array = []) -> Vector2i:
 func build_newspaper_issue(day_num: int, biome: String, todays_flags: Array, context: Dictionary) -> Dictionary:
 	var chosen_main: Dictionary = _pick_weighted_entry(data.newspapers.get("main_headlines", []), todays_flags)
 	var chosen_side: Dictionary = _pick_weighted_entry(data.newspapers.get("side_boxes", []), todays_flags)
+	if chosen_side.get("trigger_flag", null) == null:
+		for notice in data.newspapers.get("document_notices", {}).get("items", []):
+			if int(notice.get("day", -1)) == day_num:
+				chosen_side = notice
 	var weather_list: Array = data.newspapers.get("weather_reports_by_biome", {}).get(biome, ["Hat durumu stabil."])
 	var meta: Dictionary = data.newspapers.get("meta", {})
 	return {
@@ -140,7 +178,14 @@ func _inject_error(p: Dictionary, day_num: int, prev_date_str: String, year: int
 		if int(e.get("min_day", 99)) > day_num:
 			continue
 		var doc_name: String = str(e.get("target_doc", ""))
-		if not active_docs.has(doc_name) or (doc_name == "duty_permit" and not p.has("duty_permit")):
+		if doc_name == "changed_doc":
+			if _voided_docs_of(p, day_num).is_empty():
+				continue
+		elif doc_name == "residence_card" and p.has("foreign_permit"):
+			# Mavi izin fotoğrafsızdır
+			if str(e.get("id", "")) == "ERR_PHOTO_MISMATCH" and p["foreign_permit"]["form"] == "MAVI":
+				continue
+		elif not active_docs.has(doc_name) or not p.has(doc_name):
 			continue
 		var needs: String = str(e.get("requires_upgrade", ""))
 		if needs != "" and not owned.has(needs):
@@ -152,9 +197,15 @@ func _inject_error(p: Dictionary, day_num: int, prev_date_str: String, year: int
 		return
 
 	var err: Dictionary = _pick(candidates)
+	# Geçiş gecelerinde eski form öne çıkar
+	for e in candidates:
+		if str(e.get("id", "")) == "ERR_OBSOLETE_FORM" \
+				and rng.randf() < float(data.documents.get("meta", {}).get("transition_error_share", 0.5)):
+			err = e
+			break
 	var err_id: String = str(err.get("id", ""))
 	var slip: Dictionary = p["travel_slip"]
-	var card: Dictionary = p["residence_card"]
+	var card: Dictionary = p["foreign_permit"] if p.has("foreign_permit") else p["residence_card"]
 	var expected := ""
 	var actual := ""
 
@@ -191,12 +242,28 @@ func _inject_error(p: Dictionary, day_num: int, prev_date_str: String, year: int
 			expected = str(p["exit_station"])
 			actual = "TEMRA-2" if expected != "TEMRA-2" else "KORVAN"
 			p["spoken_destination"] = actual
+		"ERR_OBSOLETE_FORM":
+			var doc_key: String = str(_pick(_voided_docs_of(p, day_num)))
+			expected = str(p[doc_key]["form"])
+			actual = str(data.recently_voided_form(doc_key, day_num).get("form", ""))
+			p[doc_key]["form"] = actual
+		"ERR_FOREIGN_STATION":
+			expected = str(p["exit_station"])
+			actual = "KORVAN" if expected != "KORVAN" else "TEMRA-2"
+			p["foreign_permit"]["permitted_station"] = actual
+		"ERR_ZONE_DATE":
+			expected = str(p["zone_permit"]["date"])
+			actual = prev_date_str
+			p["zone_permit"]["date"] = actual
 		"ERR_ORIGIN_CLAIM":
 			expected = "lit_settlement"
 			actual = str(_pick(dark))
 			p["claimed_origin"] = actual
 
 	var arch: String = str(p["archetype"])
+	var question: String = str(err.get("player_question", ""))
+	if p.has("foreign_permit"):
+		question = str(err.get("player_question_foreign", question))
 	var excuses_map: Dictionary = err.get("excuses", {})
 	var lines: Array = excuses_map.get(arch, excuses_map.get("citizen", ["Bir yanlışlık olmuş olmalı."]))
 
@@ -204,7 +271,7 @@ func _inject_error(p: Dictionary, day_num: int, prev_date_str: String, year: int
 	p["errors"].append({
 		"error_id": err_id,
 		"layer": str(err.get("layer", "paper_vs_paper")),
-		"question": _fill_tokens(str(err.get("player_question", "")), {"claimed_origin": p["claimed_origin"]}),
+		"question": _fill_tokens(question, {"claimed_origin": p["claimed_origin"]}),
 		"excuse": str(_pick(lines)),
 		"expected": expected,
 		"actual": actual,
@@ -217,6 +284,15 @@ func _inject_error(p: Dictionary, day_num: int, prev_date_str: String, year: int
 	if bribes_enabled and bool(err.get("can_offer_bribe", false)) and (arch == "smuggler" or rng.randf() < 0.25):
 		var br: Array = err.get("bribe_range", [90, 150])
 		p["bribe_amount"] = rng.randi_range(int(br[0]), int(br[1]))
+
+
+## Yolcunun taşıdığı ve eski formu yeni geçersiz olmuş belgeler.
+func _voided_docs_of(p: Dictionary, day_num: int) -> Array:
+	var out: Array = []
+	for key in ["travel_slip", "foreign_permit"]:
+		if p.has(key) and not data.recently_voided_form(key, day_num).is_empty():
+			out.append(key)
+	return out
 
 
 func _build_duty_permit(city_code: String, year: int) -> Dictionary:

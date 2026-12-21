@@ -13,6 +13,7 @@ var upgrades_and_events: Dictionary = {}
 var days_config: Dictionary = {}
 var world_arc: Dictionary = {}
 var route_map: Dictionary = {}
+var documents: Dictionary = {}
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func load_all() -> void:
 	days_config = _load_json("days_config.json")
 	world_arc = _load_json("world_arc.json")
 	route_map = _load_json("route_map.json")
+	documents = _load_json("documents.json")
 
 
 ## "economy_defaults.suspicion_thresholds.arrest" gibi noktalı yolları upgrades_and_events içinde çözer.
@@ -80,7 +82,51 @@ func get_week_for_day(day_num: int) -> Dictionary:
 			for key in o.keys():
 				if key != "days" and key != "title":
 					result[key] = o[key]
+	result["active_docs"] = active_docs_for_day(day_num)
 	return result
+
+
+## O gün geçerli belge anahtarları (documents.json).
+func active_docs_for_day(day_num: int) -> Array:
+	var out: Array = []
+	for t in documents.get("types", []):
+		if not current_form(str(t.get("key", "")), day_num).is_empty():
+			out.append(str(t["key"]))
+	return out
+
+
+## Belgenin o gün geçerli formu ({"form", "name", "from_day", ...}). Yoksa boş sözlük.
+func current_form(doc_key: String, day_num: int) -> Dictionary:
+	for f in get_document(doc_key).get("forms", []):
+		var until: Variant = f.get("until_day", null)
+		if day_num >= int(f.get("from_day", 1)) and (until == null or day_num <= int(until)):
+			return f
+	return {}
+
+
+## Yeni geçersiz olmuş form (geçiş gecelerinde). Geçiş dönemi değilse boş sözlük.
+func recently_voided_form(doc_key: String, day_num: int) -> Dictionary:
+	var window: int = int(documents.get("meta", {}).get("transition_days", 3))
+	for f in get_document(doc_key).get("forms", []):
+		var until: Variant = f.get("until_day", null)
+		if until != null and day_num > int(until) and day_num <= int(until) + window:
+			return f
+	return {}
+
+
+func get_document(doc_key: String) -> Dictionary:
+	for t in documents.get("types", []):
+		if str(t.get("key", "")) == doc_key:
+			return t
+	return {}
+
+
+## O gün başlayan belge değişikliği (genelge metni dahil). Yoksa boş sözlük.
+func document_change_for_day(day_num: int) -> Dictionary:
+	for c in documents.get("changes", []):
+		if int(c.get("day", -1)) == day_num:
+			return c
+	return {}
 
 
 ## İlk 6 günün elle yazılmış günü (genelge, hikâye yolcusu). Yoksa boş sözlük.

@@ -18,6 +18,7 @@
 - **v4.2 — 4. Kompartıman açık:** Kilitli değil, normal bir yolcu kompartımanı. Toplam 8 ranza. Devlet Gün 15'ten itibaren bazı geceler ona el koyar.
 - **v4.2 — Kalkış süresi:** Yolcuların arketipe göre bekleme sabrı kalktı, yerine trenin kalkış saati geldi (§6).
 - **v4.2 — Nöbet Devri:** Zaman atlama eğitim bitince, Gün 4'te açılır (§8).
+- **v4.2 — Belge çeşitliliği:** 4 belge türü 6'ya çıktı. Yabancıların belgesi ayrı, iki belge sahteleri çıktığı için yenisiyle değişiyor (§6).
 - **v4.2 — Bölüm:** Kampanyanın dört parçası artık "hafta" değil "bölüm" (12 + 7 + 8 + 8 gün). `data/` içinde `weeks` adıyla durur.
 
 - **Doğaüstü öğeler çıktı.** "Hep boş 4. Kompartıman" ve yıllar geçtikçe fişi yenilenen Yolcu #0 kaldırıldı. Zorlamaydı: dünyanın içinde bir sebepleri yoktu.
@@ -162,10 +163,10 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 
 | Bölüm | Biyom | Yolcu/gün | Hata | Belgeler | Kapsam |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 (1–12) | Bozkır | 4–5 (Gün 1–3 daha az) | %40 (Gün 1–2: %0, Gün 3: %25) | Fiş, Karne, Gün 4+ Bakanlık Kartı | A |
-| 2 (13–19) | Tayga | 5–6 | %50 | + Görev Sevk Kâğıdı | A |
-| 3 (20–27) | Dağ geçitleri | 5–6 | %55 | Hepsi | B |
-| 4 (28–35) | Kapalı bölge | 4–5 | %65 | Hepsi (Gün 29+ ranza 6) | B |
+| 1 (1–12) | Bozkır | 4–5 (Gün 1–3 daha az) | %40 (Gün 1–2: %0, Gün 3: %25) | Fiş, Karne, Gün 4+ Bakanlık Kartı, Gün 9+ Yabancı İzni | A |
+| 2 (13–19) | Tayga | 5–6 | %50 | + Görev Sevk Kâğıdı, Gün 17+ kırmızı cüzdan | A |
+| 3 (20–27) | Dağ geçitleri | 5–6 | %55 | Gün 23+ yeni Yol Fişi (Y-9) | B |
+| 4 (28–35) | Kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 6) | B |
 
 ---
 
@@ -184,14 +185,32 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 7. **Ara durak sırası:** Önce inecekleri kapıya vurarak uyandır (1/2/3 vuruş = nazik/normal/sert; fener derin uyuyanlar için), inişleri bitir, kartları panodan çek, sonra binişler.
 
 ### Belgeler
-| Anahtar | Belge | Görünüm |
-| :--- | :--- | :--- |
-| `travel_slip` | Yol Fişi (Form Y-7) | Dar, yeşilimsi kâğıt, perforeli koçan kenarı, seri `KV-07/0418` |
-| `residence_card` | İkamet Karnesi | Katlanır karton, iç sayfada vesikalık ve kayıtlı yer damgası |
-| `duty_permit` | Görev Sevk Kâğıdı (Bölüm 2+) | Daktilo yazılı A5 form, tesis kodu kutusu |
-| `ministry_pass` | Bakanlık Muafiyet Kartı | Kalın, kabartmalı, köşesi kesik kart |
+| Anahtar | Belge | Kimde olur | Görünüm | Geçerli günler |
+| :-- | :-- | :-- | :-- | :-- |
+| `travel_slip` | Yol Fişi (Form Y-7, sonra Y-9) | Herkes | Y-7: dar, yeşilimsi kâğıt, perforeli koçan kenarı, seri `KV-07/0418`. Y-9: aynı boy, gri kâğıt, sağda kesik çizgili denetim şeridi | Y-7: Gün 1–22, Y-9: Gün 23+ |
+| `residence_card` | İkamet Karnesi | Cumhuriyet vatandaşları | Katlanır karton, iç sayfada vesikalık ve kayıtlı yer damgası | Gün 1+ |
+| `ministry_pass` | Bakanlık Muafiyet Kartı | Bakanlık görevlileri | Kalın, kabartmalı, köşesi kesik kart | Gün 4+ |
+| `foreign_permit` | Yabancı Geçiş İzni (mavi), sonra Yabancı Kayıt Cüzdanı (kırmızı) | Yabancılar, karne yerine | Mavi: tek yaprak, fotoğrafsız. Kırmızı: kapaklı küçük defter, vesikalıklı. İkisinde de ülke, ad ve izinli istasyon | Mavi: Gün 9–16, kırmızı: Gün 17+ |
+| `duty_permit` | Görev Sevk Kâğıdı | İşçiler | Daktilo yazılı A5 form, tesis kodu kutusu | Gün 13+ |
+| `zone_permit` | Bölge Giriş İzni | Sektör-9'da inenler, Bakanlık Kartı taşıyanlar hariç | Sarı karton, tek gecelik büyük tarih damgası | Gün 28+ |
 
-**9 hata türü** (`error_excuses.json`): tarih, isim, yanlış sefer (759/763), süresi dolmuş sevk kâğıdı, tesis uyuşmazlığı, sahte mühür (yalnızca UV varsa), fotoğraf, sözlü varış ve **geldiği yer** (`ERR_ORIGIN_CLAIM`, §7).
+Kaynak: `data/documents.json`. Bir yolcu en fazla 4 belge taşır.
+
+### Belge Takvimi
+| Gün | Tür | Ne değişir |
+| :-- | :-- | :-- |
+| 9 | Ekleme | Yabancı yolcular başlar, mavi Yabancı Geçiş İzni |
+| 13 | Ekleme | İşçilere Görev Sevk Kâğıdı |
+| 17 | Değişim | Sahteleri çıktı: mavi izin geçersiz, yerine kırmızı Yabancı Kayıt Cüzdanı |
+| 23 | Değişim | Sahteleri çıktı: Y-7 fişi geçersiz, yerine Y-9 |
+| 28 | Ekleme | Sektör-9 yolcularına Bölge Giriş İzni |
+
+- **Bıktırmama kuralı:** İki değişim arasında en az 4 gün olur, bir günde en fazla bir değişim olur. Öğrenme günlerinde ve Gün 28'den sonra değişim yoktur.
+- **Haber verme:** Bir gece önceki gazete duyurur, o sabahki genelge kuralı yazar.
+- **Geçiş geceleri:** Değişim gecesi ve sonraki iki gece bazı yolcular eski formla gelir. Çoğu masumdur, yenisini alamamıştır. Almak ya da almamak oyuncunun kararıdır.
+- **Yabancılar:** Uygun yolcuların yaklaşık %20'si. Ülkeler kurgusaldır: Batı Kıyı Cumhuriyeti, Güney Limanları Birliği, Veyra Adaları. Gün 9 ve 17'de en az bir yabancı yolcu gelir.
+
+**12 hata türü** (`error_excuses.json`): tarih, isim, yanlış sefer (759/763), süresi dolmuş sevk kâğıdı, tesis uyuşmazlığı, sahte mühür (yalnızca UV varsa), fotoğraf, sözlü varış, **geldiği yer** (`ERR_ORIGIN_CLAIM`, §7), eski form (`ERR_OBSOLETE_FORM`, Gün 17+), yabancının izinli istasyonu (`ERR_FOREIGN_STATION`, Gün 9+) ve Bölge Giriş İzni tarihi (`ERR_ZONE_DATE`, Gün 28+).
 
 ---
 
@@ -291,7 +310,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 
 ## 13. Godot 4 Teknik Mimarisi
 
-- `data/`: `names_pool`, `error_excuses`, `passengers_story_intro` (ilk 6 gün), `newspapers`, `upgrades_and_events`, `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
+- `data/`: `names_pool`, `error_excuses`, `passengers_story_intro` (ilk 6 gün), `newspapers`, `upgrades_and_events`, `documents` (belge takvimi), `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
 - `scripts/`: `DKDataLoader` (Autoload `DataLoader`), `DKPassengerGenerator` (yeni: `blocked_compartments`), `DKCampaignState` (yeni stat: `yuri_trust`), `DKCampaignCalendar`.
 
 **Sahne ağacı:** `Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus` (`Wind`, `RailLoop`, `Diesel`, `Heating`, `RadioMusic`, `Foley`). Kapı açılıp kapanınca `Wind` low-pass filtresi ve `RadioMusic` seviyesi birlikte değişir (ilk nefes).
