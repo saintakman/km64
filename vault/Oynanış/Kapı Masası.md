@@ -18,7 +18,7 @@ Biniş mekaniği. Karar aletle verilir.
 6. **Kalkış:** Kapıyı kapat (**ilk nefes**), kabine dön, yeşil feneri göster.
 
 ## Ranza
-1–3. kompartımanlarda 6 ranza. Gün 24+ askerler 1. kompartımana yerleşince 4 ranza. `allocate_berth(occupied, blocked)`.
+4 kompartımanda 8 ranza. Devlet 4. Kompartımana el koyduğu gecelerde (Gün 15+) 6, Gün 29+ askerler 1. Kompartımana yerleşince 6, ikisi aynı geceye denk gelirse 4 ranza. `allocate_berth(occupied, blocked)`.
 
 ## Uyandırma
 Kapıya vurarak: 1/2/3 vuruş = nazik/normal/sert. Derin uyuyanlar için fener.

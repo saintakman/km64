@@ -23,7 +23,7 @@ tags: [km64, oynanis, mekanik]
 ## Kabin Dürbünü
 Yavaşlama bölgelerinde fark etme süresini yarıya indirir.
 
-## Nöbet Devri (Gün 2 sonunda açılır)
+## Nöbet Devri (Gün 3 sonunda açılır)
 Zaman atlama ücretsiz. Atlanan yoldaki gözlemler deftere girmez.
 
 ## Kaçırmak ceza değil

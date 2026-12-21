@@ -4,7 +4,7 @@
 
 **Tür:** Birinci şahıs belge inceleme · tek kişilik gece seferi · distopik atmosfer
 **Platform:** PC (Steam) · **Motor:** Godot 4.8 (GDScript)
-**Kampanya:** 30 günlük "Kış Tarifesi", 4 hafta / 4 biyom · ~5–10 saat
+**Kampanya:** 35 günlük "Kış Tarifesi", 4 bölüm / 4 biyom · ~5–10 saat
 
 1987 kışı, Kuzey Birleşik İşçi Cumhuriyeti. Sefer 761 gece hattını tek bir memur işletiyor: sen. MV-761 motorlu yataklı vagonu sürüyor, yolcuların belgelerini kapıda kontrol ediyor, onları ranzalarına yerleştirip inecekleri yerde uyandırıyorsun. Hattın 64. kilometresinde haritadan silinmiş bir köy var.
 

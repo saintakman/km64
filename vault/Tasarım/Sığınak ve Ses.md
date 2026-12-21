@@ -25,7 +25,7 @@ Bu an her gece tekrarlanır ve oyunun küçük ödülüdür. Faz 0'da ilk test e
 `Wind`, `RailLoop`, `Diesel`, `Heating`, `RadioMusic`, `Foley`.
 
 ## Konfor kaynakları
-Telsiz müziği (Gün 20'de kaybolur), termos ya da semaver, kalorifer, kabin hatıraları (Gün 28'de tehdit altında), yolcu sohbetleri (Gün 24'ten sonra fısıltı). Bkz. [[Aşınma Takvimi]].
+Telsiz müziği (Gün 25'te kaybolur), termos ya da semaver, kalorifer, kabin hatıraları (Gün 33'te tehdit altında), yolcu sohbetleri (Gün 29'dan sonra fısıltı). Bkz. [[Aşınma Takvimi]].
 
 ## Vagon sohbeti bir kanaldır
 Peronda kimse açılmaz. İpuçlarının bir kısmı yalnızca vagonda konuşulur. Bkz. [[İpuçları]].

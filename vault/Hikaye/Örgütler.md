@@ -10,8 +10,8 @@ Genelge, yoklama, muhafız ve müfettişle vagona sızar. Bkz. [[Aşınma Takvim
 Yerinden edilmiş insanların akrabalarını bulmalarına ve geri dönmelerine yardım eden yeraltı ağı.
 - **İşaret:** Fiş arkasında kırık makas.
 - **İster:** Kurye geçirmek, paket bırakmak, diplomat engellemek.
-- **Temsilcisi:** Mila Orska (Gün 1).
-- **Kesişim:** Gün 24'te Yuri ipliğiyle kesişir.
+- **Temsilcisi:** Mila Orska (Gün 6).
+- **Kesişim:** Gün 29'da Yuri ipliğiyle kesişir.
 - **Final:** Güven ≥ 5 ve `side_line` ile [[Finaller|Açık Vagon]].
 
 ## Karaborsa
