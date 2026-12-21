@@ -1,0 +1,9 @@
+{
+  "id": "km64-degisiklikler",
+  "name": "Km 64 Değişiklikler",
+  "version": "1.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Depodaki değişiklikleri kim, nerede, hangi konuda diye vault notlarına yazar.",
+  "author": "Km 64",
+  "isDesktopOnly": true
+}
