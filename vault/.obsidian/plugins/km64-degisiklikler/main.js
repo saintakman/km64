@@ -2,6 +2,7 @@
 
 const { Plugin, PluginSettingTab, Setting, Notice } = require("obsidian");
 const { execFile } = require("child_process");
+const { createHash } = require("crypto");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -13,6 +14,7 @@ const DEFAULTS = {
 };
 
 const FOLDER = "Değişiklikler";
+const NOTES_DIR = "vault/";
 const MAIN_NOTE = "Son Değişiklikler";
 const MARKER = "<!-- km64-degisiklikler: otomatik üretilir, elle düzenleme -->";
 const MAX_COMMITS = 200;
@@ -69,6 +71,69 @@ function parseLog(out) {
     });
 }
 
+const isNote = (name) => !name.split("/").some((part) => part.startsWith(".")) && !name.startsWith(`${FOLDER}/`);
+const isPointer = (data) => data.length < 1024 && data.toString("utf8").startsWith("version https://git-lfs.github.com/spec/");
+
+// Dosyanın depoda alacağı blob kimlikleri: metin olarak, olduğu gibi ve Git LFS işaretçisi olarak.
+function blobIds(data) {
+  const id = (buf) => createHash("sha1").update(`blob ${buf.length}\0`).update(buf).digest("hex");
+  const oid = createHash("sha256").update(data).digest("hex");
+  return [
+    id(Buffer.from(data.toString("latin1").replace(/\r\n/g, "\n"), "latin1")),
+    id(data),
+    id(Buffer.from(`version https://git-lfs.github.com/spec/v1\noid sha256:${oid}\nsize ${data.length}\n`)),
+  ];
+}
+
+// Klon olmayan vault'ta notları main'e eşitler. Depoda hiç bulunmamış bir içeriğin üzerine yazmaz,
+// yani bu bilgisayarda düzenlenen not kaybolmaz. Dokunulmayan notları döndürür.
+async function syncNotes(repo, vault) {
+  const kept = { edited: [], onlyHere: [], failed: [] };
+  const adapter = vault.adapter;
+  const wanted = await repo.notes();
+  if (!wanted.size) return kept;
+
+  const local = [];
+  const walk = async (dir) => {
+    const { files, folders } = await adapter.list(dir);
+    local.push(...files.filter(isNote));
+    for (const f of folders) if (isNote(`${f}/`)) await walk(f);
+  };
+  await walk("/");
+  const names = new Map(local.map((f) => [f.normalize("NFC"), f]));
+
+  for (const [name, id] of wanted) {
+    const existing = names.get(name.normalize("NFC"));
+    if (existing) {
+      const ids = blobIds(Buffer.from(await adapter.readBinary(existing)));
+      if (ids.includes(id)) continue;
+      if (!(await Promise.all(ids.map((i) => repo.knows(i)))).includes(true)) {
+        kept.edited.push(existing);
+        continue;
+      }
+    }
+    try {
+      const data = await repo.blob(id);
+      const dir = name.split("/").slice(0, -1).join("/");
+      if (dir && !(await adapter.exists(dir))) await adapter.mkdir(dir);
+      await adapter.writeBinary(existing || name, data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+    } catch (err) {
+      console.error("km64-degisiklikler", name, err);
+      kept.failed.push(name);
+    }
+  }
+
+  const wantedNames = new Set([...wanted.keys()].map((n) => n.normalize("NFC")));
+  for (const [nfc, file] of names) {
+    if (wantedNames.has(nfc)) continue;
+    const ids = blobIds(Buffer.from(await adapter.readBinary(file)));
+    const old = (await repo.wasInMain(nfc)) && (await Promise.all(ids.map((i) => repo.knows(i)))).includes(true);
+    if (old) await adapter.trashLocal(file);
+    else kept.onlyHere.push(file);
+  }
+  return kept;
+}
+
 class Repo {
   constructor(settings) {
     this.url = settings.repoUrl.trim().replace(/\/+$/, "").replace(/\.git$/, "");
@@ -77,14 +142,16 @@ class Repo {
     this.dir = path.join(os.homedir(), ".km64-degisiklikler", noteName(this.url.replace(/^\w+:\/\//, "")) + ".git");
   }
 
-  run(args) {
+  run(args, { encoding = "utf8", input } = {}) {
     return new Promise((resolve, reject) => {
-      execFile(
+      const child = execFile(
         this.git,
         ["-c", "core.quotepath=false", ...args],
-        { maxBuffer: 64 * 1024 * 1024, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } },
-        (err, stdout, stderr) => (err ? reject(new Error(err.code === "ENOENT" ? "Git bulunamadı" : stderr.trim() || err.message)) : resolve(stdout))
+        { encoding, maxBuffer: 256 * 1024 * 1024, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } },
+        (err, stdout, stderr) => (err ? reject(new Error(err.code === "ENOENT" ? "Git bulunamadı" : String(stderr).trim() || err.message)) : resolve(stdout))
       );
+      child.stdin.on("error", () => {});
+      child.stdin.end(input);
     });
   }
 
@@ -106,8 +173,38 @@ class Repo {
     );
   }
 
+  async main() {
+    return (await this.at("symbolic-ref", "HEAD")).trim();
+  }
+
+  // main'deki notlar: vault içindeki yol -> git blob kimliği
+  async notes() {
+    const out = await this.at("ls-tree", "-r", "-z", await this.main(), "--", NOTES_DIR);
+    const notes = new Map();
+    for (const row of out.split("\0").filter(Boolean)) {
+      const [info, file] = row.split("\t");
+      const name = file.slice(NOTES_DIR.length);
+      if (isNote(name)) notes.set(name, info.split(" ")[2]);
+    }
+    return notes;
+  }
+
+  async blob(id) {
+    const data = await this.run(["--git-dir", this.dir, "cat-file", "blob", id], { encoding: "buffer" });
+    if (!isPointer(data)) return data;
+    return this.run(["--git-dir", this.dir, "lfs", "smudge"], { encoding: "buffer", input: data });
+  }
+
+  knows(id) {
+    return this.at("cat-file", "-e", id).then(() => true, () => false);
+  }
+
+  async wasInMain(name) {
+    return Boolean(await this.at("--literal-pathspecs", "log", "-n1", "--format=%H", await this.main(), "--", NOTES_DIR + name));
+  }
+
   async read() {
-    const main = (await this.at("symbolic-ref", "HEAD")).trim();
+    const main = await this.main();
     const merged = await this.log(main);
     const refs = (await this.at("for-each-ref", "--format=%(refname)", "refs/heads")).split("\n").filter(Boolean);
     const branches = [];
@@ -126,7 +223,7 @@ class Repo {
   }
 }
 
-function render(url, { mainName, merged, branches }) {
+function render(url, { mainName, merged, branches }, kept) {
   const all = [
     ...branches.flatMap((b) => b.commits.map((c) => ({ ...c, branch: b.name }))),
     ...merged.map((c) => ({ ...c, branch: null })),
@@ -175,6 +272,7 @@ function render(url, { mainName, merged, branches }) {
   const messages = commits.filter(messageOf).slice(0, MAX_MESSAGES);
 
   const page = (title, body) => `${MARKER}\n\n# ${title}\n\n${body}\n`;
+  const keptBlock = (title, files) => (files.length ? [`> [!info] ${title}\n` + files.map((f) => `> - [[${f.replace(/\.md$/, "")}]]`).join("\n")] : []);
   const notes = {};
   notes[`${MAIN_NOTE}.md`] = page(
     MAIN_NOTE,
@@ -187,6 +285,9 @@ function render(url, { mainName, merged, branches }) {
                 .join("\n"),
           ]
         : []),
+      ...keptBlock("Bu bilgisayarda değiştirilmiş notlar, depodaki hâliyle güncellenmedi", kept.edited),
+      ...keptBlock("Yalnızca bu bilgisayarda olan dosyalar, depoda yok", kept.onlyHere),
+      ...keptBlock("Depodan alınamayan dosyalar", kept.failed),
       "## Şu an üzerinde çalışılanlar",
       branches.length ? branches.map(branchBlock).join("\n\n") : "Birleştirilmemiş dal yok.",
       "## Claude'ların birbirine notları",
@@ -259,8 +360,11 @@ module.exports = class Km64Changes extends Plugin {
     this.status.setText("Km 64: güncelleniyor");
     const repo = new Repo(this.settings);
     await repo.sync();
-    const notes = render(repo.url, await repo.read());
     const adapter = this.app.vault.adapter;
+    // Vault deponun klonundaysa notları git yönetir, orada dosyalara dokunulmaz.
+    const inClone = fs.existsSync(path.join(adapter.getBasePath(), "..", ".git"));
+    const kept = inClone ? { edited: [], onlyHere: [], failed: [] } : await syncNotes(repo, this.app.vault);
+    const notes = render(repo.url, await repo.read(), kept);
     for (const dir of [FOLDER, `${FOLDER}/Kişiler`, `${FOLDER}/Konular`]) {
       if (!(await adapter.exists(dir))) await adapter.mkdir(dir);
     }

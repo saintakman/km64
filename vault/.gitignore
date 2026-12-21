@@ -4,7 +4,6 @@
 # Kişiye ve bilgisayara özel Obsidian dosyaları
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
-.obsidian/graph.json
 .obsidian/cache
 .obsidian/plugins/*/data.json
 .obsidian/plugins/obsidian-git/obsidian_askpass.sh
