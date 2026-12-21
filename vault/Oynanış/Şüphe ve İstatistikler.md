@@ -1,0 +1,36 @@
+---
+tags: [km64, oynanis, sistem]
+---
+# Şüphe ve İstatistikler
+
+## Şüphe eşikleri
+| Şüphe | Sonuç |
+| :-- | :-- |
+| 2 | İhtar |
+| 4 | Müfettiş biner ve seyir defterini okur |
+| 7 | Tutuklama, Soruşturma finali |
+
+Art arda **3 temiz günde** şüphe 1 azalır (`end_day()`).
+
+## İstatistikler (`DKCampaignState`)
+- `money`: para (R)
+- `suspicion`: şüphe
+- `state_trust`: devlet güveni
+- `yuri_trust`: Yuri güveni
+- Kuzey Hattı güveni
+- `bribes_taken`: alınan rüşvet
+- onaylanan sabotajcı sayısı
+- ipucu listesi (`grants_clue`, `revoke_clue`; aynı ipucu iki kez sayılmaz)
+- bayraklar: günlük (`news_flag`, `end_day()` ile döner) ve kalıcı
+
+## `apply_outcome`
+Seçimlerin sonucu bir sözlükle verilir:
+```gdscript
+state.apply_outcome({"money": 150, "suspicion": 1, "bribes_taken": 1, "news_flag": "mila_passed"})
+state.apply_outcome({"yuri_trust": 1, "grants_clue": "CLUE_YURI_VILLAGE_NAME"})
+```
+
+## Finalle bağ
+Koşullar yapılandırılmıştır: `all: [{stat, op, value|ref}]`. Bkz. [[Finaller]].
+
+Bağlantılar: [[Örtbas Maddeleri]] · [[Teknik Mimari]] · [[Oynanış]]
