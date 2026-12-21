@@ -9,6 +9,7 @@ tags: [km64, ana-baslik]
 
 ## Notlar
 - [[Görsel Dil]] — renkler, malzemeler, belge görünümleri
+- [[Konsept Görseller]] — kokpit, koridor, trenin dışı ve kuyruk için hedef görünüm
 - [[MV-761]] — aracın yerleşimi ve temel ekipman
 - [[Sığınak ve Ses]] — ilk nefes, ses katmanları, kamera
 - [[Hat Haritası]] — 362 km, istasyonlar, köyler, duraklar
