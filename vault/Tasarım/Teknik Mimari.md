@@ -9,7 +9,7 @@ tags: [km64, tasarim, teknik, godot]
 ```text
 km64/
 ├── project.godot      # DataLoader Autoload tanımlı
-├── data/              # 8 JSON
+├── data/              # 9 JSON
 ├── scripts/           # 4 script (+ .uid)
 ├── scenes/            # .tscn sahneleri (şu an boş)
 ├── assets/            # models/ textures/ audio/ fonts/ (Git LFS)
@@ -23,16 +23,17 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 | Dosya | İçerik |
 | :-- | :-- |
 | `names_pool.json` | İsimler |
-| `error_excuses.json` | 9 hata türü ve bahaneler |
-| `passengers_story_day1.json` | Gün 1 hikâye yolcuları |
+| `error_excuses.json` | 12 hata türü ve bahaneler |
+| `passengers_story_intro.json` | İlk 6 günün genelgeleri ve hikâye yolcuları |
+| `documents.json` | Belge türleri, formları ve belge takvimi |
 | `newspapers.json` | Gazete manşetleri ve yan kutular |
 | `upgrades_and_events.json` | Yükseltmeler, olaylar |
-| `days_config.json` | Haftalar, sürüş bölümü, belge kuralları |
+| `days_config.json` | Bölümler (`weeks`), öğrenme günleri (`day_overrides`), kompartımanlar, sürüş |
 | `world_arc.json` | Sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas, telsiz, defter, biniş |
 | `route_map.json` | İstasyonlar, köyler, duraklar, yavaşlama bölgeleri, sefer düzeni |
 
 ## Scriptler (`scripts/`)
-- `DKDataLoader` (Autoload adı **`DataLoader`**): JSON yükler, `get_week()`, `settlements_between()`, `station_km()`
+- `DKDataLoader` (Autoload adı **`DataLoader`**): JSON yükler, `get_week()`, `get_week_for_day()`, `get_story_day()`, `active_docs_for_day()`, `document_change_for_day()`, `settlements_between()`, `station_km()`
 - `DKPassengerGenerator`: `generate_passenger()`, `allocate_berth()`, `build_newspaper_issue()`
 - `DKCampaignState`: `apply_outcome()`, `end_day()`, `is_arrested()`, `resolve_ending()`
 - `DKCampaignCalendar`: `date_for_day()`

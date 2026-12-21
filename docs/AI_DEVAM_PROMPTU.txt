@@ -8,11 +8,11 @@ OYUN ÖZETİ:
 - İpucu kanalları: belge, pencere/koridor aynası, telsiz, vagon sohbeti (yalnızca vagonda).
 - Mekanikler: kapı masası + zımba + ranza fişi + manifesto panosu; seyir defteri (bak → not → yaz → sorguda kullan; müfettiş okur, sayfa yırtılabilir); sabit hız kolu + uyanıklık zili; normal hız 70–80 km/s, tarife payı 6–8 dk, kritik anlar doğal yavaşlama bölgelerinde; kapıda yolcu sabrı yok, sınır trenin kalkış saati; Nöbet Devri (Gün 4'te açılır, zaman atlama, atlanan gözlemler kaybolur).
 - 4. Kompartıman kilitli değil, sıradan yolcu kompartımanı: toplam 8 ranza. Gün 15+ bazı geceler devlet el koyar (6 ranza), Gün 29+ askerler 1. Kompartımanda (6 ranza).
-- İlk 3 gün öğrenme günü (Brodek, Nadia). Viktor Gün 4, Yuri Gün 5, Mila Gün 6. data/ dosyaları henüz eski 30 günlük düzende.
-- Belgeler: travel_slip (Yol Fişi), residence_card (İkamet Karnesi), duty_permit (Görev Sevk Kâğıdı, Bölüm 2+), ministry_pass (Bakanlık Muafiyet Kartı). 9 hata türü.
+- İlk 3 gün öğrenme günü (Brodek, Nadia). Viktor Gün 4, Yuri Gün 5, Mila Gün 6.
+- Belgeler: travel_slip (Yol Fişi), residence_card (İkamet Karnesi), duty_permit (Görev Sevk Kâğıdı, Bölüm 2+), ministry_pass (Bakanlık Muafiyet Kartı). foreign_permit (yabancılar: Gün 9 mavi izin, Gün 17 kırmızı cüzdan), zone_permit (Bölge Giriş İzni, Gün 28+). Yol Fişi Gün 23'te Y-7'den Y-9'a geçer. 12 hata türü.
 - Hat (route_map.json): Korvan 0, Temra-2 50, Km 64 (makas + 6 km paslı yan hat → silinmiş köy), Sevrak-6 108 (eski adı Sevrak), Tayga-9 176, Krasna-7 231, Gorny-3 305, Sektör-9 362. Her gece Temra-2 ve Km 64'ten geçilir; geceler haftadan haftaya kuzeye uzar.
 
-DOSYALAR: docs/KM64_GDD_v4_1.md, docs/KM64_hat_semasi.svg; data/ (8 JSON, world_arc.json ve route_map.json dahil); scripts/ (DKDataLoader Autoload "DataLoader", DKPassengerGenerator, DKCampaignState, DKCampaignCalendar).
+DOSYALAR: docs/KM64_GDD_v4_1.md, docs/KM64_hat_semasi.svg; data/ (9 JSON, world_arc.json ve route_map.json dahil); scripts/ (DKDataLoader Autoload "DataLoader", DKPassengerGenerator, DKCampaignState, DKCampaignCalendar).
 
 ÖZGÜNLÜK: GDD §15'teki yasak listesini geri getirme.
 

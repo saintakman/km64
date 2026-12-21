@@ -18,7 +18,7 @@
       "km": 50,
       "biome": "steppe",
       "kind": "station",
-      "notes": "Hidroelektrik kasabası. Yuri hep buradan biner (Hafta 2+)."
+      "notes": "Hidroelektrik kasabası. Yuri hep buradan biner (Gün 10 hariç, o gün Korvan)."
     },
     {
       "code": "SEVRAK-6",
@@ -63,7 +63,7 @@
       "length_km": 6,
       "direction": "doğu",
       "to": "KM64-YRL",
-      "notes": "Resmî haritada yok. Rayların üstü çam ve karla kaplı; Gün 20'den itibaren ayrılışı her gece biraz daha belirgin."
+      "notes": "Resmî haritada yok. Rayların üstü çam ve karla kaplı; Gün 25'ten itibaren ayrılışı her gece biraz daha belirgin."
     },
     "erased_settlement": {
       "code": "KM64-YRL",
@@ -233,7 +233,7 @@
       "length_km": 255,
       "dep": "21:30",
       "arr": "02:20",
-      "notes": "Sevrak-6 ve Tayga-9'dan durmadan geçer; zaman atlama bu haftanın ritmini taşır."
+      "notes": "Sevrak-6 ve Tayga-9'dan durmadan geçer; zaman atlama bu bölümün ritmini taşır."
     },
     {
       "week": 4,

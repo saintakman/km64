@@ -10,7 +10,7 @@ tags: [km64, ana-baslik]
 ## Notlar
 - [[Vardiya Döngüsü]] — bir gecenin 6 aşaması
 - [[Kapı Masası]] — onay, red, ihbar, rüşvet, ranza yerleştirme
-- [[Belgeler ve Hatalar]] — 4 belge, 9 hata türü
+- [[Belgeler ve Hatalar]] — 6 belge türü, belge takvimi, 12 hata türü
 - [[Seyir Defteri]] — fark et, yaz, unut, kullan
 - [[Sürüş]] — hız, tarife payı, yavaşlama bölgeleri
 - [[Kampanya Haftaları]] — 4 bölüm, 4 biyom

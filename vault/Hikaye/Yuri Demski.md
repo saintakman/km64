@@ -21,7 +21,7 @@ tags: [km64, hikaye, karakter]
 | Seçim | Sonuç |
 | :-- | :-- |
 | Bindir | +1 şüphe, +2 Yuri güveni |
-| Reddet | +1 devlet güveni, −2 Yuri güveni, Gün 30'e kadar gelmez |
+| Reddet | +1 devlet güveni, −2 Yuri güveni, Gün 30'a kadar gelmez |
 | İhbar et | +30 R, +2 devlet güveni, Yuri güveni −99, `yuri_reported`. İplik kapanır. |
 
 ## Gün 30 seçimleri

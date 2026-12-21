@@ -434,5 +434,39 @@
   "trackside_settlements": {
     "notes": "Konumlar ve biyomlar route_map.json → trackside_settlements içinde.",
     "ref": "route_map.json"
+  },
+  "foreign": {
+    "notes": "Yabancı yolcular. Ülkeler kurgusaldır.",
+    "countries": [
+      "Batı Kıyı Cumhuriyeti",
+      "Güney Limanları Birliği",
+      "Veyra Adaları"
+    ],
+    "first_names_male": [
+      "Edvin",
+      "Lorens",
+      "Matis",
+      "Rikard",
+      "Anselm",
+      "Joris"
+    ],
+    "first_names_female": [
+      "Ingrid",
+      "Selma",
+      "Odile",
+      "Maren",
+      "Livia",
+      "Elsa"
+    ],
+    "last_names": [
+      "Halden",
+      "Verhoek",
+      "Aalberg",
+      "Marchetti",
+      "Duarte",
+      "Renard",
+      "Nygaard",
+      "Calloway"
+    ]
   }
 }

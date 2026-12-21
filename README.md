@@ -24,7 +24,7 @@
 ```text
 km64/
 ├── project.godot          # Godot 4.8; DataLoader Autoload tanımlı
-├── data/                  # Oyun verisi (8 JSON): yolcular, hat, genelgeler, world_arc...
+├── data/                  # Oyun verisi (9 JSON): yolcular, hat, genelgeler, world_arc...
 ├── scripts/               # DKDataLoader, DKPassengerGenerator, DKCampaignState, DKCampaignCalendar
 ├── scenes/                # .tscn sahneleri
 ├── assets/                # models/ textures/ audio/ fonts/ (Git LFS)

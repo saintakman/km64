@@ -7,7 +7,7 @@
       "verbal_vs_paper",
       "verbal_vs_window"
     ],
-    "notes": "Bir hata yalnızca target_doc o hafta aktifse (days_config.active_docs) ve requires_upgrade/requires_observation koşulları sağlanıyorsa üretilir."
+    "notes": "Bir hata yalnızca target_doc yolcuda varsa (documents.json) ve requires_upgrade/requires_observation koşulları sağlanıyorsa üretilir. Yabancı yolcuda İkamet Karnesi hataları foreign_permit üzerinde kurulur ve player_question_foreign kullanılır."
   },
   "error_types": [
     {
@@ -15,7 +15,7 @@
       "layer": "paper_vs_paper",
       "target_doc": "travel_slip",
       "target_field": "date",
-      "min_day": 1,
+      "min_day": 2,
       "severity": "medium",
       "penalty_if_approved": -40,
       "reward_if_rejected": 25,
@@ -45,12 +45,13 @@
       "layer": "paper_vs_paper",
       "target_doc": "travel_slip",
       "target_field": "passenger_name",
-      "min_day": 1,
+      "min_day": 3,
       "severity": "medium",
       "penalty_if_approved": -40,
       "reward_if_rejected": 25,
       "suspicion_if_approved": 1,
       "player_question": "Fişteki soyad ile İkamet Karnenizdeki soyad uyuşmuyor. Harf hatası var.",
+      "player_question_foreign": "Fişteki soyad ile izin belgenizdeki soyad uyuşmuyor. Harf hatası var.",
       "excuses": {
         "citizen": [
           "Gişedeki genç çok yorgundu, ben söyledim o yanlış yazmış. Kimlik numaram tutuyor bakın."
@@ -79,7 +80,7 @@
       "layer": "paper_vs_paper",
       "target_doc": "travel_slip",
       "target_field": "train_no",
-      "min_day": 2,
+      "min_day": 7,
       "severity": "low",
       "penalty_if_approved": -35,
       "reward_if_rejected": 25,
@@ -112,7 +113,7 @@
       "layer": "paper_vs_paper",
       "target_doc": "duty_permit",
       "target_field": "valid_until",
-      "min_day": 8,
+      "min_day": 13,
       "severity": "high",
       "penalty_if_approved": -50,
       "reward_if_rejected": 30,
@@ -143,7 +144,7 @@
       "layer": "paper_vs_paper",
       "target_doc": "duty_permit",
       "target_field": "city_code",
-      "min_day": 8,
+      "min_day": 13,
       "severity": "high",
       "penalty_if_approved": -55,
       "reward_if_rejected": 35,
@@ -174,13 +175,14 @@
       "layer": "paper_vs_passenger",
       "target_doc": "residence_card",
       "target_field": "stamp",
-      "min_day": 6,
+      "min_day": 11,
       "severity": "high",
       "penalty_if_approved": -60,
       "reward_if_rejected": 35,
       "reward_if_reported": 80,
       "suspicion_if_approved": 2,
       "player_question": "UV altında mührün çizgileri dağılıyor. Bu mühür sahte.",
+      "player_question_foreign": "İzin belgenizdeki mühür UV altında tutmuyor. Bu mühür sahte.",
       "excuses": {
         "citizen": [
           "Ne sahtesi? Köy muhtarlığı bastı bunu, ıstampa kuruydu herhalde..."
@@ -211,13 +213,14 @@
       "layer": "paper_vs_passenger",
       "target_doc": "residence_card",
       "target_field": "portrait",
-      "min_day": 4,
+      "min_day": 9,
       "severity": "high",
       "penalty_if_approved": -60,
       "reward_if_rejected": 30,
       "reward_if_reported": 75,
       "suspicion_if_approved": 2,
       "player_question": "Karnedeki vesikalık size benzemiyor.",
+      "player_question_foreign": "Cüzdanınızdaki fotoğraf size benzemiyor.",
       "excuses": {
         "citizen": [
           "Yıllar geçti, sakal bıraktım, çok zayıfladım... Gerçekten benim o fotoğraftaki."
@@ -246,7 +249,7 @@
       "layer": "verbal_vs_paper",
       "target_doc": "travel_slip",
       "target_field": "route",
-      "min_day": 3,
+      "min_day": 8,
       "severity": "medium",
       "penalty_if_approved": -45,
       "reward_if_rejected": 25,
@@ -275,7 +278,7 @@
       "layer": "verbal_vs_window",
       "target_doc": "travel_slip",
       "target_field": "claimed_origin",
-      "min_day": 3,
+      "min_day": 8,
       "severity": "medium",
       "requires_observation": true,
       "requires_observation_notes": "Yolcu biniş istasyonunu değil, istasyona gelmeden önce bulunduğu yeri söyler (hat kenarındaki, istasyonu olmayan bir köy). Üretici bu hatayı yalnızca o köy oyuncunun gözlem defterinde karanlık/terk edilmiş olarak kayıtlıysa kurar. Kayıt o geceki yoldan ya da önceki gecelerden gelebilir. Atlanan yoldaki gözlemler deftere girmez.",
@@ -308,6 +311,96 @@
         150
       ],
       "settlement_source": "route_map.trackside_settlements"
+    },
+    {
+      "id": "ERR_OBSOLETE_FORM",
+      "layer": "paper_vs_rule",
+      "target_doc": "changed_doc",
+      "target_field": "form",
+      "min_day": 17,
+      "severity": "medium",
+      "penalty_if_approved": -40,
+      "reward_if_rejected": 25,
+      "suspicion_if_approved": 0,
+      "player_question": "Bu belge eski form. Genelgeye göre artık geçersiz.",
+      "excuses": {
+        "citizen": [
+          "Geçen hafta bununla bindim memur bey. Yenisi için kuyruk üç gün sürüyor."
+        ],
+        "worker": [
+          "Bize kimse haber vermedi şef. Vardiyadan çıkıp geldim, büro kapalıydı."
+        ],
+        "smuggler": [
+          "Dün geçerliydi, bugün değil. Kâğıt aynı kâğıt, ben aynı adamım."
+        ],
+        "agent": [
+          "Genelgeyi okumuşsunuz memur. Güzel. Peki uygulayacak mısınız?"
+        ],
+        "diplomat": [
+          "Yeni form masama gelmedi. Bu senin değil, matbaanın sorunu."
+        ]
+      },
+      "can_offer_bribe": true,
+      "bribe_range": [
+        90,
+        150
+      ]
+    },
+    {
+      "id": "ERR_FOREIGN_STATION",
+      "layer": "paper_vs_paper",
+      "target_doc": "foreign_permit",
+      "target_field": "permitted_station",
+      "min_day": 9,
+      "severity": "medium",
+      "penalty_if_approved": -40,
+      "reward_if_rejected": 25,
+      "suspicion_if_approved": 1,
+      "player_question": "İzniniz başka bir istasyon için verilmiş. Fişinizdeki durakta inemezsiniz.",
+      "excuses": {
+        "citizen": [
+          "Dilinizi iyi okuyamıyorum. Bürodaki memur burayı işaretledi, doğru sandım."
+        ],
+        "smuggler": [
+          "Bir durak ileri, bir durak geri. Haritaya bakan mı var bu saatte?"
+        ]
+      },
+      "can_offer_bribe": true,
+      "bribe_range": [
+        90,
+        150
+      ]
+    },
+    {
+      "id": "ERR_ZONE_DATE",
+      "layer": "paper_vs_paper",
+      "target_doc": "zone_permit",
+      "target_field": "date",
+      "min_day": 28,
+      "severity": "medium",
+      "penalty_if_approved": -40,
+      "reward_if_rejected": 25,
+      "suspicion_if_approved": 1,
+      "player_question": "Bölge Giriş İzniniz dünün tarihini taşıyor. Yalnızca o gece için geçerliydi.",
+      "excuses": {
+        "citizen": [
+          "Dün gece yer yoktu, beni bu geceye yazdılar. İzni kimse yenilemedi."
+        ],
+        "worker": [
+          "İzni ustabaşı dağıtıyor şef, elime bu geçti."
+        ],
+        "smuggler": [
+          "Dün, bugün... Orada takvim mi var sanıyorsun?"
+        ],
+        "agent": [
+          "Bir günlük fark. Raporunuza yazacak mısınız?"
+        ]
+      },
+      "can_offer_bribe": true,
+      "bribe_range": [
+        90,
+        150
+      ]
     }
   ],
   "bribe_lines": [

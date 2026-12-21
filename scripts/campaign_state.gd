@@ -14,7 +14,7 @@ var stats := {
 	"bribes_taken": 0,
 	"saboteurs_approved": 0,
 	"mystery_clues": 0,
-	"day30_switch": ""
+	"final_switch": ""
 }
 var clues: Array[String] = []            ## kazanılmış ipucu ID'leri (aynı ID iki kez sayılmaz)
 var persistent_flags: Array[String] = [] ## kampanya boyu bayraklar
