@@ -4,7 +4,7 @@ tags: [km64, hikaye]
 # Dünya ve Ton
 
 ## Dünya
-- **Zaman:** 09.02.1987 (Gün 1) – 10.03.1987 (Gün 30), kış.
+- **Zaman:** 09.02.1987 (Gün 1) – 15.03.1987 (Gün 35), kış.
 - **Yer:** Kuzey Birleşik İşçi Cumhuriyeti, kurgusal bir Doğu Bloku devleti.
 - **Durum:** Personel kesintileri yüzünden Sefer 761 gece hattını tek memur işletiyor: oyuncu. MV-761 motorlu yataklı vagonu sürer, yolcuların belgelerini kapıda kontrol eder, onları ranzalarına yerleştirir ve inecekleri yerde uyandırır.
 - **Gazete:** *Kuzeyin Sesi*. O günün bayraklarıyla çağrılır. Aşınma günlerinde aynı olayı "müjde" diliyle duyurur.

@@ -7,7 +7,7 @@ tags: [km64, oynanis, mekanik]
 
 ## Hız ve zaman
 - Normal seyir **70–80 km/s**. Gündelik gözlemler (karanlık köy, Km 38 lambası) bu hızda yapılır, yalnızca o yöne bakmak gerekir (gözlem eşikleri 90 km/s'ye çıkarılmıştı).
-- **Tarife payı:** her seferde 6–8 dakika. Oyuncu bunu yavaşlamaya, isteğe bağlı durağa ya da uzun sorguya harcar. Pay bitince rötar başlar (−15 R).
+- **Tarife payı:** her seferde 6–8 dakika. Oyuncu bunu yavaşlamaya, isteğe bağlı durağa ya da peronda kalkış saatini aşan sorguya harcar. Bkz. [[Kapı Masası]]. Pay bitince rötar başlar (−15 R).
 - Kritik anlar **doğal yavaşlama bölgelerinde** olur.
 
 | Bölge | Km | Hız |
@@ -23,8 +23,8 @@ tags: [km64, oynanis, mekanik]
 ## Kabin Dürbünü
 Yavaşlama bölgelerinde fark etme süresini yarıya indirir.
 
-## Nöbet Devri (Gün 2 sonunda açılır)
-Zaman atlama ücretsiz. Atlanan yoldaki gözlemler deftere girmez.
+## Nöbet Devri (Gün 4'te açılır)
+Eğitim günlerinde (Gün 1–3) yoktur. Zaman atlama ücretsiz. Atlanan yoldaki gözlemler deftere girmez.
 
 ## Kaçırmak ceza değil
 Kayıt yoksa ilgili hata üretilmez. Gizli final 12 kaynaktan 5'ini ister, aynı bilgiye başka yollar vardır.

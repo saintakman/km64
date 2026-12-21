@@ -11,12 +11,12 @@ tags: [km64, oynanis, ekonomi]
 | Rötar cezası | −15 R |
 | Uyandırmama cezası | −20 R |
 | Rüşvet | Yolcuya göre (ör. Mila Orska 150 R) |
-| İhbar ödülü (Yuri, Gün 16) | +30 R |
+| İhbar ödülü (Yuri, Gün 21) | +30 R |
 
 ## 12 yükseltme
 | Yükseltme | Fiyat | Not |
 | :-- | :-- | :-- |
-| Nöbet Devri | 0 R | Zaman atlama |
+| Nöbet Devri | 0 R | Zaman atlama, Gün 4'te açılır |
 | Kayıt Fihristi | 120 R | |
 | UV Lamba | 220 R | Sahte mühür hatası ancak bununla üretilir |
 | Telsiz Doğrulama | 310 R | |
@@ -30,7 +30,7 @@ tags: [km64, oynanis, ekonomi]
 | Kabin Dürbünü | 160 R | Yavaşlama bölgelerinde fark etme süresi yarıya |
 
 ## 8 hatıra
-Pirinç Hat Düdüğü, Solmuş Kartpostal, Arşiv Kaseti, Tahta Oyuncak Motorlu Vagon, 1977 Sevrak Gar Damgası, 1977 Seyir Defterinden Yırtık Sayfa, Küçük Pirinç Lamba ve **Yeşil Damlı Okulun Fotoğrafı**. Gün 28'de eşya yasağı bunları tehdit eder, bkz. [[Aşınma Takvimi]].
+Pirinç Hat Düdüğü, Solmuş Kartpostal, Arşiv Kaseti, Tahta Oyuncak Motorlu Vagon, 1977 Sevrak Gar Damgası, 1977 Seyir Defterinden Yırtık Sayfa, Küçük Pirinç Lamba ve **Yeşil Damlı Okulun Fotoğrafı**. Gün 33'te eşya yasağı bunları tehdit eder, bkz. [[Aşınma Takvimi]].
 
 ## 9 isteğe bağlı durak
 Camdan fark edilir, haritada yok. Bkz. [[Hat Haritası]].

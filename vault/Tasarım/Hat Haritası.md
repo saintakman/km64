@@ -9,7 +9,7 @@ Tek hat, **362 km**, Korvan'dan kuzeye. Kilometre direkleri Korvan garından say
 | İstasyon | Km | Biyom | Not |
 | :-- | :-- | :-- | :-- |
 | Korvan | 0 | Bozkır | Başkent bağlantısı, büyük peron |
-| Temra-2 | 50 | Bozkır | Hidroelektrik kasabası, Yuri hep buradan biner (Gün 5 hariç) |
+| Temra-2 | 50 | Bozkır | Hidroelektrik kasabası, Yuri hep buradan biner (Gün 10 hariç) |
 | **Km 64** | 64 | Bozkır | Donmuş Makas #12, kulübe, doğuya 6 km paslı yan hat |
 | Sevrak-6 | 108 | Bozkır | Kapalı şehir, izabe tesisi (1980 öncesi adı Sevrak) |
 | Tayga-9 | 176 | Tayga | |
