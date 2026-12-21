@@ -1,0 +1,464 @@
+{
+  "meta": {
+    "schema_version": "4.1",
+    "day": 1,
+    "date": "09.02.1987",
+    "route": "KORVAN-SEVRAK-6",
+    "directive_id": "DIR-040",
+    "service_compartment": 4
+  },
+  "directive": {
+    "title": "Devlet Genelgesi #040",
+    "issuer": "Kuzey Birleşik İşçi Cumhuriyeti — Demiryolu İdaresi",
+    "rules": [
+      "Tüm yolcuların Yol Fişi ve İkamet Karnesi eksiksiz kontrol edilecektir.",
+      "Tarih, isim ve güzergâh eşleşmeyen yolcular araca alınmayacaktır.",
+      "Bakanlık Muafiyet Kartı taşıyan personelin eşyaları aranamaz.",
+      "Yolcular, inecekleri istasyondan önce uyandırılmalıdır."
+    ],
+    "cover_clauses": [
+      {
+        "id": "CC_D1_KM64_LIGHT",
+        "text": "Km 64 makas kulübesinde görülen ışıklar seyir defterine işlenmeyecektir.",
+        "links_to": "OBS_KM64_HUT_LIGHT"
+      }
+    ],
+    "special_note": "4. Kompartıman (Hizmet) kilitlidir; anahtarı merkezdedir. Yolcu yerleştirilmez."
+  },
+  "timetable": [
+    {
+      "id": "KORVAN",
+      "km": 0,
+      "type": "departure",
+      "target_time": "22:00",
+      "note": "3 kayıtlı yolcu bekliyor."
+    },
+    {
+      "id": "KM_38",
+      "km": 38,
+      "type": "optional_stop",
+      "target_time": "22:32",
+      "listed_on_paper": false,
+      "note": "Mavi Lamba Kulübesi"
+    },
+    {
+      "id": "TEMRA-2",
+      "km": 50,
+      "type": "mid_station",
+      "target_time": "22:42",
+      "depart_time": "22:57",
+      "note": "Nadia inişi + Mila ve Yuri binişi."
+    },
+    {
+      "id": "KM_64",
+      "km": 64,
+      "type": "mandatory_fault",
+      "target_time": "23:09",
+      "listed_on_paper": false,
+      "note": "Donmuş Makas #12 (~20 dk onarım)"
+    },
+    {
+      "id": "SEVRAK-6",
+      "km": 108,
+      "type": "final_station",
+      "target_time": "00:10",
+      "note": "Kapanış, gazete ve rapor. Tarife payı dahil."
+    }
+  ],
+  "day1_driving_rules": {
+    "cruise_lever": "Sabit Hız Kolu Gün 1'den itibaren vardır: hızı korur ama kırmızı sinyalde ve makas yaklaşımında kendiliğinden bırakır.",
+    "vigilance_buzzer": "Kabin boşken 90 sn'de bir uyanıklık zili çalar; 30 sn içinde kabine dönülüp düğmeye basılmazsa acil fren + 4 dk rötar.",
+    "shift_handover": "Nöbet Devri (zaman atlama) Gün 2 sonunda açılır."
+  },
+  "passengers": [
+    {
+      "id": "STORY_D1_BRODEK",
+      "is_story": true,
+      "archetype": "worker",
+      "board_station": "KORVAN",
+      "exit_station": "SEVRAK-6",
+      "compartment": 2,
+      "seat": 1,
+      "has_error": false,
+      "errors": [],
+      "travel_slip": {
+        "train_no": "761",
+        "car": 1,
+        "compartment": 2,
+        "seat": 1,
+        "date": "09.02.1987",
+        "route": "KORVAN-SEVRAK-6",
+        "fare": "1.85 R",
+        "passenger_name": "BRODEK O.",
+        "serial_no": "KV-07/0418",
+        "back_symbol": null
+      },
+      "residence_card": {
+        "last_name": "Brodek",
+        "first_name": "Oleg",
+        "dob": "07.11.1941",
+        "registered_city": "KORVAN",
+        "valid_until": "31.12.1989",
+        "stamp_status": "clean",
+        "portrait_matches": true
+      },
+      "visuals": {
+        "head_type": "head_broad",
+        "hat": "cap_flat",
+        "coat": "coat_padded_olive",
+        "accessory": "scarf_wool",
+        "luggage": "canvas_toolbag"
+      },
+      "dialogue": {
+        "platform_ask_destination": "Sevrak-6. Kuyu ikide havalandırma yine bozulmuş, gece ekibine katılıyorum.",
+        "onboard_tea_hint": "Sağ ol şef, çay ilaç gibi geldi. Km 38'de penceresinde mavi lamba yanan bir kulübe görürsen yavaşla; yaşlı makasçı hâlâ orada. Km 64'ün oralarda da eskiden bir köy vardı derler. Şimdi sadece çam.",
+        "onboard_relaxed": "Peronda adam gibi konuşamıyor insan. Muhafız dinliyor mu, kim dinliyor, bilinmez. Burada bari bir sigara içelim. Yasak mı? Peki, içmeyelim."
+      },
+      "outcomes": {
+        "approve": {
+          "money": 20,
+          "suspicion": 0,
+          "state_trust": 1
+        },
+        "reject": {
+          "money": 0,
+          "suspicion": 0,
+          "state_trust": -1,
+          "news_flag": "brodek_rejected"
+        },
+        "report": {
+          "money": -30,
+          "suspicion": 1,
+          "state_trust": -1
+        }
+      }
+    },
+    {
+      "id": "STORY_D1_NADIA",
+      "is_story": true,
+      "archetype": "citizen",
+      "board_station": "KORVAN",
+      "exit_station": "TEMRA-2",
+      "compartment": 3,
+      "seat": 1,
+      "has_error": true,
+      "errors": [
+        {
+          "error_id": "ERR_DATE_EXPIRED",
+          "field": "travel_slip.date",
+          "expected": "09.02.1987",
+          "actual": "08.02.1987"
+        }
+      ],
+      "travel_slip": {
+        "train_no": "761",
+        "car": 1,
+        "compartment": 3,
+        "seat": 1,
+        "date": "08.02.1987",
+        "route": "KORVAN-TEMRA-2",
+        "fare": "1.20 R",
+        "passenger_name": "KOVA N.",
+        "serial_no": "KV-07/0391",
+        "back_symbol": null
+      },
+      "residence_card": {
+        "last_name": "Kova",
+        "first_name": "Nadia",
+        "dob": "04.08.1951",
+        "registered_city": "TEMRA-2",
+        "valid_until": "10.10.1991",
+        "stamp_status": "clean",
+        "portrait_matches": true
+      },
+      "visuals": {
+        "head_type": "head_round",
+        "hat": "headscarf_blue",
+        "coat": "coat_wool_navy",
+        "accessory": "none",
+        "luggage": "cloth_satchel"
+      },
+      "dialogue": {
+        "platform_ask_destination": "Temra-2'ye, yeğenimin yanına dönüyorum.",
+        "interrogate_error": "Biliyorum, dün hat donduğu için akşamki posta treni kalkmadı. Gişedeki memur 'yarın binersin' dedi ama yeni mühür basmadan kapattı. Evde küçük yeğenim yalnız, lütfen...",
+        "onboard_relaxed": "Isıtmayı açmışsın, sağ ol. Yeğenim bu saatte uyur. Ben de uyurum herhalde, Temra'da kaldır beni ne olur."
+      },
+      "outcomes": {
+        "approve": {
+          "money": -40,
+          "suspicion": 0,
+          "humanity": 1,
+          "must_wake_before": "TEMRA-2",
+          "miss_stop_penalty": -20
+        },
+        "reject": {
+          "money": 25,
+          "suspicion": 0,
+          "state_trust": 1,
+          "news_flag": "nadia_rejected"
+        },
+        "report": {
+          "money": 0,
+          "suspicion": 0,
+          "humanity": -1,
+          "news_flag": "nadia_rejected"
+        }
+      },
+      "edge_cases": {
+        "not_woken": "Temra-2'de inmezse 3. Kompartıman 1. ranzada kalır; Mila 2. ranzaya yerleşir ve 'Komşum uyuyor, sen de uyut beni' repliği açılır. Nadia Sevrak-6'da şaşkınlıkla iner, miss_stop_penalty uygulanır."
+      }
+    },
+    {
+      "id": "STORY_D1_VIKTOR",
+      "is_story": true,
+      "archetype": "diplomat",
+      "board_station": "KORVAN",
+      "exit_station": "SEVRAK-6",
+      "compartment": 1,
+      "seat": 1,
+      "has_error": false,
+      "errors": [],
+      "travel_slip": {
+        "train_no": "761",
+        "car": 1,
+        "compartment": 1,
+        "seat": 1,
+        "date": "09.02.1987",
+        "route": "KORVAN-SEVRAK-6",
+        "fare": "2.40 R",
+        "passenger_name": "SALOV V.",
+        "serial_no": "BK-01/0012",
+        "back_symbol": null
+      },
+      "residence_card": {
+        "last_name": "Salov",
+        "first_name": "Viktor",
+        "dob": "22.11.1942",
+        "registered_city": "BASKENT",
+        "valid_until": "31.12.1992",
+        "stamp_status": "clean",
+        "portrait_matches": true
+      },
+      "ministry_pass": {
+        "agency": "Ağır Sanayi Bakanlığı",
+        "clearance_class": "B",
+        "baggage_exempt": true,
+        "valid_until": "30.06.1987",
+        "stamp_status": "clean"
+      },
+      "visuals": {
+        "head_type": "head_angular",
+        "hat": "fedora_dark",
+        "coat": "coat_tailored_black",
+        "accessory": "none",
+        "luggage": "locked_briefcase_green"
+      },
+      "dialogue": {
+        "platform_ask_destination": "Sevrak-6. Fazla vaktim yok.",
+        "order_open_bag": "Genelgenin üçüncü maddesini okumadın mı memur? Bunu bir daha söylersen Sevrak-6'da senin yerine başkasını bulurlar.",
+        "onboard_door_ajar": "Kapıyı çek.",
+        "km64_after": "Neden durduk? ... Makas mı? Pencereden dışarı bakma memur. Genelgede yazıyordu.",
+        "onboard_relaxed": "Çayın fena değil memur. Bakanlıkta bile böylesi yok. Bunu kimseye söyleme."
+      },
+      "outcomes": {
+        "approve": {
+          "money": 25,
+          "suspicion": 0,
+          "state_trust": 1
+        },
+        "bag_insist_penalty": {
+          "money": -50,
+          "suspicion": 1,
+          "news_flag": "viktor_harassed"
+        },
+        "reject": {
+          "money": -50,
+          "suspicion": 1,
+          "state_trust": -2,
+          "news_flag": "viktor_harassed"
+        },
+        "report": {
+          "money": -50,
+          "suspicion": 2,
+          "state_trust": -2,
+          "news_flag": "viktor_harassed"
+        }
+      }
+    },
+    {
+      "id": "STORY_D1_MILA",
+      "is_story": true,
+      "archetype": "smuggler",
+      "faction_tag": "kuzey_hatti",
+      "board_station": "TEMRA-2",
+      "exit_station": "SEVRAK-6",
+      "compartment": 3,
+      "seat": 2,
+      "has_error": true,
+      "errors": [
+        {
+          "error_id": "ERR_NAME_TYPO",
+          "field": "travel_slip.passenger_name",
+          "expected": "ORSKA M.",
+          "actual": "ORSKO M."
+        }
+      ],
+      "travel_slip": {
+        "train_no": "761",
+        "car": 1,
+        "compartment": 3,
+        "seat": 2,
+        "date": "09.02.1987",
+        "route": "TEMRA-2-SEVRAK-6",
+        "fare": "1.05 R",
+        "passenger_name": "ORSKO M.",
+        "serial_no": "TM-03/1187",
+        "back_symbol": "broken_switch"
+      },
+      "residence_card": {
+        "last_name": "Orska",
+        "first_name": "Mila",
+        "dob": "09.03.1959",
+        "registered_city": "TEMRA-2",
+        "valid_until": "31.12.1987",
+        "stamp_status": "clean",
+        "portrait_matches": true
+      },
+      "visuals": {
+        "head_type": "head_gaunt",
+        "hat": "fur_beret",
+        "coat": "coat_burgundy_heavy",
+        "accessory": "glasses_round",
+        "luggage": "wrapped_bundle"
+      },
+      "dialogue": {
+        "platform_ask_destination": "Sevrak-6. Sadece iki durak.",
+        "interrogate_error": "Matbaa hatası. Bu saatte kimseyi bekletecek vaktim yok, sadece Sevrak-6'ya geçmem gerek.",
+        "ask_back_symbol": "Kırık makası sorma. Bazı raylar haritada yoktur şef. Ses çıkarma, iki durak sonra unut.",
+        "offer_bribe": "Eski lambanı değiştirirsin, ısıtıcıyı onarırsın. Kimsenin haberi olmaz.",
+        "neighbor_asleep": "Komşum uyuyor. Sen de uyut beni, Sevrak'a kadar.",
+        "onboard_relaxed": "Burası sıcak. Bütün hat böyle olsa kimse kaçmazdı."
+      },
+      "bribe_amount": 150,
+      "outcomes": {
+        "approve_with_bribe": {
+          "money": 150,
+          "suspicion": 1,
+          "north_line_trust": 1,
+          "bribes_taken": 1,
+          "news_flag": "mila_passed"
+        },
+        "approve_no_bribe": {
+          "money": -40,
+          "suspicion": 0,
+          "north_line_trust": 1,
+          "news_flag": "mila_passed"
+        },
+        "reject": {
+          "money": 25,
+          "suspicion": 0,
+          "state_trust": 1
+        },
+        "report": {
+          "money": 70,
+          "suspicion": -1,
+          "state_trust": 1,
+          "north_line_trust": -2,
+          "news_flag": "mila_reported"
+        }
+      }
+    },
+    {
+      "id": "STORY_YURI_D1",
+      "is_story": true,
+      "thread": "erased_village",
+      "archetype": "citizen",
+      "board_station": "TEMRA-2",
+      "exit_station": "SEVRAK-6",
+      "compartment": 2,
+      "seat": 2,
+      "has_error": false,
+      "errors": [],
+      "anomaly": {
+        "field": "residence_card.registered_city",
+        "value": "KM64-YRL",
+        "rulebook_says": "none_yet",
+        "notes": "Gün 1–15'te bu kod için kural yoktur; Kayıt Fihristi'nde de geçmez. Oyuncu tuhaflığı fark eder ama ceza ya da prim yoktur. Gün 16'da genelge bu karneleri geçersiz ilan eder."
+      },
+      "travel_slip": {
+        "train_no": "761",
+        "car": 1,
+        "compartment": 2,
+        "seat": 2,
+        "date": "09.02.1987",
+        "route": "TEMRA-2-SEVRAK-6",
+        "fare": "1.05 R",
+        "passenger_name": "DEMSKI Y.",
+        "serial_no": "TM-03/1190",
+        "back_symbol": null
+      },
+      "residence_card": {
+        "last_name": "Demski",
+        "first_name": "Yuri",
+        "dob": "02.05.1914",
+        "registered_city": "KM64-YRL",
+        "valid_until": "31.12.1990",
+        "stamp_status": "clean",
+        "portrait_matches": true
+      },
+      "visuals": {
+        "head_type": "head_elder",
+        "hat": "ushanka_grey",
+        "coat": "coat_overcoat_grey",
+        "accessory": "scarf_wool",
+        "luggage": "cloth_satchel"
+      },
+      "dialogue": {
+        "platform_ask_destination": "Sevrak'a. ... Sevrak-6'ya, pardon. Alışamadım bir türlü.",
+        "ask_registered_city": "Km 64. Köyün adı buydu evladım, kâğıtta. Asıl adını kimse sormadı.",
+        "onboard_request": "Km 64'e yaklaşınca biraz yavaşlar mısın? Bir bakayım sadece. Bakmak yasak değil, değil mi?",
+        "km64_window": "Şu çamların arkasında okul vardı. Damı yeşildi. Çamlar sonra dikildi.",
+        "arrival_thanks": "Haftaya yine binerim. Beni tanıyacak mısın?"
+      },
+      "outcomes": {
+        "approve": {
+          "money": 0,
+          "yuri_trust": 1
+        },
+        "reject": {
+          "money": 0,
+          "yuri_trust": -1,
+          "news_flag": "yuri_rejected"
+        },
+        "report": {
+          "money": 30,
+          "state_trust": 1,
+          "yuri_trust": -99,
+          "news_flag": "yuri_reported",
+          "notes": "İplik burada kapanır; Yuri bir daha görünmez."
+        },
+        "slowed_at_km64": {
+          "yuri_trust": 1,
+          "grants_clue": "CLUE_YURI_VILLAGE_NAME"
+        }
+      }
+    }
+  ],
+  "safe_zone_beats": [
+    {
+      "id": "SZ_FIRST_BREATH",
+      "when": "Korvan kapısı kapanınca",
+      "what": "Rüzgâr sesi aniden boğulur, kalorifer tıkırdar, telsizde alçak sesli bir dans müziği başlar. Kamera hafifçe gevşer (FOV +2, el titremesi biter)."
+    },
+    {
+      "id": "SZ_TEA_ROUND",
+      "when": "1. etap",
+      "what": "Semaver yoksa bile termosla çay dağıtılabilir. Peronda tek kelime etmeyen yolcular vagonda konuşmaya başlar."
+    },
+    {
+      "id": "SZ_CAB_ALONE",
+      "when": "Temra-2 sonrası",
+      "what": "Kabinde yalnız: tarife payı yetiyorsa defter, telsiz müziği, ön camda kar. Oyunun en sakin dakikası."
+    }
+  ]
+}

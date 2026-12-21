@@ -1,0 +1,56 @@
+# Km 64
+
+> *Peronda devletin kuralları var. Kapıyı kapattığında ise yalnızca kalorifer, çay ve telsizden gelen alçak sesli bir şarkı. Otuz gece boyunca devlet bu küçük sıcak yere yavaş yavaş girecek.*
+
+**Tür:** Birinci şahıs belge inceleme · tek kişilik gece seferi · distopik atmosfer
+**Platform:** PC (Steam) · **Motor:** Godot 4.8 (GDScript)
+**Kampanya:** 30 günlük "Kış Tarifesi", 4 hafta / 4 biyom · ~5–10 saat
+
+1987 kışı, Kuzey Birleşik İşçi Cumhuriyeti. Sefer 761 gece hattını tek bir memur işletiyor: sen. MV-761 motorlu yataklı vagonu sürüyor, yolcuların belgelerini kapıda kontrol ediyor, onları ranzalarına yerleştirip inecekleri yerde uyandırıyorsun. Hattın 64. kilometresinde haritadan silinmiş bir köy var.
+
+## Belgeler
+
+| Dosya | İçerik |
+| :--- | :--- |
+| [docs/KM64_GDD_v4_1.md](docs/KM64_GDD_v4_1.md) | **Tek kaynak GDD.** Tasarımla ilgili her karar buraya yazılır. |
+| [docs/KM64_hat_semasi.svg](docs/KM64_hat_semasi.svg) | Hat şeması (tasarımcı haritası) |
+| [docs/DEGISIKLIK_GUNLUGU.md](docs/DEGISIKLIK_GUNLUGU.md) | v2.2 → v4.1 tasarım değişiklikleri |
+| [docs/GODOT_KURULUM.md](docs/GODOT_KURULUM.md) | Script API'si ve kullanım örnekleri |
+| [docs/REFERANSLAR.md](docs/REFERANSLAR.md) | Görsel referans kuralları (neyin kopyalanmayacağı) |
+| [docs/AI_DEVAM_PROMPTU.txt](docs/AI_DEVAM_PROMPTU.txt) | Bir yapay zekâ asistanına projeyi anlatan özet prompt |
+
+## Proje yapısı
+
+```text
+km64/
+├── project.godot          # Godot 4.8; DataLoader Autoload tanımlı
+├── data/                  # Oyun verisi (8 JSON): yolcular, hat, genelgeler, world_arc...
+├── scripts/               # DKDataLoader, DKPassengerGenerator, DKCampaignState, DKCampaignCalendar
+├── scenes/                # .tscn sahneleri
+├── assets/                # models/ textures/ audio/ fonts/ (Git LFS)
+├── tests/smoke_test.gd    # Veri + çekirdek sistem duman testi
+└── docs/                  # GDD ve tasarım belgeleri (Godot bu klasörü içe aktarmaz)
+```
+
+## Başlarken
+
+1. **Godot 4.8** kur (standart ya da .NET sürümü fark etmez; proje GDScript kullanıyor). İkimiz de aynı ana sürümü kullanalım.
+2. **Git** ve **Git LFS** kur, sonra bir kez: `git lfs install`
+3. Repoyu klonla ve Godot'da `project.godot` dosyasını aç.
+
+Duman testini çalıştırmak için (proje kökünden):
+
+```powershell
+godot --headless --import
+godot --headless --script res://tests/smoke_test.gd
+```
+
+## Yol haritası
+
+- [ ] **Faz 0 — Greybox:** kapı masası + zımba, "ilk nefes" geçişi, sabit hız kolu ve uyanıklık zili, seyir defteri ile tek bir karanlık köy (`ERR_ORIGIN_CLAIM`)
+- [ ] **Faz 1:** Görsel ve ses kimliği (PS1 low-poly, dithering)
+- [ ] **Faz 2:** Gün 1 Vertical Slice
+- [ ] **Faz 3:** A katmanı, sonra B katmanı
+- [ ] **Faz 4:** Cila, Steam demosu (Gün 1–3)
+
+Birlikte çalışma kuralları için: [CONTRIBUTING.md](CONTRIBUTING.md)

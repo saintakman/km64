@@ -1,0 +1,354 @@
+{
+  "meta": {
+    "schema_version": "4.0",
+    "layers": [
+      "paper_vs_paper",
+      "paper_vs_passenger",
+      "verbal_vs_paper",
+      "verbal_vs_window"
+    ],
+    "notes": "Bir hata yalnızca target_doc o hafta aktifse (days_config.active_docs) ve requires_upgrade/requires_observation koşulları sağlanıyorsa üretilir."
+  },
+  "error_types": [
+    {
+      "id": "ERR_DATE_EXPIRED",
+      "layer": "paper_vs_paper",
+      "target_doc": "travel_slip",
+      "target_field": "date",
+      "min_day": 1,
+      "severity": "medium",
+      "penalty_if_approved": -40,
+      "reward_if_rejected": 25,
+      "suspicion_if_approved": 0,
+      "player_question": "Fişiniz dünün tarihine kesilmiş. Bugün için geçerli değil.",
+      "excuses": {
+        "citizen": [
+          "Dün hat donduğu için posta treni kalkmadı. Gişedeki memur 'yarın binersin' dedi ama yeni mühür basmadı...",
+          "Kardeşimin ateşi çıktı, dün gece yetişemedim. Lütfen beni soğukta bırakmayın."
+        ],
+        "worker": [
+          "Vardiya amiri geç bıraktı şef, önceki seferi kıl payı kaçırdım. Bu gece işe gitmezsem yevmiyem yanar."
+        ],
+        "smuggler": [
+          "Gişedeki tarih damgası bozuktu herhalde. Kuruşu kuruşuna ödedim, uğraştırma beni."
+        ],
+        "agent": [
+          "İlginç, dikkatsizliğime gelmiş. Merkezdeki onay yazısını teyit etmemi ister misiniz?"
+        ],
+        "diplomat": [
+          "Bakanlık programında bir günlük kayma oldu. Bunun hesabını perondaki memura soracağım, beni bekletme."
+        ]
+      }
+    },
+    {
+      "id": "ERR_NAME_TYPO",
+      "layer": "paper_vs_paper",
+      "target_doc": "travel_slip",
+      "target_field": "passenger_name",
+      "min_day": 1,
+      "severity": "medium",
+      "penalty_if_approved": -40,
+      "reward_if_rejected": 25,
+      "suspicion_if_approved": 1,
+      "player_question": "Fişteki soyad ile İkamet Karnenizdeki soyad uyuşmuyor. Harf hatası var.",
+      "excuses": {
+        "citizen": [
+          "Gişedeki genç çok yorgundu, ben söyledim o yanlış yazmış. Kimlik numaram tutuyor bakın."
+        ],
+        "worker": [
+          "Yine mi yanlış basmışlar? Hep öyle yapıyorlar şef, ben kendi elimle doldurmadım ki."
+        ],
+        "smuggler": [
+          "Matbaa hatası. Bu saatte kimseyi bekletecek vaktim yok, sadece sonraki durağa geçmem gerek."
+        ],
+        "agent": [
+          "Bürokrasi işte, tek harf... Asıl işimize bakalım mı memur?"
+        ],
+        "diplomat": [
+          "Kâtibimin dalgınlığı. Bu mührü gören hiçbir görevli bir harf için beni durdurmadı."
+        ]
+      },
+      "can_offer_bribe": true,
+      "bribe_range": [
+        90,
+        160
+      ]
+    },
+    {
+      "id": "ERR_WRONG_TRAIN",
+      "layer": "paper_vs_paper",
+      "target_doc": "travel_slip",
+      "target_field": "train_no",
+      "min_day": 2,
+      "severity": "low",
+      "penalty_if_approved": -35,
+      "reward_if_rejected": 25,
+      "suspicion_if_approved": 0,
+      "player_question": "Bu fiş başka bir sefer numarasına kesilmiş. Bu araç Sefer 761.",
+      "excuses": {
+        "citizen": [
+          "759 iptal edildi dediler, bizi bu perona yönlendirdiler. Kimse fişi değiştirmedi."
+        ],
+        "worker": [
+          "İkisi de aynı maden hattına gidiyor sanıyordum, rüzgârda tabelayı okuyamadım."
+        ],
+        "smuggler": [
+          "Hat no mu değişmiş? Eski koçandan kesmişler, hepsi aynı devlete gidiyor sonuçta."
+        ],
+        "agent": [
+          "Merkez beni bu sefere aktardı. Fişi yenilemeye kimse gerek görmedi demek."
+        ],
+        "diplomat": [
+          "Bakanlık rezervasyonu hangi koçandan keserse oradan biner insan memur."
+        ]
+      },
+      "wrong_numbers": [
+        "759",
+        "763"
+      ]
+    },
+    {
+      "id": "ERR_PASS_EXPIRED",
+      "layer": "paper_vs_paper",
+      "target_doc": "duty_permit",
+      "target_field": "valid_until",
+      "min_day": 8,
+      "severity": "high",
+      "penalty_if_approved": -50,
+      "reward_if_rejected": 30,
+      "suspicion_if_approved": 1,
+      "player_question": "Görev Sevk Kâğıdınızın geçerlilik süresi dolmuş.",
+      "excuses": {
+        "worker": [
+          "Müdürlük yeni yıl mühürlerini yetiştiremedi, yemin ederim hâlâ aynı ocakta çalışıyorum."
+        ],
+        "smuggler": [
+          "Tarihe kim bakıyor ki bu fırtınada? Biraz görmezden gelsen ikimiz de kazanırız."
+        ],
+        "agent": [
+          "Geçici uzatma genelgesi henüz istasyonunuza ulaşmamış demek ki."
+        ],
+        "diplomat": [
+          "Sevk kâğıdım bakanlıkta yenileniyor. Teftişe gidiyorum, teftiş edilmeye değil."
+        ]
+      },
+      "can_offer_bribe": true,
+      "bribe_range": [
+        100,
+        175
+      ]
+    },
+    {
+      "id": "ERR_PLANT_MISMATCH",
+      "layer": "paper_vs_paper",
+      "target_doc": "duty_permit",
+      "target_field": "city_code",
+      "min_day": 8,
+      "severity": "high",
+      "penalty_if_approved": -55,
+      "reward_if_rejected": 35,
+      "suspicion_if_approved": 1,
+      "player_question": "Fişinizdeki varış durağı ile Görev Sevk Kâğıdınızdaki tesis kodu uyuşmuyor.",
+      "excuses": {
+        "worker": [
+          "Geçici görevlendirme çıktı dediler, yeni kâğıt yasaklı bölgedeki ofiste bekliyormuş."
+        ],
+        "smuggler": [
+          "Aynı idarenin alt birimi. Fazla soru sormazsan senin için de iyi olur."
+        ],
+        "agent": [
+          "Üst yazı başka tesise çıktı, sevk emrini gizli tutmamız gerekiyor."
+        ],
+        "diplomat": [
+          "Teftiş iki tesisi kapsıyor. Kâğıtta tek kod yazması bürokrasinin kusuru."
+        ]
+      },
+      "can_offer_bribe": true,
+      "bribe_range": [
+        120,
+        200
+      ]
+    },
+    {
+      "id": "ERR_FORGED_STAMP",
+      "layer": "paper_vs_passenger",
+      "target_doc": "residence_card",
+      "target_field": "stamp",
+      "min_day": 6,
+      "severity": "high",
+      "penalty_if_approved": -60,
+      "reward_if_rejected": 35,
+      "reward_if_reported": 80,
+      "suspicion_if_approved": 2,
+      "player_question": "UV altında mührün çizgileri dağılıyor. Bu mühür sahte.",
+      "excuses": {
+        "citizen": [
+          "Ne sahtesi? Köy muhtarlığı bastı bunu, ıstampa kuruydu herhalde..."
+        ],
+        "smuggler": [
+          "Gözlerin fazla keskinmiş şef. Gel bunu aramızda çözelim, tren kalkmak üzere."
+        ],
+        "agent": [
+          "Emin misin? Bu kadar emin konuşmak bazen tehlikelidir memur."
+        ],
+        "worker": [
+          "Mühür mü? Bölge idaresinden öyle verdiler, ben ne bileyim mürekkebini."
+        ],
+        "diplomat": [
+          "Bu mührü başkentte bakanın kendi kalemi bastı. Bir daha bakmanı tavsiye etmem."
+        ]
+      },
+      "can_offer_bribe": true,
+      "bribe_range": [
+        150,
+        240
+      ],
+      "requires_upgrade": "UPG_UV_LAMP",
+      "requires_upgrade_notes": "UV lamba alınmadıysa bu hata hiç üretilmez; oyuncu göremeyeceği hatadan ceza yemez."
+    },
+    {
+      "id": "ERR_PHOTO_MISMATCH",
+      "layer": "paper_vs_passenger",
+      "target_doc": "residence_card",
+      "target_field": "portrait",
+      "min_day": 4,
+      "severity": "high",
+      "penalty_if_approved": -60,
+      "reward_if_rejected": 30,
+      "reward_if_reported": 75,
+      "suspicion_if_approved": 2,
+      "player_question": "Karnedeki vesikalık size benzemiyor.",
+      "excuses": {
+        "citizen": [
+          "Yıllar geçti, sakal bıraktım, çok zayıfladım... Gerçekten benim o fotoğraftaki."
+        ],
+        "smuggler": [
+          "Fotoğrafçı eski plakayı kullanmış. Kötü çıkmışım işte, ne uzattın?"
+        ],
+        "agent": [
+          "Kış şartları insanı değiştiriyor. Başka belgem yok."
+        ],
+        "worker": [
+          "Ocakta on yıl geçti şef. Fotoğraftaki adam hâlâ dişlerinin hepsine sahipti."
+        ],
+        "diplomat": [
+          "Resmî fotoğraflarımı ben seçmiyorum memur. Kimliğin geri kalanına bak."
+        ]
+      },
+      "can_offer_bribe": true,
+      "bribe_range": [
+        130,
+        220
+      ]
+    },
+    {
+      "id": "ERR_VERBAL_DESTINATION",
+      "layer": "verbal_vs_paper",
+      "target_doc": "travel_slip",
+      "target_field": "route",
+      "min_day": 3,
+      "severity": "medium",
+      "penalty_if_approved": -45,
+      "reward_if_rejected": 25,
+      "suspicion_if_approved": 1,
+      "player_question": "Bana başka bir durak söylediniz ama fişinizde farklı durak yazıyor.",
+      "excuses": {
+        "citizen": [
+          "Kafam çok dalgın şef, akrabamın oturduğu eski durağı söylemişim."
+        ],
+        "smuggler": [
+          "Aktarma yapacağım, o yüzden öyle ağzımdan kaçtı. Biletim geçerli işte."
+        ],
+        "agent": [
+          "Yanlış duymuş olmalısınız. Biletteki istasyonda ineceğim."
+        ],
+        "worker": [
+          "Ağzım alışmış, eski ocağın durağını söyledim. Fişteki doğru."
+        ],
+        "diplomat": [
+          "Programım değişkendir. Hangi durakta ineceğimi fişim söyler, ben değil."
+        ]
+      }
+    },
+    {
+      "id": "ERR_ORIGIN_CLAIM",
+      "layer": "verbal_vs_window",
+      "target_doc": "travel_slip",
+      "target_field": "claimed_origin",
+      "min_day": 3,
+      "severity": "medium",
+      "requires_observation": true,
+      "requires_observation_notes": "Yolcu biniş istasyonunu değil, istasyona gelmeden önce bulunduğu yeri söyler (hat kenarındaki, istasyonu olmayan bir köy). Üretici bu hatayı yalnızca o köy oyuncunun gözlem defterinde karanlık/terk edilmiş olarak kayıtlıysa kurar. Kayıt o geceki yoldan ya da önceki gecelerden gelebilir. Atlanan yoldaki gözlemler deftere girmez.",
+      "claim_kind": "came_from",
+      "penalty_if_approved": -40,
+      "reward_if_rejected": 25,
+      "reward_if_reported": 60,
+      "suspicion_if_approved": 1,
+      "player_question": "{claimed_origin} köyünden kızakla geldiğinizi söylüyorsunuz. O köyün önünden geçtim; ne pencerelerde ışık vardı ne bacalarda duman.",
+      "excuses": {
+        "citizen": [
+          "Kışın elektrik kesik şef, köy hep karanlıktır. Çıkarken gaz lambasını da ben söndürdüm."
+        ],
+        "worker": [
+          "Köyden değil, köyün altındaki barakalardan geldim. Aynı yer sayılır."
+        ],
+        "smuggler": [
+          "Işıkları sayacak kadar boş vaktin varsa fişimi de sayma bari."
+        ],
+        "agent": [
+          "Gözlemlerinizi kayda geçiriyor musunuz memur? İlginç. Kimin için?"
+        ],
+        "diplomat": [
+          "Nereden geldiğim seni ilgilendirmez. Nereye gittiğim de."
+        ]
+      },
+      "can_offer_bribe": true,
+      "bribe_range": [
+        90,
+        150
+      ],
+      "settlement_source": "route_map.trackside_settlements"
+    }
+  ],
+  "bribe_lines": [
+    "Eski lambanı değiştirirsin, ısıtıcıyı onarırsın. Kimsenin haberi olmaz.",
+    "Bu maaşla bütün kış o kabinde donarsın şef. Al şunu, kapıyı kapat.",
+    "Gözünü bir dakikalığına tarifeye çevir. İkimizin de gecesi rahat geçer."
+  ],
+  "backfire_dilemma_variants": [
+    {
+      "id": "DILEMMA_FUNERAL",
+      "story_line": "Kocam maden kazasında öldü, cenazesine yetişmem gerek. Sadece tarih damgam eksik.",
+      "innocent_outcome": {
+        "weight": 0.55,
+        "penalty": -40,
+        "news_flag": "innocent_mercy"
+      },
+      "saboteur_outcome": {
+        "weight": 0.45,
+        "penalty": -60,
+        "suspicion_delta": 1,
+        "delay_days": 2,
+        "news_flag": "backfire_sabotage",
+        "counts_as": "saboteurs_approved"
+      }
+    },
+    {
+      "id": "DILEMMA_SICK_CHILD",
+      "story_line": "Kızımın ateşi düşmüyor, revire yetiştirmem lazım. Eksik mührü sabaha tamamlarım.",
+      "innocent_outcome": {
+        "weight": 0.7,
+        "penalty": -40,
+        "news_flag": "clinic_note"
+      },
+      "saboteur_outcome": {
+        "weight": 0.3,
+        "penalty": -55,
+        "suspicion_delta": 1,
+        "delay_days": 1,
+        "news_flag": "missing_courier",
+        "counts_as": "saboteurs_approved"
+      }
+    }
+  ]
+}

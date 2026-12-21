@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#2A2926" stroke-width="2" opacity="0.35"/></pattern><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.06 0"/></filter></defs>
+<rect width="1600" height="1080" fill="#EEE7D6"/><rect width="1600" height="1080" filter="url(#grain)"/>
+<rect x="24" y="24" width="1552" height="1032" fill="none" stroke="#2A2926" stroke-width="2"/>
+<rect x="32" y="32" width="1536" height="1016" fill="none" stroke="#2A2926" stroke-width="0.8"/>
+<text x="60" y="88" font-size="40" font-weight="700" fill="#2A2926" letter-spacing="2">KM 64</text>
+<text x="232" y="88" font-size="20" fill="#2A2926" letter-spacing="1">KUZEY HATTI · SEFER 761 · HAT ŞEMASI</text>
+<text x="60" y="116" font-size="14" fill="#6E6A61">Tasarımcı haritası · ölçeksiz · km değerleri Korvan garından · kabindeki resmî harita paslı yan hattı göstermez</text>
+<rect x="60" y="150" width="1480" height="160" fill="#E4DCC3" opacity="0.75"/>
+<text x="210" y="174" font-size="13" font-weight="700" fill="#6E6A61" letter-spacing="3">BOZKIR</text>
+<text x="210" y="192" font-size="12" fill="#6E6A61">Hafta 1 · km 0–108</text>
+<rect x="60" y="390" width="1480" height="160" fill="#D7DDCB" opacity="0.75"/>
+<text x="210" y="414" font-size="13" font-weight="700" fill="#6E6A61" letter-spacing="3">TAYGA</text>
+<text x="210" y="432" font-size="12" fill="#6E6A61">Hafta 2 · km 108–231</text>
+<rect x="60" y="610" width="1480" height="160" fill="#DADAD5" opacity="0.75"/>
+<text x="210" y="634" font-size="13" font-weight="700" fill="#6E6A61" letter-spacing="3">DAĞ GEÇİTLERİ</text>
+<text x="210" y="652" font-size="12" fill="#6E6A61">Hafta 3 · km 231–305</text>
+<rect x="60" y="810" width="1480" height="160" fill="#E0D2CA" opacity="0.75"/>
+<text x="210" y="834" font-size="13" font-weight="700" fill="#6E6A61" letter-spacing="3">KAPALI BÖLGE</text>
+<text x="210" y="852" font-size="12" fill="#6E6A61">Hafta 4 · km 305–362</text>
+<rect x="893.3" y="214" width="35.0" height="32" fill="url(#hatch)"/>
+<text x="883.3" y="306" font-size="11" text-anchor="end" fill="#6E6A61" font-family="DejaVu Sans Mono, Courier New, monospace">≤30 km/s</text>
+<rect x="902.2" y="674" width="238.4" height="32" fill="url(#hatch)"/>
+<text x="1021.4" y="742" font-size="11" text-anchor="middle" fill="#6E6A61" font-family="DejaVu Sans Mono, Courier New, monospace">≤40 km/s</text>
+<path d="M170,230 L1430,230 M1430,230 C1490,230 1490,470 1430,470 M1430,470 L170,470 M170,470 C110,470 110,690 170,690 M170,690 L1430,690 M1430,690 C1490,690 1490,890 1430,890 M1430,890 L170,890" fill="none" stroke="#2A2926" stroke-width="7" stroke-linecap="round"/>
+<path d="M170,230 L1430,230 M1430,230 C1490,230 1490,470 1430,470 M1430,470 L170,470 M170,470 C110,470 110,690 170,690 M170,690 L1430,690 M1430,690 C1490,690 1490,890 1430,890 M1430,890 L170,890" fill="none" stroke="#EEE7D6" stroke-width="2" stroke-dasharray="14 14"/>
+<path d="M916.6666666666666,230 C936.6666666666666,280 956.6666666666666,324 986.6666666666666,334" fill="none" stroke="#A8322B" stroke-width="4" stroke-dasharray="7 6"/>
+<circle cx="986.6666666666666" cy="334" r="13" fill="#EEE7D6" stroke="#A8322B" stroke-width="3"/>
+<line x1="977.6666666666666" y1="325" x2="995.6666666666666" y2="343" stroke="#A8322B" stroke-width="3"/><line x1="977.6666666666666" y1="343" x2="995.6666666666666" y2="325" stroke="#A8322B" stroke-width="3"/>
+<text x="1008.6666666666666" y="332" font-size="15" font-weight="700" fill="#A8322B">Km 64 Yerleşkesi</text>
+<text x="1008.6666666666666" y="350" font-size="12" fill="#A8322B">1977 kışı tahliye · kayıtlardan silindi · paslı yan hat 6 km</text>
+<rect x="907.6666666666666" y="221" width="18" height="18" fill="#A8322B" transform="rotate(45 916.6666666666666 230)"/>
+<text x="916.6666666666666" y="188" font-size="16" font-weight="700" fill="#A8322B" text-anchor="middle">KM 64</text>
+<text x="916.6666666666666" y="204" font-size="11" fill="#A8322B" text-anchor="middle">Donmuş Makas #12 · kulübe</text>
+<line x1="333.3" y1="236" x2="333.3" y2="252" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="329.3" y="252" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="333.3" y="272" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Varnitsa</text>
+<text x="333.3" y="286" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 14</text>
+<line x1="648.3" y1="236" x2="648.3" y2="252" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="644.3" y="252" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="648.3" y="272" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Lomka</text>
+<text x="648.3" y="286" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 41</text>
+<line x1="835.0" y1="236" x2="835.0" y2="252" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="831.0" y="252" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="835.0" y="272" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Sedovo</text>
+<text x="835.0" y="286" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 57</text>
+<line x1="1194.4" y1="476" x2="1194.4" y2="492" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="1190.4" y="492" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="1194.4" y="512" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Kedrovka</text>
+<text x="1194.4" y="526" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 131</text>
+<line x1="979.3" y1="476" x2="979.3" y2="492" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="975.3" y="492" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="979.3" y="512" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Ust-Belo</text>
+<text x="979.3" y="526" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 152</text>
+<line x1="508.0" y1="476" x2="508.0" y2="492" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="504.0" y="492" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="508.0" y="512" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Zarechye</text>
+<text x="508.0" y="526" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 198</text>
+<line x1="527.6" y1="696" x2="527.6" y2="712" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="523.6" y="712" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="527.6" y="732" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Kamenets</text>
+<text x="527.6" y="746" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 252</text>
+<line x1="1276.8" y1="696" x2="1276.8" y2="712" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="1272.8" y="712" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="1276.8" y="732" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Vysoka</text>
+<text x="1276.8" y="746" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 296</text>
+<line x1="1054.2" y1="896" x2="1054.2" y2="912" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="1050.2" y="912" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="1054.2" y="932" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Baraka-3</text>
+<text x="1054.2" y="946" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 322</text>
+<line x1="457.4" y1="896" x2="457.4" y2="912" stroke="#2A2926" stroke-width="1.5"/>
+<rect x="453.4" y="912" width="8" height="6" fill="none" stroke="#2A2926" stroke-width="1.2"/>
+<text x="457.4" y="932" font-size="12" font-style="italic" fill="#2A2926" text-anchor="middle">Kolonya 11</text>
+<text x="457.4" y="946" font-size="10" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 349</text>
+<line x1="613.3" y1="224" x2="613.3" y2="202" stroke="#6E6A61" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="608.3" y="191" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" stroke-width="1.5" transform="rotate(45 613.3 196)"/>
+<text x="613.3" y="184" font-size="11" fill="#2A2926" text-anchor="middle">Mavi Lamba</text>
+<line x1="426.7" y1="224" x2="426.7" y2="202" stroke="#6E6A61" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="421.7" y="191" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" stroke-width="1.5" transform="rotate(45 426.7 196)"/>
+<text x="426.7" y="184" font-size="11" fill="#2A2926" text-anchor="middle">Posta Kutusu</text>
+<line x1="1173.3" y1="224" x2="1173.3" y2="202" stroke="#6E6A61" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="1168.3" y="191" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" stroke-width="1.5" transform="rotate(45 1173.3 196)"/>
+<text x="1173.3" y="184" font-size="11" fill="#2A2926" text-anchor="middle">Bozkır Çıkıntısı</text>
+<line x1="897.3" y1="464" x2="897.3" y2="442" stroke="#6E6A61" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="892.3" y="431" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" stroke-width="1.5" transform="rotate(45 897.3 436)"/>
+<text x="897.3" y="424" font-size="11" fill="#2A2926" text-anchor="middle">Gözlem Kulübesi</text>
+<line x1="590.0" y1="464" x2="590.0" y2="442" stroke="#6E6A61" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="585.0" y="431" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" stroke-width="1.5" transform="rotate(45 590.0 436)"/>
+<text x="590.0" y="424" font-size="11" fill="#2A2926" text-anchor="middle">Makas Odası</text>
+<line x1="800.0" y1="684" x2="800.0" y2="662" stroke="#6E6A61" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="795.0" y="651" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" stroke-width="1.5" transform="rotate(45 800.0 656)"/>
+<text x="800.0" y="644" font-size="11" fill="#2A2926" text-anchor="middle">Telefon Kulübesi</text>
+<line x1="1106.5" y1="684" x2="1106.5" y2="662" stroke="#6E6A61" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="1101.5" y="651" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" stroke-width="1.5" transform="rotate(45 1106.5 656)"/>
+<text x="1106.5" y="644" font-size="11" fill="#2A2926" text-anchor="middle">Viyadük Başı</text>
+<line x1="877.4" y1="884" x2="877.4" y2="862" stroke="#6E6A61" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="872.4" y="851" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" stroke-width="1.5" transform="rotate(45 877.4 856)"/>
+<text x="877.4" y="844" font-size="11" fill="#2A2926" text-anchor="middle">Donmuş Bekleme Odası</text>
+<line x1="634.2" y1="884" x2="634.2" y2="862" stroke="#6E6A61" stroke-width="1" stroke-dasharray="2 2"/>
+<rect x="629.2" y="851" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" stroke-width="1.5" transform="rotate(45 634.2 856)"/>
+<text x="634.2" y="844" font-size="11" fill="#2A2926" text-anchor="middle">Ray Kulübesi</text>
+<path d="M1383.3,172 l7,12 l-14,0 z" fill="#2A2926"/>
+<text x="1383.3" y="166" font-size="11" fill="#6E6A61" text-anchor="middle">izabe bacası</text>
+<path d="M936.2,632 l7,12 l-14,0 z" fill="#2A2926"/>
+<text x="936.2" y="626" font-size="11" fill="#6E6A61" text-anchor="middle">sinyal kulübesi (takvim: Şub. 1977)</text>
+<rect x="1310.8" y="678" width="51.1" height="24" fill="#2A2926" opacity="0.85"/>
+<text x="1336.4" y="760" font-size="11" fill="#6E6A61" text-anchor="middle">tünel</text>
+<circle cx="170.0" cy="230" r="15" fill="#EEE7D6" stroke="#2A2926" stroke-width="4"/>
+<circle cx="170.0" cy="230" r="6" fill="#2A2926"/>
+<text x="170.0" y="274" font-size="18" font-weight="700" fill="#2A2926" text-anchor="middle" letter-spacing="1">KORVAN</text>
+<text x="170.0" y="290" font-size="11" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 0</text>
+<circle cx="753.3" cy="230" r="12" fill="#EEE7D6" stroke="#2A2926" stroke-width="4"/>
+<text x="753.3" y="274" font-size="18" font-weight="700" fill="#2A2926" text-anchor="middle" letter-spacing="1">TEMRA-2</text>
+<text x="753.3" y="290" font-size="11" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 50</text>
+<circle cx="1430.0" cy="230" r="12" fill="#EEE7D6" stroke="#2A2926" stroke-width="4"/>
+<text x="1408.0" y="274" font-size="18" font-weight="700" fill="#2A2926" text-anchor="end" letter-spacing="1">SEVRAK-6</text>
+<text x="1408.0" y="290" font-size="11" fill="#6E6A61" text-anchor="end" font-family="DejaVu Sans Mono, Courier New, monospace">km 108</text>
+<circle cx="733.4" cy="470" r="12" fill="#EEE7D6" stroke="#2A2926" stroke-width="4"/>
+<text x="733.4" y="514" font-size="18" font-weight="700" fill="#2A2926" text-anchor="middle" letter-spacing="1">TAYGA-9</text>
+<text x="733.4" y="530" font-size="11" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 176</text>
+<circle cx="170.0" cy="470" r="12" fill="#EEE7D6" stroke="#2A2926" stroke-width="4"/>
+<text x="192.0" y="514" font-size="18" font-weight="700" fill="#2A2926" text-anchor="start" letter-spacing="1">KRASNA-7</text>
+<text x="192.0" y="530" font-size="11" fill="#6E6A61" text-anchor="start" font-family="DejaVu Sans Mono, Courier New, monospace">km 231</text>
+<circle cx="1430.0" cy="690" r="12" fill="#EEE7D6" stroke="#2A2926" stroke-width="4"/>
+<text x="1408.0" y="734" font-size="18" font-weight="700" fill="#2A2926" text-anchor="end" letter-spacing="1">GORNY-3</text>
+<text x="1408.0" y="750" font-size="11" fill="#6E6A61" text-anchor="end" font-family="DejaVu Sans Mono, Courier New, monospace">km 305</text>
+<circle cx="170.0" cy="890" r="15" fill="#EEE7D6" stroke="#2A2926" stroke-width="4"/>
+<circle cx="170.0" cy="890" r="6" fill="#2A2926"/>
+<text x="170.0" y="934" font-size="18" font-weight="700" fill="#2A2926" text-anchor="middle" letter-spacing="1">SEKTÖR-9</text>
+<text x="170.0" y="950" font-size="11" fill="#6E6A61" text-anchor="middle" font-family="DejaVu Sans Mono, Courier New, monospace">km 362</text>
+<text x="60" y="984" font-size="13" font-weight="700" fill="#2A2926" letter-spacing="2">HAFTALIK SEFER DÜZENİ</text>
+<text x="60" y="1006" font-size="12" fill="#2A2926"><tspan font-weight="700">H1</tspan>  Korvan → Temra-2 → Sevrak-6</text>
+<text x="60" y="1022" font-size="11" fill="#6E6A61" font-family="DejaVu Sans Mono, Courier New, monospace">22:00–00:10 · 108 km · Km 64 üzerinden</text>
+<text x="430" y="1006" font-size="12" fill="#2A2926"><tspan font-weight="700">H2</tspan>  Temra-2 → Sevrak-6 → Tayga-9</text>
+<text x="430" y="1022" font-size="11" fill="#6E6A61" font-family="DejaVu Sans Mono, Courier New, monospace">22:00–00:40 · 126 km · Km 64 üzerinden</text>
+<text x="800" y="1006" font-size="12" fill="#2A2926"><tspan font-weight="700">H3</tspan>  Temra-2 → Krasna-7 → Gorny-3</text>
+<text x="800" y="1022" font-size="11" fill="#6E6A61" font-family="DejaVu Sans Mono, Courier New, monospace">21:30–02:20 · 255 km · Km 64 üzerinden</text>
+<text x="1170" y="1006" font-size="12" fill="#2A2926"><tspan font-weight="700">H4</tspan>  Temra-2 → Sevrak-6 → Sektör-9</text>
+<text x="1170" y="1022" font-size="11" fill="#6E6A61" font-family="DejaVu Sans Mono, Courier New, monospace">21:00–02:50 · 312 km · Km 64 üzerinden</text>
+<rect x="880" y="52" width="420" height="98" fill="#EEE7D6" stroke="#2A2926" stroke-width="1"/>
+<circle cx="902" cy="72" r="7" fill="#EEE7D6" stroke="#2A2926" stroke-width="3"/>
+<text x="922" y="76" font-size="12" fill="#2A2926">İstasyon (yolcu biner/iner)</text>
+<rect x="898" y="90" width="8" height="6" fill="none" stroke="#2A2926"/>
+<text x="922" y="96" font-size="12" fill="#2A2926">Hat kenarı köy (durulmaz; deftere yazılabilir)</text>
+<rect x="897" y="107" width="10" height="10" fill="#EEE7D6" stroke="#2A2926" transform="rotate(45 902 112)"/>
+<text x="922" y="116" font-size="12" fill="#2A2926">İsteğe bağlı durak (haritada yok, camdan görülür)</text>
+<rect x="892" y="125" width="20" height="14" fill="url(#hatch)"/>
+<text x="922" y="136" font-size="12" fill="#2A2926">Doğal yavaşlama bölgesi</text>
+</svg>

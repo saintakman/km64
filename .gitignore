@@ -1,0 +1,29 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+
+# Export çıktıları
+/build/
+/export/
+*.exe
+*.pck
+*.zip
+export_credentials.cfg
+
+# Godot .NET (Mono sürümü otomatik oluşturabilir)
+.mono/
+data_*/
+mono_crash.*.json
+
+# İşletim sistemi / editör
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.tmp
+
+# Blender yedekleri
+*.blend1
+*.blend2

@@ -1,0 +1,438 @@
+{
+  "meta": {
+    "schema_version": "4.0",
+    "game": "Km 64",
+    "engine": "Godot 4.x",
+    "notes": "Yol Fişi üzerindeki kısa adlar Latinize büyük harfle yazılır (ör. 'BRODEK O.'); Türkçe I/İ büyük-küçük harf sapmalarını önler."
+  },
+  "first_names_male": [
+    "Ilya",
+    "Pavel",
+    "İgor",
+    "Viktor",
+    "Yuri",
+    "Aleksey",
+    "Dmitri",
+    "Nikolay",
+    "Sergei",
+    "Anton",
+    "Boris",
+    "Fyodor",
+    "Grigori",
+    "Leonid",
+    "Maksim",
+    "Oleg",
+    "Roman",
+    "Stanislav",
+    "Vadim",
+    "Marek",
+    "Lukaş",
+    "Piotr",
+    "Emil",
+    "Janek",
+    "Artur",
+    "Radek",
+    "Henrik",
+    "Kamil",
+    "Tadeuş",
+    "Vasili",
+    "Kirill",
+    "Bogdan",
+    "Sava",
+    "Mihail"
+  ],
+  "first_names_female": [
+    "Nadia",
+    "Mila",
+    "Elena",
+    "Anya",
+    "Klara",
+    "Vera",
+    "Irina",
+    "Svetlana",
+    "Tatiana",
+    "Olga",
+    "Lidia",
+    "Marina",
+    "Galina",
+    "Zoya",
+    "Katya",
+    "Sonya",
+    "Daria",
+    "Marga",
+    "Hanna",
+    "Irena",
+    "Petra",
+    "Rina",
+    "Silvia",
+    "Yana",
+    "Tamara",
+    "Viktoria",
+    "Alina",
+    "Raisa",
+    "Nora",
+    "Lina",
+    "Polina",
+    "Jana"
+  ],
+  "last_names": [
+    "Brodek",
+    "Kova",
+    "Salov",
+    "Orska",
+    "Demski",
+    "Novik",
+    "Kowalski",
+    "Moroz",
+    "Volkov",
+    "Petrov",
+    "Sokolov",
+    "Karpov",
+    "Berezov",
+    "Kral",
+    "Zeman",
+    "Horvat",
+    "Marek",
+    "Janda",
+    "Sava",
+    "Lukas",
+    "Belov",
+    "Tarasov",
+    "Gavrilov",
+    "Voronin",
+    "Kalin",
+    "Rudan",
+    "Kostic",
+    "Savic",
+    "Babic",
+    "Varga",
+    "Toth",
+    "Kozlov",
+    "Stepanov",
+    "Orlov",
+    "Bauer",
+    "Vojta",
+    "Kolar",
+    "Hruska",
+    "Dvorak",
+    "Pospisil",
+    "Barta",
+    "Vlasov",
+    "Chernov",
+    "Gromov"
+  ],
+  "reserved_story_names": [
+    "Oleg Brodek",
+    "Nadia Kova",
+    "Viktor Salov",
+    "Mila Orska",
+    "Yuri Demski"
+  ],
+  "cities": [
+    {
+      "code": "KORVAN",
+      "display": "Korvan",
+      "unlock_week": 1,
+      "is_closed_zone": false
+    },
+    {
+      "code": "TEMRA-2",
+      "display": "Temra-2",
+      "unlock_week": 1,
+      "is_closed_zone": false
+    },
+    {
+      "code": "SEVRAK-6",
+      "display": "Sevrak-6",
+      "unlock_week": 1,
+      "is_closed_zone": true,
+      "former_name": "SEVRAK",
+      "renamed_year": 1980
+    },
+    {
+      "code": "TAIGA-9",
+      "display": "Tayga-9",
+      "unlock_week": 2,
+      "is_closed_zone": false
+    },
+    {
+      "code": "KRASNA-7",
+      "display": "Krasna-7",
+      "unlock_week": 2,
+      "is_closed_zone": true
+    },
+    {
+      "code": "GORNY-3",
+      "display": "Gorny-3",
+      "unlock_week": 3,
+      "is_closed_zone": true
+    },
+    {
+      "code": "SEKTOR-9",
+      "display": "Sektör-9",
+      "unlock_week": 4,
+      "is_closed_zone": true
+    },
+    {
+      "code": "BASKENT",
+      "display": "Başkent",
+      "unlock_week": 1,
+      "is_closed_zone": false
+    },
+    {
+      "code": "KM64-YRL",
+      "display": "Km 64 Yerleşkesi",
+      "unlock_week": 2,
+      "is_closed_zone": true,
+      "is_erased": true,
+      "notes": "1977 kışında tahliye edilip kayıtlardan silinmiş köy. Yalnızca Yuri Demski ve anomali belgelerinde görünür; prosedürel üretici kullanmaz."
+    }
+  ],
+  "plants_and_ministries": [
+    {
+      "id": "PL_SEVRAK_MINE",
+      "name": "Sevrak-6 Maden İdaresi",
+      "workshop": "Kuyu 2 — Havalandırma Ekibi",
+      "city_code": "SEVRAK-6",
+      "type": "work"
+    },
+    {
+      "id": "PL_SEVRAK_SMELT",
+      "name": "Sevrak-6 İzabe Tesisi",
+      "workshop": "Kazan Dairesi B",
+      "city_code": "SEVRAK-6",
+      "type": "work"
+    },
+    {
+      "id": "PL_KORVAN_STEEL",
+      "name": "Korvan Çelik-2",
+      "workshop": "Haddehane 3",
+      "city_code": "KORVAN",
+      "type": "work"
+    },
+    {
+      "id": "PL_TEMRA_HYDRO",
+      "name": "Temra-2 Hidroelektrik",
+      "workshop": "Türbin Hattı 1",
+      "city_code": "TEMRA-2",
+      "type": "work"
+    },
+    {
+      "id": "PL_KRASNA_COAL",
+      "name": "Krasna-7 Kömür Ocağı",
+      "workshop": "Doğu Galeri",
+      "city_code": "KRASNA-7",
+      "type": "work"
+    },
+    {
+      "id": "PL_TAIGA_LOG",
+      "name": "Tayga-9 Kereste Kooperatifi",
+      "workshop": "Bıçkıhane 2",
+      "city_code": "TAIGA-9",
+      "type": "work"
+    },
+    {
+      "id": "PL_GORNY_QUARRY",
+      "name": "Gorny-3 Taşocağı",
+      "workshop": "Tünel Takviye Ekibi",
+      "city_code": "GORNY-3",
+      "type": "work"
+    },
+    {
+      "id": "PL_SEKTOR_LAB",
+      "name": "Sektör-9 Özel Tesisi",
+      "workshop": "Bölüm K-12",
+      "city_code": "SEKTOR-9",
+      "type": "work"
+    },
+    {
+      "id": "MIN_HEAVY",
+      "name": "Ağır Sanayi Bakanlığı",
+      "workshop": "Merkez Teftiş",
+      "city_code": "BASKENT",
+      "type": "diplomatic"
+    },
+    {
+      "id": "MIN_RAIL",
+      "name": "Devlet Demiryolları İdaresi",
+      "workshop": "Disiplin Bürosu",
+      "city_code": "BASKENT",
+      "type": "diplomatic"
+    },
+    {
+      "id": "MIN_INFO",
+      "name": "İç Güvenlik ve Haberleşme",
+      "workshop": "Kuzey Şubesi",
+      "city_code": "BASKENT",
+      "type": "diplomatic"
+    }
+  ],
+  "archetype_weights_by_week": {
+    "1": {
+      "citizen": 0.45,
+      "worker": 0.35,
+      "smuggler": 0.1,
+      "diplomat": 0.1,
+      "agent": 0.0
+    },
+    "2": {
+      "citizen": 0.3,
+      "worker": 0.35,
+      "smuggler": 0.18,
+      "diplomat": 0.12,
+      "agent": 0.05
+    },
+    "3": {
+      "citizen": 0.25,
+      "worker": 0.25,
+      "smuggler": 0.2,
+      "diplomat": 0.15,
+      "agent": 0.15
+    },
+    "4": {
+      "citizen": 0.2,
+      "worker": 0.2,
+      "smuggler": 0.2,
+      "diplomat": 0.2,
+      "agent": 0.2
+    }
+  },
+  "modular_visual_parts": {
+    "head_types": [
+      "head_angular",
+      "head_round",
+      "head_gaunt",
+      "head_broad",
+      "head_elder"
+    ],
+    "hats_male": [
+      "ushanka_grey",
+      "cap_flat",
+      "cap_rail_navy",
+      "fedora_dark",
+      "hair_short"
+    ],
+    "hats_female": [
+      "headscarf_blue",
+      "headscarf_grey",
+      "fur_beret",
+      "knit_beanie",
+      "hair_bob"
+    ],
+    "coats_by_archetype": {
+      "worker": [
+        "coat_padded_olive",
+        "coat_work_grey",
+        "coat_canvas_ochre"
+      ],
+      "citizen": [
+        "coat_wool_navy",
+        "coat_wool_beige",
+        "coat_overcoat_brown"
+      ],
+      "diplomat": [
+        "coat_tailored_black",
+        "coat_long_charcoal"
+      ],
+      "smuggler": [
+        "coat_burgundy_heavy",
+        "coat_parka_rust",
+        "coat_leather_worn"
+      ],
+      "agent": [
+        "coat_overcoat_grey",
+        "coat_wool_navy",
+        "coat_long_charcoal"
+      ]
+    },
+    "accessories": [
+      "none",
+      "glasses_round",
+      "glasses_thick",
+      "scarf_wool",
+      "mustache_bushy",
+      "scar_cheek"
+    ],
+    "luggage_by_archetype": {
+      "worker": [
+        "metal_lunchbox",
+        "canvas_toolbag"
+      ],
+      "citizen": [
+        "cloth_satchel",
+        "small_suitcase"
+      ],
+      "diplomat": [
+        "locked_briefcase_green",
+        "leather_folio"
+      ],
+      "smuggler": [
+        "heavy_suitcase_strapped",
+        "wrapped_bundle"
+      ],
+      "agent": [
+        "thin_satchel",
+        "none"
+      ]
+    },
+    "clothing_palettes": [
+      {
+        "id": "muted_brown",
+        "hex": "#5E4637"
+      },
+      {
+        "id": "faded_navy",
+        "hex": "#334155"
+      },
+      {
+        "id": "soviet_olive",
+        "hex": "#4A5240"
+      },
+      {
+        "id": "dull_burgundy",
+        "hex": "#5A2A2E"
+      },
+      {
+        "id": "ash_grey",
+        "hex": "#64696C"
+      },
+      {
+        "id": "coal_black",
+        "hex": "#232528"
+      }
+    ]
+  },
+  "slip_serial": {
+    "format": "%s-%02d/%04d",
+    "format_notes": "ÖNEK-KOÇAN/SIRA, ör. 'KV-07/0418'. Koçan 01-12, sıra 0001-9999.",
+    "prefixes": {
+      "KORVAN": "KV",
+      "TEMRA-2": "TM",
+      "SEVRAK-6": "SV",
+      "TAIGA-9": "TG",
+      "KRASNA-7": "KR",
+      "GORNY-3": "GR",
+      "SEKTOR-9": "S9",
+      "BASKENT": "BK"
+    },
+    "default_prefix": "KV",
+    "legacy_format_pre_1980": "KVR-%06d",
+    "legacy_notes": "1980 öncesi koçan biçimi. Yalnızca eski belgelerde (ör. ANOM_OLD_GAR_STAMP) görünür; prosedürel üretici kullanmaz."
+  },
+  "fare_table": {
+    "notes": "Anahtar 'BİNİŞ|İNİŞ'. Bulunmazsa üretici 1.10–2.50 R arası rastgele ücret verir.",
+    "KORVAN|TEMRA-2": 1.2,
+    "KORVAN|SEVRAK-6": 1.85,
+    "TEMRA-2|SEVRAK-6": 1.05,
+    "KORVAN|TAIGA-9": 1.6,
+    "TEMRA-2|TAIGA-9": 1.35,
+    "TAIGA-9|KRASNA-7": 1.1,
+    "KRASNA-7|GORNY-3": 1.25,
+    "GORNY-3|SEKTOR-9": 1.4,
+    "BASKENT|SEVRAK-6": 2.4
+  },
+  "trackside_settlements": {
+    "notes": "Konumlar ve biyomlar route_map.json → trackside_settlements içinde.",
+    "ref": "route_map.json"
+  }
+}

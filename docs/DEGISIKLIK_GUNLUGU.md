@@ -1,0 +1,91 @@
+# Değişiklik Günlüğü
+
+## v4.0 → v4.1 (Gece Motoru → Km 64)
+- Oyunun adı **Km 64** oldu.
+- **Hat haritası:** `route_map.json` (istasyonlar ve km'leri, Km 64 makası ve 6 km paslı yan hat, 10 hat kenarı köy, 9 isteğe bağlı durak, simge noktalar, yavaşlama bölgeleri, haftalık sefer düzeni) ve `docs/KM64_hat_semasi.svg`.
+- **Tutarlılık düzeltmesi:** Eski Gün 1 tarifesinde Km 64, Temra-2'den sonra gelmesine rağmen 45 dakika uzaktaydı. Tarife km'lere göre yeniden yazıldı (Korvan 22:00 → Temra-2 22:42 → Km 64 23:09 → Sevrak-6 00:10).
+- Yuri Gün 5 hariç her zaman Temra-2'den biner (haftalık seferler Hafta 2'den itibaren Temra-2'den kalkıyor).
+- Hat kenarı köyler `names_pool`'dan `route_map`'e taşındı. `DKDataLoader`'a `route_map`, `settlements_between()` ve `station_km()` eklendi.
+
+## v3.0 → v4.0 (Dördüncü Kompartıman → Gece Motoru)
+
+**Ton ve yön**
+- Doğaüstü öğeler çıkarıldı: "hep boş" 4. Kompartıman, yıllar geçtikçe fişi yenilenen Yolcu #0, aynadaki iki gölge, 1977 fişi hatırası.
+- Yeni merkez: 1977'de tahliye edilip silinen Km 64 köyü ve Yuri Demski (8 ziyaret; Gün 16 Geçersiz Karne kırılımı; Gün 30 "Beni eve götürür müsün?").
+- **Sığınak sistemi:** peron ile vagon karşıtlığı, "ilk nefes" anı, konfor kaynakları, 8 adımlık aşınma takvimi (Gün 3 → 28).
+- Belirsiz anlar 3 ile sınırlandı ve her birine dünyanın içinden bir açıklama yazıldı; hiçbiri doğrulanmıyor.
+- 4. Kompartıman kilitli "Hizmet" kompartımanı oldu (Gün 10'dan itibaren muhafızlar kullanır).
+- Gizli final "Eski Tarife" yerine **"Eve Dönüş"** (ipucu ≥ 5, Yuri güveni ≥ 3, `rusted_line`).
+- İpucu kanallarına **vagon sohbeti** eklendi (yalnızca vagonda konuşulur).
+
+**Mekanikler**
+- Biniş: kapı masası, zımba, ranza fişi, manifesto panosu, kuyruk sabrı (`world_arc.boarding`).
+- Seyir defteri: fark etme, yazma, unutma, sorguda kullanma, müfettiş okuması, sayfa yırtma (`world_arc.log_book`).
+- Sürüş: normal seyir 70–80 km/s, tarife payı 6–8 dk, doğal yavaşlama bölgeleri (`days_config.driving`). Gündelik gözlem eşikleri 90 km/s'ye çıkarıldı.
+- `ERR_ORIGIN_CLAIM` hat kenarı köylerine bağlandı (`names_pool.trackside_settlements`).
+- Gün 24+ askerler: `blocked_compartments` desteği; Hafta 4 yolcu/gün 4–5.
+- Yeni stat: `yuri_trust`.
+
+**Dosyalar**
+- `mystery_arc.json` → **`world_arc.json`**.
+- Gazete: Yuri bayrakları, Nüfus Dairesi, Haberleşme kutuları, aşınma manşetleri, yeni final manşeti.
+- GDD v4.0 yeniden yazıldı.
+
+---
+
+## v2.2 → v3.0 (HAT-803 → Dördüncü Kompartıman)
+
+### 1. Benzerlik Temizliği (eski → yeni)
+
+| Alan | v2.2 | v3.0 |
+| :--- | :--- | :--- |
+| Oyun adı | HAT-803: Gece Vardiyası | **Dördüncü Kompartıman** (alt: Sefer 761 — Gece Vardiyası) |
+| Sefer no | 803 (yanlış tren: 801/805) | **761** (yanlış: 759/763) |
+| Araç | Lokomotif + ayrı yataklı vagon | **MV-761 motorlu yataklı vagon** (tek gövde) |
+| Gün 1 tarihi | 14.01.1988 | **09.02.1987** (Gün 30 = 10.03.1987) |
+| Anomali yılı | 1978 / 1979 | **1977** |
+| Kalkış / ara / varış | Virsk / Ozero-2 / Yasny-4 | **Korvan / Temra-2 / Sevrak-6** (1980 öncesi adı: Sevrak) |
+| Seri biçimi | `GS 813118` | **`KV-07/0418`** (1980 öncesi: `KVR-102004`) |
+| Seyahat belgesi | ORD Seyahat Belgesi (`ord_ticket`) | **Yol Fişi, Form Y-7** (`travel_slip`) |
+| Kimlik | Kimlik Kartı (`id_card`) | **İkamet Karnesi** (`residence_card`, `registered_city`) |
+| Çalışma belgesi | Çalışma İzni (`work_pass`) | **Görev Sevk Kâğıdı** (`duty_permit`) |
+| Özel geçiş | Özel Geçiş Kartı (`special_pass`) | **Bakanlık Muafiyet Kartı** (`ministry_pass`) |
+| Öğretici işçi | Tomaş Varek, 19.02.1937, "Yeraltı Bölüm No. 4", koyun postu + kulaklıklı şapka | **Oleg Brodek**, 07.11.1941, "Kuyu 2 — Havalandırma Ekibi", kasket + kapitone haki mont |
+| Etkileşim | `UYANDIR` / `EMİR VER` seçim kutusu, `SOR` kutusu | **Fiziksel eylemler** (kapıya vur, fener, elini uzat) + **sorgu defteri** + emir fişleri |
+| Kuzey Hattı işareti | Üçgen ray (`triangle_rail`) | **Kırık makas** (`broken_switch`) |
+| Koridor | Bordo-yeşil şeritli halı, ahşap | **Mavi-gri linolyum, pirinç şerit, laminat** |
+| Kabin | Koyu yeşil konsol, kırmızı düğme | **Krem-okra bakalit, takograf, koridor aynası** |
+| Referans görseller | Pakette (ref_01..05) | **Pakette yok**; yerine `references/README_REFERANSLAR.md` |
+| Yakıt | Kömür | **Mazot** |
+
+### 2. Gizem–Mekanik Entegrasyonu (yeni)
+- `mystery_arc.json`: üç kanal kuralı, 11 ipucu kaynağı, eşik 5.
+- **Yolcu #0'ın 7 ziyareti:** fiş tarihi 1977 → 1987; Gün 30'da hatasız.
+- **Örtbas maddeleri** (7 gün): uymak ya da uymamak, devlet güveni / şüphe / ipucu dengesi.
+- **Anomali belgeleri** (2): kural reddi ister, kabul gizemi ilerletir.
+- **Pencere gözlemleri** (8): hız eşikleri, zaman atlamada kaybolanlar, koridor aynası.
+- **Telsiz olayları** (3).
+- **Yeni hata:** `ERR_ORIGIN_CLAIM` (söz ile pencere): yolcunun istasyona gelmeden önce bulunduğunu söylediği hat kenarı köyü, seyir defterinde karanlık kayıtlıysa yalanı çürür. Biniş yeriyle ilgili değildir.
+- **Yeni yükseltme:** Kabin Dürbünü. **Yeni temel ekipman:** Sabit Hız Kolu, Uyanıklık Zili, Koridor Aynası.
+- Yeni gazete yan kutuları: Brodek reddi, Arşiv Duyurusu, Saat Servisi, Planlama.
+
+### 3. Hata ve Tutarlılık Düzeltmeleri
+1. **Gün 1'de treni kim sürüyor?** → Sabit Hız Kolu + Uyanıklık Zili Gün 1'den itibaren var.
+2. **Ranza kapasitesi:** 4 kompartıman × 2 ranza, 4. rezerve → 6 ranza; yolcu/gün en fazla 6; `allocate_berth()`.
+3. **Nadia–Mila çakışması:** Mila 3/2'de; Nadia uyandırılmazsa kalabilir, yeni replik eklendi.
+4. **Hafta 1'de çalışma belgesi:** Üretici artık `active_docs` kuralına uyuyor; `ERR_PASS_EXPIRED` `min_day` 5 → 8.
+5. **UV lambasız sahte mühür:** `requires_upgrade: UPG_UV_LAMP`; lamba yoksa bu hata üretilmez.
+6. **Eksik bahaneler:** Tüm hata türlerinde diplomat, ajan ve işçi bahaneleri tamamlandı.
+7. **Gazete bağları:** `tomas_rejected` için karşılık yoktu → `brodek_rejected` yan kutusu eklendi; ikilemler `newspaper_id` yerine `news_flag` kullanıyor.
+8. **Finaller:** Metin koşulları → yapılandırılmış `all: [{stat, op, value|ref}]`; `DKCampaignState.resolve_ending()`.
+9. **Şüphe azalması:** Art arda 3 temiz gün → −1 şüphe.
+10. **Gizli final eşiği:** Tam 4 kaynaktan 4'ü gerekiyordu → 11 kaynaktan 5'i.
+11. **Gün 1 gazete biyomu:** Örneklerde `taiga` → `steppe`.
+12. **Ücret:** Rastgele ücret → güzergâha göre `fare_table`.
+13. **Yolcu ID çakışması:** Rastgele → sayaç.
+14. **Tarih yardımcısı:** `DKCampaignCalendar.date_for_day()`.
+15. **Gazete bayrakları:** Günlük ve kalıcı bayraklar ayrıldı (`DKCampaignState.end_day()`).
+
+### 4. Doğrulama
+- 7 JSON dosyası geçerli; eski adlar için tarama temiz (yalnızca bilerek bırakılan 1979/1980 tarihleri var).
+- Godot 4.3 headless: tüm scriptler derlendi. Test edilenler: takvim (09.02 → 10.03.1987), 6 ranza dağıtımı, Hafta 1'de çalışma belgesi ve UV hatası olmaması, gazete seçimi, ipucunun iki kez sayılmaması, şüphe azalması, varsayılan / gizli / tutuklama finalleri.

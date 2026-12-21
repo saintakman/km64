@@ -1,0 +1,233 @@
+{
+  "meta": {
+    "schema_version": "4.0",
+    "paper_title": "KUZEYİN SESİ",
+    "price_label": "5 KOPEK",
+    "issue_start_number": 4108
+  },
+  "main_headlines": [
+    {
+      "id": "NEWS_MAIN_YURI_REPORTED",
+      "priority": 100,
+      "trigger_flag": "yuri_reported",
+      "headline": "GEÇERSİZ KARNEYLE SEYAHAT EDEN ŞAHIS TESPİT EDİLDİ",
+      "body": "Kayıtlı olmadığı bir yerleşimi beyan eden yaşlı bir şahıs, dikkatli bir demiryolu görevlisinin bildirimiyle sağlık kurumuna sevk edildi."
+    },
+    {
+      "id": "NEWS_MAIN_MILA_REPORTED",
+      "priority": 100,
+      "trigger_flag": "mila_reported",
+      "headline": "TEMRA-2 HATTINDA YAKALAMA!",
+      "body": "Sahte belgeli şüpheli {last_name} {first_name} muhafızlara teslim edildi. Dikkatli demiryolu görevlilerine teşekkür edilir."
+    },
+    {
+      "id": "NEWS_MAIN_MILA_PASSED",
+      "priority": 90,
+      "trigger_flag": "mila_passed",
+      "headline": "SEVRAK-6'DA KAYIP BÜLTENİ",
+      "body": "Gece yarısı sanayi bölgesinde kimliği belirsiz bir yolcu görüldü. Vatandaşların yabancı kişileri derhâl bildirmesi rica olunur."
+    },
+    {
+      "id": "NEWS_MAIN_BACKFIRE_SABOTAGE",
+      "priority": 95,
+      "trigger_flag": "backfire_sabotage",
+      "headline": "{destination} TESİSİNDE SABOTAJ!",
+      "body": "Hat üzerinden sızdığı belirlenen şahsın yol açtığı arıza yüzünden üretim 14 saat durdu. Sorumlular aranıyor."
+    },
+    {
+      "id": "NEWS_MAIN_MISSING_COURIER",
+      "priority": 85,
+      "trigger_flag": "missing_courier",
+      "headline": "SINIR HATTINDA İHLAL TESPİTİ",
+      "body": "{origin} çıkışlı bir yolcunun kontrol noktalarından usulsüz geçtiği anlaşıldı. Denetimlerin sıkılaştırılacağı bildirildi."
+    },
+    {
+      "id": "NEWS_MAIN_PROPAGANDA_1",
+      "priority": 10,
+      "trigger_flag": null,
+      "headline": "KIŞ KÖMÜR KOTASI %112 AŞILDI!",
+      "body": "Soğuk hava dalgasına rağmen Kuzey Demiryolları işçileri vardiyalarını aksatmıyor."
+    },
+    {
+      "id": "NEWS_MAIN_PROPAGANDA_2",
+      "priority": 10,
+      "trigger_flag": null,
+      "headline": "KUZEY DEMİRYOLLARI HALKIN GURURUDUR",
+      "body": "Bu hafta taşınan cevher miktarı geçen yılın rekorunu geride bıraktı. Disiplin ve dikkat başarının anahtarıdır."
+    },
+    {
+      "id": "NEWS_MAIN_PROPAGANDA_3",
+      "priority": 10,
+      "trigger_flag": null,
+      "headline": "ŞÜPHELİ KİŞİLERİ İHBAR ETMEK VATANDAŞLIK GÖREVİDİR",
+      "body": "Eksik damgalı, tutarsız beyanlı kişilere karşı müsamaha gösterilmemesi tüm memurlara hatırlatılır."
+    },
+    {
+      "id": "NEWS_MAIN_PROPAGANDA_4",
+      "priority": 10,
+      "trigger_flag": null,
+      "headline": "BAŞKENTTEN YENİ KIŞ GENELGESİ",
+      "body": "Gece seferlerinde enerji tasarrufu ve kapalı şehir güvenliği için vagon ısıtma saatleri yeniden düzenlendi."
+    }
+  ],
+  "side_boxes": [
+    {
+      "id": "NEWS_SIDE_YURI_REJECTED",
+      "priority": 78,
+      "trigger_flag": "yuri_rejected",
+      "label": "Kayıp / Duyuru",
+      "body": "Temra-2 peronunda sabaha kadar bekleyen yaşlı bir vatandaşın, ilk posta treniyle geri gönderildiği bildirildi."
+    },
+    {
+      "id": "NEWS_SIDE_BRODEK_REJECTED",
+      "priority": 75,
+      "trigger_flag": "brodek_rejected",
+      "label": "Üretim Notu",
+      "body": "Sevrak-6 Kuyu 2 havalandırma ekibinin eksik personelle çalıştığı, gece vardiyasının iki saat geç başladığı bildirildi."
+    },
+    {
+      "id": "NEWS_SIDE_NADIA_REJECTED",
+      "priority": 80,
+      "trigger_flag": "nadia_rejected",
+      "label": "Kayıp / Duyuru",
+      "body": "Temra-2 istasyonunda bekleyen bir vatandaşın gece tipisinde donma tehlikesi atlattığı, sabah devriyesince kasabaya ulaştırıldığı bildirildi."
+    },
+    {
+      "id": "NEWS_SIDE_VIKTOR_HARASSED",
+      "priority": 90,
+      "trigger_flag": "viktor_harassed",
+      "label": "Resmî Uyarı",
+      "body": "Bakanlık görevlilerine yönelik yetkisiz denetimler hakkında inceleme başlatılmıştır."
+    },
+    {
+      "id": "NEWS_SIDE_LOCAL_MERCY",
+      "priority": 70,
+      "trigger_flag": "innocent_mercy",
+      "label": "Yerel Not",
+      "body": "{destination} kliniği ve aile kayıtlarında olağan dışı bir vakaya rastlanmadı. Denetim eksikliği tutanağa işlendi."
+    },
+    {
+      "id": "NEWS_SIDE_CLINIC_NOTE",
+      "priority": 70,
+      "trigger_flag": "clinic_note",
+      "label": "Sağlık Servisi",
+      "body": "{destination} revirine gece yarısı getirilen bir çocuk gözetim altına alındı; durumu iyi."
+    },
+    {
+      "id": "NEWS_SIDE_PROPAGANDA_RADIO",
+      "priority": 10,
+      "trigger_flag": null,
+      "label": "Bilim & Toplum",
+      "body": "Telsiz frekanslarında yabancı kaynaklı bozulmalar tespit edilmiştir; yetkisiz yayınları dinlemeyiniz."
+    },
+    {
+      "id": "NEWS_SIDE_PROPAGANDA_LAMP",
+      "priority": 10,
+      "trigger_flag": null,
+      "label": "Hat Bakımı",
+      "body": "Tüm lokomotif mürettebatı buz çözücü ve sinyal lambası kontrollerini kalkıştan önce yenilemelidir."
+    },
+    {
+      "id": "NEWS_SIDE_LOG_DISCIPLINE",
+      "priority": 50,
+      "trigger_flag": "km64_light_logged",
+      "label": "Hat Disiplini",
+      "body": "Seyir defterlerine genelge dışı kayıt düşülmesinin, defterlerin denetiminde gereksiz yazışmalara yol açtığı hatırlatılır."
+    },
+    {
+      "id": "NEWS_SIDE_PROPAGANDA_NUMBERS",
+      "priority": 10,
+      "trigger_flag": null,
+      "label": "Planlama",
+      "body": "Yerleşim birimlerinin numaralandırılması planlamayı kolaylaştırmaktadır. Yeni adlar halkın hizmetindedir."
+    },
+    {
+      "id": "NEWS_SIDE_TIME_SERVICE",
+      "priority": 55,
+      "trigger_flag": "radio_anomaly_logged",
+      "label": "Haberleşme",
+      "body": "Kuzey bölgesinde yetkisiz bir vericinin eski arşiv kayıtlarını yayınladığı tespit edilmiştir. Bu yayınları dinlemek ve kaydetmek yasaktır."
+    },
+    {
+      "id": "NEWS_SIDE_ERASED_OTHERS",
+      "priority": 62,
+      "trigger_flag": "erased_document_accepted",
+      "label": "Nüfus Dairesi",
+      "body": "Kaldırılmış yerleşim birimlerine kayıtlı karnelerin yenilenmesi için son tarih yaklaşıyor. Yenilenmeyen karneler geçersiz sayılacaktır."
+    }
+  ],
+  "weather_reports_by_biome": {
+    "steppe": [
+      "Açık bozkırda sert kuzey rüzgârı bekleniyor. Makas donmalarına dikkat.",
+      "Görüş mesafesi orta. Bozkır hattında zaman zaman savrulan kar yağışı görülecek."
+    ],
+    "taiga": [
+      "Tayga Bölgesi (Çam Ormanları) güzergâhında görüş mesafesi düşük. Yeni Görev Sevk Kâğıdı kontrolleri hatırlatılır.",
+      "Orman hattında devrilen dal ve buz yükü riski yüksek; fener pilini kontrol ediniz."
+    ],
+    "mountain": [
+      "Dağ geçitlerinde yoğun tipi uyarısı. Viyadük üzerinde hız sınırına uyulması zorunludur.",
+      "Tünel girişlerinde buzlanma tespit edildi. Korna ve fren basıncı kontrolü önerilir."
+    ],
+    "industrial": [
+      "Kapalı Bölge çevresinde yoğun kömür dumanı ve düşük görüş. Sıkıyönetim denetimleri devrededir.",
+      "Sektör-9 yaklaşımında yalnızca özel mühürlü trenlere geçiş izni verilmektedir."
+    ]
+  },
+  "ending_headlines": {
+    "merit": {
+      "headline": "ÖRNEK DEMİRYOLCU ÖDÜLLENDİRİLDİ",
+      "sub": "Alt köşe: Km 64 bölgesine ilişkin eski bir kayıp ilanı hâlâ yayında."
+    },
+    "investigation": {
+      "headline": "SEFER 761 PERSONEL DEĞİŞİKLİĞİ",
+      "sub": "Disiplin ihlali gerekçesiyle görevlendirme sonlandırıldı."
+    },
+    "open_carriage": {
+      "headline": "KUZEY HATTINDA ARIZA: 761 NOLU SEFER ASKIDA",
+      "sub": "Terk edilmiş motorlu vagon sınır köprüsü yakınlarında boş bulundu."
+    },
+    "golden_ticket": {
+      "headline": "SEVRAK-6 DEPOLARINDA YANGIN",
+      "sub": "Kayıtsız malzemelere ilişkin sorumlular aranıyor."
+    },
+    "backfired_mercy": {
+      "headline": "HATTA İHANET: DİKKATSİZLİK AĞIR KAYBA YOL AÇTI",
+      "sub": "Son durakta çıkan olaylara ilişkin sokağa çıkma yasağı ilan edildi."
+    },
+    "endless_shift": {
+      "headline": "HAFTALIK KÖMÜR KOTASI %108 TAMAMLANDI",
+      "sub": "Sefer 761 sabah vardiyası aynı saatinde perondan kalkacaktır."
+    },
+    "going_home": {
+      "headline": "SEFER 761 KM 64'TE HATTAN ÇIKTI",
+      "sub": "Kurtarma ekipleri aracın boş olduğunu bildirdi. Kullanılmayan yan hatta kar temizliği yapılmayacak."
+    }
+  },
+  "side_boxes_notes": "Gazete yalnızca o güne ait bayraklarla çağrılmalıdır (active_flags = bugünkü kararlar). Kalıcı bayraklar campaign_state içinde tutulur.",
+  "erosion_fillers": {
+    "notes": "Aşınma takvimindeki günlerde propaganda dolgusu yerine bu manşetler önceliklidir (priority 20).",
+    "items": [
+      {
+        "day": 3,
+        "headline": "HER VAGONA BİR GENELGE PANOSU",
+        "body": "Vatandaşların kuralları her an görebilmesi için gece seferlerine bilgilendirme panoları asılıyor."
+      },
+      {
+        "day": 14,
+        "headline": "HABERLEŞME GÜVENLİĞİNDE YENİ DÖNEM",
+        "body": "Araç telsizlerine merkezi kayıt modülleri takılmaya başlandı."
+      },
+      {
+        "day": 20,
+        "headline": "GECE YAYINLARINDA MÜZİK KALDIRILDI",
+        "body": "Enerji ve dikkat tasarrufu için gece frekanslarında yalnızca resmî anons yapılacak."
+      },
+      {
+        "day": 28,
+        "headline": "KAMU ARAÇLARINDA KİŞİSEL EŞYA YASAĞI",
+        "body": "Devlet araçlarının kişisel amaçlarla düzenlenmesi disiplin suçu sayılacak."
+      }
+    ]
+  }
+}

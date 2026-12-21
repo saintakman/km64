@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "schema_version": "4.1",
+    "line_name": "Kuzey Hattı (Sefer 761)",
+    "km_origin": "Korvan garı = Km 0. Kilometre direkleri hattın başından sayılır.",
+    "official_map_note": "Kabindeki resmî hat haritası paslı yan hattı ve Km 64 Yerleşkesi'ni göstermez. Bu dosya tasarımcı haritasıdır."
+  },
+  "stations": [
+    {
+      "code": "KORVAN",
+      "km": 0,
+      "biome": "steppe",
+      "kind": "terminus",
+      "notes": "Başkente bağlantı. Sodyum lambalı büyük peron."
+    },
+    {
+      "code": "TEMRA-2",
+      "km": 50,
+      "biome": "steppe",
+      "kind": "station",
+      "notes": "Hidroelektrik kasabası. Yuri hep buradan biner (Hafta 2+)."
+    },
+    {
+      "code": "SEVRAK-6",
+      "km": 108,
+      "biome": "steppe",
+      "kind": "station",
+      "notes": "1980 öncesi adı Sevrak. Kapalı şehir, izabe tesisi ve maden."
+    },
+    {
+      "code": "TAIGA-9",
+      "km": 176,
+      "biome": "taiga",
+      "kind": "station"
+    },
+    {
+      "code": "KRASNA-7",
+      "km": 231,
+      "biome": "taiga",
+      "kind": "station",
+      "notes": "Kapalı bölge; kömür ocağı."
+    },
+    {
+      "code": "GORNY-3",
+      "km": 305,
+      "biome": "mountain",
+      "kind": "station",
+      "notes": "Kapalı bölge; taşocağı."
+    },
+    {
+      "code": "SEKTOR-9",
+      "km": 362,
+      "biome": "industrial",
+      "kind": "terminus",
+      "notes": "Hattın sonu. Yalnızca özel mühürlü seferler."
+    }
+  ],
+  "km64": {
+    "km": 64,
+    "switch_id": "Donmuş Makas #12",
+    "hut": "Makas kulübesi (belirsiz an: AM_KM64_HUT_LIGHT)",
+    "rusted_spur": {
+      "length_km": 6,
+      "direction": "doğu",
+      "to": "KM64-YRL",
+      "notes": "Resmî haritada yok. Rayların üstü çam ve karla kaplı; Gün 20'den itibaren ayrılışı her gece biraz daha belirgin."
+    },
+    "erased_settlement": {
+      "code": "KM64-YRL",
+      "display": "Km 64 Yerleşkesi",
+      "erased": "1977 kışı"
+    }
+  },
+  "trackside_settlements": [
+    {
+      "name": "Varnitsa",
+      "km": 14,
+      "biome": "steppe"
+    },
+    {
+      "name": "Lomka",
+      "km": 41,
+      "biome": "steppe"
+    },
+    {
+      "name": "Sedovo",
+      "km": 57,
+      "biome": "steppe"
+    },
+    {
+      "name": "Kedrovka",
+      "km": 131,
+      "biome": "taiga"
+    },
+    {
+      "name": "Ust-Belo",
+      "km": 152,
+      "biome": "taiga"
+    },
+    {
+      "name": "Zarechye",
+      "km": 198,
+      "biome": "taiga"
+    },
+    {
+      "name": "Kamenets",
+      "km": 252,
+      "biome": "mountain"
+    },
+    {
+      "name": "Vysoka",
+      "km": 296,
+      "biome": "mountain"
+    },
+    {
+      "name": "Baraka-3",
+      "km": 322,
+      "biome": "industrial"
+    },
+    {
+      "name": "Kolonya 11",
+      "km": 349,
+      "biome": "industrial"
+    }
+  ],
+  "optional_stops": [
+    {
+      "id": "STOP_KM38_BLUE_LAMP",
+      "km": 38
+    },
+    {
+      "id": "STOP_OLD_POSTBOX",
+      "km": 22
+    },
+    {
+      "id": "STOP_STEPPE_SCENIC",
+      "km": 86
+    },
+    {
+      "id": "STOP_LOG_CABIN_1977",
+      "km": 160
+    },
+    {
+      "id": "STOP_WOODEN_TOY",
+      "km": 190
+    },
+    {
+      "id": "STOP_PHONE_BOOTH",
+      "km": 268
+    },
+    {
+      "id": "STOP_VIADUCT_VIEW",
+      "km": 286
+    },
+    {
+      "id": "STOP_FROZEN_WAITROOM",
+      "km": 330
+    },
+    {
+      "id": "STOP_SIGNAL_BOOTH",
+      "km": 341
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "LM_SEVRAK_SMELTER",
+      "km": 104,
+      "notes": "İzabe tesisinin bacası; Km 64'ten kuzeyde turuncu bir parıltı olarak görünür."
+    },
+    {
+      "id": "LM_SIGNAL_BOX_1977",
+      "km": 276,
+      "notes": "Takvimi Şubat 1977'de kalmış sinyal kulübesi (CLUE_SIGNAL_BOX_CLOCK)."
+    },
+    {
+      "id": "LM_TUNNEL",
+      "km_range": [
+        298,
+        301
+      ],
+      "notes": "Gorny-3 öncesi tünel."
+    }
+  ],
+  "slow_zones": [
+    {
+      "id": "SZ_KM64_SWITCH",
+      "km_range": [
+        62,
+        65
+      ],
+      "limit_kmh": 30
+    },
+    {
+      "id": "SZ_VIADUCT",
+      "km_range": [
+        274,
+        288
+      ],
+      "limit_kmh": 40,
+      "notes": "Viyadük yaklaşımı ve viyadük; sinyal kulübesi bu bölgenin başında."
+    }
+  ],
+  "weekly_service": [
+    {
+      "week": 1,
+      "calls": [
+        "KORVAN",
+        "TEMRA-2",
+        "SEVRAK-6"
+      ],
+      "length_km": 108,
+      "dep": "22:00",
+      "arr": "00:10"
+    },
+    {
+      "week": 2,
+      "calls": [
+        "TEMRA-2",
+        "SEVRAK-6",
+        "TAIGA-9"
+      ],
+      "length_km": 126,
+      "dep": "22:00",
+      "arr": "00:40"
+    },
+    {
+      "week": 3,
+      "calls": [
+        "TEMRA-2",
+        "KRASNA-7",
+        "GORNY-3"
+      ],
+      "length_km": 255,
+      "dep": "21:30",
+      "arr": "02:20",
+      "notes": "Sevrak-6 ve Tayga-9'dan durmadan geçer; zaman atlama bu haftanın ritmini taşır."
+    },
+    {
+      "week": 4,
+      "calls": [
+        "TEMRA-2",
+        "SEVRAK-6",
+        "SEKTOR-9"
+      ],
+      "length_km": 312,
+      "dep": "21:00",
+      "arr": "02:50",
+      "notes": "Sıkıyönetim seferi. Sevrak-6–Sektör-9 arası durmasız."
+    }
+  ],
+  "design_rule": "Her gecenin seferi Temra-2 ile Km 64'ten geçer. Hat kuzeye uzadıkça geceler uzar: oyuncu haftadan haftaya kapalı bölgeye biraz daha girer."
+}

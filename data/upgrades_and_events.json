@@ -1,0 +1,424 @@
+{
+  "meta": {
+    "schema_version": "4.0",
+    "currency": "R"
+  },
+  "economy_defaults": {
+    "base_shift_salary": 60,
+    "delay_grace_minutes": 15,
+    "delay_penalty": -15,
+    "missed_wakeup_penalty": -20,
+    "suspicion_thresholds": {
+      "warning": 2,
+      "inspector": 4,
+      "arrest": 7
+    },
+    "suspicion_decay": {
+      "clean_days_required": 3,
+      "amount": 1,
+      "min": 0,
+      "notes": "Art arda 3 gün şüphe artışı yoksa şüphe 1 düşer."
+    },
+    "mystery_clue_threshold": 5,
+    "yuri_trust_for_home_ending": 3
+  },
+  "upgrades": [
+    {
+      "id": "UPG_SHIFT_HANDOVER",
+      "category": "railcar",
+      "name": "Nöbet Devri Anahtarı (Zaman Atlama)",
+      "cost": 0,
+      "unlock_day": 2,
+      "description": "Zorunlu vagon işleri bitince bir sonraki durağa ~500 m kalaya atlar. Bedeli: atlanan yoldaki pencere gözlemleri kayda geçmez."
+    },
+    {
+      "id": "UPG_LEDGER_INDEX",
+      "category": "inspection",
+      "name": "Gelişmiş Kayıt Fihristi",
+      "cost": 120,
+      "unlock_day": 1,
+      "description": "Günlük kuralları, şehir/tesis kodlarını ve yasaklı isimleri hızlı tarama."
+    },
+    {
+      "id": "UPG_UV_LAMP",
+      "category": "inspection",
+      "name": "UV / Büyüteç Lamba",
+      "cost": 220,
+      "unlock_day": 4,
+      "description": "Sahte mühürleri, silinmiş mürekkep izlerini ve gizli filigranları ortaya çıkarır."
+    },
+    {
+      "id": "UPG_RADIO_VERIFY",
+      "category": "inspection",
+      "name": "Telsiz Doğrulama Modülü",
+      "cost": 310,
+      "unlock_day": 7,
+      "description": "Sefer başına kısıtlı hakla merkezden şüpheli kimlik numarası teyit etme."
+    },
+    {
+      "id": "UPG_DEFROSTER",
+      "category": "railcar",
+      "name": "Güçlü Buz Çözücü",
+      "cost": 180,
+      "unlock_day": 2,
+      "description": "Ön camın donma süresini uzatır, tipide görüş açısını korur."
+    },
+    {
+      "id": "UPG_APPROACH_BELL",
+      "category": "railcar",
+      "name": "Otomatik İstasyona Yaklaşma Zili",
+      "cost": 150,
+      "unlock_day": 3,
+      "description": "Serbest seyirde manzaraya dalındığında durağı kaçırmayı önler."
+    },
+    {
+      "id": "UPG_TRACK_SENSOR",
+      "category": "railcar",
+      "name": "Ön Hat / Engel Sensörü",
+      "cost": 260,
+      "unlock_day": 6,
+      "description": "Donmuş makas ve hat engellerini daha erken bildirip güvenli duruş sağlar."
+    },
+    {
+      "id": "UPG_THERMAL_FLASHLIGHT",
+      "category": "railcar",
+      "name": "Yüksek Lümenli Fener & Termal Eldiven",
+      "cost": 200,
+      "unlock_day": 4,
+      "description": "Ray arızalarında dışarıda kalma süresini ve ışık konisini artırır."
+    },
+    {
+      "id": "UPG_FUEL_REGULATOR",
+      "category": "railcar",
+      "name": "Gelişmiş Yakıt Regülatörü",
+      "cost": 240,
+      "unlock_day": 5,
+      "description": "Sabit hız ve zaman atlama sırasında mazot tüketimini düşürür."
+    },
+    {
+      "id": "UPG_SAMOVAR",
+      "category": "comfort",
+      "name": "Semaver / Sıcak Çay Servisi",
+      "cost": 140,
+      "unlock_day": 1,
+      "description": "Bahşiş, daha sakin sorgu ve vagon sohbetlerinde ek replikler. Sığınak hissinin merkezi."
+    },
+    {
+      "id": "UPG_HEATING_CURTAINS",
+      "category": "comfort",
+      "name": "Vagon Isıtması ve Perdeler",
+      "cost": 230,
+      "unlock_day": 5,
+      "description": "Yolcu sabrını artırır, diplomat ve sıradan vatandaşlardan alınan bahşişleri yükseltir."
+    },
+    {
+      "id": "UPG_BINOCULARS",
+      "category": "inspection",
+      "name": "Kabin Dürbünü",
+      "cost": 160,
+      "unlock_day": 3,
+      "description": "Doğal yavaşlama bölgelerinde fark etme süresini yarıya indirir; uzaktaki levhaları okunur kılar."
+    }
+  ],
+  "optional_roadside_stops": [
+    {
+      "id": "STOP_KM38_BLUE_LAMP",
+      "day_range": [
+        1,
+        3
+      ],
+      "biome": "steppe",
+      "kind": "mini_story",
+      "title": "Km 38: Mavi Lamba Kulübesi",
+      "time_cost_minutes": 10,
+      "fuel_cost": 4,
+      "visual_cue": "Penceresinde mavi gaz lambası yanan ahşap kulübe",
+      "reward_keepsake": "KEEPSAKE_BRASS_WHISTLE",
+      "reward_fuel_bonus": 1,
+      "reward_notes": "1 bidon mazot",
+      "channel": "window"
+    },
+    {
+      "id": "STOP_OLD_POSTBOX",
+      "day_range": [
+        4,
+        7
+      ],
+      "biome": "steppe",
+      "kind": "mini_story",
+      "title": "Unutulmuş Posta Kutusu",
+      "time_cost_minutes": 7,
+      "fuel_cost": 3,
+      "visual_cue": "Çitlere bağlanmış kırmızı bez ve tek posta kutusu",
+      "reward_keepsake": "KEEPSAKE_POSTCARD",
+      "channel": "window"
+    },
+    {
+      "id": "STOP_STEPPE_SCENIC",
+      "day_range": [
+        5,
+        7
+      ],
+      "biome": "steppe",
+      "kind": "scenic",
+      "title": "Geniş Bozkır Çıkıntısı",
+      "time_cost_minutes": 5,
+      "fuel_cost": 2,
+      "visual_cue": "Ufukta kızıl çizgi ve geniş kar ovası",
+      "reward_keepsake": null,
+      "channel": "window"
+    },
+    {
+      "id": "STOP_LOG_CABIN_1977",
+      "day_range": [
+        8,
+        12
+      ],
+      "biome": "taiga",
+      "kind": "mystery",
+      "title": "1977 Gözlem Kulübesi",
+      "time_cost_minutes": 12,
+      "fuel_cost": 5,
+      "visual_cue": "Çamların arasından gelen tekdüze daktilo sesi (yaşlı bir orman bekçisi hâlâ rapor yazıyor)",
+      "reward_keepsake": "KEEPSAKE_ARCHIVE_TAPE",
+      "channel": "window",
+      "grants_clue": "KEEPSAKE_ARCHIVE_TAPE"
+    },
+    {
+      "id": "STOP_WOODEN_TOY",
+      "day_range": [
+        10,
+        14
+      ],
+      "biome": "taiga",
+      "kind": "keepsake",
+      "title": "Kapalı Makas Odası",
+      "time_cost_minutes": 8,
+      "fuel_cost": 3,
+      "visual_cue": "Bacası soğuk, kapısı yarı aralık sarı kulübe",
+      "reward_keepsake": "KEEPSAKE_WOOD_TRAIN",
+      "channel": "window"
+    },
+    {
+      "id": "STOP_PHONE_BOOTH",
+      "day_range": [
+        15,
+        19
+      ],
+      "biome": "mountain",
+      "kind": "mystery",
+      "title": "Issız Telefon Kulübesi",
+      "time_cost_minutes": 10,
+      "fuel_cost": 4,
+      "visual_cue": "Dağ yamacında ışığı yanıp sönen tek kulübe",
+      "reward_keepsake": "KEEPSAKE_1977_STAMP",
+      "channel": "window",
+      "grants_clue": "KEEPSAKE_1977_STAMP"
+    },
+    {
+      "id": "STOP_VIADUCT_VIEW",
+      "day_range": [
+        18,
+        22
+      ],
+      "biome": "mountain",
+      "kind": "scenic",
+      "title": "Yüksek Viyadük Başı",
+      "time_cost_minutes": 5,
+      "fuel_cost": 2,
+      "visual_cue": "Sisli vadiye bakan taş köprü girişi",
+      "reward_keepsake": null,
+      "channel": "window"
+    },
+    {
+      "id": "STOP_FROZEN_WAITROOM",
+      "day_range": [
+        23,
+        27
+      ],
+      "biome": "industrial",
+      "kind": "mystery",
+      "title": "Saati Donmuş Bekleme Odası",
+      "time_cost_minutes": 12,
+      "fuel_cost": 5,
+      "visual_cue": "Dikenli telin gerisinde tek beyaz floresan",
+      "reward_keepsake": "KEEPSAKE_OLD_LEDGER_PAGE",
+      "channel": "window",
+      "grants_clue": "KEEPSAKE_OLD_LEDGER_PAGE"
+    },
+    {
+      "id": "STOP_SIGNAL_BOOTH",
+      "day_range": [
+        24,
+        29
+      ],
+      "biome": "industrial",
+      "kind": "keepsake",
+      "title": "Eski Büfe / Ray Kulübesi",
+      "time_cost_minutes": 9,
+      "fuel_cost": 4,
+      "visual_cue": "Paslı kırmızı flama asılı kırık tabela",
+      "reward_keepsake": "KEEPSAKE_BRASS_LAMP",
+      "channel": "window"
+    }
+  ],
+  "keepsakes": {
+    "KEEPSAKE_BRASS_WHISTLE": {
+      "name": "Pirinç Hat Düdüğü",
+      "slot": "console_hook_left"
+    },
+    "KEEPSAKE_POSTCARD": {
+      "name": "Solmuş Kartpostal",
+      "slot": "window_frame_right"
+    },
+    "KEEPSAKE_ARCHIVE_TAPE": {
+      "name": "Cızırtılı Arşiv Kaseti",
+      "slot": "cassette_deck"
+    },
+    "KEEPSAKE_WOOD_TRAIN": {
+      "name": "Tahta Oyuncak Motorlu Vagon",
+      "slot": "dashboard_top"
+    },
+    "KEEPSAKE_1977_STAMP": {
+      "name": "1977 Sevrak Gar Damgası",
+      "slot": "desk_corner"
+    },
+    "KEEPSAKE_OLD_LEDGER_PAGE": {
+      "name": "1977 Seyir Defterinden Yırtık Sayfa",
+      "slot": "window_pin_board"
+    },
+    "KEEPSAKE_BRASS_LAMP": {
+      "name": "Küçük Pirinç Lamba",
+      "slot": "shelf_right"
+    },
+    "KEEPSAKE_VILLAGE_PHOTO": {
+      "name": "Yeşil Damlı Okulun Fotoğrafı",
+      "slot": "window_pin_left"
+    }
+  },
+  "endings": [
+    {
+      "id": "investigation",
+      "priority": 100,
+      "all": [
+        {
+          "stat": "suspicion",
+          "op": ">=",
+          "ref": "economy_defaults.suspicion_thresholds.arrest"
+        }
+      ],
+      "notes": "Kampanya ortasında da tetiklenebilir; peronda muhafızlar karşılar."
+    },
+    {
+      "id": "going_home",
+      "priority": 90,
+      "all": [
+        {
+          "stat": "mystery_clues",
+          "op": ">=",
+          "ref": "economy_defaults.mystery_clue_threshold"
+        },
+        {
+          "stat": "yuri_trust",
+          "op": ">=",
+          "ref": "economy_defaults.yuri_trust_for_home_ending"
+        },
+        {
+          "stat": "day30_switch",
+          "op": "==",
+          "value": "rusted_line"
+        }
+      ],
+      "notes": "Gizli final. Yuri'yi paslı hattan silinmiş köye götürürsün."
+    },
+    {
+      "id": "open_carriage",
+      "priority": 80,
+      "all": [
+        {
+          "stat": "north_line_trust",
+          "op": ">=",
+          "value": 5
+        },
+        {
+          "stat": "day30_switch",
+          "op": "==",
+          "value": "side_line"
+        }
+      ]
+    },
+    {
+      "id": "golden_ticket",
+      "priority": 70,
+      "all": [
+        {
+          "stat": "money",
+          "op": ">=",
+          "value": 1200
+        },
+        {
+          "stat": "bribes_taken",
+          "op": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "backfired_mercy",
+      "priority": 60,
+      "all": [
+        {
+          "stat": "saboteurs_approved",
+          "op": ">=",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "merit",
+      "priority": 50,
+      "all": [
+        {
+          "stat": "state_trust",
+          "op": ">=",
+          "value": 12
+        },
+        {
+          "stat": "suspicion",
+          "op": "<=",
+          "value": 1
+        },
+        {
+          "stat": "day30_switch",
+          "op": "==",
+          "value": "main_line"
+        }
+      ]
+    },
+    {
+      "id": "endless_shift",
+      "priority": 10,
+      "all": []
+    }
+  ],
+  "base_equipment": [
+    {
+      "id": "EQ_CRUISE_LEVER",
+      "name": "Sabit Hız Kolu",
+      "from_day": 1,
+      "description": "Hızı korur; kırmızı sinyalde ve makas yaklaşımında kendiliğinden bırakır. Gün 1'de vagon işleri bunun sayesinde yapılır."
+    },
+    {
+      "id": "EQ_VIGILANCE_BUZZER",
+      "name": "Uyanıklık Zili",
+      "from_day": 1,
+      "description": "Kabin boşken 90 sn'de bir çalar; 30 sn içinde susturulmazsa acil fren + rötar. Vagon ile kabin arasında gidip gelme gerilimi."
+    },
+    {
+      "id": "EQ_CORRIDOR_MIRROR",
+      "name": "Kabin Koridor Aynası",
+      "from_day": 1,
+      "description": "Kabinden koridoru ve kompartıman kapılarını gösterir. Gece kapıları dinleyen muhbiri, hizmet kompartımanına girip çıkanları ve kompartımanından çıkmaması gereken yolcuyu bu aynadan görürsün."
+    }
+  ]
+}
