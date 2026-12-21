@@ -21,6 +21,6 @@ Veri tarafında: `dark_settlements` listesi üreticiye bağlam olarak verilir.
 Km 14–41 arası köyler (Varnitsa, Lomka) yalnızca Bölüm 1'de sefer güzergâhında. Bkz. [[Açık Sorunlar]].
 
 ## Nöbet Devri
-Zaman atlama ücretsiz, ama atlanan yoldaki gözlemler deftere girmez. Bkz. [[Sürüş]].
+Eğitim bitince, Gün 4'te açılır. Zaman atlama ücretsiz, ama atlanan yoldaki gözlemler deftere girmez. Bkz. [[Sürüş]].
 
 Bağlantılar: [[İpuçları]] · [[Örtbas Maddeleri]] · [[Belgeler ve Hatalar]] · [[Hat Haritası]]

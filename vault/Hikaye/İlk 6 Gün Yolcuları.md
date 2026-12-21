@@ -10,8 +10,8 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 | :-- | :-- | :-- |
 | 1 | Bilet kontrolü, zımba, ranzaya yerleştirme, sürüş, durakta uyandırma. Bütün belgeler temiz. | Oleg Brodek işi öğretir, az sayıda sıradan yolcu |
 | 2 | İlk hatalı belge: almak ya da almamak. Çay ve vagon sohbeti. | Nadia Kova (bileti dünün tarihli) |
-| 3 | İlk arıza ve tamir, seyir defterine not yazma. Gün sonunda ilk yükseltme (Nöbet Devri). | Sıradan yolcular |
-| 4 | Tek yeni kural: Bakanlık Muafiyet Kartı taşıyanın eşyası aranamaz. | Viktor Salov |
+| 3 | İlk arıza ve tamir, seyir defterine not yazma. Gün sonunda ilk yükseltme. | Sıradan yolcular |
+| 4 | Nöbet Devri (zaman atlama) açılır. Tek yeni kural: Bakanlık Muafiyet Kartı taşıyanın eşyası aranamaz. | Viktor Salov |
 | 5 | Km 64 Donmuş Makas #12 onarımı ve ilk örtbas maddesi. | Yuri Demski |
 | 6 | Kırık makas işareti ve ilk rüşvet teklifi. | Mila Orska |
 

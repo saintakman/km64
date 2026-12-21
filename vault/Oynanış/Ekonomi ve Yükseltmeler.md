@@ -16,7 +16,7 @@ tags: [km64, oynanis, ekonomi]
 ## 12 yükseltme
 | Yükseltme | Fiyat | Not |
 | :-- | :-- | :-- |
-| Nöbet Devri | 0 R | Zaman atlama |
+| Nöbet Devri | 0 R | Zaman atlama, Gün 4'te açılır |
 | Kayıt Fihristi | 120 R | |
 | UV Lamba | 220 R | Sahte mühür hatası ancak bununla üretilir |
 | Telsiz Doğrulama | 310 R | |

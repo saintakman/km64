@@ -16,6 +16,8 @@
 - **v4.2 — 35 gün:** Kampanya 30 günden 35 güne çıktı. Eski Gün 3 ve sonrasındaki bütün olaylar 5 gün ileri kaydı.
 - **v4.2 — Öğrenme günleri:** İlk 3 gün yalnızca mekanikleri öğretir. Viktor Gün 4, Yuri Gün 5, Mila Gün 6'da gelir (§12).
 - **v4.2 — 4. Kompartıman açık:** Kilitli değil, normal bir yolcu kompartımanı. Toplam 8 ranza. Devlet Gün 15'ten itibaren bazı geceler ona el koyar.
+- **v4.2 — Kalkış süresi:** Yolcuların arketipe göre bekleme sabrı kalktı, yerine trenin kalkış saati geldi (§6).
+- **v4.2 — Nöbet Devri:** Zaman atlama eğitim bitince, Gün 4'te açılır (§8).
 - **v4.2 — Bölüm:** Kampanyanın dört parçası artık "hafta" değil "bölüm" (12 + 7 + 8 + 8 gün). `data/` dosyaları henüz eski 30 günlük düzende.
 
 - **Doğaüstü öğeler çıktı.** "Hep boş 4. Kompartıman" ve yıllar geçtikçe fişi yenilenen Yolcu #0 kaldırıldı. Zorlamaydı: dünyanın içinde bir sebepleri yoktu.
@@ -70,7 +72,7 @@ Birinci şahıs. Peronda kamera hafif titrer ve omuzlar kalkık durur. Kapı kap
 | Peron (devletin) | Vagon (senin) |
 | :--- | :--- |
 | Keskin rüzgâr, muhafız silüetleri, sodyum lambası | Boğuk rüzgâr, kalorifer tıkırtısı, turuncu lamba |
-| Sorgu tonu, kuyruk, tarife baskısı | Çay, telsizde alçak sesli müzik, kabindeki hatıralar |
+| Sorgu tonu, kuyruk, kalkış saati baskısı | Çay, telsizde alçak sesli müzik, kabindeki hatıralar |
 | Yolcular tek kelime eder | Yolcular açılır: işini, karısını, korkusunu anlatır |
 
 **İlk nefes:** Kalkış istasyonunda kapı kapanınca rüzgâr sesi aniden boğulur, kalorifer tıkırdar, telsizde müzik başlar, kamera gevşer. Bu an her gece tekrarlanır ve oyunun küçük ödülüdür.
@@ -171,7 +173,7 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 
 1. **Yanaşma:** Peron dur işaretine göre frenlersin, kapıyı açarsın. Kapıya asılı katlanır masa açılır. Sen basamakta, yolcular karda sıradadır.
 2. **Kontrol:** Elini uzatırsın, belgeler masaya düşer. Yakınlaştırır, çevirir, UV lamban varsa altına tutarsın. Şüpheli alanı kalemle daire içine alıp sorgu defterindeki karta sürüklersin.
-3. **Zaman:** Hedef yolcu başına 40–60 sn. Kuyruğun sabrı arketipe göre değişir (diplomat 40 sn, ajan 120 sn). Tarife yaklaşır.
+3. **Zaman:** Hedef yolcu başına 40–60 sn. Yolcuların bekleme sabrı yoktur, sınır trenin kalkış saatidir. Her istasyonda peron saati kalkışa kalan süreyi gösterir. Süre kapıdaki yolcu sayısına göre belirlenir (başlangıç değeri: yolcu başına 60 sn). Süre dolunca yolcular gitmez, ama geçen her dakika tarife payından düşer. Pay bitince rötar başlar. (§8)
 4. **Karar aletle verilir:**
    - *Onay:* Kondüktör zımbasıyla Yol Fişini delersin. Delik 761'e özgü bir şekildedir.
    - *Red:* Belgeleri geri uzatırsın.
@@ -209,11 +211,11 @@ Kabin panelinin üstünde, iplikle bağlı kalemiyle resmî bir defter. **Serbes
 ## 8. Sürüş: Yavaş Gitmeye Zorlamamak
 
 - **Normal seyir 70–80 km/s.** Gündelik gözlemler (karanlık köy, Km 38 lambası) bu hızda yapılır; yalnızca o yöne bakmak gerekir.
-- **Tarife payı:** Her seferde 6–8 dakika pay var. Oyuncu bu payı yavaşlamaya, isteğe bağlı durağa ya da uzun sorguya harcar. Pay bitince rötar başlar.
+- **Tarife payı:** Her seferde 6–8 dakika pay var. Oyuncu bu payı yavaşlamaya, isteğe bağlı durağa ya da peronda kalkış saatini aşan sorguya harcar. Pay bitince rötar başlar.
 - **Kritik anlar doğal yavaşlama bölgelerinde:** Km 64 makası (her gece 30 km/s, arızada zaten duruyorsun), viyadük (40 km/s), tipi (50 km/s). Kurallara uyan oyuncu bu anları kendiliğinden görür.
 - **Kaçırmak ceza değil:** Kayıt yoksa ilgili hata üretilmez. Gizli final 12 kaynaktan 5'ini ister.
 - **Aynı bilgiye başka yollar:** Brodek'in sohbeti, gazete, telsiz.
-- **Nöbet Devri (Gün 3 sonu):** Zaman atlama ücretsiz, ama atlanan yoldaki gözlemler deftere girmez.
+- **Nöbet Devri (Gün 4'ten itibaren):** Eğitim günlerinde (Gün 1–3) yoktur, Gün 4 başında açılır. Zaman atlama ücretsiz, ama atlanan yoldaki gözlemler deftere girmez.
 - **Kabin Dürbünü:** Yavaşlama bölgelerinde fark etme süresini yarıya indirir.
 
 ---
@@ -266,8 +268,8 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 | :-- | :-- | :-- |
 | 1 | Bilet kontrolü, zımba, ranzaya yerleştirme, sürüş, durakta uyandırma. Bütün belgeler temiz. | Oleg Brodek işi öğretir, az sayıda sıradan yolcu |
 | 2 | İlk hatalı belge: almak ya da almamak. Çay ve vagon sohbeti. | Nadia Kova (bileti dünün tarihli) |
-| 3 | İlk arıza ve tamir, seyir defterine not yazma. Gün sonunda ilk yükseltme (Nöbet Devri). | Sıradan yolcular |
-| 4 | Tek yeni kural: Bakanlık Muafiyet Kartı taşıyanın eşyası aranamaz. | Viktor Salov |
+| 3 | İlk arıza ve tamir, seyir defterine not yazma. Gün sonunda ilk yükseltme. | Sıradan yolcular |
+| 4 | Nöbet Devri (zaman atlama) açılır. Tek yeni kural: Bakanlık Muafiyet Kartı taşıyanın eşyası aranamaz. | Viktor Salov |
 | 5 | Km 64 Donmuş Makas #12 onarımı ve ilk örtbas maddesi. | Yuri Demski |
 | 6 | Kırık makas işareti ve ilk rüşvet teklifi. | Mila Orska |
 

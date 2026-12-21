@@ -18,7 +18,7 @@ Bu an her gece tekrarlanır ve oyunun küçük ödülüdür. Faz 0'da ilk test e
 | Peron (devletin) | Vagon (senin) |
 | :-- | :-- |
 | Keskin rüzgâr, muhafız silüetleri, sodyum lambası | Boğuk rüzgâr, kalorifer tıkırtısı, turuncu lamba |
-| Sorgu tonu, kuyruk, tarife baskısı | Çay, telsizde alçak sesli müzik, kabin hatıraları |
+| Sorgu tonu, kuyruk, kalkış saati baskısı | Çay, telsizde alçak sesli müzik, kabin hatıraları |
 | Yolcular tek kelime eder | Yolcular açılır: işini, karısını, korkusunu anlatır |
 
 ## Ses veri yolları (`AudioBus`)

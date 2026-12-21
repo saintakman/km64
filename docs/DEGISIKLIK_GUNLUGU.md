@@ -4,6 +4,8 @@
 - Kampanya 30 günden **35 güne** çıktı (09.02.1987 → 15.03.1987). Eski Gün 3 ve sonrasındaki olaylar 5 gün ileri kaydı, sıraları aynı.
 - **İlk 3 gün öğrenme günü:** yalnızca Brodek (Gün 1) ve Nadia (Gün 2). Viktor Gün 4, Yuri ve Km 64 arızası Gün 5, Mila Gün 6. İlk örtbas maddesi ve 1977 telsiz anonsu da Gün 5'e geçti.
 - **4. Kompartıman kilitli değil:** sıradan yolcu kompartımanı, toplam 8 ranza. Devlet Gün 15'ten itibaren bazı geceler el koyar.
+- Yolcuların bekleme sabrı kalktı, kapıdaki süre sınırı artık **trenin kalkış saati**.
+- **Nöbet Devri** (zaman atlama) eğitim bitince, Gün 4'te açılır.
 - "Hafta" yerine "Bölüm": 12 + 7 + 8 + 8 gün.
 - Yalnızca GDD ve vault güncellendi. `data/`, `scripts/` ve `tests/` eski düzende.
 

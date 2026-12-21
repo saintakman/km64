@@ -18,6 +18,6 @@ Yerinden edilmiş insanların akrabalarını bulmalarına ve geri dönmelerine y
 İdeolojisiz bir kâr ağı. Rüşvet ve Altın Bilet finaline bağlanır.
 
 ## Yolcu arketipleri
-Kuyruk sabrı arketipe göre değişir: diplomat 40 sn, ajan 120 sn. Diğer arketipler: işçi, sabotajcı, kurye. Bkz. [[Kapı Masası]].
+Diplomat, ajan, işçi, sabotajcı, kurye. Arketipler bekleme süresini etkilemez, kapıdaki sınır trenin kalkış saatidir. Bkz. [[Kapı Masası]].
 
 Bağlantılar: [[Hikaye]] · [[Yuri Demski]]
