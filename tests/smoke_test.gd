@@ -61,6 +61,21 @@ func _init() -> void:
 	_check(_count_berths(gen, [1]) == 6, "askerlerle 6 ranza")
 	_check(_count_berths(gen, [1, 4]) == 4, "askerler + el koyma: 4 ranza")
 
+	# Yuri'nin bileti, o bölümün seferinin durduğu bir istasyona kesilmiş mi?
+	var yuri_exits := {}
+	var yuri_stops := true
+	for v in data.world_arc["yuri_thread"]["visits"]:
+		if not v.has("exit"):
+			continue
+		yuri_exits[int(v["day"])] = v["exit"]
+		var calls: Array = []
+		for s in data.route_map["weekly_service"]:
+			if int(s["week"]) == int(data.get_week_for_day(int(v["day"]))["week"]):
+				calls = s["calls"]
+		if not calls.has(v["board"]) or calls.find(v["exit"]) <= calls.find(v["board"]):
+			yuri_stops = false
+	_check(yuri_exits == {21: "KRASNA-7", 25: "KRASNA-7"} and yuri_stops, "Yuri'nin Bölüm 3 bileti Krasna-7, tren orada duruyor")
+
 	_check_documents(data, gen)
 
 	var state := DKCampaignState.new(data)
