@@ -1,5 +1,8 @@
 # Değişiklik Günlüğü
 
+## Değişiklik kümesi 1 (v4.2 üzerine)
+- **Yuri'nin Bölüm 3 bileti Krasna-7:** Gün 21 ve 25'te Sevrak-6 yerine Krasna-7'ye biner, çünkü sefer Sevrak-6'da durmuyor. Yeni durak yok. `world_arc.yuri_thread.visits` içine `exit` ve `platform_line` alanları geldi.
+
 ## v4.1 → v4.2 (35 gün ve öğrenme günleri)
 - Kampanya 30 günden **35 güne** çıktı (09.02.1987 → 15.03.1987). Eski Gün 3 ve sonrasındaki olaylar 5 gün ileri kaydı, sıraları aynı.
 - **İlk 3 gün öğrenme günü:** yalnızca Brodek (Gün 1) ve Nadia (Gün 2). Viktor Gün 4, Yuri ve Km 64 arızası Gün 5, Mila Gün 6. İlk örtbas maddesi ve 1977 telsiz anonsu da Gün 5'e geçti.

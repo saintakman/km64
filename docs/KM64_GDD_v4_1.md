@@ -113,8 +113,8 @@ Gazete bu günlerde propaganda dolgusu yerine aynı olayı "müjde" diliyle duyu
 | 10 | Seni tanır. *"Bacası hâlâ sarı mı tütüyor?"* |
 | 14 | 1977'de bir gece karın sarı yağdığını anlatır (çay ya da güven gerekir). |
 | 18 | Yeşil damlı okulun fotoğrafını kabinine asmanı ister. |
-| **21** | **Kırılım: Geçersiz Karne.** Bu sabahki genelgeyle karnesi geçersiz. Bindir (+1 şüphe, +2 güven) · reddet · ihbar et (iplik kapanır). |
-| 25 | Karnesinin içinde 1977 tahliye emrinin karbon kopyasını unutur (güven ≥ 3). |
+| **21** | Bilet Krasna-7'ye: *"Krasna-7. Artık Sevrak'ta durmuyorsunuz ya."* **Kırılım: Geçersiz Karne.** Bu sabahki genelgeyle karnesi geçersiz. Bindir (+1 şüphe, +2 güven) · reddet · ihbar et (iplik kapanır). |
+| 25 | Bilet yine Krasna-7'ye. Karnesinin içinde 1977 tahliye emrinin karbon kopyasını unutur (güven ≥ 3). |
 | 30 | Sıkıyönetim. Onu askerlerin önünden geçirip yerleştirmen gerekir; ya da kabinde saklarsın. |
 | **35** | **Son Makas.** *"Beni eve götürür müsün?"* |
 

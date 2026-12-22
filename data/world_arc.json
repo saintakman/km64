@@ -166,6 +166,8 @@
       {
         "day": 21,
         "board": "TEMRA-2",
+        "exit": "KRASNA-7",
+        "platform_line": "Krasna-7. Artık Sevrak'ta durmuyorsunuz ya.",
         "pivot": "Geçersiz Karne",
         "beat": "Bu sabahki genelgeyle karnesi geçersizdir. Peronda sana uzatırken elleri titrer; sorgu kartı otomatik açılmaz, sen açarsın.",
         "choices": {
@@ -190,6 +192,7 @@
       {
         "day": 25,
         "board": "TEMRA-2",
+        "exit": "KRASNA-7",
         "beat": "Karnesinin içinde katlanmış ince bir kâğıt unutur: 1977 tarihli tahliye emrinin karbon kopyası.",
         "grants_clue": "CLUE_EVAC_ORDER_COPY",
         "requires_any": [

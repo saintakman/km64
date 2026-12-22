@@ -12,8 +12,8 @@ tags: [km64, hikaye, karakter]
 | 10 | Korvan | Seni tanır. *"Bacası hâlâ sarı mı tütüyor?"* |
 | 14 | Temra-2 | 1977'de bir gece karın sarı yağdığını anlatır. Semaver, o gün çay servisi ya da Yuri güveni ≥ 2 gerekir. `CLUE_YELLOW_SNOW_STORY`. |
 | 18 | Temra-2 | Ceket astarından yeşil damlı okulun fotoğrafı. Kabine asmanı ister. `KEEPSAKE_VILLAGE_PHOTO`. |
-| **21** | Temra-2 | **Kırılım: Geçersiz Karne.** Sorgu kartı otomatik açılmaz, sen açarsın. |
-| 25 | Temra-2 | Karnesinde tahliye emri kopyasını unutur. Yuri güveni ≥ 3 gerekir. `CLUE_EVAC_ORDER_COPY`. |
+| **21** | Temra-2 | Bileti Krasna-7'ye. *"Krasna-7. Artık Sevrak'ta durmuyorsunuz ya."* **Kırılım: Geçersiz Karne.** Sorgu kartı otomatik açılmaz, sen açarsın. |
+| 25 | Temra-2 | Bileti Krasna-7'ye. Karnesinde tahliye emri kopyasını unutur. Yuri güveni ≥ 3 gerekir. `CLUE_EVAC_ORDER_COPY`. |
 | 30 | Temra-2 | Sıkıyönetim. Askerlerin önünden geçirip yerleştirmen gerekir. |
 | **35** | Temra-2 | **Son Makas.** *"Beni eve götürür müsün?"* |
 
@@ -31,6 +31,6 @@ tags: [km64, hikaye, karakter]
 ## Notlar
 - Kuzey Hattı ipliği Gün 29'da Yuri ipliğiyle kesişir.
 - Yuri yalnız değildir: aynı koda sahip başka bir kadın da belgede görünür.
-- Bkz. [[Açık Sorunlar]]: Bölüm 3'te Yuri'nin iniş istasyonu tanımsız.
+- Bölüm 3 seferi Sevrak-6'da durmaz, bu yüzden Gün 21 ve 25'te Krasna-7'de iner. Km 64'ten yine geçer. Bkz. [[Kampanya Haftaları]].
 
 Bağlantılar: [[Km 64 Köyü]] · [[Finaller]] · [[İpuçları]] · [[Örtbas Maddeleri]]
