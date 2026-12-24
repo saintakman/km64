@@ -79,7 +79,7 @@
         29,
         35
       ],
-      "notes": "Gün 29: Sıkıyönetim Mührü. Gün 35: Son Makas (Yuri: 'Beni eve götürür müsün?'). Gün 29'dan itibaren 1. Kompartımanda askerler kalır; kullanılabilir ranza 6'ya düşer (ctx.blocked_compartments = [1]).",
+      "notes": "Gün 29: Sıkıyönetim Mührü. Gün 35: Son Makas (Yuri: 'Beni eve götürür müsün?'). Gün 29'dan itibaren 1. Kompartımanda askerler kalır; kullanılabilir ranza 14'e düşer (ctx.blocked_compartments = [1]).",
       "scope_tier": "B_reduced"
     }
   ],
@@ -166,13 +166,40 @@
   ],
   "train": {
     "id": "MV-761",
-    "type": "motorlu_yatakli_vagon",
-    "display": "Sefer 761 — Motorlu Yataklı Vagon",
-    "compartments": 4,
+    "type": "motorlu_yatakli_tren",
+    "display": "Sefer 761 — Motorlu Yataklı Tren",
+    "wagons": [
+      { "id": "761-1", "display": "İdare vagonu", "holds": ["kabin", "biniş girişi", "tuvalet", "çay kahve", "idare"] },
+      { "id": "761-2", "display": "Birinci yatak vagonu", "compartments": [1, 2, 3, 4] },
+      { "id": "761-3", "display": "İkinci yatak vagonu", "compartments": [5, 6, 7, 8] }
+    ],
+    "compartments": 8,
+    "exterior": "ER9 banliyö trenine benzer: yuvarlak burun, tek büyük far, yeşil yivli gövde, turuncu kuşaklar, gri çatı. Dizel, pantograf ve arma yok.",
+    "layout_notes": "Bölmeler vagonları uçtan uca doldurur; yalnızca arka sahanlık boştur.",
     "berths_per_compartment": 2,
     "reserved_compartment": 0,
-    "usable_berths": 8,
-    "notes": "Kabin ve 4 kompartıman aynı gövdede. Dört kompartıman da yolcular içindir, hiçbiri kilitli değildir: toplam 8 ranza. reserved_compartment 0 = ayrılmış kompartıman yok.",
+    "usable_berths": 16,
+    "notes": "Üç vagon: önde idare vagonu, arkada dörder kompartımanlı iki yatak vagonu. Sekiz kompartıman da yolcular içindir, hiçbiri kilitli değildir: toplam 16 ranza. reserved_compartment 0 = ayrılmış kompartıman yok.",
+    "comforts": {
+      "mug_slogan": "UYANIK VATANDAŞ UYUMAZ",
+      "cigarette_brand": "SEFER",
+      "cigarettes_per_pack": 20,
+      "sips_per_mug": 6,
+      "need_per_sip": 0.09,
+      "need_per_minute": 0.03,
+      "need_warning": 0.7
+    },
+    "cab_radio": {
+      "notes": "Kabin radyosu. Müzik yayını Gün 25'te kesilir, sonra yalnızca cızırtı vardır. Kayıtlar tools/radyo_muzikleri.py ile üretilir; bestecilerin eser hakları sona ermiştir, ötekiler özgündür.",
+      "music_until_day": 24,
+      "stations": [
+        { "khz": 648, "name": "Başkent Radyosu", "title": "Satie, Gymnopedie No. 1", "track": "gimnopedi.ogg" },
+        { "khz": 819, "name": "Halk Konser Saati", "title": "Bach, Do majör prelüd", "track": "preludyum.ogg" },
+        { "khz": 1035, "name": "Kuzey Bölge Radyosu", "title": "Kuzey Vardiyası, vals", "track": "kuzey_vardiyasi.ogg" },
+        { "khz": 1242, "name": "Demiryolu Gece Bandı", "title": "Gece Sevkiyatı", "track": "gece_sevkiyati.ogg" },
+        { "khz": 1476, "name": "Adı verilmeyen istasyon", "title": "Boş Peron", "track": "bos_peron.ogg" }
+      ]
+    },
     "requisition": {
       "compartment": 4,
       "from_day": 15,
@@ -183,7 +210,27 @@
     "A_core": "Tam içerik: benzersiz biyom setleri, el yapımı hikâye günleri. Önce bitirilecek.",
     "B_reduced": "Azaltılmış içerik: A setlerinden türetilen modüler parçalar, daha çok prosedürel gün. Zaman kalırsa zenginleşir."
   },
+  "day_service": {
+    "days": [3, 7, 11, 16, 20, 24, 27, 31],
+    "notes": "Gündüz seferleri: kasvetli, gri bir gündüz. Öteki günler gece seferidir. Yuri'nin, aşınma takviminin ve belge değişimlerinin günleri bilerek gece kaldı. Gündüz köyün boş olduğu pencereden değil bacadan anlaşılır: oturulan evin bacası tüter.",
+    "timetable": [
+      { "week": 1, "dep": "12:00", "arr": "14:10" },
+      { "week": 2, "dep": "12:00", "arr": "14:40" },
+      { "week": 3, "dep": "11:00", "arr": "15:50" },
+      { "week": 4, "dep": "10:00", "arr": "15:50" }
+    ]
+  },
   "driving": {
+    "time_scale": 10,
+    "time_scale_notes": "Oyun saati gerçek zamandan 10 kat hızlı akar, kilometre de saatle ilerler. 50 km'lik etap 75 km/s ile yaklaşık 4 dakikadır. Manzara gerçek hızda akar: 1 km = 100 m manzara.",
+    "lever_notches_kmh": [
+      30,
+      50,
+      70,
+      80
+    ],
+    "cruise_release_km": 3,
+    "cruise_release_notes": "Kol, sınırı aşan bir hız tutuyorsa yavaşlama bölgesinden bu kadar km önce boşa düşer. Frene oyuncu basar.",
     "cruise_speed_kmh": [
       70,
       80

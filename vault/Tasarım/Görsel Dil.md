@@ -10,7 +10,10 @@ PS1 low-poly, nearest-neighbor dokular, düşük iç çözünürlük (`SubViewpo
 Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma lambaları, laminat kaplama.
 
 ## Dış mekân
+Tren ER9 banliyö trenine benzer: yeşil yivli gövde, turuncu kuşaklar, yuvarlak burun → [[MV-761]].
 Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabelalar, siyah-beyaz km direkleri.
+
+**Gündüz seferleri:** Güneşsiz, düz gri gök, yoğun sis, sönük lambalar, soluk renkler. Tek sıcak renk yine vagonun içidir. Günler: [[Kampanya Haftaları]].
 
 ## Belgeler
 Her belgenin kendi kâğıdı var. Mühürler **mor anilin mürekkebiyle** basılı. Kuzey Hattı'nın işareti **kırık makas**. Bkz. [[Belgeler ve Hatalar]].

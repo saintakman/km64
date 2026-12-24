@@ -1,0 +1,22 @@
+---
+tags: [km64, surum]
+---
+# Sürümler
+
+Her büyük değişiklikte numara 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.02**.
+
+## v0.01 (25.12.2026)
+Oynanabilen ilk deneme. Oyunun commit'i: [213f08e](https://github.com/saintakman/km64/commit/213f08e). Windows dosyası: depoda `surumler/Km64-v0.01.exe` (64 bit, tek dosya, kurulum istemez).
+
+**Var:**
+- [[Kapı Masası]]: belgeler, ONAY ve RED damgası, yalnızca garda açılır
+- [[MV-761]]: içinde yürünen üç vagon, ER9'a benzeyen dış görünüş, hız kolu, kadranlar, tuşlu konsol
+- [[Garlar]]: canlı garlar, gri gündüz ve gece seferleri
+- [[Sığınak ve Ses]]: radyo ve beş müzik, bardak, çay kahve, sigara, tuvalet, taşınabilir eşyalar
+- [[Hat Haritası]]: canlı konum ve işaretler
+- [[Seyir Defteri]]: ilk hali
+- Gar dışında trenden inme, Shift ile koşma, Esc menüsü
+
+**Yok:** kayıt sistemi, uyanıklık zili, sinyaller, kalkış saati, sorgu, ranza fişi. Modeller ve seslerin çoğu geçici.
+
+Bağlantılar: [[Yol Haritası]] · [[Açık Sorunlar]]

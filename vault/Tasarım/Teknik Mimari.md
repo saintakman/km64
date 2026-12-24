@@ -9,7 +9,7 @@ tags: [km64, tasarim, teknik, godot]
 ```text
 km64/
 ├── project.godot      # DataLoader Autoload tanımlı
-├── data/              # 9 JSON
+├── data/              # 10 JSON
 ├── scripts/           # 4 script (+ .uid)
 ├── scenes/            # .tscn sahneleri (şu an boş)
 ├── assets/            # models/ textures/ audio/ fonts/ (Git LFS)
@@ -17,18 +17,21 @@ km64/
 ├── vault/             # bu Obsidian vault'u
 └── docs/              # GDD, değişiklik günlüğü, Godot kurulum, referans kuralları
 ```
+**Esc menüsü** (`scripts/pause_menu.gd`): oyunun tamamını durdurur (`get_tree().paused`). Ses, fare hızı ve tam ekran `user://settings.cfg` içinde saklanır. Durunca beklemesi gereken zamanlayıcılar `create_timer(süre, false)` ile kurulur.
+
 Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --headless --script res://tests/smoke_test.gd`. PR açmadan önce çalıştırılır.
 
 ## Veri (`data/`)
 | Dosya | İçerik |
 | :-- | :-- |
 | `names_pool.json` | İsimler |
+| `station_life.json` | Garların görünümü, peron kalabalığı, tezgâhlar, sözler |
 | `error_excuses.json` | 12 hata türü ve bahaneler |
 | `passengers_story_intro.json` | İlk 6 günün genelgeleri ve hikâye yolcuları |
 | `documents.json` | Belge türleri, formları ve belge takvimi |
 | `newspapers.json` | Gazete manşetleri ve yan kutular |
 | `upgrades_and_events.json` | Yükseltmeler, olaylar |
-| `days_config.json` | Bölümler (`weeks`), öğrenme günleri (`day_overrides`), kompartımanlar, sürüş |
+| `days_config.json` | Bölümler (`weeks`), öğrenme günleri (`day_overrides`), gündüz seferleri (`day_service`), kompartımanlar, sürüş |
 | `world_arc.json` | Sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas, telsiz, defter, biniş |
 | `route_map.json` | İstasyonlar, köyler, duraklar, yavaşlama bölgeleri, sefer düzeni |
 

@@ -48,7 +48,7 @@
       },
       {
         "id": "CF_TEA",
-        "what": "Termos (Gün 1), semaver (yükseltme)",
+        "what": "Çay kahve köşesi (Gün 1), semaver (yükseltme)",
         "lost_on_day": null
       },
       {
@@ -81,7 +81,7 @@
       {
         "day": 15,
         "id": "ER_COMP4_REQUISITION",
-        "what": "Devlet ilk kez 4. Kompartımana el koyar: iki muhafız, başı örtülü bir kişiyle yerleşir. Kapı kilitli değildir ama yaklaşmak yasaktır. Koridor aynası görülen tek şeydir. O gece ranza 6'ya düşer."
+        "what": "Devlet ilk kez 4. Kompartımana el koyar: iki muhafız, başı örtülü bir kişiyle yerleşir. Kapı kilitli değildir ama yaklaşmak yasaktır. Koridor aynası görülen tek şeydir. O gece ranza 14'e düşer."
       },
       {
         "day": 19,
@@ -101,7 +101,7 @@
       {
         "day": 29,
         "id": "ER_MARTIAL_LAW",
-        "what": "Sıkıyönetim: 1. Kompartımana iki asker yerleşir. Kalan ranza 6'ya düşer. Vagon sohbetleri fısıltıya döner."
+        "what": "Sıkıyönetim: 1. Kompartımana iki asker yerleşir. Kalan ranza 14'e düşer. Vagon sohbetleri fısıltıya döner."
       },
       {
         "day": 33,
@@ -415,6 +415,10 @@
   "window_observations": [
     {
       "id": "OBS_KM38_LAMP",
+      "note": "mavi fener",
+      "entry": {
+        "night": "Km {km}: kullanılmayan durakta mavi bir fener yanıyor."
+      },
       "day_range": [
         1,
         8
@@ -426,6 +430,11 @@
     },
     {
       "id": "OBS_KM64_HUT_LIGHT",
+      "note": "kulübede ışık",
+      "entry": {
+        "night": "Km {km}: makas kulübesinin penceresinde ışık var."
+      },
+      "nights": "Yalnızca tek sayılı günlerin gecesi.",
       "day_range": [
         1,
         35
@@ -438,6 +447,11 @@
     },
     {
       "id": "OBS_DARK_SETTLEMENT",
+      "note": "{place} karanlık",
+      "entry": {
+        "night": "Km {km}, {place}: pencerelerde ışık yok, bacalarda duman yok.",
+        "day": "Km {km}, {place}: hiçbir bacada duman yok, ortalıkta kimse yok."
+      },
       "day_range": [
         3,
         35
@@ -579,6 +593,7 @@
   "log_book": {
     "description": "Kabindeki resmî seyir defteri. Serbest metin yok; satırlar el yazısıyla kendiliğinden yazılır.",
     "notice_gaze_seconds": 1.0,
+    "entry_notes": "Gözlemlerin note alanı not kâğıdındaki kısa yazı, entry alanı deftere geçen satırdır. day yoksa o şey gündüz fark edilmez.",
     "notice_feedback": "Hafif kalem cızırtısı; defterin kenarına küçük bir not kâğıdı iliştirilir.",
     "write_action": "Kabinde nota tıkla → satır yazılır (oyun içi ~20 sn).",
     "fade_rule": "Yazılmamış notlar bir sonraki istasyonda silinir.",
@@ -606,9 +621,9 @@
       "notes": "Yolcuların arketipe göre bekleme sabrı yoktur. 60 sn başlangıç değeridir, oynanış testinde ayarlanır."
     },
     "actions": {
-      "request_docs": "Elini uzat; belgeler masaya düşer.",
-      "approve": "Kondüktör zımbasıyla Yol Fişini del (761'e özgü delik şekli).",
-      "reject": "Belgeleri geri uzat.",
+      "request_docs": "Yolcu kapıya varınca belgelerini kendiliğinden masaya bırakır.",
+      "approve": "Damga menüsünden yeşil ONAY kaşesini al, Yol Fişine bas, belgeleri geri ver.",
+      "reject": "Damga menüsünden kırmızı RED kaşesini al, Yol Fişine bas, belgeleri geri ver.",
       "report": "Fişe kırmızı kalemle çarpı at, peron muhafızına el salla.",
       "bribe": "Belgelerin arasında para görünür; alırsan cebine girer."
     },

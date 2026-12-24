@@ -1,0 +1,537 @@
+extends Node3D
+## Oynanabilir deneme sahnesi (F5): garda biniş, sürüş ve akan hat tek sahnede. Gün 3 gündüz seferiyle Korvan'da başlar.
+## Kapı yalnızca garda açılır. Açık kapıda katlanır masa kurulur, kamera masaya kayar; sahne değişmez.
+
+enum View { WALK, DESK, OUTSIDE, MAP, LOG }
+
+const START_DAY := 3
+const BOARDING_MINUTES := 10.0   ## kalkıştan önce garda geçen süre
+const JOINT_GAP := 12.5          ## ray ek yerleri arası, metre
+const DOOR_REACH := 30.0         ## peron bu kadar metre içinde durulursa kapıya denk gelir
+const PLATFORM_CLEAR := 62.0     ## gara bu kadar metre kala ve geçe peron basamağın yolunu keser
+const FIELD := Rect2(-45, -60, 90, 135)   ## gar dışında inince yürünebilen alan (x, z)
+const MISS_KMH := 75.0           ## ileri sarınca saatin ilerleme hızı
+const INSIDE_SPOT := Vector3(0.95, 0.02, -5.55)
+const NIGHT_SNOW := Color(0.6, 0.66, 0.76)
+const DAY_SNOW := Color(0.72, 0.73, 0.75)
+const REFUSALS := {
+	"only_slip": "Karar damgası yalnızca Yol Fişine basılır.",
+	"front_only": "Damga fişin ön yüzüne basılır.",
+	"already_stamped": "Bu fiş zaten damgalı.",
+	"not_stamped": "Önce Yol Fişini damgala.",
+}
+const HELP := {
+	View.WALK: "WASD, Shift: koş · Tık: kullan · M: harita · V: dışarı · N: gar · G: gece · Esc",
+	View.DESK: "Tık: eline al · Sürükle: taşı · Sağ tık: çevir · Boşluk: geri ver · E: kalk",
+	View.MAP: "",
+	View.LOG: "",
+	View.OUTSIDE: "Fare: çevir · V: içeri dön · N: sonraki gar · G: gündüz/gece",
+}
+
+var drive: DKTrainDrive
+var data: DKDataLoader
+var day := START_DAY
+var view := View.WALK
+var calls: Array = []            ## bu seferin durduğu garlar
+var marks := DKRouteMarks.new()  ## haritadaki işaretler; oyun kapanınca silinir (kayıt sistemi henüz yok)
+var map := DKMapMenu.new()
+var menu := DKPauseMenu.new()
+var radio := DKCabRadio.new()
+var panel := DKCabPanel.new()
+var log_book := DKLogBook.new()
+var log_menu := DKLogMenu.new()
+
+var _orbit := Vector2(0.75, 0.16)
+var _notice_time := 0.0
+var _speech_time := 0.0
+var _joint := 0.0
+var _desk_blend := 0.0           ## 0 oyuncunun gözü, 1 masa başı
+var _desk_view: Transform3D
+var _desk_fov := 60.0
+var _lean := 0.0
+var _last_station := ""
+
+@onready var car: DKTrainCar = $MV761
+@onready var world: DKWorldScroller = $WorldScroller
+@onready var player: DKPlayerController = $Player
+@onready var desk: DKDoorDesk = $DoorDesk
+@onready var boarding: DKBoarding = $Boarding
+@onready var comforts: DKComforts = $Comforts
+@onready var _outside_camera: Camera3D = $OutsideCamera
+@onready var _prompt: Label = $Hud/Prompt
+@onready var _notice: Label = $Hud/Notice
+@onready var _speech: Label = $Hud/Speech
+@onready var _status: Label = $Hud/Status
+@onready var _help: Label = $Hud/Help
+@onready var _hum: AudioStreamPlayer = $Hum
+@onready var _clack: AudioStreamPlayer = $Clack
+@onready var _crowd: AudioStreamPlayer = $Crowd
+@onready var _chime: AudioStreamPlayer = $Chime
+
+
+func _ready() -> void:
+	data = get_node("/root/DataLoader")
+	drive = DKTrainDrive.new(data)
+	drive.cruise_released.connect(func(zone: Dictionary) -> void:
+		notify("Kol bıraktı: Km %d'den sonra sınır %d km/s. Fren yap." % [zone["km_range"][0], zone["limit_kmh"]]))
+	DKFigure.watched = player
+	world.dark_settlements = ["Lomka"]
+	world.setup(data, drive.meters_per_km())
+	world.someone_spoke.connect(say)
+	car.station_here = station_here
+	car.step_down_block = _step_down_block
+	car.setup(drive)
+	car.door_opened.connect(_on_door_opened)
+	car.desk_requested.connect(open_desk)
+	comforts.setup(data, player, marks)
+	comforts.notice.connect(notify)
+	comforts.map_requested.connect(open_map)
+	add_child(radio)
+	radio.setup(data, Vector3(1.08, 0.9, -8.42))
+	radio.notice.connect(notify)
+	add_child(panel)
+	panel.setup(Vector3(0.92, 0.9, -8.03))
+	add_child(log_book)
+	log_book.setup(data, Vector3(-1.08, 0.9, -8.03))
+	log_book.noticed.connect(func(note: Dictionary) -> void: notify("Not aldın: %s. Kabindeki seyir defterine yaz." % note["note"]))
+	log_book.open_requested.connect(open_log)
+	add_child(log_menu)
+	log_menu.setup(log_book)
+	log_menu.closed.connect(_on_map_closed)
+	boarding.log_book = log_book
+	boarding.dark_settlements = world.dark_settlements
+	add_child(map)
+	map.setup(data, marks)
+	map.closed.connect(_on_map_closed)
+	add_child(menu)
+	menu.setup(player)
+	menu.restart_requested.connect(_restart_day)
+	_desk_view = desk.camera.transform
+	_desk_fov = desk.camera.fov
+	desk.active = false
+	desk.unfolded = 0.0
+	desk.action_refused.connect(func(reason: String) -> void: notify(REFUSALS[reason]))
+	boarding.setup(data, desk, car)
+	boarding.called.connect(func(passenger: Dictionary, line: String) -> void: say(_name_of(passenger), line))
+	boarding.judged.connect(func(text: String) -> void:
+		_speech_time = 0.0
+		notify(text))
+	boarding.queue_finished.connect(func() -> void: notify("Sırada kimse kalmadı. E: masadan kalk."))
+	_hum.stream = DKPlaceholderSounds.hum()
+	_clack.stream = DKPlaceholderSounds.clack()
+	_crowd.stream = DKPlaceholderSounds.crowd()
+	_chime.stream = DKPlaceholderSounds.chime()
+	_hum.play()
+	_crowd.play()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	player.camera.make_current()
+	start_day(START_DAY)
+
+
+func _exit_tree() -> void:
+	DKFigure.watched = null
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Seferi ilk garda, kalkıştan önce, tren dururken başlatır.
+func start_day(new_day: int) -> void:
+	day = new_day
+	var week := int(data.get_week_for_day(day)["week"])
+	for service in data.route_map["weekly_service"]:
+		if int(service["week"]) == week:
+			calls = service["calls"]
+	boarding.clear()
+	desk.present_passenger({})
+	var departure: PackedStringArray = str(DKDaylight.timetable(data, day)["dep"]).split(":")
+	drive.clock_seconds = (int(departure[0]) * 60 + int(departure[1]) - BOARDING_MINUTES) * 60.0
+	radio.day = day
+	world.hut_lit = day % 2 == 1
+	set_daylight(DKDaylight.is_day_service(data.days_config, day))
+	stop_at(str(calls[0]))
+
+
+func set_daylight(value: bool) -> void:
+	DKDaylight.apply(value, $Environment.environment, $Sun)
+	world.set_snow_color(DAY_SNOW if value else NIGHT_SNOW)
+	world.rebuild_places()
+
+
+## Treni garın durma noktasına, durur hâlde koyar.
+func stop_at(code: String) -> void:
+	_leave_station()
+	drive.speed_kmh = 0.0
+	drive.lever = DKTrainDrive.BRAKE
+	jump_to(data.station_km(code))
+
+
+func jump_to(km: float) -> void:
+	drive.km = km
+	world.set_travelled(drive.distance_m())
+
+
+func notify(text: String) -> void:
+	_notice.text = text
+	_notice_time = 7.0
+
+
+func say(who: String, line: String) -> void:
+	_speech.text = "%s: “%s”" % [who, line]
+	_speech_time = 6.0
+
+
+## Tren bir garda duruyorsa kodu, yoksa "".
+func station_here() -> String:
+	if drive.speed_kmh > 0.5:
+		return ""
+	for code in calls:
+		if absf(data.station_km(code) - drive.km) * drive.meters_per_km() <= DOOR_REACH:
+			return code
+	return ""
+
+
+## Gar dışında aşağı inmeyi engelleyen neden, yoksa "".
+func _step_down_block() -> String:
+	if drive.lever != DKTrainDrive.BRAKE:
+		return "Önce kolu frene al"
+	for station in data.route_map["stations"]:
+		if absf(float(station["km"]) - drive.km) * drive.meters_per_km() < PLATFORM_CLEAR:
+			return "Kapı peronun ucuna denk geliyor"
+	return ""
+
+
+func next_call() -> String:
+	for code in calls:
+		if data.station_km(code) > drive.km + DOOR_REACH / drive.meters_per_km():
+			return code
+	return ""
+
+
+func _process(delta: float) -> void:
+	# Son garda fren kendiliğinden basar, hat orada biter
+	drive.end_km = data.station_km(str(calls.back())) - _brake_distance() / drive.meters_per_km()
+	drive.update(delta)
+	world.set_travelled(drive.distance_m())
+	player.sway = clampf(drive.speed_kmh / 80.0, 0.0, 1.0)
+	_track_station()
+	_update_sound(delta)
+	_update_snow()
+	_update_outside_camera()
+	_update_desk_camera(delta)
+	map.show_position(drive.km, calls, drive.clock_text())
+	comforts.show_position(drive.km, calls)
+	comforts.hands.visible = view == View.WALK
+	if view == View.WALK:
+		log_book.watch(delta, player.camera, world, {"day": day, "km": drive.km, "speed": drive.speed_kmh, "clock": drive.clock_text(), "is_day": DKDaylight.is_day})
+	_update_hud(delta)
+	if player.position.y < -4.0:
+		player.position = INSIDE_SPOT
+	if car.field:
+		_keep_near_train()
+
+
+## Gar dışında inen oyuncu trenden fazla uzaklaşamaz.
+func _keep_near_train() -> void:
+	var at := Vector2(player.position.x, player.position.z)
+	var kept := at.clamp(FIELD.position, FIELD.end)
+	if at != kept:
+		player.position.x = kept.x
+		player.position.z = kept.y
+		notify("Daha uzağa gitme, treni gözden kaybedersin.")
+
+
+func _brake_distance() -> float:
+	return drive.speed_ms() * drive.speed_ms() / (2.0 * DKTrainDrive.BRAKING)
+
+
+func _track_station() -> void:
+	var here := station_here()
+	if here != "" and here != _last_station:
+		_last_station = here
+		var station := world.station(here)
+		_chime.play()
+		var lines: Array = station.announcements() if station != null else []
+		if not lines.is_empty():
+			say("Hoparlör", lines[0])
+		var lost := log_book.forget()
+		notify("%s garı. Biniş kapısı kabinin hemen arkasında." % here if lost == 0 else "%s garı. Deftere yazmadığın not unutuldu: %d" % [here, lost])
+	elif drive.speed_kmh > 2.0 and (car.field or (here == "" and _last_station != "")):
+		_leave_station()
+	for code in calls:
+		var station := world.station(code)
+		if station != null:
+			station.clock_seconds = drive.clock_seconds
+
+
+func _leave_station() -> void:
+	if view == View.DESK:
+		_finish_desk()
+	car.close_door()
+	car.set_field(false)
+	world.set_walkable(false)
+	boarding.depart()
+	_last_station = ""
+	if player.position.x > 1.4 or player.position.y < -0.2:
+		player.position = INSIDE_SPOT
+
+
+func _on_door_opened() -> void:
+	if car.field:
+		world.set_walkable(true)
+		notify("Basamaktan karın üstüne inebilirsin.")
+		return
+	world.set_walkable(false)
+	var here := station_here()
+	var left := boarding.open_doors(here, day, calls.slice(calls.find(here) + 1))
+	if left > 0:
+		notify("%d yolcu indi." % left)
+	elif not boarding.waiting.is_empty():
+		notify("%d yolcu sıraya giriyor. Masayı aç." % boarding.waiting.size())
+
+
+## Menüden: aynı günü ilk gardan, kalkıştan önce yeniden başlatır.
+func _restart_day() -> void:
+	if view == View.DESK:
+		_finish_desk()
+	elif view == View.OUTSIDE:
+		set_outside(false)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	player.stand_up()
+	log_book.restart(day)
+	start_day(day)
+	player.position = INSIDE_SPOT
+	notify("Gün %d baştan başladı." % day)
+
+
+# --- Harita ---
+
+func open_map() -> void:
+	if view != View.WALK:
+		return
+	view = View.MAP
+	_enable_player(false)
+	map.open()
+
+
+func open_log() -> void:
+	if view != View.WALK:
+		return
+	view = View.LOG
+	_enable_player(false)
+	log_menu.open("Gün %d · %s" % [day, DKCampaignCalendar.date_for_day(data.days_config, day)])
+
+
+func _on_map_closed() -> void:
+	view = View.WALK
+	_enable_player(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+# --- Masa ---
+
+func open_desk() -> void:
+	if view != View.WALK:
+		return
+	if player.position.x > 1.35:
+		notify("Masa vagonun içinden açılır.")
+		return
+	view = View.DESK
+	_enable_player(false)
+	_lean = 0.0
+	desk.camera.global_transform = player.camera.global_transform
+	desk.camera.fov = player.camera.fov
+	desk.camera.make_current()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "_desk_blend", 1.0, 0.75).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(desk, "unfolded", 1.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(func() -> void:
+		if view == View.DESK:
+			desk.active = true
+			boarding.open_desk())
+
+
+func close_desk() -> void:
+	if view != View.DESK or not desk.active:
+		return
+	if not boarding.can_close():
+		notify("Önce kapıdaki yolcunun belgelerini geri ver.")
+		return
+	desk.active = false
+	_notice_time = 0.0
+	boarding.close_desk()
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "_desk_blend", 0.0, 0.6).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(desk, "unfolded", 0.0, 0.5).set_trans(Tween.TRANS_QUAD)
+	tween.chain().tween_callback(func() -> void:
+		if view == View.DESK:
+			_finish_desk())
+
+
+func _finish_desk() -> void:
+	desk.active = false
+	desk.unfolded = 0.0
+	desk.take_stamp("")
+	_desk_blend = 0.0
+	boarding.close_desk()
+	desk.present_passenger({})
+	view = View.WALK
+	player.camera.make_current()
+	_enable_player(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Kamera oyuncunun gözünden masa başına kayar. Elde belge yokken fare yukarı gidince baş da kalkar, peron görünür.
+func _update_desk_camera(delta: float) -> void:
+	if view != View.DESK:
+		return
+	var up := 0.0
+	if desk.active and desk.held.is_empty() and desk.stamp_in_hand == "":
+		var height := get_viewport().get_visible_rect().size.y
+		up = 1.0 - smoothstep(0.0, 0.24, get_viewport().get_mouse_position().y / height)
+	_lean = lerpf(_lean, up, 1.0 - exp(-5.0 * delta))
+	var goal := desk.global_transform * _desk_view * Transform3D(Basis(Vector3.RIGHT, 0.42 * _lean), Vector3.ZERO)
+	desk.camera.global_transform = player.camera.global_transform.interpolate_with(goal, _desk_blend)
+	desk.camera.fov = lerpf(player.camera.fov, _desk_fov, _desk_blend)
+
+
+func _enable_player(value: bool) -> void:
+	player.target = null
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(value)
+	player.set_process_unhandled_input(value)
+
+
+# --- Girdi ---
+
+func _unhandled_input(event: InputEvent) -> void:
+	if view == View.OUTSIDE:
+		_outside_input(event)
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_ESCAPE:
+				menu.open()
+			KEY_E:
+				close_desk()
+			KEY_M:
+				open_map()
+			KEY_V:
+				if view in [View.WALK, View.OUTSIDE]:
+					set_outside(view == View.WALK)
+			KEY_N:
+				_jump_next()
+			KEY_G:
+				if view != View.DESK:
+					set_daylight(not DKDaylight.is_day)
+					notify("Gri gündüz." if DKDaylight.is_day else "Gece.")
+
+
+func _outside_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_orbit.x -= event.relative.x * 0.004
+		_orbit.y = clampf(_orbit.y + event.relative.y * 0.003, -0.02, 1.2)
+	elif event is InputEventMouseButton and event.pressed and player.position.x < 1.4 and player.position.y > -0.2:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			drive.move_lever(1)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			drive.move_lever(-1)
+
+
+func set_outside(value: bool) -> void:
+	view = View.OUTSIDE if value else View.WALK
+	_enable_player(not value)
+	(_outside_camera if value else player.camera).make_current()
+
+
+## Sonraki garda durur. Son gardaysa ertesi günün seferi başlar.
+func _jump_next() -> void:
+	if view == View.DESK:
+		notify("Önce masadan kalk.")
+		return
+	var next := next_call()
+	if next == "":
+		start_day(day % int(data.days_config["meta"]["total_days"]) + 1)
+		notify("Gün %d · %s seferi · %s" % [day, "gündüz" if DKDaylight.is_day else "gece", calls[0]])
+		return
+	drive.clock_seconds += (data.station_km(next) - drive.km) / MISS_KMH * 3600.0
+	stop_at(next)
+
+
+# --- Görüntü ve ses ---
+
+func _update_hud(delta: float) -> void:
+	_notice_time -= delta
+	_speech_time -= delta
+	if _speech_time <= 0.0 and view != View.DESK:
+		_speech.text = ""
+	if view == View.DESK and not desk.has_documents() and _speech_time <= 0.0:
+		_speech.text = ""
+	if _notice_time <= 0.0:
+		_notice.text = ""
+	var hint := _driving_hint()
+	if hint != "":
+		_notice.text = hint
+	_prompt.text = player.target.prompt.call() if player.target != null and view == View.WALK else ""
+	$Hud/Crosshair.visible = view == View.WALK
+	_help.text = HELP[view]
+	var date := DKCampaignCalendar.date_for_day(data.days_config, day)
+	if view == View.DESK:
+		_status.text = "Gün %d · %s · %s · %s · Sırada %d" % [day, date, drive.clock_text(), _last_station, boarding.waiting.size()]
+	else:
+		_status.text = "Gün %d · %s · Km %.1f · %d km/s · Kol: %s" % [day, drive.clock_text(), drive.km, roundi(drive.speed_kmh), drive.lever_label()]
+
+
+## Gara yaklaşırken frene ne zaman basılacağını söyler.
+func _driving_hint() -> String:
+	if drive.is_speeding():
+		return "Makas bölgesinde sınırı aşıyorsun."
+	var next := next_call()
+	if next == "" or drive.speed_kmh < 1.0:
+		return ""
+	var left := (data.station_km(next) - drive.km) * drive.meters_per_km()
+	if left > 420.0:
+		return ""
+	if drive.lever != DKTrainDrive.BRAKE and left < _brake_distance() + drive.speed_ms() * 0.7 + 6.0:
+		return "%s: ŞİMDİ FREN" % next
+	return "%s garına %d m" % [next, int(left)]
+
+
+func _name_of(passenger: Dictionary) -> String:
+	for key in ["residence_card", "foreign_permit"]:
+		if passenger.has(key) and passenger[key].has("first_name"):
+			return str(passenger[key]["first_name"])
+	return "Yolcu"
+
+
+func _update_snow() -> void:
+	# Duran trende kar savrulmaz, süzülür
+	var pace := lerpf(0.3, 1.0, clampf(drive.speed_kmh / 50.0, 0.0, 1.0))
+	for flakes in $Snow.get_children():
+		flakes.speed_scale = pace
+
+
+func _update_outside_camera() -> void:
+	var center := Vector3(0, 0.6, -2.0)
+	var offset := Vector3(sin(_orbit.x) * cos(_orbit.y), sin(_orbit.y), cos(_orbit.x) * cos(_orbit.y)) * 13.0
+	if _last_station != "":
+		# Garda kamera binaya ve yandaki vagonlara girmesin
+		offset.x = clampf(offset.x, -5.2, 7.6)
+	_outside_camera.position = center + offset
+	_outside_camera.position.y = maxf(_outside_camera.position.y, DKWorldScroller.GROUND_Y + (2.4 if _last_station != "" and offset.x > 0.0 else 0.5))
+	_outside_camera.look_at(center)
+
+
+func _update_sound(delta: float) -> void:
+	var ratio := clampf(drive.speed_kmh / 80.0, 0.0, 1.0)
+	_hum.pitch_scale = 0.7 + ratio * 0.7
+	_hum.volume_db = lerpf(-24.0, -13.0, ratio)
+	# Gar uğultusu kapı kapalıyken boğuk, açıkken ve peronda gürdür
+	var loud := -60.0
+	if _last_station != "":
+		loud = -11.0 if car.is_door_open() or view == View.OUTSIDE else -25.0
+	_crowd.volume_db = move_toward(_crowd.volume_db, loud, delta * 45.0)
+	_joint += drive.speed_ms() * delta
+	if _joint >= JOINT_GAP:
+		_joint = fmod(_joint, JOINT_GAP)
+		_clack.volume_db = lerpf(-22.0, -10.0, ratio)
+		_clack.pitch_scale = randf_range(0.94, 1.06)
+		_clack.play()

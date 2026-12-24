@@ -5,12 +5,17 @@ tags: [km64, roadmap]
 
 Depo: https://github.com/saintakman/km64
 
+## Sürüm
+Şu anki sürüm **v0.01**. Her büyük değişiklikte 0.01 artar: v0.02, v0.03... Numara `project.godot` içinde (`config/version`) ve Esc menüsünde görünür. Sürümlerin içeriği: [[Sürümler]].
+
 ## Fazlar
 - [ ] **Faz 0 — Greybox.** Çekirdeğin keyifli olup olmadığını test eder.
-  - [ ] Kapı masası + zımba → [[Kapı Masası]]
+  - [ ] Kapı masası + karar damgaları → [[Kapı Masası]] (tren sahnesine bağlandı, garda sahne atlamadan açılıyor)
   - [ ] Kapı kapanınca "ilk nefes" geçişi (ses filtresi, müzik, kamera gevşemesi) → [[Sığınak ve Ses]]
-  - [ ] Sabit hız kolu + uyanıklık zili → [[Sürüş]]
-  - [ ] Seyir defteri ile tek bir karanlık köy ve `ERR_ORIGIN_CLAIM` → [[Seyir Defteri]]
+  - [ ] Sabit hız kolu + uyanıklık zili → [[Sürüş]] (kol ve yürünebilen tren hazır, zil yok)
+  - [ ] Canlı garlar ve gri gündüz → [[Garlar]] (ilk taslak hazır)
+  - [ ] Üç vagon, makinistin eşyaları ve harita → [[MV-761]], [[Sığınak ve Ses]], [[Hat Haritası]] (ilk taslak hazır, işaretler kaydedilmiyor)
+  - [ ] Seyir defteri ile tek bir karanlık köy ve `ERR_ORIGIN_CLAIM` → [[Seyir Defteri]] (ilk hali hazır, sorgu kartları yok)
 - [ ] **Faz 1 — Görsel ve ses kimliği.** → [[Görsel Dil]]
 - [ ] **Faz 2 — Gün 1 Vertical Slice.** → [[İlk 6 Gün Yolcuları]]
 - [ ] **Faz 3 — A katmanı (Bölüm 1–2), sonra B katmanı (Bölüm 3–4).** → [[Kampanya Haftaları]]

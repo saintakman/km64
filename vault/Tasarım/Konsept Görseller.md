@@ -11,7 +11,7 @@ Krem-okra bakalit panel, göstergeler, Sabit Hız Kolu, Uyanıklık Zili, telsiz
 
 ## Koridor
 ![[konsept-koridor.png]]
-Mavi-gri linolyum, pirinç kenar şeridi, laminat duvarlar, dört kompartıman kapısı ve turuncu lambalar. Bkz. [[MV-761]], [[Sığınak ve Ses]].
+Mavi-gri linolyum, pirinç kenar şeridi, laminat duvarlar, kompartıman kapıları ve turuncu lambalar. Bkz. [[MV-761]], [[Sığınak ve Ses]].
 
 ## Trenin dışı
 ![[konsept-tren-disaridan.png]]

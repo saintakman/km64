@@ -1,0 +1,4 @@
+# Sürüm exe'leri her pull'da inmesin. İndirmek için GitHub'daki dosya sayfası ya da:
+# git lfs pull --include="surumler/*" --exclude=""
+[lfs]
+	fetchexclude = surumler/*

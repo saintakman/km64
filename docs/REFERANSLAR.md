@@ -4,6 +4,8 @@ v2.2 paketindeki 5 görsel (ref_01..05), başka bir geliştiricinin (latroworks)
 
 Gerekirse yalnızca genel atmosfer için (PS1 dokusu, iç-dış ışık kontrastı) bakılabilir. Kompozisyon, arayüz, belge düzeni, kostüm ve amblem kopyalanmaz. Yasak listesi: GDD §15.
 
+**Trenin dışı:** ER9 banliyö treni baz alındı (Wikimedia Commons, *Id er9-30.jpg*, D. M. İzotov, CC BY 3.0). Genel biçim ve renk düzeni kullanılır; arma, seri yazısı ve fotoğrafın kendisi kullanılmaz.
+
 ## Yerine Toplanacak Özgün Referanslar (önerilen)
 - Gerçek 1970–80'ler Doğu Avrupa **motorlu tren / ray otobüsü** iç mekânları (bakalit paneller, linolyum, pirinç şeritler)
 - Sodyum buharlı istasyon aydınlatması altında karlı peron fotoğrafları

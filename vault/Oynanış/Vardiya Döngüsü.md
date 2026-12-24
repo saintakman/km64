@@ -14,6 +14,8 @@ Bir vardiya yaklaşık **10–15 dakika**. Peron (soğuk, devlet) ile vagon (sı
 | 5. 2. etap | ~3–4 dk | Km 64 makası, isteğe bağlı duraklar | Sığınak + tekinsizlik |
 | 6. Son durak ve rapor | ~1–2 dk | Gazete, maaş, ceza, şüphe, yükseltme | Sonuçlar |
 
+Bazı vardiyalar gri bir gündüzde geçer, bkz. [[Kampanya Haftaları]].
+
 ## Gün sonu
 `DKCampaignState.end_day()` günlük bayrakları döndürür ve art arda 3 temiz günde şüpheyi 1 azaltır. Gazete yalnızca bu bayraklarla çağrılır.
 

@@ -20,7 +20,7 @@ git push -u origin feature/kapi-masasi
 
 Claude ile yapılan commit'ler [CLAUDE.md](CLAUDE.md) içindeki biçimi kullanır: kim, ne, neden, durum, diğer Claude'a not.
 
-Kısa ve Türkçe, ne yaptığını söylesin: `Kapı masasına zımba eklendi`, `Gün 1 yolcu verisinde Nadia tarihi düzeltildi`.
+Kısa ve Türkçe, ne yaptığını söylesin: `Kapı masasına RED damgası eklendi`, `Gün 1 yolcu verisinde Nadia tarihi düzeltildi`.
 
 ## Godot'ya özel kurallar
 
@@ -29,6 +29,14 @@ Kısa ve Türkçe, ne yaptığını söylesin: `Kapı masasına zımba eklendi`,
 - `.import` ve `.uid` dosyalarını commit'leyin. `.godot/` klasörü commit'lenmez (`.gitignore` hallediyor).
 - Godot sürümünü yükseltmeden önce konuşun; ikimiz de aynı sürümde olmalıyız (şu an **4.8**).
 - PR açmadan önce duman testini çalıştırın (README → Başlarken).
+
+## Sürüm numarası
+
+İlk sürüm **v0.01**. Her büyük değişiklikte 0.01 artırılır (v0.02, v0.03...). Aynı commit'te `project.godot` içindeki `config/version` ve `docs/DEGISIKLIK_GUNLUGU.md` güncellenir. Küçük düzeltmelerde numara değişmez.
+
+Biten her sürüm iki yere eklenir: `vault/Yol Haritası/Sürümler.md` içine kaydı yazılır, GitHub'da `v0.02` biçiminde bir etiketle yayımlanır (Releases).
+
+Windows exe'si (4.8 dışa aktarma şablonları kuruluyken): `godot --headless --export-release Windows build/Km64-v0.02.exe`. `build/` commit'lenmez; biten sürümün exe'si `surumler/` klasörüne konur (Git LFS, sıradan pull'da inmez).
 
 ## Tasarım değişiklikleri
 

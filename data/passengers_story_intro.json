@@ -62,7 +62,7 @@
       "day": 1,
       "date": "09.02.1987",
       "teaches": [
-        "Bilet kontrolü ve zımba",
+        "Bilet kontrolü ve karar damgası",
         "Ranzaya yerleştirme",
         "Sürüş",
         "Durakta uyandırma"
@@ -591,7 +591,7 @@
       "id": "SZ_TEA_ROUND",
       "first_day": 2,
       "when": "1. etap",
-      "what": "Semaver yoksa bile termosla çay dağıtılabilir. Peronda tek kelime etmeyen yolcular vagonda konuşmaya başlar."
+      "what": "Semaver yoksa bile çay kahve köşesinden çay dağıtılabilir. Peronda tek kelime etmeyen yolcular vagonda konuşmaya başlar."
     },
     {
       "id": "SZ_CAB_ALONE",

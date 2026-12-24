@@ -8,6 +8,7 @@ tags: [km64, ana-baslik]
 **Ana fikir:** Peron ile vagon arasındaki karşıtlık. Kapı kapanınca rüzgâr boğulur, kalorifer tıkırdar, telsizde müzik başlar, kamera gevşer. Görsel, ses ve arayüz bu karşıtlığı taşır.
 
 ## Notlar
+- [[Garlar]] — garların görünümü ve peron hayatı
 - [[Görsel Dil]] — renkler, malzemeler, belge görünümleri
 - [[Konsept Görseller]] — kokpit, koridor, trenin dışı ve kuyruk için hedef görünüm
 - [[MV-761]] — aracın yerleşimi ve temel ekipman

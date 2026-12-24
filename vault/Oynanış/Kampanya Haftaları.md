@@ -10,7 +10,7 @@ tags: [km64, oynanis, kampanya]
 | 1 Bozkır | 1–12 | steppe | 4–5 (Gün 1–3 daha az) | %40 (Gün 1–2: %0, Gün 3: %25) | Fiş, Karne, Gün 4+ Bakanlık Kartı, Gün 9+ Yabancı İzni | A |
 | 2 Tayga | 13–19 | taiga | 5–6 | %50 | + Görev Sevk Kâğıdı, Gün 17+ kırmızı cüzdan | A |
 | 3 Dağ geçitleri | 20–27 | mountain | 5–6 | %55 | Gün 23+ yeni Yol Fişi (Y-9) | B |
-| 4 Kapalı bölge | 28–35 | kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 6) | B |
+| 4 Kapalı bölge | 28–35 | kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 14) | B |
 
 ## Bölümlere göre sefer düzeni
 | Bölüm | Duraklar | Km | Saat |
@@ -20,7 +20,17 @@ tags: [km64, oynanis, kampanya]
 | 3 | Temra-2 → Krasna-7 → Gorny-3 | 255 | 21:30–02:20 |
 | 4 | Temra-2 → Sevrak-6 → Sektör-9 | 312 | 21:00–02:50 |
 
-Her gece Temra-2 ve Km 64'ten geçilir. Hat kuzeye uzadıkça geceler uzar.
+## Gündüz seferleri
+**Gündüz seferleri:** Bütün seferler gece değil. Gün 3, 7, 11, 16, 20, 24, 27, 31 kasvetli, gri bir gündüzde geçer (kalkış Bölüm 1–2'de 12:00, Bölüm 3'te 11:00, Bölüm 4'te 10:00). Hikâyenin gece geçen günleri gece kaldı. Bkz. [[Görsel Dil]].
+
+| Bölüm | Gündüz saati |
+| :-- | :-- |
+| 1 | 12:00–14:10 |
+| 2 | 12:00–14:40 |
+| 3 | 11:00–15:50 |
+| 4 | 10:00–15:50 |
+
+Her sefer Temra-2 ve Km 64'ten geçilir. Hat kuzeye uzadıkça geceler uzar.
 
 ## Notlar
 - Bölüm 3 Sevrak-6 ve Tayga-9'dan durmadan geçer, zaman atlama bu bölümün ritmini taşır.

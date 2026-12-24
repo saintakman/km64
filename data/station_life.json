@@ -1,0 +1,318 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "notes": "Garların görünümü ve peron hayatı. DKStation bu dosyadan kurar. people: perondaki kişi sayısı. features: station_builder.gd içindeki _feature_* parçaları. night_crowd: gece seferinde sivil ve satıcıların bu oranı perondadır, askerler azalmaz. Peronda kimse açılmaz, lines içindeki sözler hikâye ipucu taşımaz."
+  },
+  "night_crowd": 0.6,
+  "stations": {
+    "KORVAN": {
+      "look": "Başkent bağlantısı: saat kuleli büyük gar, sundurma, gazete kulübesi, arkada apartman blokları.",
+      "building": {
+        "size": [
+          9,
+          7.5,
+          34
+        ],
+        "wall": "#6b6355",
+        "z": 2
+      },
+      "features": [
+        "clock_tower",
+        "canopy",
+        "banners",
+        "city",
+        "freight",
+        "benches"
+      ],
+      "stalls": [
+        "newspaper",
+        "tea"
+      ],
+      "people": {
+        "soldier": 4,
+        "officer": 1,
+        "railwayman": 1,
+        "sweeper": 1,
+        "citizen": 9,
+        "walker": 5,
+        "sitting": 4,
+        "child": 1
+      },
+      "slogan": "TARİFE DİSİPLİNDİR",
+      "announcements": [
+        "Sefer 761, birinci perondan kuzey yönüne kalkacaktır.",
+        "Belgelerinizi kapıda hazır bulundurunuz."
+      ]
+    },
+    "TEMRA-2": {
+      "look": "Hidroelektrik kasabası: küçük ahşap gar, pazar tezgâhları, atlı kızak, su kulesi, ufukta baraj ve elektrik direkleri.",
+      "building": {
+        "size": [
+          6,
+          3.6,
+          15
+        ],
+        "wall": "#4c6660",
+        "z": 10
+      },
+      "features": [
+        "water_tower",
+        "dam",
+        "sledge",
+        "benches",
+        "trees"
+      ],
+      "stalls": [
+        "bread",
+        "fish",
+        "knitwear",
+        "tea"
+      ],
+      "people": {
+        "soldier": 2,
+        "railwayman": 1,
+        "citizen": 7,
+        "walker": 4,
+        "sitting": 2,
+        "child": 2,
+        "worker": 2
+      },
+      "slogan": "BARAJ IŞIKTIR",
+      "announcements": [
+        "Sefer 761 perona girmiştir. Durma süresi on beş dakikadır.",
+        "Peronda ateş yakmak yasaktır."
+      ]
+    },
+    "SEVRAK-6": {
+      "look": "Kapalı şehir: dikenli tel, kontrol kapısı, gözetleme kulesi, askerî kamyon, vardiya kuyruğu, tüten izabe bacaları.",
+      "building": {
+        "size": [
+          7,
+          4.6,
+          18
+        ],
+        "wall": "#5a5c5e",
+        "z": 14
+      },
+      "features": [
+        "checkpoint",
+        "watchtower",
+        "truck",
+        "smelter",
+        "banners"
+      ],
+      "stalls": [
+        "tea"
+      ],
+      "people": {
+        "soldier": 7,
+        "officer": 2,
+        "railwayman": 1,
+        "worker": 8,
+        "citizen": 3,
+        "walker": 2
+      },
+      "slogan": "KAPALI ŞEHİR AÇIK VİCDAN",
+      "announcements": [
+        "Sevrak-6 kapalı şehirdir. İzinsiz inen yolcu tutulur.",
+        "İkinci vardiya, kontrol kapısında sıraya giriniz."
+      ]
+    },
+    "TAIGA-9": {
+      "look": "Tomruk istasyonu: kütük yığınları, çam ormanı.",
+      "building": {
+        "size": [
+          5,
+          3.2,
+          11
+        ],
+        "wall": "#4d3a2a",
+        "z": 8
+      },
+      "features": [
+        "logs",
+        "trees",
+        "benches"
+      ],
+      "stalls": [
+        "tea"
+      ],
+      "people": {
+        "soldier": 2,
+        "railwayman": 1,
+        "worker": 5,
+        "citizen": 3,
+        "walker": 2
+      },
+      "slogan": "ORMAN DEVLETİNDİR",
+      "announcements": [
+        "Sefer 761 perona girmiştir."
+      ]
+    },
+    "KRASNA-7": {
+      "look": "Kömür ocağı: kömür yığınları, yük vagonları, tel örgü.",
+      "building": {
+        "size": [
+          6,
+          3.8,
+          14
+        ],
+        "wall": "#5b4a44",
+        "z": 10
+      },
+      "features": [
+        "coal",
+        "freight",
+        "checkpoint"
+      ],
+      "stalls": [],
+      "people": {
+        "soldier": 5,
+        "officer": 1,
+        "railwayman": 1,
+        "worker": 6,
+        "walker": 2
+      },
+      "slogan": "KÖMÜR NÖBET TUTAR",
+      "announcements": [
+        "Krasna-7 kapalı bölgedir."
+      ]
+    },
+    "GORNY-3": {
+      "look": "Taşocağı: moloz yığınları, tel örgü, kule.",
+      "building": {
+        "size": [
+          6,
+          3.6,
+          12
+        ],
+        "wall": "#66625c",
+        "z": 10
+      },
+      "features": [
+        "coal",
+        "checkpoint",
+        "watchtower"
+      ],
+      "stalls": [],
+      "people": {
+        "soldier": 5,
+        "officer": 1,
+        "railwayman": 1,
+        "worker": 5
+      },
+      "slogan": "TAŞ SUSAR",
+      "announcements": [
+        "Gorny-3 kapalı bölgedir."
+      ]
+    },
+    "SEKTOR-9": {
+      "look": "Hattın sonu: sivil yok, yalnızca asker, kule ve kamyonlar.",
+      "building": {
+        "size": [
+          8,
+          5.5,
+          22
+        ],
+        "wall": "#4a4c4e",
+        "z": 12
+      },
+      "features": [
+        "checkpoint",
+        "watchtower",
+        "truck",
+        "smelter"
+      ],
+      "stalls": [],
+      "people": {
+        "soldier": 10,
+        "officer": 3,
+        "railwayman": 1,
+        "worker": 3
+      },
+      "slogan": "BURADAN ÖTESİ YOKTUR",
+      "announcements": [
+        "Hattın sonu. Bütün yolcular kontrol kapısına."
+      ]
+    }
+  },
+  "stalls": {
+    "newspaper": {
+      "sign": "GAZETE",
+      "color": "#4a5a46",
+      "lines": [
+        "Kuzeyin Sesi. Dünkü kalmadı, bugünkü de aynı.",
+        "Okuyacaksan al, sayfayı çevirme."
+      ]
+    },
+    "tea": {
+      "sign": "ÇAY",
+      "color": "#7a4a30",
+      "steam": true,
+      "lines": [
+        "Sıcak çay. Bardağı geri getir.",
+        "Şeker yok. Dün de yoktu.",
+        "İç de elin ısınsın memur."
+      ]
+    },
+    "bread": {
+      "sign": "PİŞİ",
+      "color": "#8a6a3c",
+      "steam": true,
+      "lines": [
+        "Lahanalı, sıcak. Tanesi elli kapik.",
+        "Tren kalkmadan al, soğuyor."
+      ]
+    },
+    "fish": {
+      "sign": "BALIK",
+      "color": "#44586a",
+      "lines": [
+        "Baraj gölünden, bu sabah. Donuk değil, donmuş.",
+        "Tuzlusu daha iyi, yolda bozulmaz."
+      ]
+    },
+    "knitwear": {
+      "sign": "YÜN",
+      "color": "#6a3c40",
+      "lines": [
+        "Eldiven, çorap. Kendi elimle ördüm.",
+        "O ceketle kuzeye mi gidiyorsun?"
+      ]
+    }
+  },
+  "lines": {
+    "soldier": [
+      "Yürü, durma.",
+      "Belgen varsa sorun yok.",
+      "Peronda beklenmez.",
+      "Trenine dön memur."
+    ],
+    "officer": [
+      "Kapıda gevşeklik istemiyorum.",
+      "Listede olmayan binmez."
+    ],
+    "railwayman": [
+      "Hat açık. Rötar yazdırma bana.",
+      "Makaslar buz tutmuş, yavaş git."
+    ],
+    "sweeper": [
+      "Ben süpürüyorum, o yağıyor."
+    ],
+    "citizen": [
+      "Bu tren mi, sonraki mi?",
+      "Soğuk işte.",
+      "Ben birini bekliyorum.",
+      "Bir şey demedim ben."
+    ],
+    "worker": [
+      "Vardiya uzadı yine.",
+      "Sigaran var mı?",
+      "Servis gelmedi, yürüdük."
+    ],
+    "child": [
+      "Düdüğü çalsana!",
+      "Bu trenin içinde yatak mı var?"
+    ]
+  }
+}

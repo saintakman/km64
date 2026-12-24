@@ -1,5 +1,33 @@
 # Değişiklik Günlüğü
 
+## v0.01
+Numaralandırılan ilk sürüm. Aşağıdaki Faz 0 işlerinin tamamını ve şunları içerir:
+- **Kabin radyosu:** cızırtıyla istasyon arar, beş müzik (Satie, Bach, üç özgün parça). Gün 25'ten sonra müzik yok.
+- **Tuşlu konsol:** hız kolunun sağında 12 şalter ve düğme, şimdilik yalnızca lambaları yanar.
+- **Kadranlar** panonun içine sığdırıldı.
+- **Eşyaların yeri:** küllük, paket ve çakmak sağ tıkla konsolda taşınır ve yeri saklanır. Bardaklık tek ve sabit.
+- **Boş alanlar kalktı:** kabinin arkasına dinlenme köşesi, kompartımanlar 2,2 m yerine 2,5 m, idare odası vagon sonuna kadar. Yalnızca en sondaki sahanlık boş.
+- **Dış görünüş** ER9 banliyö trenine benzetildi.
+- **Seyir defterinin ilk hali:** pencereden fark etme, not, deftere yazma, unutma, sayfa yırtma ve `ERR_ORIGIN_CLAIM` bağı.
+- **Hata:** perondan vagona binerken eşikte takılma giderildi.
+
+## Faz 0: kapı masası
+- Kapı masası. Karar, Yol Fişine basılan yeşil **ONAY** ya da kırmızı **RED** damgasıyla verilir (zımba kalktı). Fişe tek damga basılır, damgasız fiş geri verilemez.
+- Damgalar kaşe görünümünde ve ekranın sağındaki **Damgalar** menüsünde. Belge ele alınınca başlık belirir. Yolcu kapıya varınca belgeler kendiliğinden masaya düşer.
+- **Hareket eden tren:** `scenes/TrainTest.tscn`. Zaman ölçeği (10 kat) ve hız kolu kademeleri `days_config.driving` içine geldi.
+- **Masa tren sahnesine bağlandı:** kapı yalnızca garda açılır, kamera masaya kayar, sahne değişmez. `DoorDeskTest` sahnesi kalktı.
+- **Yaşayan garlar:** yeni `data/station_life.json`, yedi garın görünümü ve peron kalabalığı.
+- **Gri gündüz seferleri:** Gün 3, 7, 11, 16, 20, 24, 27, 31 (`days_config.day_service`).
+- **Üç vagon:** idare vagonu (kabin, giriş, tuvalet, çay kahve, idare) ve iki yatak vagonu. 8 kompartıman, **16 ranza** (önce 8). El koyma ya da askerler varken 14, ikisi birden 12.
+- **Makinistin eşyaları:** sandalye, bardaklık ve propaganda bardağı, kırmızı sigara paketi, kapaklı çakmak, küllük, kullanılabilir tuvalet (`days_config.train.comforts`).
+- **Harita:** M ile açılır, canlı konum ve oyuncu işaretleri. İdare odasındaki duvar haritası aynı işaretleri gösterir. Resmî haritadır: Km 64 Yerleşkesi ve isteğe bağlı duraklar yoktur.
+- **Hata:** kapalı masa artık kapının içinden geçmez, içeride duvarda asılı durur.
+- **Gar dışında inme:** kol frendeyken her yerde durup basamaktan kara inilir. Masa yine yalnızca garda.
+- **Koşma:** Shift basılı tutulur.
+- **Esc menüsü:** oyunu durdurur; ses, fare hızı, tam ekran, günü baştan başlatma, çıkış.
+- **Eşya sesleri** yeniden yazıldı, hışırtı kalktı.
+- Proje ayarları: 640x360 iç çözünürlük (tam sayı katı büyütme), Compatibility çizici, F5 tren sahnesini açar.
+
 ## Değişiklik kümesi 1 (v4.2 üzerine)
 - **Yuri'nin Bölüm 3 bileti Krasna-7:** Gün 21 ve 25'te Sevrak-6 yerine Krasna-7'ye biner, çünkü sefer Sevrak-6'da durmuyor. Yeni durak yok. `world_arc.yuri_thread.visits` içine `exit` ve `platform_line` alanları geldi.
 
