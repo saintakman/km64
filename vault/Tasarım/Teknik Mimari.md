@@ -17,6 +17,8 @@ km64/
 ├── vault/             # bu Obsidian vault'u
 └── docs/              # GDD, değişiklik günlüğü, Godot kurulum, referans kuralları
 ```
+**Esc menüsü** (`scripts/pause_menu.gd`): oyunun tamamını durdurur (`get_tree().paused`). Ses, fare hızı ve tam ekran `user://settings.cfg` içinde saklanır. Durunca beklemesi gereken zamanlayıcılar `create_timer(süre, false)` ile kurulur.
+
 Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --headless --script res://tests/smoke_test.gd`. PR açmadan önce çalıştırılır.
 
 ## Veri (`data/`)

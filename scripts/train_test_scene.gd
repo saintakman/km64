@@ -8,6 +8,8 @@ const START_DAY := 3
 const BOARDING_MINUTES := 10.0   ## kalkıştan önce garda geçen süre
 const JOINT_GAP := 12.5          ## ray ek yerleri arası, metre
 const DOOR_REACH := 30.0         ## peron bu kadar metre içinde durulursa kapıya denk gelir
+const PLATFORM_CLEAR := 62.0     ## gara bu kadar metre kala ve geçe peron basamağın yolunu keser
+const FIELD := Rect2(-45, -60, 90, 135)   ## gar dışında inince yürünebilen alan (x, z)
 const MISS_KMH := 75.0           ## ileri sarınca saatin ilerleme hızı
 const INSIDE_SPOT := Vector3(0.55, 0.02, -5.55)
 const NIGHT_SNOW := Color(0.6, 0.66, 0.76)
@@ -19,7 +21,7 @@ const REFUSALS := {
 	"not_stamped": "Önce Yol Fişini damgala.",
 }
 const HELP := {
-	View.WALK: "WASD: yürü · Tık: kullan · M: harita · V: dışarı · N: sonraki gar · G: gece",
+	View.WALK: "WASD: yürü · Tık: kullan · M: harita · V: dışarı · N: gar · G: gece · Esc: menü",
 	View.DESK: "Tık: eline al · Sürükle: taşı · Sağ tık: çevir · Boşluk: geri ver · E: kalk",
 	View.MAP: "",
 	View.OUTSIDE: "Fare: çevir · V: içeri dön · N: sonraki gar · G: gündüz/gece",
@@ -32,6 +34,7 @@ var view := View.WALK
 var calls: Array = []            ## bu seferin durduğu garlar
 var marks := DKRouteMarks.new()  ## haritadaki işaretler; oyun kapanınca silinir (kayıt sistemi henüz yok)
 var map := DKMapMenu.new()
+var menu := DKPauseMenu.new()
 
 var _orbit := Vector2(0.75, 0.16)
 var _notice_time := 0.0
@@ -71,6 +74,7 @@ func _ready() -> void:
 	world.setup(data, drive.meters_per_km())
 	world.someone_spoke.connect(say)
 	car.station_here = station_here
+	car.step_down_block = _step_down_block
 	car.setup(drive)
 	car.door_opened.connect(_on_door_opened)
 	car.desk_requested.connect(open_desk)
@@ -80,6 +84,9 @@ func _ready() -> void:
 	add_child(map)
 	map.setup(data, marks)
 	map.closed.connect(_on_map_closed)
+	add_child(menu)
+	menu.setup(player)
+	menu.restart_requested.connect(_restart_day)
 	_desk_view = desk.camera.transform
 	_desk_fov = desk.camera.fov
 	desk.active = false
@@ -161,6 +168,16 @@ func station_here() -> String:
 	return ""
 
 
+## Gar dışında aşağı inmeyi engelleyen neden, yoksa "".
+func _step_down_block() -> String:
+	if drive.lever != DKTrainDrive.BRAKE:
+		return "Önce kolu frene al"
+	for station in data.route_map["stations"]:
+		if absf(float(station["km"]) - drive.km) * drive.meters_per_km() < PLATFORM_CLEAR:
+			return "Kapı peronun ucuna denk geliyor"
+	return ""
+
+
 func next_call() -> String:
 	for code in calls:
 		if data.station_km(code) > drive.km + DOOR_REACH / drive.meters_per_km():
@@ -185,6 +202,18 @@ func _process(delta: float) -> void:
 	_update_hud(delta)
 	if player.position.y < -4.0:
 		player.position = INSIDE_SPOT
+	if car.field:
+		_keep_near_train()
+
+
+## Gar dışında inen oyuncu trenden fazla uzaklaşamaz.
+func _keep_near_train() -> void:
+	var at := Vector2(player.position.x, player.position.z)
+	var kept := at.clamp(FIELD.position, FIELD.end)
+	if at != kept:
+		player.position.x = kept.x
+		player.position.z = kept.y
+		notify("Daha uzağa gitme, treni gözden kaybedersin.")
 
 
 func _brake_distance() -> float:
@@ -201,7 +230,7 @@ func _track_station() -> void:
 		if not lines.is_empty():
 			say("Hoparlör", lines[0])
 		notify("%s garı. Biniş kapısı kabinin hemen arkasında." % here)
-	elif here == "" and _last_station != "" and drive.speed_kmh > 2.0:
+	elif drive.speed_kmh > 2.0 and (car.field or (here == "" and _last_station != "")):
 		_leave_station()
 	for code in calls:
 		var station := world.station(code)
@@ -213,6 +242,8 @@ func _leave_station() -> void:
 	if view == View.DESK:
 		_finish_desk()
 	car.close_door()
+	car.set_field(false)
+	world.set_walkable(false)
 	boarding.depart()
 	_last_station = ""
 	if player.position.x > 1.4 or player.position.y < -0.2:
@@ -220,12 +251,30 @@ func _leave_station() -> void:
 
 
 func _on_door_opened() -> void:
+	if car.field:
+		world.set_walkable(true)
+		notify("Basamaktan karın üstüne inebilirsin.")
+		return
+	world.set_walkable(false)
 	var here := station_here()
 	var left := boarding.open_doors(here, day, calls.slice(calls.find(here) + 1))
 	if left > 0:
 		notify("%d yolcu indi." % left)
 	elif not boarding.waiting.is_empty():
 		notify("%d yolcu sıraya giriyor. Masayı aç." % boarding.waiting.size())
+
+
+## Menüden: aynı günü ilk gardan, kalkıştan önce yeniden başlatır.
+func _restart_day() -> void:
+	if view == View.DESK:
+		_finish_desk()
+	elif view == View.OUTSIDE:
+		set_outside(false)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	player.stand_up()
+	start_day(day)
+	player.position = INSIDE_SPOT
+	notify("Gün %d baştan başladı." % day)
 
 
 # --- Harita ---
@@ -326,7 +375,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_outside_input(event)
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
-			KEY_E, KEY_ESCAPE:
+			KEY_ESCAPE:
+				menu.open()
+			KEY_E:
 				close_desk()
 			KEY_M:
 				open_map()
@@ -345,7 +396,7 @@ func _outside_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_orbit.x -= event.relative.x * 0.004
 		_orbit.y = clampf(_orbit.y + event.relative.y * 0.003, -0.02, 1.2)
-	elif event is InputEventMouseButton and event.pressed and player.position.x < 1.4:
+	elif event is InputEventMouseButton and event.pressed and player.position.x < 1.4 and player.position.y > -0.2:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			drive.move_lever(1)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:

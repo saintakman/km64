@@ -84,48 +84,96 @@ static func chime() -> AudioStreamWAV:
 	return _to_wav(samples, rate)
 
 
-## Akan su. flow: süre boyunca akış gücünü verir (0..1), tone: 0 kalın (sifon), 1 ince (musluk, çay).
-static func water(seconds: float, tone: float, flow: Callable) -> AudioStreamWAV:
+## Bardağa dolan çay ya da kahve: dolarken incelen baloncuklar.
+static func pour() -> AudioStreamWAV:
+	return _liquid(1.5, 110.0, Vector2(330, 620), Vector2(620, 1250), 0.05, func(x: float) -> float: return minf(x * 12.0, minf(1.0, (1.0 - x) * 7.0)))
+
+
+## Sifon: kalın bir boşalma, sonunda guruldama.
+static func flush() -> AudioStreamWAV:
+	return _liquid(3.4, 75.0, Vector2(130, 420), Vector2(80, 260), 0.35, func(x: float) -> float: return minf(x * 10.0, pow(1.0 - x, 1.1)))
+
+
+static func tap() -> AudioStreamWAV:
+	return _liquid(1.8, 130.0, Vector2(480, 1300), Vector2(480, 1300), 0.06, func(x: float) -> float: return minf(x * 10.0, minf(1.0, (1.0 - x) * 5.0)) * 0.7)
+
+
+static func toilet() -> AudioStreamWAV:
+	return _liquid(4.5, 90.0, Vector2(300, 760), Vector2(260, 600), 0.03, func(x: float) -> float: return minf(x * 8.0, 1.0 - x) * 0.6)
+
+
+## Yudum: iki kısa yutkunma.
+static func sip() -> AudioStreamWAV:
 	var rate := 22050
-	var samples := PackedFloat32Array()
-	var noise := RandomNumberGenerator.new()
-	noise.seed = 12
-	var smooth := 0.0
-	var slow := 0.0
-	for i in int(rate * seconds):
-		var t := float(i) / rate
-		var white := noise.randf_range(-1.0, 1.0)
-		smooth += (white - smooth) * lerpf(0.08, 0.4, tone)
-		slow += (white - slow) * 0.02
-		var bubbles := 0.65 + 0.35 * sin(TAU * (7.0 + 4.0 * tone) * t + sin(TAU * 1.7 * t) * 3.0)
-		samples.append((smooth - slow) * bubbles * float(flow.call(t / seconds)) * lerpf(1.6, 0.7, tone))
+	var samples := _silence(0.5, rate)
+	_drop(samples, rate, 0.02, 420.0, 0.05, 0.35, 0.5)
+	_drop(samples, rate, 0.16, 190.0, 0.07, 0.8, 0.9)
+	_drop(samples, rate, 0.29, 150.0, 0.08, 0.6, 0.8)
 	return _to_wav(samples, rate)
 
 
-## Çakmağın kapağı ve taşı.
+## Sigaradan çekilen nefes: korun çıtırtısı.
+static func ember() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := _silence(0.9, rate)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 5
+	for i in 26:
+		_drop(samples, rate, noise.randf_range(0.05, 0.8), noise.randf_range(1500.0, 3200.0), 0.003, noise.randf_range(0.08, 0.3), 0.0)
+	return _to_wav(samples, rate)
+
+
+## Çakmak: kapak, taşın tırtıklı dönüşü, kapanan kapak.
 static func lighter() -> AudioStreamWAV:
 	var rate := 22050
-	var samples := PackedFloat32Array()
-	var noise := RandomNumberGenerator.new()
-	noise.seed = 9
-	for i in int(rate * 1.8):
-		var t := float(i) / rate
-		var value := 0.0
-		for hit in [0.05, 1.45]:
-			if t >= hit:
-				var u: float = t - hit
-				value += (sin(TAU * 2900.0 * u) * 0.5 + sin(TAU * 4300.0 * u) * 0.3) * exp(-u * 60.0)
-		if t > 0.35 and t < 0.47:
-			value += noise.randf_range(-0.7, 0.7)
-		elif t > 0.47 and t < 1.45:
-			value += noise.randf_range(-0.04, 0.04)
-		samples.append(value)
+	var samples := _silence(1.8, rate)
+	for hit in [0.05, 1.45]:
+		for tone in [[2350.0, 0.5], [3720.0, 0.3], [5100.0, 0.12]]:
+			_drop(samples, rate, hit, tone[0], 0.022, tone[1], 0.0)
+		_drop(samples, rate, hit, 420.0, 0.008, 0.4, 0.0)
+	for i in 11:
+		_drop(samples, rate, 0.36 + i * 0.009, 2600.0 + i * 70.0, 0.0022, 0.45, 0.0)
+	_drop(samples, rate, 0.47, 170.0, 0.03, 0.35, -0.3)
 	return _to_wav(samples, rate)
 
 
-## Yudum ya da sigaradan çekilen nefes.
-static func breath(seconds: float, strength: float) -> AudioStreamWAV:
-	return water(seconds, 1.0, func(x: float) -> float: return strength * sin(PI * x))
+## Sıvı sesi: düz gürültü değil, perdesi yükselerek sönen yüzlerce baloncuk. Aralıklar (Hz) süre boyunca pitch_a'dan pitch_b'ye kayar.
+## body: baloncukların altındaki boğuk su kütlesi.
+static func _liquid(seconds: float, per_second: float, pitch_a: Vector2, pitch_b: Vector2, body: float, flow: Callable) -> AudioStreamWAV:
+	var rate := 22050
+	var samples := _silence(seconds, rate)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 12
+	for i in int(per_second * seconds):
+		var x := noise.randf()
+		var span := pitch_a.lerp(pitch_b, x)
+		var pitch := noise.randf_range(span.x, span.y)
+		_drop(samples, rate, x * seconds, pitch, 9.0 / pitch, noise.randf_range(0.08, 0.3) * float(flow.call(x)), 0.5)
+	var a := 0.0
+	var b := 0.0
+	var c := 0.0
+	for i in samples.size():
+		a += (noise.randf_range(-1.0, 1.0) - a) * 0.06
+		b += (a - b) * 0.06
+		c += (b - c) * 0.06
+		samples[i] += c * 9.0 * body * float(flow.call(float(i) / samples.size()))
+	return _to_wav(samples, rate)
+
+
+## Tek baloncuk ya da tıkırtı: sönen sinüs. bend: perdenin sönerken ne kadar yükseldiği.
+static func _drop(samples: PackedFloat32Array, rate: int, at: float, pitch: float, decay: float, volume: float, bend: float) -> void:
+	var start := int(at * rate)
+	var phase := 0.0
+	for i in mini(int(decay * 6.0 * rate), samples.size() - start):
+		var t := float(i) / rate
+		phase += TAU * pitch * (1.0 + bend * t / (decay * 6.0)) / rate
+		samples[start + i] += sin(phase) * volume * exp(-t / decay) * minf(t * 900.0, 1.0)
+
+
+static func _silence(seconds: float, rate: int) -> PackedFloat32Array:
+	var samples := PackedFloat32Array()
+	samples.resize(int(seconds * rate))
+	return samples
 
 
 static func _to_wav(samples: PackedFloat32Array, rate: int) -> AudioStreamWAV:

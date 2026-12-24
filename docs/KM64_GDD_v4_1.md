@@ -199,7 +199,7 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 
 ## 6. Biniş: Kapı Masası
 
-1. **Yanaşma:** Peron dur işaretine göre frenlersin, kapıyı açarsın. Kapıya asılı katlanır masa açılır. Sen basamakta, yolcular karda sıradadır. Kapı yalnızca **garda, tren dururken** açılır. Açık kapıda "masayı aç" deyince katlanır masa pervazdan iner ve kamera masa başına kayar: sahne değişmez, gar arkada yaşamaya devam eder. Masada belge varken kalkılmaz. Masa kapalıyken açık kapıdan perona inilebilir.
+1. **Yanaşma:** Peron dur işaretine göre frenlersin, kapıyı açarsın. Kapıya asılı katlanır masa açılır. Sen basamakta, yolcular karda sıradadır. Masa yalnızca **garda, tren dururken** kurulur. Gar dışında da kapı açılır, ama masa kurulmaz: açılır basamaktan karın üstüne inilir. Açık kapıda "masayı aç" deyince katlanır masa pervazdan iner ve kamera masa başına kayar: sahne değişmez, gar arkada yaşamaya devam eder. Masada belge varken kalkılmaz. Masa kapalıyken açık kapıdan perona inilebilir.
 2. **Kontrol:** Yolcu kapıya varınca belgelerini masaya bırakır. Eline alıp okur, çevirir, UV lamban varsa altına tutarsın. En fazla iki belge yan yana tutulur, yolcunun yüzü üstlerinde görünür kalır. Şüpheli alanı kalemle daire içine alıp sorgu defterindeki karta sürüklersin.
 3. **Zaman:** Hedef yolcu başına 40–60 sn. Yolcuların bekleme sabrı yoktur, sınır trenin kalkış saatidir. Her istasyonda peron saati kalkışa kalan süreyi gösterir. Süre kapıdaki yolcu sayısına göre belirlenir (başlangıç değeri: yolcu başına 60 sn). Süre dolunca yolcular gitmez, ama geçen her dakika tarife payından düşer. Pay bitince rötar başlar. (§8)
 4. **Karar aletle verilir:**
@@ -286,6 +286,8 @@ Kabin panelinin üstünde, iplikle bağlı kalemiyle resmî bir defter. **Serbes
 Temel ekipman (§2A) ve 12 yükseltme: Nöbet Devri (0 R), Kayıt Fihristi 120 R, UV Lamba 220 R, Telsiz Doğrulama 310 R, Buz Çözücü 180 R, Yaklaşma Zili 150 R, Hat Sensörü 260 R, Termal Fener 200 R, Yakıt Regülatörü 240 R, **Semaver 140 R (sığınağın merkezi)**, Isıtma ve Perdeler 230 R, Kabin Dürbünü 160 R.
 
 Maaş +60 R, rötar cezası −15 R, uyandırmama cezası −20 R. Yakıt mazot.
+
+**Trenden inme:** Kol frendeyken hat üzerinde her yerde durup kapıdan inilir, trenin çevresinde yürünür (yaklaşık 45 m doğu ve batı, 60 m ileri, 75 m geri). Oyuncu dışarıdayken tren kalkamaz. İsteğe bağlı duraklar, Km 64 makası ve köyler bu yolla yakından görülür. Dışarıda geçen süre saatten düşer.
 
 **9 isteğe bağlı durak** (camdan fark edilir, haritada yok). **8 hatıra:** Pirinç Hat Düdüğü, Solmuş Kartpostal, Arşiv Kaseti, Tahta Oyuncak Motorlu Vagon, 1977 Sevrak Gar Damgası, 1977 Seyir Defterinden Yırtık Sayfa, Küçük Pirinç Lamba ve **Yeşil Damlı Okulun Fotoğrafı**.
 

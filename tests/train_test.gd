@@ -86,7 +86,9 @@ func _run() -> void:
 	drive.lever = DKTrainDrive.BRAKE
 	scene.jump_to(30.0)
 	player.use(1)
-	_check(not scene.car.is_door_open(), "gar dışında dururken de kapalı")
+	_check(scene.car.is_door_open() and scene.car.field, "gar dışında durunca inmek için açılıyor")
+	player.use(1)
+	_check(scene.view == scene.View.WALK and not scene.car.is_door_open(), "gar dışında masa açılmıyor, kapı kapanıyor")
 
 	scene.queue_free()
 	await process_frame

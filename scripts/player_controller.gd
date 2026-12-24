@@ -13,6 +13,7 @@ const EYE_HEIGHT := 1.6
 var sway := 0.0        ## 0 duruyor, 1 tam hız
 var target: DKInteractable
 var seated := false
+var look_scale := 1.0    ## menüdeki fare hızı
 
 var _time := 0.0
 var _step := 0.0
@@ -43,13 +44,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_E:
 				use(1)
-			KEY_ESCAPE:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func look(relative: Vector2) -> void:
-	rotation.y -= relative.x * LOOK_SPEED
-	camera.rotation.x = clampf(camera.rotation.x - relative.y * LOOK_SPEED, -1.35, 1.35)
+	rotation.y -= relative.x * LOOK_SPEED * look_scale
+	camera.rotation.x = clampf(camera.rotation.x - relative.y * LOOK_SPEED * look_scale, -1.35, 1.35)
 
 
 func use(steps: int) -> void:

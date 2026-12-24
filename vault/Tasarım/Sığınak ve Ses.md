@@ -33,6 +33,9 @@ Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer
 - **Tuvalet:** içtikçe ihtiyaç artar, oyun yalnızca hatırlatır. Cezası yok.
 - Hiçbiri puan ya da güç vermez. Ayar: `days_config.train.comforts`. Kod: `scripts/comforts.gd`, `scripts/hand_items.gd`.
 
+## Geçici sesler
+Kodla üretilir (`scripts/placeholder_sounds.gd`). Sıvı sesleri düz gürültüden değil, perdesi yükselen baloncuklardan kurulur. Faz 1'de gerçek kayıtlarla değişir.
+
 ## Vagon sohbeti bir kanaldır
 Peronda kimse açılmaz. İpuçlarının bir kısmı yalnızca vagonda konuşulur. Bkz. [[İpuçları]].
 

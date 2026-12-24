@@ -39,10 +39,10 @@ var _drawn_km := -1.0
 var _warned := false
 var _relieved := false
 var _water := AudioStreamPlayer3D.new()
-var _pour_sound := DKPlaceholderSounds.water(1.5, 1.0, func(x: float) -> float: return minf(1.0, (1.0 - x) * 8.0))
-var _flush_sound := DKPlaceholderSounds.water(3.2, 0.0, func(x: float) -> float: return pow(1.0 - x, 1.4))
-var _tap_sound := DKPlaceholderSounds.water(1.8, 0.8, func(x: float) -> float: return minf(1.0, (1.0 - x) * 5.0) * 0.6)
-var _stream_sound := DKPlaceholderSounds.water(5.0, 0.9, func(x: float) -> float: return (1.0 - x) * 0.4)
+var _pour_sound := DKPlaceholderSounds.pour()
+var _flush_sound := DKPlaceholderSounds.flush()
+var _tap_sound := DKPlaceholderSounds.tap()
+var _stream_sound := DKPlaceholderSounds.toilet()
 
 
 func setup(data: DKDataLoader, player: DKPlayerController, marks: DKRouteMarks) -> void:
@@ -250,7 +250,7 @@ func _build_smoking() -> void:
 			return
 		hands.strike()
 		_table_lighter.visible = false
-		get_tree().create_timer(1.75).timeout.connect(func() -> void: _table_lighter.visible = true))
+		get_tree().create_timer(1.75, false).timeout.connect(func() -> void: _table_lighter.visible = true))
 
 
 ## Sarı filtreli sigara, X boyunca. paper_length 0 ise yalnızca filtre görünür.

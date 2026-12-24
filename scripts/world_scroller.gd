@@ -24,6 +24,7 @@ var _places: Array = []            ## {"m", "build", "node"}
 var _tree: ArrayMesh
 var _sleepers: MultiMeshInstance3D
 var _ground_material: ShaderMaterial
+var _walkable: StaticBody3D         ## yalnızca gar dışında inilince kurulan zemin ve ağaç gövdeleri
 
 
 func setup(data: DKDataLoader, meters_per_km: float) -> void:
@@ -67,6 +68,36 @@ func set_travelled(meters: float) -> void:
 			place["node"] = null
 		if place["node"] != null:
 			place["node"].position.z = -ahead
+
+
+## Tren gar dışında dururken çevresinde yürünecek zemini kurar ya da kaldırır.
+func set_walkable(value: bool) -> void:
+	if _walkable != null:
+		_walkable.queue_free()
+		_walkable = null
+	if not value:
+		return
+	_walkable = StaticBody3D.new()
+	add_child(_walkable)
+	var ground := BoxShape3D.new()
+	ground.size = Vector3(160, 1, 240)
+	_add_shape(ground, Vector3(0, GROUND_Y - 0.5, 0))
+	var trunk := CylinderShape3D.new()
+	trunk.radius = 0.45
+	trunk.height = 4.0
+	for index in _chunks:
+		var chunk: Node3D = _chunks[index]
+		for spot in chunk.get_meta("trees"):
+			var at: Vector3 = chunk.position + spot.origin
+			if absf(at.x) < 55.0 and absf(at.z) < 90.0:
+				_add_shape(trunk, Vector3(at.x, GROUND_Y + 2.0, at.z))
+
+
+func _add_shape(shape: Shape3D, at: Vector3) -> void:
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position = at
+	_walkable.add_child(collision)
 
 
 func visible_places() -> int:
@@ -131,6 +162,7 @@ func _build_chunk(index: int) -> Node3D:
 		if (side > 0.0 or x > -14.0) and _near_place(start + z):
 			continue
 		spots.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(1, height, 1) * rng.randf_range(0.85, 1.2)), Vector3(x, GROUND_Y - 0.1, -z)))
+	chunk.set_meta("trees", spots)
 	if not spots.is_empty():
 		var trees := MultiMeshInstance3D.new()
 		trees.multimesh = MultiMesh.new()
@@ -188,7 +220,7 @@ func _label(parent: Node3D, text: String, at: Vector3, yaw: float, pixel: float,
 
 func _house(box: DKGreybox, at: Vector2, size: Vector3, lit: bool, wall: Color) -> void:
 	var base := Vector3(at.x, GROUND_Y + size.y * 0.5, at.y)
-	box.box("house", DKGreybox.paint(wall), base, size, false)
+	box.box("house", DKGreybox.paint(wall), base, size)
 	var roof := PrismMesh.new()
 	roof.size = Vector3(size.z + 0.8, size.y * 0.55, size.x + 0.6)
 	box.add_mesh("roof", DKGreybox.paint(Color(0.52, 0.57, 0.66)), roof,

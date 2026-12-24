@@ -169,7 +169,7 @@ func _on_decided(passenger: Dictionary, decision: String) -> void:
 	else:
 		figure.arrived.connect(figure.queue_free, CONNECT_ONE_SHOT)
 		figure.go_to([STAND + Vector3(1.9, 0, -1.2), EXIT])
-	await get_tree().create_timer(0.9).timeout
+	await get_tree().create_timer(0.9, false).timeout
 	_call_next()
 
 

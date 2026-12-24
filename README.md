@@ -46,13 +46,15 @@ godot --headless --import
 godot --headless --script res://tests/smoke_test.gd
 ```
 
-Denemek için projeyi açıp **F5**'e bas: Korvan garında, gri bir gündüzde başlarsın. Kapıyı garda açıp masayı kurar, sonra treni sürersin. **M** harita, **N** sonraki gar, **G** gündüz/gece. Bardak elindeyken boşluğa sol tık yudum, sigara elindeyken sağ tık nefestir. Testler:
+Denemek için projeyi açıp **F5**'e bas: Korvan garında, gri bir gündüzde başlarsın. Kapıyı garda açıp masayı kurar, sonra treni sürersin. **Esc** menü (oyun durur), **M** harita, **N** sonraki gar, **G** gündüz/gece. Bardak elindeyken boşluğa sol tık yudum, sigara elindeyken sağ tık nefestir. Testler:
 
 ```powershell
 godot --headless --script res://tests/door_desk_test.gd
 godot --headless --script res://tests/train_test.gd
 godot --headless --script res://tests/station_test.gd
 godot --headless --script res://tests/comforts_test.gd
+godot --headless --script res://tests/pause_test.gd
+godot --headless --script res://tests/field_test.gd
 ```
 
 ## Yol haritası

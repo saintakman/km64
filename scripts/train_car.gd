@@ -44,6 +44,12 @@ var _lever: Node3D
 var _wheels: Array[Node3D] = []
 var _door: Node3D
 var _door_open := false
+var step_down_block := Callable()  ## gar dışında inilemiyorsa nedenini, inilebiliyorsa "" döndürür
+var field := false                 ## gar dışında durulmuş, kapıdan kara iniliyor
+
+var _platform_only: Array[CollisionShape3D] = []   ## yalnızca peron varken gereken rampa ve ray sınırları
+var _field_ramp: CollisionShape3D
+var _field_steps: Node3D
 
 
 func setup(train_drive: DKTrainDrive) -> void:
@@ -488,7 +494,7 @@ func _build_office_wagon() -> void:
 	box.finish()
 
 
-## Biniş kapısı. Yalnızca tren dururken açılır, hareket edince kendiliğinden kapanır.
+## Biniş kapısı. Yalnızca tren dururken açılır, hareket edince kendiliğinden kapanır. Masa yalnızca garda kurulur.
 func _build_entry_door() -> void:
 	_door = Node3D.new()
 	add_child(_door)
@@ -502,16 +508,36 @@ func _build_entry_door() -> void:
 	handle.collision_layer = DKInteractable.TALK_LAYER   # açık kapıdan perona inilebilsin
 	handle.used.connect(_use_door)
 	# Peronla vagon arasındaki basamak: görünmez rampa üstünde yürünür
-	_ghost(Vector3(1.78, -0.17, -5.55), Vector3(0.86, 0.1, 0.9), -0.36)
+	_platform_only.append(_ghost(Vector3(1.78, -0.17, -5.55), Vector3(0.86, 0.1, 0.9), -0.36))
 	var step := DKGreybox.new(self)
 	step.box("step", DKGreybox.paint(DARK), Vector3(1.64, -0.16, -5.55), Vector3(0.3, 0.05, 0.86), false)
 	step.finish()
 	# Trenin önünde ve arkasında perondan raya düşülmesin
-	_ghost(Vector3(1.7, 0.8, -8.7 - 30.0), Vector3(0.1, 3.0, 60.0))
-	_ghost(Vector3(1.7, 0.8, REAR.y + 30.2), Vector3(0.1, 3.0, 60.0))
+	_platform_only.append(_ghost(Vector3(1.7, 0.8, -8.7 - 30.0), Vector3(0.1, 3.0, 60.0)))
+	_platform_only.append(_ghost(Vector3(1.7, 0.8, REAR.y + 30.2), Vector3(0.1, 3.0, 60.0)))
+	# Gar dışında kara inen açılır basamak: yine görünmez rampa üstünde yürünür
+	_field_ramp = _ghost(Vector3(0, 0, -5.55), Vector3.ONE)
+	var wedge := ConvexPolygonShape3D.new()
+	var points := PackedVector3Array()
+	for z in [-0.45, 0.45]:
+		# Eşikle aynı hizada başlar, takılacak kenar kalmaz
+		for corner in [Vector2(1.42, 0), Vector2(1.54, 0), Vector2(3.0, -1.16), Vector2(1.42, -0.1), Vector2(2.9, -1.2)]:
+			points.append(Vector3(corner.x, corner.y, z))
+	wedge.points = points
+	_field_ramp.shape = wedge
+	_field_steps = Node3D.new()
+	add_child(_field_steps)
+	var ladder := DKGreybox.new(_field_steps)
+	var metal := DKGreybox.paint(Color(0.2, 0.2, 0.21))
+	for i in 4:
+		ladder.box("tread", metal, Vector3(1.72 + i * 0.3, -0.22 - i * 0.235, -5.55), Vector3(0.24, 0.04, 0.8), false)
+	for z in [-5.97, -5.13]:
+		ladder.box("tread", metal, Vector3(2.2, -0.62, z), Vector3(1.6, 0.09, 0.03), false, Vector3(0, 0, -0.663))
+	ladder.finish()
+	set_field(false)
 
 
-func _ghost(at: Vector3, size: Vector3, tilt := 0.0) -> void:
+func _ghost(at: Vector3, size: Vector3, tilt := 0.0) -> CollisionShape3D:
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
@@ -520,24 +546,47 @@ func _ghost(at: Vector3, size: Vector3, tilt := 0.0) -> void:
 	body.position = at
 	body.rotation.z = tilt
 	add_child(body)
+	return shape
+
+
+## Peron rampası ile kara inen basamak arasında geçiş yapar.
+func set_field(value: bool) -> void:
+	field = value
+	for shape in _platform_only:
+		shape.set_deferred("disabled", value)
+	_field_ramp.set_deferred("disabled", not value)
+	_field_steps.visible = value
+
+
+func _at_station() -> bool:
+	return station_here.is_valid() and station_here.call() != ""
+
+
+## Kapıyı engelleyen neden, yoksa "".
+func _door_block() -> String:
+	if drive.speed_kmh > 0.5:
+		return "Biniş kapısı tren dururken açılır"
+	if _at_station():
+		return ""
+	return step_down_block.call() if step_down_block.is_valid() else "Biniş kapısı yalnızca garda açılır"
 
 
 func _door_prompt() -> String:
 	if _door_open:
-		return "Sol tık: masayı aç\nSağ tık: kapıyı kapat"
-	return "Biniş kapısı: aç" if _can_open_door() else "Biniş kapısı yalnızca garda, tren dururken açılır"
-
-
-func _can_open_door() -> bool:
-	return drive.speed_kmh <= 0.5 and station_here.is_valid() and station_here.call() != ""
+		return "Kapıyı kapat" if field else "Sol tık: masayı aç\nSağ tık: kapıyı kapat"
+	var block := _door_block()
+	if block != "":
+		return block
+	return "Biniş kapısı: aç" if _at_station() else "Biniş kapısı: aç, aşağı in"
 
 
 func _use_door(steps: int) -> void:
 	if not _door_open:
-		if _can_open_door():
+		if _door_block() == "":
 			_door_open = true
+			set_field(not _at_station())
 			door_opened.emit()
-	elif steps < 0:
+	elif steps < 0 or field:
 		_door_open = false
 	else:
 		desk_requested.emit()

@@ -27,7 +27,13 @@ Kolun kademeleri: fren, boş, 30, 50, 70, 80. Kol, sınırı aşan bir hız tutu
 `scenes/TrainTest.tscn` ile denenir (F5). Var: vagon içinde yürüme, hız kolu, akan hat, köyler, Mavi Lamba, Km 64 makası, canlı [[Garlar]], fren uyarısı, garda biniş, oturarak sürüş, **M** ile [[Hat Haritası]]. **N** sonraki gara, son gardaysa ertesi güne geçer, **G** gündüz ve geceyi değiştirir. Yok: uyanıklık zili, sinyaller, tarife payı.
 
 ## Gara yanaşma
-Yaklaşırken ekranda kalan mesafe, sırası gelince "şimdi fren" uyarısı görünür. Peron boyunca durulan her yer kapıya denk gelir. Kapı yalnızca garda açılır.
+Yaklaşırken ekranda kalan mesafe, sırası gelince "şimdi fren" uyarısı görünür. Peron boyunca durulan her yer kapıya denk gelir. Masa yalnızca garda kurulur.
+
+## Gar dışında inme
+- Kol frendeyken hat üzerinde her yerde durulup kapıdan inilir. Açılır basamak kara iner, trenin çevresinde yürünür.
+- Oyuncu dışarıdayken tren kalkamaz. Yaklaşık 45 m yana, 60 m ileri ve 75 m geri gidilebilir, daha uzağa gidilmez.
+- Peronun ucuna denk gelen yerde kapı açılmaz.
+- Şimdilik yalnızca yürünür. Kulübe, makas ve köylerde etkileşim yok.
 
 ## Kabin Dürbünü
 Yavaşlama bölgelerinde fark etme süresini yarıya indirir.

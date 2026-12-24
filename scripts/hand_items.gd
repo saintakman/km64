@@ -37,8 +37,8 @@ var _smoke: CPUParticles3D
 var _exhale: CPUParticles3D
 var _lighter: Node3D
 var _voice := AudioStreamPlayer.new()
-var _slurp := DKPlaceholderSounds.breath(0.45, 0.8)
-var _inhale := DKPlaceholderSounds.breath(1.0, 0.35)
+var _slurp := DKPlaceholderSounds.sip()
+var _inhale := DKPlaceholderSounds.ember()
 var _strike := DKPlaceholderSounds.lighter()
 
 
