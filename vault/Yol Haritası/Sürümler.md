@@ -3,10 +3,10 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Her büyük değişiklikte numara 0.01 artar. Biten sürüm buraya yazılır ve depoda aynı adla etiketlenir. Sıradaki: **v0.02**.
+Her büyük değişiklikte numara 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.02**.
 
 ## v0.01 (25.12.2026)
-Oynanabilen ilk deneme. Depo etiketi: [v0.01](https://github.com/saintakman/km64/tree/v0.01)
+Oynanabilen ilk deneme. Oyunun commit'i: [213f08e](https://github.com/saintakman/km64/commit/213f08e). Windows dosyası: `Km64-v0.01.exe` (64 bit, tek dosya, kurulum istemez).
 
 **Var:**
 - [[Kapı Masası]]: belgeler, ONAY ve RED damgası, yalnızca garda açılır
