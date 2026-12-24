@@ -34,6 +34,8 @@ Kısa ve Türkçe, ne yaptığını söylesin: `Kapı masasına RED damgası ekl
 
 İlk sürüm **v0.01**. Her büyük değişiklikte 0.01 artırılır (v0.02, v0.03...). Aynı commit'te `project.godot` içindeki `config/version` ve `docs/DEGISIKLIK_GUNLUGU.md` güncellenir. Küçük düzeltmelerde numara değişmez.
 
+Biten her sürüm iki yere eklenir: `vault/Yol Haritası/Sürümler.md` içine kaydı yazılır, depoda son commit `v0.01` biçiminde etiketlenir (`git tag -a v0.02 -m "..."`, `git push origin v0.02`).
+
 ## Tasarım değişiklikleri
 
 - Tasarımın tek kaynağı `docs/KM64_GDD_v4_1.md`. Mekanik ya da hikâye değişikliği önce GDD'ye yazılır, sonra koda.
