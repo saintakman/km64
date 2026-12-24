@@ -1,6 +1,7 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/door_desk.gd" id="1_desk"]
+[ext_resource type="FontFile" path="res://assets/fonts/unifont-latin.otf" id="2_font"]
 
 [sub_resource type="StandardMaterial3D" id="mat_laminate"]
 albedo_color = Color(0.36, 0.25, 0.16, 1)
@@ -10,13 +11,21 @@ roughness = 0.8
 albedo_color = Color(0.66, 0.5, 0.22, 1)
 roughness = 0.5
 
-[sub_resource type="StandardMaterial3D" id="mat_steel"]
-albedo_color = Color(0.5, 0.52, 0.55, 1)
-roughness = 0.45
-
-[sub_resource type="StandardMaterial3D" id="mat_grip"]
-albedo_color = Color(0.42, 0.1, 0.08, 1)
+[sub_resource type="StandardMaterial3D" id="mat_wood"]
+albedo_color = Color(0.3, 0.17, 0.09, 1)
 roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="mat_green"]
+albedo_color = Color(0.1, 0.42, 0.24, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="mat_red"]
+albedo_color = Color(0.66, 0.1, 0.09, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="mat_pad"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+roughness = 0.9
 
 [sub_resource type="BoxMesh" id="mesh_top"]
 size = Vector3(0.62, 0.02, 0.36)
@@ -24,14 +33,24 @@ size = Vector3(0.62, 0.02, 0.36)
 [sub_resource type="BoxMesh" id="mesh_trim"]
 size = Vector3(0.63, 0.026, 0.008)
 
-[sub_resource type="BoxMesh" id="mesh_head"]
-size = Vector3(0.016, 0.006, 0.03)
+[sub_resource type="BoxMesh" id="mesh_pad"]
+size = Vector3(0.062, 0.006, 0.036)
 
-[sub_resource type="BoxMesh" id="mesh_hinge"]
-size = Vector3(0.018, 0.024, 0.016)
+[sub_resource type="BoxMesh" id="mesh_block"]
+size = Vector3(0.042, 0.012, 0.017)
 
-[sub_resource type="BoxMesh" id="mesh_handle"]
-size = Vector3(0.012, 0.008, 0.085)
+[sub_resource type="CylinderMesh" id="mesh_neck"]
+top_radius = 0.004
+bottom_radius = 0.007
+height = 0.026
+radial_segments = 6
+rings = 1
+
+[sub_resource type="SphereMesh" id="mesh_knob"]
+radius = 0.01
+height = 0.018
+radial_segments = 8
+rings = 4
 
 [node name="DoorDesk" type="Node3D" node_paths=PackedStringArray("camera")]
 script = ExtResource("1_desk")
@@ -67,34 +86,88 @@ omni_range = 1.6
 
 [node name="Documents" type="Node3D" parent="."]
 
-[node name="Punch" type="Node3D" parent="."]
+[node name="ApprovePad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.235, 0.003, -0.09)
+mesh = SubResource("mesh_pad")
+surface_material_override/0 = SubResource("mat_pad")
 
-[node name="LowerJaw" type="MeshInstance3D" parent="Punch"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.001, 0.012)
-mesh = SubResource("mesh_head")
-surface_material_override/0 = SubResource("mat_steel")
+[node name="Label" type="Label3D" parent="ApprovePad"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -0.002, 0.034)
+pixel_size = 0.0015
+texture_filter = 0
+modulate = Color(0.93, 0.86, 0.7, 1)
+outline_modulate = Color(0.1, 0.06, 0.04, 1)
+text = "ONAY"
+font = ExtResource("2_font")
+font_size = 16
+outline_size = 0
 
-[node name="LowerHandle" type="MeshInstance3D" parent="Punch"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.082)
-mesh = SubResource("mesh_handle")
-surface_material_override/0 = SubResource("mat_grip")
+[node name="RejectPad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.235, 0.003, 0.05)
+mesh = SubResource("mesh_pad")
+surface_material_override/0 = SubResource("mat_pad")
 
-[node name="Hinge" type="MeshInstance3D" parent="Punch"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0.035)
-mesh = SubResource("mesh_hinge")
-surface_material_override/0 = SubResource("mat_steel")
+[node name="Label" type="Label3D" parent="RejectPad"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -0.002, 0.034)
+pixel_size = 0.0015
+texture_filter = 0
+modulate = Color(0.93, 0.86, 0.7, 1)
+outline_modulate = Color(0.1, 0.06, 0.04, 1)
+text = "RED"
+font = ExtResource("2_font")
+font_size = 16
+outline_size = 0
 
-[node name="Jaw" type="Node3D" parent="Punch"]
-transform = Transform3D(1, 0, 0, 0, 0.975897, -0.21823, 0, 0.21823, 0.975897, 0, 0.009, 0.035)
+[node name="ApproveStamp" type="Node3D" parent="."]
 
-[node name="Head" type="MeshInstance3D" parent="Punch/Jaw"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.022)
-mesh = SubResource("mesh_head")
-surface_material_override/0 = SubResource("mat_steel")
+[node name="Block" type="MeshInstance3D" parent="ApproveStamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("mesh_block")
+surface_material_override/0 = SubResource("mat_green")
 
-[node name="Handle" type="MeshInstance3D" parent="Punch/Jaw"]
-transform = Transform3D(1, 0, 0, 0, 0.98, -0.198, 0, 0.198, 0.98, 0, 0.012, 0.048)
-mesh = SubResource("mesh_handle")
-surface_material_override/0 = SubResource("mat_grip")
+[node name="Label" type="Label3D" parent="ApproveStamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0.0087)
+pixel_size = 0.00064
+texture_filter = 0
+text = "ONAY"
+font = ExtResource("2_font")
+font_size = 16
+outline_size = 0
 
-[node name="PunchSound" type="AudioStreamPlayer" parent="."]
+[node name="Neck" type="MeshInstance3D" parent="ApproveStamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("mesh_neck")
+surface_material_override/0 = SubResource("mat_wood")
+
+[node name="Knob" type="MeshInstance3D" parent="ApproveStamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.042, 0)
+mesh = SubResource("mesh_knob")
+surface_material_override/0 = SubResource("mat_green")
+
+[node name="RejectStamp" type="Node3D" parent="."]
+
+[node name="Block" type="MeshInstance3D" parent="RejectStamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("mesh_block")
+surface_material_override/0 = SubResource("mat_red")
+
+[node name="Label" type="Label3D" parent="RejectStamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0.0087)
+pixel_size = 0.00064
+texture_filter = 0
+text = "RED"
+font = ExtResource("2_font")
+font_size = 16
+outline_size = 0
+
+[node name="Neck" type="MeshInstance3D" parent="RejectStamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("mesh_neck")
+surface_material_override/0 = SubResource("mat_wood")
+
+[node name="Knob" type="MeshInstance3D" parent="RejectStamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.042, 0)
+mesh = SubResource("mesh_knob")
+surface_material_override/0 = SubResource("mat_red")
+
+[node name="StampSound" type="AudioStreamPlayer" parent="."]

@@ -1,14 +1,14 @@
 class_name DKDoorDesk
 extends Node3D
-## Kapı masası: belgeler masaya düşer, oyuncu onları eline alıp okur, fişi zımbalar ve geri uzatır.
-## Karar menüyle değil aletle verilir: delinmiş fişi geri vermek onay, delinmemiş fişi vermek reddir.
+## Kapı masası: belgeler masaya düşer, oyuncu onları eline alıp okur, fişi damgalar ve geri uzatır.
+## Karar menüyle değil aletle verilir: Yol Fişine basılan ONAY ya da RED damgası, belgeler geri verilince geçerli olur.
 ## Yolcuyu ve peronu bilmez, yalnızca belgeleri yönetir. Kullanım:
 ##   desk.present_passenger(yolcu)          # DKPassengerGenerator sözlüğü
 ##   desk.decided.connect(func(p, karar): ...)
 
 signal documents_requested(passenger: Dictionary)
-signal punched(document: DKDeskDocument, pixel: Vector2i)
-signal punch_refused(document: DKDeskDocument)
+signal stamped(document: DKDeskDocument, decision: String)
+signal action_refused(reason: String)  ## "only_slip", "front_only", "already_stamped", "not_stamped"
 signal decided(passenger: Dictionary, decision: String)  ## "approve" ya da "reject"
 
 const DOCUMENT_KEYS := ["residence_card", "foreign_permit", "ministry_pass", "duty_permit", "zone_permit", "travel_slip"]
@@ -19,8 +19,10 @@ const DRAG_THRESHOLD := 4.0     ## piksel; altı tıklama sayılır
 const MAX_HELD := 2             ## iki belge yan yana karşılaştırılır
 const HELD_GAP := 12            ## belge pikseli
 const HELD_MARGIN := 24         ## belge pikseli; altta durur ki yolcunun yüzü görünsün
-const PUNCH_REST := Vector2(0.225, 0.06)
-const PUNCH_GRAB_RADIUS := 0.07
+const STAMP_RESTS := {"approve": Vector2(0.235, -0.09), "reject": Vector2(0.235, 0.05)}
+const STAMP_READY := {"approve": Vector2(0.918, 0.56), "reject": Vector2(0.918, 0.8)}  ## ekran oranı
+const STAMP_READY_DISTANCE := 0.2
+const STAMP_GRAB_RADIUS := 0.028
 const DESK_BRIGHTNESS := 0.82
 
 @export var camera: Camera3D
@@ -28,7 +30,7 @@ const DESK_BRIGHTNESS := 0.82
 var passenger: Dictionary = {}
 var documents: Array[DKDeskDocument] = []  ## alttan üste sıralı
 var held: Array[DKDeskDocument] = []       ## göz hizasında tutulanlar, soldan sağa
-var punch_in_hand := false
+var stamp_in_hand := ""  ## "", "approve" ya da "reject"
 
 var _handed_over: Array[DKDeskDocument] = []
 var _dragged: DKDeskDocument
@@ -36,17 +38,19 @@ var _drag_offset := Vector2.ZERO
 var _pressed: DKDeskDocument
 var _press_position := Vector2.ZERO
 var _mouse := Vector2.ZERO
-var _punch_busy := false
+var _stamp_busy := false
+var _press := 0.0               ## 0 havada, 1 kâğıda değiyor
+var _press_target := {}         ## basılırken sabitlenen {"document", "pixel"}
 
 @onready var _documents_root: Node3D = $Documents
-@onready var _punch: Node3D = $Punch
-@onready var _punch_jaw: Node3D = $Punch/Jaw
-@onready var _punch_sound: AudioStreamPlayer = $PunchSound
+@onready var _stamps := {"approve": $ApproveStamp, "reject": $RejectStamp}
+@onready var _stamp_sound: AudioStreamPlayer = $StampSound
 
 
 func _ready() -> void:
-	_punch_sound.stream = _make_click()
-	_punch.position = _desk_point(PUNCH_REST)
+	_stamp_sound.stream = _make_thump()
+	for decision in _stamps:
+		_stamps[decision].global_transform = _stamp_rest(decision)
 
 
 ## Yeni yolcu kapıda. Belgeler request_documents() çağrılana kadar yolcudadır.
@@ -88,20 +92,29 @@ func request_documents() -> void:
 
 
 ## Bir belgeyi yolcuya geri verir. Son belge de verilince karar kesinleşir.
+## Damgasız Yol Fişi geri verilemez.
 func hand_back(document: DKDeskDocument) -> void:
 	if not documents.has(document):
+		return
+	if document.doc_key == "travel_slip" and not document.is_stamped():
+		action_refused.emit("not_stamped")
 		return
 	documents.erase(document)
 	held.erase(document)
 	_handed_over.append(document)
-	document.set_punch_preview(Vector2i(-1, -1))
+	document.set_stamp_preview(Vector2i(-1, -1))
 	if documents.is_empty():
-		var approved := _handed_over.any(func(d: DKDeskDocument) -> bool:
-			return d.doc_key == "travel_slip" and d.is_punched())
-		decided.emit(passenger, "approve" if approved else "reject")
+		for d in _handed_over:
+			if d.is_stamped():
+				decided.emit(passenger, d.decision)
 
 
+## Fiş damgasızsa hiçbir belge verilmez.
 func hand_back_all() -> void:
+	for document in documents:
+		if document.doc_key == "travel_slip" and not document.is_stamped():
+			action_refused.emit("not_stamped")
+			return
 	for document in documents.duplicate():
 		hand_back(document)
 
@@ -117,19 +130,29 @@ func toggle_held(document: DKDeskDocument) -> void:
 	_bring_to_top(document)
 
 
-func take_punch(take: bool) -> void:
-	if not _punch_busy:
-		punch_in_hand = take
+## Damgayı eline alır. Boş metin elindekini yerine bırakır.
+func take_stamp(decision: String) -> void:
+	if not _stamp_busy:
+		stamp_in_hand = decision
 
 
-## Zımbayı verilen pikselde sıkar. Yalnızca Yol Fişi delinir.
-func punch_document(document: DKDeskDocument, pixel: Vector2i) -> bool:
-	if document.doc_key != "travel_slip" or not document.punch(pixel):
-		punch_refused.emit(document)
+## Damgayı belgeye basar. Yalnızca Yol Fişinin ön yüzüne, bir kez.
+func stamp_document(document: DKDeskDocument, pixel: Vector2i, decision: String) -> bool:
+	var reason := _stamp_problem(document)
+	if reason != "":
+		action_refused.emit(reason)
 		return false
-	_drop_chad(document.global_from_pixel(pixel))
-	punched.emit(document, pixel)
+	document.stamp(decision, pixel, randf_range(-0.07, 0.07))
+	stamped.emit(document, decision)
 	return true
+
+
+func _stamp_problem(document: DKDeskDocument) -> String:
+	if document.doc_key != "travel_slip":
+		return "only_slip"
+	if document.flipped:
+		return "front_only"
+	return "already_stamped" if document.is_stamped() else ""
 
 
 ## Fare altındaki en üst belge ve pikseli: {"document", "pixel"}. Yoksa boş sözlük.
@@ -169,8 +192,8 @@ func _handle_button(event: InputEventMouseButton) -> void:
 				_release_left()
 		MOUSE_BUTTON_RIGHT:
 			if event.pressed:
-				if punch_in_hand:
-					take_punch(false)
+				if stamp_in_hand != "":
+					take_stamp("")
 				elif not hit.is_empty():
 					_flip(hit["document"])
 		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
@@ -185,8 +208,10 @@ func _handle_key(keycode: Key) -> void:
 				hand_back_all()
 			else:
 				request_documents()
-		KEY_Z:
-			take_punch(not punch_in_hand)
+		KEY_1, KEY_KP_1:
+			take_stamp("" if stamp_in_hand == "approve" else "approve")
+		KEY_2, KEY_KP_2:
+			take_stamp("" if stamp_in_hand == "reject" else "reject")
 		KEY_F:
 			var hit := document_at(_mouse)
 			if not hit.is_empty():
@@ -194,19 +219,19 @@ func _handle_key(keycode: Key) -> void:
 
 
 func _press_left(hit: Dictionary) -> void:
-	if punch_in_hand:
-		if hit.is_empty():
-			if _near_punch_rest(_mouse):
-				take_punch(false)
-		else:
-			_squeeze(hit["document"], hit["pixel"])
+	var near := _stamp_near(_mouse)
+	if stamp_in_hand != "":
+		if not hit.is_empty():
+			_press_stamp(hit)
+		elif near != "":
+			take_stamp("" if near == stamp_in_hand else near)
+		return
+	if near != "":
+		take_stamp(near)
 		return
 	if not hit.is_empty():
 		_pressed = hit["document"]
 		_press_position = _mouse
-		return
-	if _near_punch_rest(_mouse):
-		take_punch(true)
 	elif not held.is_empty():
 		held.clear()
 	elif not has_documents() and _is_beyond_desk(_mouse):
@@ -243,18 +268,27 @@ func _bring_to_top(document: DKDeskDocument) -> void:
 	documents.append(document)
 
 
-func _squeeze(document: DKDeskDocument, pixel: Vector2i) -> void:
-	if _punch_busy:
+func _press_stamp(hit: Dictionary) -> void:
+	if _stamp_busy:
 		return
-	_punch_busy = true
+	var reason := _stamp_problem(hit["document"])
+	if reason != "":
+		action_refused.emit(reason)
+		return
+	_stamp_busy = true
+	_press_target = hit
 	var tween := create_tween()
-	tween.tween_property(_punch_jaw, "rotation:x", 0.0, 0.05)
+	tween.tween_property(self, "_press", 1.0, 0.09).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tween.tween_callback(func() -> void:
-		if is_instance_valid(document) and documents.has(document) and punch_document(document, pixel):
-			_punch_sound.play())
-	tween.tween_interval(0.06)
-	tween.tween_property(_punch_jaw, "rotation:x", 0.22, 0.09)
-	tween.tween_callback(func() -> void: _punch_busy = false)
+		if is_instance_valid(hit["document"]) and documents.has(hit["document"]):
+			stamp_document(hit["document"], hit["pixel"], stamp_in_hand)
+			_stamp_sound.play())
+	tween.tween_interval(0.12)
+	tween.tween_property(self, "_press", 0.0, 0.14)
+	tween.tween_callback(func() -> void:
+		_stamp_busy = false
+		_press_target = {}
+		take_stamp(""))
 
 
 func _process(delta: float) -> void:
@@ -269,7 +303,7 @@ func _process(delta: float) -> void:
 		document.set_brightness(1.0 if is_held else DESK_BRIGHTNESS)
 	for document in _handed_over:
 		document.target = global_transform * Transform3D(Basis.from_euler(Vector3(-0.4, 0, 0)), Vector3(0, -0.15, -0.75))
-	_update_punch(delta)
+	_update_stamps(delta)
 
 
 func _resting_transform(document: DKDeskDocument, order: int) -> Transform3D:
@@ -302,24 +336,58 @@ func _flip_basis(document: DKDeskDocument) -> Basis:
 	return Basis(Vector3.UP, PI) if document.flipped else Basis.IDENTITY
 
 
-func _update_punch(delta: float) -> void:
-	var goal := global_transform * Transform3D(Basis(Vector3.UP, 0.5), Vector3(PUNCH_REST.x, 0.004, PUNCH_REST.y))
-	var hit := document_at(_mouse) if punch_in_hand else {}
+func _update_stamps(delta: float) -> void:
+	var hit := {}
+	if stamp_in_hand != "":
+		hit = _press_target if not _press_target.is_empty() else document_at(_mouse)
+	if not hit.is_empty() and not is_instance_valid(hit["document"]):
+		hit = {}
 	for document in documents:
-		var over: bool = hit.get("document") == document and document.doc_key == "travel_slip" and document.can_punch(hit["pixel"])
-		document.set_punch_preview(hit["pixel"] if over else Vector2i(-1, -1))
-	if punch_in_hand:
-		if not hit.is_empty() and held.has(hit["document"]):
-			var facing := camera.global_basis * Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.UP, 0.6)
-			goal = Transform3D(facing.scaled(Vector3.ONE * 0.5), hit["document"].global_from_pixel(hit["pixel"]) + facing.z * 0.007)
-		else:
-			var spot := _desk_position(_mouse)
-			goal = global_transform * Transform3D(Basis(Vector3.UP, 0.6), Vector3(spot.x, 0.006, spot.y))
-	_punch.global_transform = _punch.global_transform.interpolate_with(goal, 1.0 - exp(-22.0 * delta))
+		var over: bool = not _stamp_busy and hit.get("document") == document and _stamp_problem(document) == ""
+		document.set_stamp_preview(hit["pixel"] if over else Vector2i(-1, -1))
+	for decision in _stamps:
+		var stamp: Node3D = _stamps[decision]
+		var goal := _stamp_hover(hit) if decision == stamp_in_hand else _stamp_rest(decision)
+		# Basarken gecikme olmasın: kâğıda değdiği an mürekkep de çıkar
+		var weight := 1.0 if _stamp_busy and decision == stamp_in_hand else 1.0 - exp(-22.0 * delta)
+		stamp.global_transform = stamp.global_transform.interpolate_with(goal, weight)
 
 
-func _near_punch_rest(screen_position: Vector2) -> bool:
-	return _desk_position(screen_position).distance_to(PUNCH_REST + Vector2(0.02, 0.05)) < PUNCH_GRAB_RADIUS
+## Damganın bekleme yeri. Belge eldeyken masayı kapattığı için damgalar ekranın sağına gelir.
+func _stamp_rest(decision: String) -> Transform3D:
+	if held.is_empty():
+		var spot: Vector2 = STAMP_RESTS[decision]
+		return global_transform * Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.006, spot.y))
+	var screen := get_viewport().get_visible_rect().size
+	var place: Vector2 = STAMP_READY[decision]
+	var point := camera.project_position(place * screen, STAMP_READY_DISTANCE)
+	return Transform3D(camera.global_basis * Basis(Vector3.RIGHT, 0.45), point)
+
+
+## Havadayken yana kayık ve eğik durur ki basılacak yer görünsün, basılınca kâğıda oturur.
+func _stamp_hover(hit: Dictionary) -> Transform3D:
+	if hit.is_empty():
+		var spot := _desk_position(_mouse)
+		spot = spot.clamp(-DESK_SIZE * 0.5, DESK_SIZE * 0.5)
+		return global_transform * Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.03, spot.y))
+	var document: DKDeskDocument = hit["document"]
+	var paper := document.global_basis.orthonormalized()
+	var contact := document.global_from_pixel(hit["pixel"])
+	var flat := paper * Basis(Vector3.RIGHT, PI * 0.5)
+	var tilted := flat * Basis(Vector3.RIGHT, -0.5) * Basis(Vector3.BACK, -0.35)
+	var hover := contact + paper.x * 0.016 - paper.y * 0.022 + paper.z * 0.012
+	return Transform3D(tilted, hover).interpolate_with(Transform3D(flat, contact), _press)
+
+
+## Fareye yakın damganın adı. Yoksa boş metin.
+func _stamp_near(screen_position: Vector2) -> String:
+	for decision in STAMP_RESTS:
+		var center := _stamp_rest(decision) * Vector3(0, 0.02, 0)
+		var edge := center + camera.global_basis.x * STAMP_GRAB_RADIUS
+		var on_screen := camera.unproject_position(center)
+		if screen_position.distance_to(on_screen) < on_screen.distance_to(camera.unproject_position(edge)):
+			return decision
+	return ""
 
 
 func _is_beyond_desk(screen_position: Vector2) -> bool:
@@ -337,38 +405,18 @@ func _desk_position(screen_position: Vector2) -> Vector2:
 	return Vector2(hit.x, hit.z)
 
 
-func _desk_point(spot: Vector2) -> Vector3:
-	return Vector3(spot.x, 0.004, spot.y)
-
-
-## Delikten çıkan küçük kâğıt parçası masaya düşer, yolcu değişince temizlenir.
-func _drop_chad(from: Vector3) -> void:
-	var chad := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.004, 0.0004, 0.004)
-	chad.mesh = box
-	var material := StandardMaterial3D.new()
-	material.albedo_color = DKDeskDocument.PAPERS["Y-7"]["paper"]
-	chad.material_override = material
-	_documents_root.add_child(chad)
-	chad.global_position = from
-	var landing := to_global(Vector3(randf_range(-0.08, 0.12), 0.001, randf_range(0.08, 0.15)))
-	create_tween().tween_property(chad, "global_position", landing, 0.35).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-
-
-## Geçici zımba sesi: kısa, metalik bir tıkırtı. Faz 1'de gerçek kayıtla değişir.
-func _make_click() -> AudioStreamWAV:
+## Geçici damga sesi: tahta masaya tok bir vuruş. Faz 1'de gerçek kayıtla değişir.
+func _make_thump() -> AudioStreamWAV:
 	var rate := 22050
 	var noise := RandomNumberGenerator.new()
 	noise.seed = 761
 	var bytes := PackedByteArray()
-	bytes.resize(int(rate * 0.12) * 2)
+	bytes.resize(int(rate * 0.18) * 2)
 	for i in bytes.size() / 2:
 		var t := float(i) / rate
-		var snap := noise.randf_range(-1.0, 1.0) * exp(-t * 90.0)
-		var second := noise.randf_range(-1.0, 1.0) * exp(-(t - 0.05) * 120.0) * 0.6 if t > 0.05 else 0.0
-		var ring := sin(TAU * 2100.0 * t) * exp(-t * 60.0) * 0.3
-		bytes.encode_s16(i * 2, int(clampf((snap + second + ring) * 0.5, -1.0, 1.0) * 32767.0))
+		var body := sin(TAU * (70.0 * t + 1.2 * (1.0 - exp(-t * 40.0)))) * exp(-t * 26.0)
+		var knock := noise.randf_range(-1.0, 1.0) * exp(-t * 150.0) * 0.5
+		bytes.encode_s16(i * 2, int(clampf((body + knock) * 0.8, -1.0, 1.0) * 32767.0))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = rate

@@ -176,9 +176,9 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 2. **Kontrol:** Elini uzatırsın, belgeler masaya düşer. Eline alıp okur, çevirir, UV lamban varsa altına tutarsın. En fazla iki belge yan yana tutulur, yolcunun yüzü üstlerinde görünür kalır. Şüpheli alanı kalemle daire içine alıp sorgu defterindeki karta sürüklersin.
 3. **Zaman:** Hedef yolcu başına 40–60 sn. Yolcuların bekleme sabrı yoktur, sınır trenin kalkış saatidir. Her istasyonda peron saati kalkışa kalan süreyi gösterir. Süre kapıdaki yolcu sayısına göre belirlenir (başlangıç değeri: yolcu başına 60 sn). Süre dolunca yolcular gitmez, ama geçen her dakika tarife payından düşer. Pay bitince rötar başlar. (§8)
 4. **Karar aletle verilir:**
-   - Karar, son belge de geri verilince kesinleşir. Yol Fişi delinmişse onay, delinmemişse reddir. Delik geri alınamaz.
-   - *Onay:* Kondüktör zımbasıyla Yol Fişini delersin. Delik 761'e özgü bir şekildedir.
-   - *Red:* Belgeleri geri uzatırsın.
+   - Karar, son belge de geri verilince kesinleşir. Fişe tek damga basılır, geri alınamaz. Damgasız fiş geri verilemez.
+   - *Onay:* Yol Fişine yeşil ONAY damgasını basarsın.
+   - *Red:* Yol Fişine kırmızı RED damgasını basarsın.
    - *İhbar:* Fişe kırmızı kalemle çarpı atar, peron muhafızına el sallarsın.
    - *Rüşvet:* Belgelerin arasında para görünür; alırsan cebine girer.
 5. **Yerleştirme:** Yolcuya pirinç bir ranza fişi verir, numarasını Yol Fişine yazarsın. Koridordaki **manifesto panosunda** kompartıman yuvasına isim kartı takarsın.
@@ -286,7 +286,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 
 | Gün | Yeni öğrenilen | Yolcular |
 | :-- | :-- | :-- |
-| 1 | Bilet kontrolü, zımba, ranzaya yerleştirme, sürüş, durakta uyandırma. Bütün belgeler temiz. | Oleg Brodek işi öğretir, az sayıda sıradan yolcu |
+| 1 | Bilet kontrolü, karar damgası, ranzaya yerleştirme, sürüş, durakta uyandırma. Bütün belgeler temiz. | Oleg Brodek işi öğretir, az sayıda sıradan yolcu |
 | 2 | İlk hatalı belge: almak ya da almamak. Çay ve vagon sohbeti. | Nadia Kova (bileti dünün tarihli) |
 | 3 | İlk arıza ve tamir, seyir defterine not yazma. Gün sonunda ilk yükseltme. | Sıradan yolcular |
 | 4 | Nöbet Devri (zaman atlama) açılır. Tek yeni kural: Bakanlık Muafiyet Kartı taşıyanın eşyası aranamaz. | Viktor Salov |
@@ -317,7 +317,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 **Sahne ağacı:** `Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus` (`Wind`, `RailLoop`, `Diesel`, `Heating`, `RadioMusic`, `Foley`). Kapı açılıp kapanınca `Wind` low-pass filtresi ve `RadioMusic` seviyesi birlikte değişir (ilk nefes).
 
 **Yol haritası:**
-- **Faz 0 — Greybox:** Kapı masası + zımba, ilk nefes geçişi, sabit hız kolu ve uyanıklık zili, seyir defteri ile tek bir karanlık köy.
+- **Faz 0 — Greybox:** Kapı masası + karar damgaları, ilk nefes geçişi, sabit hız kolu ve uyanıklık zili, seyir defteri ile tek bir karanlık köy.
 - **Faz 1:** Görsel ve ses kimliği.
 - **Faz 2:** Gün 1 Vertical Slice.
 - **Faz 3:** A katmanı, sonra B katmanı.

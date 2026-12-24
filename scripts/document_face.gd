@@ -8,6 +8,11 @@ const INK := Color8(44, 40, 46)
 const FADED := Color8(112, 104, 96)
 const STAMP := Color8(104, 58, 132)
 const STAMP_ALPHA := 0.6
+const DECISION_SIZE := Vector2i(84, 34)
+const DECISIONS := {
+	"approve": {"text": "ONAY", "ink": Color8(24, 104, 62)},
+	"reject": {"text": "RED", "ink": Color8(176, 32, 34)},
+}
 
 var doc_key := ""
 var form := ""
@@ -16,6 +21,17 @@ var paper := Color.WHITE
 var fields: Dictionary = {}
 var visuals: Dictionary = {}
 var is_back := false
+
+var _decision := ""
+var _decision_center := Vector2.ZERO
+var _decision_angle := 0.0
+
+
+func set_decision(decision: String, pixel: Vector2i, angle: float) -> void:
+	_decision = decision
+	_decision_center = Vector2(pixel)
+	_decision_angle = angle
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -36,6 +52,8 @@ func _draw() -> void:
 			_draw_duty_permit()
 		"zone_permit":
 			_draw_zone_permit()
+	if _decision != "":
+		_draw_decision()
 
 
 func _draw_paper() -> void:
@@ -79,9 +97,9 @@ func _draw_travel_slip() -> void:
 	_text(Vector2(10, 122), str(fields["route"]))
 	_field(144, "Ücret", fields["fare"])
 	_field(164, "Seri", fields["serial_no"])
-	# Zımba yeri
+	# Karar damgası için boş kutu
 	draw_rect(Rect2(10, 176, size.x - 20, 42), FADED, false, 1.0)
-	_text(Vector2(16, 190), "ZIMBA", FADED)
+	_text(Vector2(16, 190), "KARAR", FADED)
 	# Perforeli koçan
 	for x in range(2, int(size.x), 6):
 		draw_rect(Rect2(x, edge, 3, 1), INK)
@@ -201,6 +219,20 @@ func _draw_portrait(rect: Rect2) -> void:
 		draw_rect(Rect2(c.x - half, c.y - 20, half * 2, 7), dark)
 	else:
 		draw_rect(Rect2(c.x - half - 2, c.y - 23, half * 2 + 6, 9), dark)
+
+
+## Oyuncunun bastığı karar damgası: çift çerçeve, iri yazı ve yer yer tutmamış mürekkep.
+func _draw_decision() -> void:
+	var ink: Color = DECISIONS[_decision]["ink"]
+	var half := Vector2(DECISION_SIZE) * 0.5
+	draw_set_transform(_decision_center, _decision_angle)
+	draw_rect(Rect2(-half + Vector2.ONE, DECISION_SIZE - Vector2i(2, 2)), ink, false, 2.0)
+	draw_string(FONT, Vector2(-half.x, 11), str(DECISIONS[_decision]["text"]), HORIZONTAL_ALIGNMENT_CENTER, DECISION_SIZE.x, FONT_SIZE * 2, ink)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = hash(_decision_center)
+	for _i in 34:
+		draw_rect(Rect2(noise.randf_range(-half.x, half.x - 2), noise.randf_range(-half.y, half.y - 1), noise.randi_range(1, 2), 1), paper)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Mor anilin mühür. Sahte mührü yalnızca UV lambası gösterecek, burada fark çizilmez.

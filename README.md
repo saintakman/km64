@@ -54,7 +54,7 @@ godot --headless --script res://tests/door_desk_test.gd
 
 ## Yol haritası
 
-- [ ] **Faz 0 — Greybox:** kapı masası + zımba, "ilk nefes" geçişi, sabit hız kolu ve uyanıklık zili, seyir defteri ile tek bir karanlık köy (`ERR_ORIGIN_CLAIM`)
+- [ ] **Faz 0 — Greybox:** kapı masası + karar damgaları, "ilk nefes" geçişi, sabit hız kolu ve uyanıklık zili, seyir defteri ile tek bir karanlık köy (`ERR_ORIGIN_CLAIM`)
 - [ ] **Faz 1:** Görsel ve ses kimliği (PS1 low-poly, dithering)
 - [ ] **Faz 2:** Gün 1 Vertical Slice
 - [ ] **Faz 3:** A katmanı, sonra B katmanı

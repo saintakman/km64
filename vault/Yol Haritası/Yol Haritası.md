@@ -7,7 +7,7 @@ Depo: https://github.com/saintakman/km64
 
 ## Fazlar
 - [ ] **Faz 0 — Greybox.** Çekirdeğin keyifli olup olmadığını test eder.
-  - [ ] Kapı masası + zımba → [[Kapı Masası]] (deneme sahnesi hazır, oynanış onayı bekliyor)
+  - [ ] Kapı masası + karar damgaları → [[Kapı Masası]] (deneme sahnesi hazır, oynanış onayı bekliyor)
   - [ ] Kapı kapanınca "ilk nefes" geçişi (ses filtresi, müzik, kamera gevşemesi) → [[Sığınak ve Ses]]
   - [ ] Sabit hız kolu + uyanıklık zili → [[Sürüş]]
   - [ ] Seyir defteri ile tek bir karanlık köy ve `ERR_ORIGIN_CLAIM` → [[Seyir Defteri]]

@@ -21,6 +21,12 @@ const ERROR_NAMES := {
 	"ERR_FOREIGN_STATION": "izinli istasyon varışla uyuşmuyor",
 	"ERR_ZONE_DATE": "bölge izninin tarihi geçmiş",
 }
+const REFUSALS := {
+	"only_slip": "Karar damgası yalnızca Yol Fişine basılır.",
+	"front_only": "Damga fişin ön yüzüne basılır.",
+	"already_stamped": "Bu fiş zaten damgalı.",
+	"not_stamped": "Önce Yol Fişini damgala.",
+}
 ## Üretici yolcularının günleri: yabancı, sevk kâğıdı, form değişimi ve bölge izni görülsün diye
 const GENERATED := [[4, "SEVRAK-6"], [9, "SEVRAK-6"], [13, "SEVRAK-6"], [17, "SEVRAK-6"], [23, "KRASNA-7"], [28, "SEKTOR-9"]]
 
@@ -46,8 +52,7 @@ func _ready() -> void:
 	desk.documents_requested.connect(func(_p: Dictionary) -> void:
 		_speech.text = _spoken_line()
 		_result.text = "")
-	desk.punch_refused.connect(func(document: DKDeskDocument) -> void:
-		_result.text = "Yalnızca Yol Fişi zımbalanır." if document.doc_key != "travel_slip" else "Zımba fişin içine tam oturmalı.")
+	desk.action_refused.connect(func(reason: String) -> void: _result.text = REFUSALS[reason])
 	next_passenger()
 
 

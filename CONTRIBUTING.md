@@ -20,7 +20,7 @@ git push -u origin feature/kapi-masasi
 
 Claude ile yapılan commit'ler [CLAUDE.md](CLAUDE.md) içindeki biçimi kullanır: kim, ne, neden, durum, diğer Claude'a not.
 
-Kısa ve Türkçe, ne yaptığını söylesin: `Kapı masasına zımba eklendi`, `Gün 1 yolcu verisinde Nadia tarihi düzeltildi`.
+Kısa ve Türkçe, ne yaptığını söylesin: `Kapı masasına RED damgası eklendi`, `Gün 1 yolcu verisinde Nadia tarihi düzeltildi`.
 
 ## Godot'ya özel kurallar
 

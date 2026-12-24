@@ -1,25 +1,10 @@
 class_name DKDeskDocument
 extends Node3D
-## Kapı masasındaki tek bir kâğıt. İki yüzü pikselle çizilir, zımba deliği kâğıdı gerçekten deler.
+## Kapı masasındaki tek bir kâğıt. İki yüzü pikselle çizilir, damga mürekkebi basıldığı piksele işler.
 ## Yerel düzlem XY'dir, ön yüz +Z'ye bakar. Piksel koordinatları her zaman ön yüzün sol üstünden sayılır.
 
 const PIXEL_SIZE := 0.0005  ## metre / piksel
-const MAX_HOLES := 8
 const FACE_SHADER := preload("res://scripts/desk_document.gdshader")
-
-## 761'in zımba izi: '#' delik, '+' ezilmiş kenar.
-const PUNCH_SHAPE := [
-	"..+++++++..",
-	".+#######+.",
-	"+#########+",
-	"+###+++###+",
-	"+###+.+###+",
-	"+###+.+###+",
-	"+###+.+###+",
-	"+###+.+###+",
-	".+##+.+##+.",
-	"..++...++..",
-]
 
 ## Belge başına boy ve kâğıt rengi. Boylar çift sayı olmalı: elde tutulurken piksele oturur.
 const PAPERS := {
@@ -41,7 +26,8 @@ const DEFAULT_FORMS := {
 var doc_key: String = ""
 var form: String = ""
 var size_px := Vector2i(156, 270)
-var holes: Array[Vector2i] = []
+var decision: String = ""  ## Basılan damga: "", "approve" ya da "reject"
+var stamp_pixel := Vector2i(-1, -1)
 
 ## Masadaki duruşu. Hedefi DKDoorDesk belirler, kâğıt oraya yumuşakça gider.
 var flipped := false
@@ -49,8 +35,8 @@ var yaw := 0.0
 var target := Transform3D.IDENTITY
 
 var _materials: Array[ShaderMaterial] = []
-
-static var _punch_texture: ImageTexture
+var _front: DKDocumentFace
+var _front_viewport: SubViewport
 
 
 func setup(key: String, passenger: Dictionary) -> void:
@@ -97,55 +83,30 @@ func global_from_pixel(pixel: Vector2i) -> Vector3:
 		(size_px.y * 0.5 - pixel.y - 0.5) * PIXEL_SIZE, 0.0)
 
 
-## Delik kâğıdın içine tam sığıyor mu?
-func can_punch(pixel: Vector2i) -> bool:
-	var shape := punch_shape_size()
-	return holes.size() < MAX_HOLES \
-		and Rect2i(Vector2i.ZERO, size_px).encloses(Rect2i(pixel - shape / 2, shape))
-
-
-func punch(pixel: Vector2i) -> bool:
-	if not can_punch(pixel):
+## Karar damgasını ön yüze basar. Mürekkep kalıcıdır, ikinci damga basılamaz.
+## Kenara basılırsa iz kâğıdın sınırında kesilir.
+func stamp(new_decision: String, pixel: Vector2i, angle: float = 0.0) -> bool:
+	if is_stamped():
 		return false
-	holes.append(pixel)
-	var points := PackedVector2Array()
-	for hole in holes:
-		points.append(Vector2(hole))
-	points.resize(MAX_HOLES)
-	for material in _materials:
-		material.set_shader_parameter("holes", points)
-		material.set_shader_parameter("hole_count", holes.size())
+	decision = new_decision
+	stamp_pixel = pixel
+	_front.set_decision(new_decision, pixel, angle)
+	_front_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	return true
 
 
-func is_punched() -> bool:
-	return not holes.is_empty()
+func is_stamped() -> bool:
+	return decision != ""
 
 
-## Zımbanın nereye basacağını gösteren hafif iz. Vector2i(-1, -1) gizler.
-func set_punch_preview(pixel: Vector2i) -> void:
-	for material in _materials:
-		material.set_shader_parameter("preview", Vector2(pixel))
+## Damganın nereye basacağını gösteren hafif çerçeve. Vector2i(-1, -1) gizler.
+func set_stamp_preview(pixel: Vector2i) -> void:
+	_materials[0].set_shader_parameter("preview", Vector2(pixel))
 
 
 func set_brightness(value: float) -> void:
 	for material in _materials:
 		material.set_shader_parameter("brightness", value)
-
-
-static func punch_shape_size() -> Vector2i:
-	return Vector2i(PUNCH_SHAPE[0].length(), PUNCH_SHAPE.size())
-
-
-static func _get_punch_texture() -> ImageTexture:
-	if _punch_texture == null:
-		var shape := punch_shape_size()
-		var image := Image.create(shape.x, shape.y, false, Image.FORMAT_L8)
-		for y in shape.y:
-			for x in shape.x:
-				image.set_pixel(x, y, {"#": Color.WHITE, "+": Color(0.5, 0.5, 0.5)}.get(PUNCH_SHAPE[y][x], Color.BLACK))
-		_punch_texture = ImageTexture.create_from_image(image)
-	return _punch_texture
 
 
 func _add_face(back: bool, paper: Dictionary, fields: Dictionary, visuals: Dictionary) -> void:
@@ -169,10 +130,12 @@ func _add_face(back: bool, paper: Dictionary, fields: Dictionary, visuals: Dicti
 	var material := ShaderMaterial.new()
 	material.shader = FACE_SHADER
 	material.set_shader_parameter("face", viewport.get_texture())
-	material.set_shader_parameter("punch_shape", _get_punch_texture())
 	material.set_shader_parameter("size_px", Vector2(size_px))
-	material.set_shader_parameter("is_back", back)
+	material.set_shader_parameter("stamp_size", Vector2(DKDocumentFace.DECISION_SIZE))
 	_materials.append(material)
+	if not back:
+		_front = face
+		_front_viewport = viewport
 
 	var quad := QuadMesh.new()
 	quad.size = Vector2(size_px) * PIXEL_SIZE

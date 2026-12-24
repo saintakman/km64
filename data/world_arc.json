@@ -607,8 +607,8 @@
     },
     "actions": {
       "request_docs": "Elini uzat; belgeler masaya düşer.",
-      "approve": "Kondüktör zımbasıyla Yol Fişini del (761'e özgü delik şekli).",
-      "reject": "Belgeleri geri uzat.",
+      "approve": "Yol Fişine yeşil ONAY damgasını bas, belgeleri geri ver.",
+      "reject": "Yol Fişine kırmızı RED damgasını bas, belgeleri geri ver.",
       "report": "Fişe kırmızı kalemle çarpı at, peron muhafızına el salla.",
       "bribe": "Belgelerin arasında para görünür; alırsan cebine girer."
     },

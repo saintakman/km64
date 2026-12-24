@@ -1,11 +1,12 @@
 extends SceneTree
-## Km 64 — kapı masası testi: gerçek fare ve klavye olaylarıyla belge akışı ve zımba.
+## Km 64 — kapı masası testi: gerçek fare ve klavye olaylarıyla belge akışı ve karar damgaları.
 ## Çalıştırma (proje kökünden):
 ##   godot --headless --import
 ##   godot --headless --script res://tests/door_desk_test.gd
 
 var _failures: int = 0
 var _decisions: Array[String] = []
+var _refusals: Array[String] = []
 var desk: DKDoorDesk
 
 
@@ -20,6 +21,7 @@ func _run() -> void:
 	desk = load("res://scenes/DoorDesk.tscn").instantiate()
 	root.add_child(desk)
 	desk.decided.connect(func(_p: Dictionary, decision: String) -> void: _decisions.append(decision))
+	desk.action_refused.connect(func(reason: String) -> void: _refusals.append(reason))
 	await _settle()
 
 	var brodek: Dictionary = data.get_story_day(1)["passengers"][0]
@@ -42,26 +44,33 @@ func _run() -> void:
 	_check(desk.held.size() == 2 and desk.document_at(_screen_of(slip, Vector2i(20, 20))).get("document") == slip
 		and desk.document_at(_screen_of(card, Vector2i(20, 20))).get("document") == card, "iki belge yan yana")
 
-	# Zımba
-	_key(KEY_Z)
+	# Damga: yalnızca fişin ön yüzüne, bir kez
+	_key(KEY_SPACE)
+	_check(desk.documents.size() == 2 and _refusals == ["not_stamped"], "damgasız fiş geri verilemiyor")
+	var approve_stamp: Node3D = desk.get_node("ApproveStamp")
+	_check(desk.document_at(desk.camera.unproject_position(approve_stamp.global_position)).is_empty(), "eldeki belgeler damgayı kapatmıyor")
+	_click(desk.camera.unproject_position(approve_stamp.global_position))
+	_check(desk.stamp_in_hand == "approve", "damga tıklanarak alınıyor")
 	_click(_screen_of(card, Vector2i(120, 90)))
+	_click(_screen_of(slip, Vector2i(30, 30)), MOUSE_BUTTON_RIGHT)
+	_check(desk.stamp_in_hand == "", "sağ tık damgayı bırakıyor")
+	_click(_screen_of(slip, Vector2i(30, 30)), MOUSE_BUTTON_RIGHT)
 	await _settle()
-	_check(not card.is_punched(), "karne zımbalanmıyor")
-	_click(_screen_of(slip, Vector2i(2, 2)))
+	_check(slip.flipped, "sağ tık belgeyi çeviriyor")
+	_key(KEY_1)
+	_click(_screen_of(slip, Vector2i(70, 200)))
+	_check(_refusals == ["not_stamped", "only_slip", "front_only"] and not slip.is_stamped(), "karneye ve arka yüze basılmıyor")
+	_key(KEY_F)
 	await _settle()
-	_check(not slip.is_punched(), "kenara taşan zımba delmiyor")
 	_click(_screen_of(slip, Vector2i(70, 200)))
 	await _settle()
-	_check(slip.holes == [Vector2i(70, 200)], "delik tıklanan pikselde: %s" % str(slip.holes))
-
-	# Çevirince delik aynı yerde kalıyor
-	var hole_before := slip.pixel_from_ray(desk.camera.global_position, _toward(slip, Vector2i(70, 200)))
-	_click(_screen_of(slip, Vector2i(30, 30)), MOUSE_BUTTON_RIGHT)
-	_check(not desk.punch_in_hand, "sağ tık zımbayı bırakıyor")
-	_click(_screen_of(slip, Vector2i(30, 30)), MOUSE_BUTTON_RIGHT)
+	_check(slip.decision == "approve" and slip.stamp_pixel == Vector2i(70, 200), "ONAY tıklanan pikselde: %s" % slip.stamp_pixel)
+	_check(desk.stamp_in_hand == "", "damga basınca yerine dönüyor")
+	_key(KEY_2)
+	_click(_screen_of(slip, Vector2i(70, 100)))
 	await _settle()
-	var hole_after := slip.pixel_from_ray(desk.camera.global_position, _toward(slip, Vector2i(70, 200)))
-	_check(slip.flipped and hole_before == Vector2i(70, 200) and hole_after == hole_before, "arka yüzde delik aynalanıyor")
+	_check(slip.decision == "approve" and _refusals.back() == "already_stamped", "damga değiştirilemiyor")
+	_key(KEY_2)
 
 	# Sürükleyerek geri verme: karar son belgeyle
 	_drag(_screen_of(slip, Vector2i(30, 30)), Vector2(320, 20))
@@ -69,9 +78,9 @@ func _run() -> void:
 	_check(_decisions.is_empty() and desk.documents.size() == 1, "tek belge geri verilince karar bekliyor")
 	_drag(_screen_of(card, Vector2i(30, 30)), Vector2(320, 20))
 	await _settle()
-	_check(_decisions == ["approve"], "delinmiş fiş = onay")
+	_check(_decisions == ["approve"], "ONAY damgası = onay")
 
-	# Masada taşıma ve delinmeden geri verme
+	# Masada taşıma ve masada duran fişe RED basma
 	desk.present_passenger(data.get_story_day(2)["passengers"][0])
 	_key(KEY_SPACE)
 	await _settle()
@@ -80,9 +89,13 @@ func _run() -> void:
 	_drag(from, from + Vector2(-60, 10))
 	await _settle()
 	_check(_screen_of(slip, slip.size_px / 2).distance_to(from + Vector2(-60, 10)) < 3.0 and desk.held.is_empty(), "belge fareyle taşınıyor")
+	_click(desk.camera.unproject_position(desk.get_node("RejectStamp").global_position))
+	_check(desk.stamp_in_hand == "reject", "damga masadan alınıyor")
+	_click(_screen_of(slip, Vector2i(78, 200)))
+	await _settle()
 	_key(KEY_SPACE)
 	await _settle()
-	_check(_decisions == ["approve", "reject"], "delinmemiş fiş = red")
+	_check(_decisions == ["approve", "reject"], "RED damgası = red")
 
 	# Kampanyadaki her belge ve form masaya gelebiliyor mu?
 	var generator := DKPassengerGenerator.new(data, 1987)
@@ -117,10 +130,6 @@ func _document(key: String) -> DKDeskDocument:
 
 func _screen_of(document: DKDeskDocument, pixel: Vector2i) -> Vector2:
 	return desk.camera.unproject_position(document.global_from_pixel(pixel))
-
-
-func _toward(document: DKDeskDocument, pixel: Vector2i) -> Vector3:
-	return document.global_from_pixel(pixel) - desk.camera.global_position
 
 
 func _click(at: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
