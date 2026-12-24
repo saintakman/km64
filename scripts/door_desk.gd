@@ -23,6 +23,9 @@ const HELD_MARGIN := 24         ## belge pikseli; altta durur ki yolcunun yüzü
 const STAMP_DISTANCE := 0.14     ## belge eldeyken kaşenin kameraya uzaklığı
 const DESK_BRIGHTNESS := 0.82
 const LAMP_ENERGY := 0.45
+const OPEN_SPOT := Vector3(-0.31, 0, 0)
+const WALL_SPOT := Vector3(0.72, 0.1, 0.085)   ## kapının arkasındaki duvar, vagonun içi
+const WALL_BASIS := Basis(Vector3(0, -1, 0), Vector3(0, 0, 1), Vector3(-1, 0, 0))
 
 @export var camera: Camera3D
 
@@ -33,11 +36,11 @@ var active := true:
 		set_process_unhandled_input(value)
 		_pressed = null
 		_dragged = null
-## 0 kapı pervazına katlı, 1 açık
+## 0 vagonun içinde, kapının yanındaki duvarda asılı; 1 kapı ağzında kurulu
 var unfolded := 1.0:
 	set(value):
 		unfolded = value
-		$Leaf.rotation.z = -PI * 0.5 * (1.0 - value)
+		_pose_leaf(value)
 		$Lamp.light_energy = LAMP_ENERGY * value
 
 var passenger: Dictionary = {}
@@ -66,6 +69,13 @@ func _ready() -> void:
 	_stamp_menu.stamp_chosen.connect(take_stamp)
 	for decision in _stamps:
 		_stamps[decision].hide()
+
+
+## Tabla duvardan kalkar, içeriden dolanıp kapı ağzına oturur. Kapı kapanırken yoluna çıkmaz.
+func _pose_leaf(value: float) -> void:
+	var turn := Quaternion(WALL_BASIS).slerp(Quaternion.IDENTITY, value)
+	var at := WALL_SPOT.lerp(OPEN_SPOT, value) + Vector3(0, 0, 0.3 * sin(PI * value))
+	$Leaf.transform = Transform3D(Basis(turn), at)
 
 
 ## Yeni yolcu yaklaşıyor. Kapıya varınca drop_documents() çağrılır.

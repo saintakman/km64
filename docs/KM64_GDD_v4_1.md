@@ -15,7 +15,8 @@
 
 - **v4.2 — 35 gün:** Kampanya 30 günden 35 güne çıktı. Eski Gün 3 ve sonrasındaki bütün olaylar 5 gün ileri kaydı.
 - **v4.2 — Öğrenme günleri:** İlk 3 gün yalnızca mekanikleri öğretir. Viktor Gün 4, Yuri Gün 5, Mila Gün 6'da gelir (§12).
-- **v4.2 — 4. Kompartıman açık:** Kilitli değil, normal bir yolcu kompartımanı. Toplam 8 ranza. Devlet Gün 15'ten itibaren bazı geceler ona el koyar.
+- **v4.2 — 4. Kompartıman açık:** Kilitli değil, normal bir yolcu kompartımanı. Devlet Gün 15'ten itibaren bazı geceler ona el koyar.
+- **v4.2 — Üç vagon:** Tren tek gövdeden üç vagona çıktı: önde idare vagonu, arkada dörder kompartımanlı iki yatak vagonu. Toplam 16 ranza. Tuvalet, çay kahve köşesi, sigara, bardak ve işaretlenebilir harita eklendi (§2A, §3B).
 - **v4.2 — Kalkış süresi:** Yolcuların arketipe göre bekleme sabrı kalktı, yerine trenin kalkış saati geldi (§6).
 - **v4.2 — Nöbet Devri:** Zaman atlama eğitim bitince, Gün 4'te açılır (§8).
 - **v4.2 — Belge çeşitliliği:** 4 belge türü 6'ya çıktı. Yabancıların belgesi ayrı, iki belge sahteleri çıktığı için yenisiyle değişiyor (§6).
@@ -34,7 +35,7 @@
 
 ## 1. Yüksek Konsept ve Ton İlkeleri
 
-1987 kışı, *Kuzey Birleşik İşçi Cumhuriyeti*. Personel kesintileri yüzünden Sefer 761 gece hattını tek bir memur işletiyor: sen. MV-761 motorlu yataklı vagonu sürüyor, yolcuların belgelerini kapıda kontrol ediyor, onları ranzalarına yerleştirip inecekleri yerde uyandırıyorsun.
+1987 kışı, *Kuzey Birleşik İşçi Cumhuriyeti*. Personel kesintileri yüzünden Sefer 761 gece hattını tek bir memur işletiyor: sen. Üç vagonlu MV-761 motorlu yataklı treni sürüyor, yolcuların belgelerini kapıda kontrol ediyor, onları ranzalarına yerleştirip inecekleri yerde uyandırıyorsun.
 
 **Ton ilkeleri (`world_arc.json → meta.tone_rules`):**
 1. **Doğaüstü bir şey olmaz.** Tekinsizlik, devletin yeniden adlandırdığı, sildiği ve susturduğu şeylerden doğar.
@@ -48,9 +49,12 @@
 ## 2. Araç, Görsel Stil ve Kamera
 
 ### A. MV-761
-- Önde tek kişilik kabin, arkada 4 kompartıman. Her kompartımanda 2 ranza var.
-- **Dört kompartıman da yolcular için: 8 ranza.**
-- **4. Kompartıman:** Kilidi yok, baştan beri sıradan bir yolcu kompartımanı. Gün 15'ten itibaren devlet bazı geceler ona el koyar ve muhafız eşliğinde birini taşır. O gece kapı yine kilitli değildir, ama sana yaklaşmaman söylenir ve ranza 6'ya düşer. Gördüğün tek şey koridor aynasındaki görüntüdür.
+- **Üç vagon**, aralarında körüklü geçit. Baştan sona yürünür.
+  - *761-1, idare vagonu:* tek kişilik kabin, biniş girişi, tuvalet, çay kahve köşesi, idare odası (masa, dolap, duvarda hat haritası).
+  - *761-2 ve 761-3, yatak vagonları:* 1–4 ve 5–8. kompartımanlar. Her kompartımanda 2 ranza var.
+- **Sekiz kompartıman da yolcular için: 16 ranza.**
+- **Biniş kapısı** yalnızca idare vagonundadır. Katlanır masa kapalıyken içeride, kapının yanındaki duvarda asılı durur; kapı ağzına yalnızca masa açılınca gelir.
+- **4. Kompartıman:** Kilidi yok, baştan beri sıradan bir yolcu kompartımanı. Gün 15'ten itibaren devlet bazı geceler ona el koyar ve muhafız eşliğinde birini taşır. O gece kapı yine kilitli değildir, ama sana yaklaşmaman söylenir ve ranza 14'e düşer. Gördüğün tek şey koridor aynasındaki görüntüdür.
 - **Temel ekipman (Gün 1):**
   - *Sabit Hız Kolu:* Hızı korur, kırmızı sinyalde ve makas yaklaşımında kendiliğinden bırakır.
   - *Uyanıklık Zili:* Kabin boşken 90 sn'de bir çalar; 30 sn içinde susturulmazsa acil fren ve rötar.
@@ -94,7 +98,15 @@ Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 **Vagon sohbeti bir kanaldır:** Peronda kimse açılmaz. İpuçlarının bir kısmı yalnızca vagonda, çay eşliğinde ya da sakin bir anda konuşulur. Böylece sığınak hem bir his hem de bir oyun aracıdır.
 
 ### B. Konfor Kaynakları
-Telsiz müziği (Gün 25'te kaybolur), termos ya da semaver, kalorifer, kabin hatıraları (Gün 33'te tehdit altında) ve yolcu sohbetleri (Gün 29'dan sonra fısıltıya döner).
+Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer, kabin hatıraları (Gün 33'te tehdit altında) ve yolcu sohbetleri (Gün 29'dan sonra fısıltıya döner).
+
+**Makinistin eşyaları (Gün 1, `days_config.train.comforts`):**
+- *Sandalye:* Kabinde oturarak sürersin. Kol, bardak ve sigara oturduğun yerden uzanılacak mesafededir.
+- *Propaganda bardağı:* Emaye, bir yüzünde **"Uyanık vatandaş uyumaz"**, öbür yüzünde hiç kapanmayan bir göz. Kabindeki bardaklıkta durur. Çay ya da kahve demliğinden doldurulur, altı yudumda biter.
+- *Sigara:* Kırmızı SEFER paketi, sarı filtreli sigara, kapaklı benzinli çakmak, küllük. Paketten al, yak, çek, küllükte söndür.
+- *Tuvalet:* İçtikçe ihtiyaç artar. Oyun yalnızca hatırlatır, cezası yoktur.
+
+Bu eşyalar puan ya da güç vermez. Amaç vagonu oyuncunun evi yapmaktır.
 
 ### C. Aşınma Takvimi (`world_arc.json → safe_zone.erosion`)
 | Gün | Olay |
@@ -105,7 +117,7 @@ Telsiz müziği (Gün 25'te kaybolur), termos ya da semaver, kalorifer, kabin ha
 | 19 | Telsize mühürlü kayıt modülü takılır. Yolcular kabin kapısının yakınında konuşmaz olur. |
 | 21 | KM64-YRL kayıtlı karneler geçersiz ilan edilir (Yuri). |
 | 25 | Gece yayınlarında müzik kaldırılır. Telsizde yalnızca cızırtı ve resmî anons kalır. |
-| 29 | Sıkıyönetim: 1. Kompartımana iki asker yerleşir, kullanılabilir ranza 6'ya düşer. |
+| 29 | Sıkıyönetim: 1. Kompartımana iki asker yerleşir, kullanılabilir ranza 14'e düşer. |
 | 33 | Kişisel eşya yasağı. Hatıralar kaldırılır ya da saklanır; saklananları müfettiş bulabilir. |
 
 Gazete bu günlerde propaganda dolgusu yerine aynı olayı "müjde" diliyle duyurur: *"Her vagona bir genelge panosu"*, *"Gece yayınlarında müzik kaldırıldı"*.
@@ -179,7 +191,7 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 | 1 (1–12) | Bozkır | 4–5 (Gün 1–3 daha az) | %40 (Gün 1–2: %0, Gün 3: %25) | Fiş, Karne, Gün 4+ Bakanlık Kartı, Gün 9+ Yabancı İzni | A |
 | 2 (13–19) | Tayga | 5–6 | %50 | + Görev Sevk Kâğıdı, Gün 17+ kırmızı cüzdan | A |
 | 3 (20–27) | Dağ geçitleri | 5–6 | %55 | Gün 23+ yeni Yol Fişi (Y-9) | B |
-| 4 (28–35) | Kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 6) | B |
+| 4 (28–35) | Kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 14) | B |
 
 - **Gündüz seferleri:** Bütün seferler gece değil. Gün 3, 7, 11, 16, 20, 24, 27, 31 kasvetli, gri bir gündüzde geçer (kalkış Bölüm 1–2'de 12:00, Bölüm 3'te 11:00, Bölüm 4'te 10:00). Hikâyenin gece geçen günleri gece kaldı. (`days_config.day_service`)
 
@@ -372,6 +384,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 
 - Tablodaki saatler gece seferleri içindir. Gündüz seferlerinin saatleri `days_config.day_service.timetable` içindedir.
 - **Resmî harita ile tasarımcı haritası:** Kabindeki resmî hat haritası paslı yan hattı ve Km 64 Yerleşkesi'ni göstermez. Oyuncunun eline geçen eski belgeler (seyir defteri sayfası, tahliye emri) yan hattı gösterir. İki harita arasındaki fark başlı başına bir ipucudur.
+- **Oyundaki harita:** M tuşuyla ya da idare odasındaki duvar haritasından açılır. Resmî haritadır, trenin yerini canlı gösterir. Oyuncu çarpı, daire, soru ve ünlem koyup siler, işaretler duvardaki haritada da görünür. Alt yazısı: *"Haritada olmayan yer yoktur."* Km 64'ü haritaya oyuncu kendisi işaretler.
 - **Teknik:** `DKDataLoader.settlements_between(from_km, to_km)` o geceki yoldaki köyleri, `station_km(code)` istasyonların km'sini verir. `WorldScroller` chunk'ları km'ye göre yerleştirir.
 
 ---

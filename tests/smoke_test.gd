@@ -57,9 +57,9 @@ func _init() -> void:
 	_check(story_ids == ["1:Brodek", "2:Kova", "4:Salov", "5:Demski", "6:Orska"], "hikâye yolcuları: %s" % str(story_ids))
 
 	# 4. Kompartıman açık: 8 ranza; askerler ya da el koyma 2 ranza düşürür
-	_check(_count_berths(gen, []) == 8, "8 ranza kullanılabilir")
-	_check(_count_berths(gen, [1]) == 6, "askerlerle 6 ranza")
-	_check(_count_berths(gen, [1, 4]) == 4, "askerler + el koyma: 4 ranza")
+	_check(_count_berths(gen, []) == 16, "16 ranza kullanılabilir")
+	_check(_count_berths(gen, [1]) == 14, "askerlerle 14 ranza")
+	_check(_count_berths(gen, [1, 4]) == 12, "askerler + el koyma: 12 ranza")
 
 	# Yuri'nin bileti, o bölümün seferinin durduğu bir istasyona kesilmiş mi?
 	var yuri_exits := {}
@@ -143,7 +143,7 @@ func _check_documents(data: DKDataLoader, gen: DKPassengerGenerator) -> void:
 
 func _count_berths(gen: DKPassengerGenerator, blocked: Array) -> int:
 	var occupied: Array = []
-	while occupied.size() < 8:
+	while true:
 		var b := gen.allocate_berth(occupied, blocked)
 		if b.x < 0:
 			break

@@ -84,6 +84,50 @@ static func chime() -> AudioStreamWAV:
 	return _to_wav(samples, rate)
 
 
+## Akan su. flow: süre boyunca akış gücünü verir (0..1), tone: 0 kalın (sifon), 1 ince (musluk, çay).
+static func water(seconds: float, tone: float, flow: Callable) -> AudioStreamWAV:
+	var rate := 22050
+	var samples := PackedFloat32Array()
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 12
+	var smooth := 0.0
+	var slow := 0.0
+	for i in int(rate * seconds):
+		var t := float(i) / rate
+		var white := noise.randf_range(-1.0, 1.0)
+		smooth += (white - smooth) * lerpf(0.08, 0.4, tone)
+		slow += (white - slow) * 0.02
+		var bubbles := 0.65 + 0.35 * sin(TAU * (7.0 + 4.0 * tone) * t + sin(TAU * 1.7 * t) * 3.0)
+		samples.append((smooth - slow) * bubbles * float(flow.call(t / seconds)) * lerpf(1.6, 0.7, tone))
+	return _to_wav(samples, rate)
+
+
+## Çakmağın kapağı ve taşı.
+static func lighter() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := PackedFloat32Array()
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 9
+	for i in int(rate * 1.8):
+		var t := float(i) / rate
+		var value := 0.0
+		for hit in [0.05, 1.45]:
+			if t >= hit:
+				var u: float = t - hit
+				value += (sin(TAU * 2900.0 * u) * 0.5 + sin(TAU * 4300.0 * u) * 0.3) * exp(-u * 60.0)
+		if t > 0.35 and t < 0.47:
+			value += noise.randf_range(-0.7, 0.7)
+		elif t > 0.47 and t < 1.45:
+			value += noise.randf_range(-0.04, 0.04)
+		samples.append(value)
+	return _to_wav(samples, rate)
+
+
+## Yudum ya da sigaradan çekilen nefes.
+static func breath(seconds: float, strength: float) -> AudioStreamWAV:
+	return water(seconds, 1.0, func(x: float) -> float: return strength * sin(PI * x))
+
+
 static func _to_wav(samples: PackedFloat32Array, rate: int) -> AudioStreamWAV:
 	var bytes := PackedByteArray()
 	bytes.resize(samples.size() * 2)

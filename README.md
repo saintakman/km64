@@ -6,7 +6,7 @@
 **Platform:** PC (Steam) · **Motor:** Godot 4.8 (GDScript)
 **Kampanya:** 35 günlük "Kış Tarifesi", 4 bölüm / 4 biyom · ~5–10 saat
 
-1987 kışı, Kuzey Birleşik İşçi Cumhuriyeti. Sefer 761 gece hattını tek bir memur işletiyor: sen. MV-761 motorlu yataklı vagonu sürüyor, yolcuların belgelerini kapıda kontrol ediyor, onları ranzalarına yerleştirip inecekleri yerde uyandırıyorsun. Hattın 64. kilometresinde haritadan silinmiş bir köy var.
+1987 kışı, Kuzey Birleşik İşçi Cumhuriyeti. Sefer 761 gece hattını tek bir memur işletiyor: sen. Üç vagonlu MV-761 motorlu yataklı treni sürüyor, yolcuların belgelerini kapıda kontrol ediyor, onları ranzalarına yerleştirip inecekleri yerde uyandırıyorsun. Hattın 64. kilometresinde haritadan silinmiş bir köy var.
 
 ## Belgeler
 
@@ -46,12 +46,13 @@ godot --headless --import
 godot --headless --script res://tests/smoke_test.gd
 ```
 
-Denemek için projeyi açıp **F5**'e bas: Korvan garında, gri bir gündüzde başlarsın. Kapıyı garda açıp masayı kurar, sonra treni sürersin. **N** sonraki gar, **G** gündüz/gece. Testler:
+Denemek için projeyi açıp **F5**'e bas: Korvan garında, gri bir gündüzde başlarsın. Kapıyı garda açıp masayı kurar, sonra treni sürersin. **M** harita, **N** sonraki gar, **G** gündüz/gece. Bardak elindeyken boşluğa sol tık yudum, sigara elindeyken sağ tık nefestir. Testler:
 
 ```powershell
 godot --headless --script res://tests/door_desk_test.gd
 godot --headless --script res://tests/train_test.gd
 godot --headless --script res://tests/station_test.gd
+godot --headless --script res://tests/comforts_test.gd
 ```
 
 ## Yol haritası

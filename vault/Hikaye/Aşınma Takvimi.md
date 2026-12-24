@@ -13,14 +13,14 @@ Tren bir sığınak. 35 gün içinde devlet o sığınağı adım adım elinden 
 | 19 | Telsize mühürlü kayıt modülü takılır. Yolcular kabin kapısının yakınında konuşmaz olur. |
 | 21 | KM64-YRL kayıtlı karneler geçersiz ilan edilir. |
 | 25 | Gece yayınlarında müzik kaldırılır. Telsizde yalnızca cızırtı ve resmî anons kalır. |
-| 29 | Sıkıyönetim. 1. Kompartımana iki asker yerleşir, kullanılabilir ranza 6'ya düşer. |
+| 29 | Sıkıyönetim. 1. Kompartımana iki asker yerleşir, kullanılabilir ranza 14'e düşer. |
 | 33 | Kişisel eşya yasağı. Hatıralar kaldırılır ya da saklanır, saklananları müfettiş bulabilir. |
 
 ## Konfor kaynakları (kaybedilenler)
 - Telsiz müziği → Gün 25'te kaybolur
 - Kabin hatıraları → Gün 33'te tehdit altında
 - Yolcu sohbetleri → Gün 29'dan sonra fısıltıya döner
-- Semaver / termos, kalorifer
+- Çay kahve köşesi / semaver, kalorifer
 
 ## Gazete dili
 Aynı olay "müjde" diliyle duyurulur: *"Her vagona bir genelge panosu"*, *"Gece yayınlarında müzik kaldırıldı"*.

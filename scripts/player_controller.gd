@@ -3,15 +3,23 @@ extends CharacterBody3D
 ## Birinci şahıs yürüme ve bakma. Tren dünyada sabit durduğu için hareket eden trende yürümek düz zeminde yürümek gibidir,
 ## trenin hareketi oyuncuya yalnızca sway ile hissettirilir.
 
+signal clicked_nothing(steps: int)   ## bakılan bir şey yokken sol (+1) ya da sağ (-1) tık
+signal stood_up
+
 const WALK_SPEED := 1.9
 const LOOK_SPEED := 0.0032
 const EYE_HEIGHT := 1.6
 
 var sway := 0.0        ## 0 duruyor, 1 tam hız
 var target: DKInteractable
+var seated := false
 
 var _time := 0.0
 var _step := 0.0
+var _eye := EYE_HEIGHT
+var _seat_eye := EYE_HEIGHT
+var _seat_at := Vector3.ZERO
+var _stand_at := Vector3.ZERO
 
 @onready var camera: Camera3D = $Camera
 @onready var _ray: RayCast3D = $Camera/Ray
@@ -24,6 +32,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			return
+		if target == null and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			clicked_nothing.emit(1 if event.button_index == MOUSE_BUTTON_LEFT else -1)
 		match event.button_index:
 			MOUSE_BUTTON_LEFT, MOUSE_BUTTON_WHEEL_UP:
 				use(1)
@@ -47,16 +57,40 @@ func use(steps: int) -> void:
 		target.used.emit(steps)
 
 
+## Oturur. Yürüme tuşuna basınca stand_at noktasına kalkar.
+func sit(at: Vector3, yaw: float, eye_height: float, stand_at: Vector3) -> void:
+	seated = true
+	velocity = Vector3.ZERO
+	_seat_at = at
+	_seat_eye = eye_height
+	_stand_at = stand_at
+	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), 0.4).set_trans(Tween.TRANS_SINE)
+
+
+func stand_up() -> void:
+	if seated:
+		seated = false
+		position = _stand_at
+		stood_up.emit()
+
+
 func _physics_process(delta: float) -> void:
 	var wish := Vector3(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), 0.0,
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	target = _ray.get_collider() as DKInteractable
+	_eye = move_toward(_eye, _seat_eye if seated else EYE_HEIGHT, 1.6 * delta)
+	if seated:
+		position = position.lerp(_seat_at, 1.0 - exp(-9.0 * delta))
+		_move_camera(delta)
+		if wish != Vector3.ZERO:
+			stand_up()
+		return
 	var goal := basis * wish.normalized() * WALK_SPEED
 	velocity.x = move_toward(velocity.x, goal.x, 14.0 * delta)
 	velocity.z = move_toward(velocity.z, goal.z, 14.0 * delta)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
 	move_and_slide()
-	target = _ray.get_collider() as DKInteractable
 	_move_camera(delta)
 
 
@@ -65,5 +99,5 @@ func _move_camera(delta: float) -> void:
 	_step += Vector2(velocity.x, velocity.z).length() * delta * 4.2
 	var roll := (sin(_time * 1.7) + sin(_time * 2.9) * 0.5) * 0.006 * sway
 	var bounce := (sin(_time * 7.3) * 0.6 + sin(_time * 11.0) * 0.4) * 0.004 * sway
-	camera.position = Vector3(sin(_time * 1.7) * 0.012 * sway, EYE_HEIGHT + bounce + absf(sin(_step)) * 0.018, 0.0)
+	camera.position = Vector3(sin(_time * 1.7) * 0.012 * sway, _eye + bounce + absf(sin(_step)) * 0.018, 0.0)
 	camera.rotation.z = roll

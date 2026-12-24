@@ -48,7 +48,7 @@
       },
       {
         "id": "CF_TEA",
-        "what": "Termos (Gün 1), semaver (yükseltme)",
+        "what": "Çay kahve köşesi (Gün 1), semaver (yükseltme)",
         "lost_on_day": null
       },
       {
@@ -81,7 +81,7 @@
       {
         "day": 15,
         "id": "ER_COMP4_REQUISITION",
-        "what": "Devlet ilk kez 4. Kompartımana el koyar: iki muhafız, başı örtülü bir kişiyle yerleşir. Kapı kilitli değildir ama yaklaşmak yasaktır. Koridor aynası görülen tek şeydir. O gece ranza 6'ya düşer."
+        "what": "Devlet ilk kez 4. Kompartımana el koyar: iki muhafız, başı örtülü bir kişiyle yerleşir. Kapı kilitli değildir ama yaklaşmak yasaktır. Koridor aynası görülen tek şeydir. O gece ranza 14'e düşer."
       },
       {
         "day": 19,
@@ -101,7 +101,7 @@
       {
         "day": 29,
         "id": "ER_MARTIAL_LAW",
-        "what": "Sıkıyönetim: 1. Kompartımana iki asker yerleşir. Kalan ranza 6'ya düşer. Vagon sohbetleri fısıltıya döner."
+        "what": "Sıkıyönetim: 1. Kompartımana iki asker yerleşir. Kalan ranza 14'e düşer. Vagon sohbetleri fısıltıya döner."
       },
       {
         "day": 33,

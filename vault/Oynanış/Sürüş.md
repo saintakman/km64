@@ -24,7 +24,7 @@ tags: [km64, oynanis, mekanik]
 Kolun kademeleri: fren, boş, 30, 50, 70, 80. Kol, sınırı aşan bir hız tutuyorsa yavaşlama bölgesinden 3 km önce boşa düşer, frene oyuncu basar.
 
 ## Durum (Faz 0)
-`scenes/TrainTest.tscn` ile denenir (F5). Var: vagon içinde yürüme, hız kolu, akan hat, köyler, Mavi Lamba, Km 64 makası, canlı [[Garlar]], fren uyarısı, garda biniş. **N** sonraki gara, son gardaysa ertesi güne geçer, **G** gündüz ve geceyi değiştirir. Yok: uyanıklık zili, sinyaller, tarife payı.
+`scenes/TrainTest.tscn` ile denenir (F5). Var: vagon içinde yürüme, hız kolu, akan hat, köyler, Mavi Lamba, Km 64 makası, canlı [[Garlar]], fren uyarısı, garda biniş, oturarak sürüş, **M** ile [[Hat Haritası]]. **N** sonraki gara, son gardaysa ertesi güne geçer, **G** gündüz ve geceyi değiştirir. Yok: uyanıklık zili, sinyaller, tarife payı.
 
 ## Gara yanaşma
 Yaklaşırken ekranda kalan mesafe, sırası gelince "şimdi fren" uyarısı görünür. Peron boyunca durulan her yer kapıya denk gelir. Kapı yalnızca garda açılır.

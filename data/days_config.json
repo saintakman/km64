@@ -79,7 +79,7 @@
         29,
         35
       ],
-      "notes": "Gün 29: Sıkıyönetim Mührü. Gün 35: Son Makas (Yuri: 'Beni eve götürür müsün?'). Gün 29'dan itibaren 1. Kompartımanda askerler kalır; kullanılabilir ranza 6'ya düşer (ctx.blocked_compartments = [1]).",
+      "notes": "Gün 29: Sıkıyönetim Mührü. Gün 35: Son Makas (Yuri: 'Beni eve götürür müsün?'). Gün 29'dan itibaren 1. Kompartımanda askerler kalır; kullanılabilir ranza 14'e düşer (ctx.blocked_compartments = [1]).",
       "scope_tier": "B_reduced"
     }
   ],
@@ -166,13 +166,27 @@
   ],
   "train": {
     "id": "MV-761",
-    "type": "motorlu_yatakli_vagon",
-    "display": "Sefer 761 — Motorlu Yataklı Vagon",
-    "compartments": 4,
+    "type": "motorlu_yatakli_tren",
+    "display": "Sefer 761 — Motorlu Yataklı Tren",
+    "wagons": [
+      { "id": "761-1", "display": "İdare vagonu", "holds": ["kabin", "biniş girişi", "tuvalet", "çay kahve", "idare"] },
+      { "id": "761-2", "display": "Birinci yatak vagonu", "compartments": [1, 2, 3, 4] },
+      { "id": "761-3", "display": "İkinci yatak vagonu", "compartments": [5, 6, 7, 8] }
+    ],
+    "compartments": 8,
     "berths_per_compartment": 2,
     "reserved_compartment": 0,
-    "usable_berths": 8,
-    "notes": "Kabin ve 4 kompartıman aynı gövdede. Dört kompartıman da yolcular içindir, hiçbiri kilitli değildir: toplam 8 ranza. reserved_compartment 0 = ayrılmış kompartıman yok.",
+    "usable_berths": 16,
+    "notes": "Üç vagon: önde idare vagonu, arkada dörder kompartımanlı iki yatak vagonu. Sekiz kompartıman da yolcular içindir, hiçbiri kilitli değildir: toplam 16 ranza. reserved_compartment 0 = ayrılmış kompartıman yok.",
+    "comforts": {
+      "mug_slogan": "UYANIK VATANDAŞ UYUMAZ",
+      "cigarette_brand": "SEFER",
+      "cigarettes_per_pack": 20,
+      "sips_per_mug": 6,
+      "need_per_sip": 0.09,
+      "need_per_minute": 0.03,
+      "need_warning": 0.7
+    },
     "requisition": {
       "compartment": 4,
       "from_day": 15,

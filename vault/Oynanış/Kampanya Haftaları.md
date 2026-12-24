@@ -10,7 +10,7 @@ tags: [km64, oynanis, kampanya]
 | 1 Bozkır | 1–12 | steppe | 4–5 (Gün 1–3 daha az) | %40 (Gün 1–2: %0, Gün 3: %25) | Fiş, Karne, Gün 4+ Bakanlık Kartı, Gün 9+ Yabancı İzni | A |
 | 2 Tayga | 13–19 | taiga | 5–6 | %50 | + Görev Sevk Kâğıdı, Gün 17+ kırmızı cüzdan | A |
 | 3 Dağ geçitleri | 20–27 | mountain | 5–6 | %55 | Gün 23+ yeni Yol Fişi (Y-9) | B |
-| 4 Kapalı bölge | 28–35 | kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 6) | B |
+| 4 Kapalı bölge | 28–35 | kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 14) | B |
 
 ## Bölümlere göre sefer düzeni
 | Bölüm | Duraklar | Km | Saat |

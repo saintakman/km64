@@ -136,9 +136,8 @@ func _run() -> void:
 
 
 func _until(condition: Callable) -> void:
-	for _i in 900:
-		if condition.call():
-			return
+	var limit := Time.get_ticks_msec() + 15000
+	while not condition.call() and Time.get_ticks_msec() < limit:
 		await process_frame
 
 

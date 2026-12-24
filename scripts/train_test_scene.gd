@@ -2,7 +2,7 @@ extends Node3D
 ## Oynanabilir deneme sahnesi (F5): garda biniş, sürüş ve akan hat tek sahnede. Gün 3 gündüz seferiyle Korvan'da başlar.
 ## Kapı yalnızca garda açılır. Açık kapıda katlanır masa kurulur, kamera masaya kayar; sahne değişmez.
 
-enum View { WALK, DESK, OUTSIDE }
+enum View { WALK, DESK, OUTSIDE, MAP }
 
 const START_DAY := 3
 const BOARDING_MINUTES := 10.0   ## kalkıştan önce garda geçen süre
@@ -19,8 +19,9 @@ const REFUSALS := {
 	"not_stamped": "Önce Yol Fişini damgala.",
 }
 const HELP := {
-	View.WALK: "WASD: yürü · Tık: kullan · V: dışarısı · N: sonraki gar · G: gündüz/gece",
+	View.WALK: "WASD: yürü · Tık: kullan · M: harita · V: dışarı · N: sonraki gar · G: gece",
 	View.DESK: "Tık: eline al · Sürükle: taşı · Sağ tık: çevir · Boşluk: geri ver · E: kalk",
+	View.MAP: "",
 	View.OUTSIDE: "Fare: çevir · V: içeri dön · N: sonraki gar · G: gündüz/gece",
 }
 
@@ -29,6 +30,8 @@ var data: DKDataLoader
 var day := START_DAY
 var view := View.WALK
 var calls: Array = []            ## bu seferin durduğu garlar
+var marks := DKRouteMarks.new()  ## haritadaki işaretler; oyun kapanınca silinir (kayıt sistemi henüz yok)
+var map := DKMapMenu.new()
 
 var _orbit := Vector2(0.75, 0.16)
 var _notice_time := 0.0
@@ -45,6 +48,7 @@ var _last_station := ""
 @onready var player: DKPlayerController = $Player
 @onready var desk: DKDoorDesk = $DoorDesk
 @onready var boarding: DKBoarding = $Boarding
+@onready var comforts: DKComforts = $Comforts
 @onready var _outside_camera: Camera3D = $OutsideCamera
 @onready var _prompt: Label = $Hud/Prompt
 @onready var _notice: Label = $Hud/Notice
@@ -70,6 +74,12 @@ func _ready() -> void:
 	car.setup(drive)
 	car.door_opened.connect(_on_door_opened)
 	car.desk_requested.connect(open_desk)
+	comforts.setup(data, player, marks)
+	comforts.notice.connect(notify)
+	comforts.map_requested.connect(open_map)
+	add_child(map)
+	map.setup(data, marks)
+	map.closed.connect(_on_map_closed)
 	_desk_view = desk.camera.transform
 	_desk_fov = desk.camera.fov
 	desk.active = false
@@ -169,6 +179,9 @@ func _process(delta: float) -> void:
 	_update_snow()
 	_update_outside_camera()
 	_update_desk_camera(delta)
+	map.show_position(drive.km, calls, drive.clock_text())
+	comforts.show_position(drive.km, calls)
+	comforts.hands.visible = view == View.WALK
 	_update_hud(delta)
 	if player.position.y < -4.0:
 		player.position = INSIDE_SPOT
@@ -213,6 +226,22 @@ func _on_door_opened() -> void:
 		notify("%d yolcu indi." % left)
 	elif not boarding.waiting.is_empty():
 		notify("%d yolcu sıraya giriyor. Masayı aç." % boarding.waiting.size())
+
+
+# --- Harita ---
+
+func open_map() -> void:
+	if view != View.WALK:
+		return
+	view = View.MAP
+	_enable_player(false)
+	map.open()
+
+
+func _on_map_closed() -> void:
+	view = View.WALK
+	_enable_player(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 # --- Masa ---
@@ -299,6 +328,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_E, KEY_ESCAPE:
 				close_desk()
+			KEY_M:
+				open_map()
 			KEY_V:
 				if view != View.DESK:
 					set_outside(view == View.WALK)
@@ -395,7 +426,7 @@ func _update_snow() -> void:
 
 
 func _update_outside_camera() -> void:
-	var center := Vector3(0, 0.6, -1.5)
+	var center := Vector3(0, 0.6, -2.0)
 	var offset := Vector3(sin(_orbit.x) * cos(_orbit.y), sin(_orbit.y), cos(_orbit.x) * cos(_orbit.y)) * 13.0
 	if _last_station != "":
 		# Garda kamera binaya ve yandaki vagonlara girmesin

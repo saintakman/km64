@@ -49,13 +49,13 @@ func _run() -> void:
 	player.rotation.y = PI
 	player.camera.rotation.x = 0.0
 	_key(KEY_W, true)
-	await _physics(460)
+	await _physics(1130)
 	_key(KEY_W, false)
-	_check(player.position.z > 4.8 and player.position.z < 5.6, "hareketli trende kabinden arka sahanlığa yüründü: z=%.2f" % player.position.z)
+	_check(player.position.z > 24.0 and player.position.z < 25.3, "hareketli trende üç vagon boyunca kabinden arka sahanlığa yüründü: z=%.2f" % player.position.z)
 	_check(absf(player.position.y) < 0.1 and drive.km > 20.5, "zeminden düşmedi, tren ilerledi: Km %.1f" % drive.km)
 
 	# Duvardan geçilmiyor
-	player.position = Vector3(0.95, 0.02, 0.0)
+	player.position = Vector3(0.95, 0.02, 1.3)
 	player.rotation.y = -PI * 0.5
 	_key(KEY_W, true)
 	await _physics(90)
@@ -63,13 +63,13 @@ func _run() -> void:
 	_check(player.position.x < 1.3, "dış duvardan geçilmiyor: x=%.2f" % player.position.x)
 
 	# Kompartıman kapısı: kapalıyken geçilmiyor, açılınca giriliyor
-	var door_z: float = scene.car.compartment_z(1) + 1.625
+	var door_z: float = scene.car.compartment_z(5) + 1.625
 	player.position = Vector3(0.95, 0.02, door_z)
 	player.rotation.y = PI * 0.5
 	_key(KEY_W, true)
 	await _physics(60)
 	_check(player.position.x > 0.6, "kapalı kapı durduruyor")
-	_check(player.target != null and player.target.prompt.call().contains("2. kompartıman"), "kapının adı görünüyor")
+	_check(player.target != null and player.target.prompt.call().contains("6. kompartıman"), "kapının adı görünüyor")
 	_key(KEY_E, true)
 	_key(KEY_E, false)
 	await _physics(90)
