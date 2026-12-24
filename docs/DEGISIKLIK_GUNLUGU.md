@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü
 
+## Faz 0: kapı masası
+- İlk oynanabilir sahne: `scenes/DoorDeskTest.tscn`. Karar kuralı netleşti: delinmiş fişi geri vermek onay, delinmemişi vermek red.
+- Proje ayarları: 640x360 iç çözünürlük (tam sayı katı büyütme), Compatibility çizici, F5 deneme sahnesini açar.
+
 ## Değişiklik kümesi 1 (v4.2 üzerine)
 - **Yuri'nin Bölüm 3 bileti Krasna-7:** Gün 21 ve 25'te Sevrak-6 yerine Krasna-7'ye biner, çünkü sefer Sevrak-6'da durmuyor. Yeni durak yok. `world_arc.yuri_thread.visits` içine `exit` ve `platform_line` alanları geldi.
 

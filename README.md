@@ -46,6 +46,12 @@ godot --headless --import
 godot --headless --script res://tests/smoke_test.gd
 ```
 
+Kapı masasını denemek için projeyi açıp **F5**'e bas. Testi:
+
+```powershell
+godot --headless --script res://tests/door_desk_test.gd
+```
+
 ## Yol haritası
 
 - [ ] **Faz 0 — Greybox:** kapı masası + zımba, "ilk nefes" geçişi, sabit hız kolu ve uyanıklık zili, seyir defteri ile tek bir karanlık köy (`ERR_ORIGIN_CLAIM`)

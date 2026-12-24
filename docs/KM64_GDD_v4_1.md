@@ -173,9 +173,10 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 ## 6. Biniş: Kapı Masası
 
 1. **Yanaşma:** Peron dur işaretine göre frenlersin, kapıyı açarsın. Kapıya asılı katlanır masa açılır. Sen basamakta, yolcular karda sıradadır.
-2. **Kontrol:** Elini uzatırsın, belgeler masaya düşer. Yakınlaştırır, çevirir, UV lamban varsa altına tutarsın. Şüpheli alanı kalemle daire içine alıp sorgu defterindeki karta sürüklersin.
+2. **Kontrol:** Elini uzatırsın, belgeler masaya düşer. Eline alıp okur, çevirir, UV lamban varsa altına tutarsın. En fazla iki belge yan yana tutulur, yolcunun yüzü üstlerinde görünür kalır. Şüpheli alanı kalemle daire içine alıp sorgu defterindeki karta sürüklersin.
 3. **Zaman:** Hedef yolcu başına 40–60 sn. Yolcuların bekleme sabrı yoktur, sınır trenin kalkış saatidir. Her istasyonda peron saati kalkışa kalan süreyi gösterir. Süre kapıdaki yolcu sayısına göre belirlenir (başlangıç değeri: yolcu başına 60 sn). Süre dolunca yolcular gitmez, ama geçen her dakika tarife payından düşer. Pay bitince rötar başlar. (§8)
 4. **Karar aletle verilir:**
+   - Karar, son belge de geri verilince kesinleşir. Yol Fişi delinmişse onay, delinmemişse reddir. Delik geri alınamaz.
    - *Onay:* Kondüktör zımbasıyla Yol Fişini delersin. Delik 761'e özgü bir şekildedir.
    - *Red:* Belgeleri geri uzatırsın.
    - *İhbar:* Fişe kırmızı kalemle çarpı atar, peron muhafızına el sallarsın.

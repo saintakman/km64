@@ -12,12 +12,24 @@ config_version=5
 
 config/name="Km 64"
 config/description="Birinci şahıs belge inceleme · tek kişilik gece seferi · 1987 kışı"
+run/main_scene="res://scenes/DoorDeskTest.tscn"
 config/features=PackedStringArray("4.8")
 
 [autoload]
 
 DataLoader="*res://scripts/data_loader.gd"
 
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
+
 [rendering]
 
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
