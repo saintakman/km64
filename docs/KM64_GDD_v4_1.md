@@ -70,6 +70,8 @@
 - **Tuşlu konsol:** Hız kolunun sağında altı şalter ve altı düğme. Basılır, lambaları yanar; oyuna etkileri henüz yoktur. Gri çelik ve pirinçtir (koyu yeşil konsol ve kırmızı acil düğme yasağı sürer).
 - **Belgeler:** Her belgenin kendi kâğıdı var (§6B). Mühürler mor anilin mürekkebiyle basılı. Kuzey Hattı'nın işareti kırık makas.
 
+**Açılış ekranı ve ikon:** Gece, karlı çamlar arasında trenin burnu; solda büyük piksel harflerle **KM 64**, altında turuncu "Sefer 761 · 1987 Kışı". Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Bir tuş oyunu başlatır. İkon aynı burnun piksel çizimidir.
+
 ### C. Kamera
 Birinci şahıs. Shift basılıyken koşulur (4,2 m/s, yürüme 1,9 m/s), yorulma yoktur. Peronda kamera hafif titrer ve omuzlar kalkık durur. Kapı kapanınca kamera gevşer (FOV +2) ve titreme durur. Bu, sığınak hissinin bedensel karşılığı.
 
