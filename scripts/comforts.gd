@@ -8,14 +8,20 @@ signal map_requested
 
 const CONSOLE_Y := 0.9
 const HOLDER := Vector3(-0.62, CONSOLE_Y, -8.0)
+## Aşağıdaki üçünün ilk yeri; oyuncu sağ tıkla alıp konsolun üstünde başka yere koyabilir.
 const ASHTRAY := Vector3(0.1, CONSOLE_Y, -8.02)
 const PACK := Vector3(-0.1, CONSOLE_Y, -8.02)
 const LIGHTER := Vector3(-0.27, CONSOLE_Y, -8.0)
+const LAYOUT := "user://kabin.cfg"
+const DESKTOP := Rect2(-1.32, -8.28, 2.64, 0.36)     ## konsolun eşya konabilen üstü (x, z)
+const TAKEN: Array[Rect2] = [                        ## defter, bardaklık, kol, tuşlu konsol
+	Rect2(-1.31, -8.19, 0.46, 0.32), Rect2(-0.7, -8.08, 0.16, 0.16), Rect2(0.24, -8.2, 0.22, 0.34), Rect2(0.5, -8.24, 0.84, 0.4)]
+const ITEM_SIZE := {"ashtray": 0.08, "pack": 0.045, "lighter": 0.035}   ## yarıçap
 const CHAIR := Vector3(-0.2, 0, -7.32)
 const TOILET := Vector3(-0.85, 0, -4.2)
 const SINK := Vector3(-0.95, 0, -3.14)
 const POTS := {"kahve": Vector3(-1.12, 0.945, -2.48), "çay": Vector3(-1.12, 0.945, -2.12)}
-const WALL_MAP := Vector3(-0.5, 1.4, 2.165)
+const WALL_MAP := Vector3(-0.5, 1.45, 2.765)
 const WALL_MAP_SIZE := Vector2(1.6, 0.9)
 const RELIEF_PER_SECOND := 0.16
 const LAYER := DKTrainCar.INSIDE
@@ -34,6 +40,9 @@ var _mug: Node3D               ## bardaklıktaki kopya
 var _pack_sticks: Array[Node3D] = []
 var _butt_nodes: Array[Node3D] = []
 var _table_lighter: Node3D
+var _items := {}               ## yeri değişebilen eşyalar: ad -> Node3D
+var _moving := ""              ## elle taşınan eşya
+var _moved_from := Vector3.ZERO
 var _wall_viewport: SubViewport
 var _drawn_km := -1.0
 var _warned := false
@@ -71,6 +80,8 @@ func setup(data: DKDataLoader, player: DKPlayerController, marks: DKRouteMarks) 
 
 
 func _process(delta: float) -> void:
+	if _moving != "":
+		_drag_item()
 	if _player == null:
 		return
 	if on_toilet:
@@ -175,39 +186,32 @@ func _use_holder(_steps: int) -> void:
 
 func _build_smoking() -> void:
 	# Küllük: dökme cam, içinde izmaritler
+	var tray := _movable("ashtray", ASHTRAY)
 	var glass := DKGreybox.paint(Color(0.24, 0.3, 0.27), 0.05, 0.01)
-	var box := DKGreybox.new(self, LAYER)
-	box.box("ashtray", glass, ASHTRAY + Vector3(0, 0.005, 0), Vector3(0.12, 0.01, 0.12), false)
+	var box := DKGreybox.new(tray, LAYER)
+	box.box("ashtray", glass, Vector3(0, 0.005, 0), Vector3(0.12, 0.01, 0.12), false)
 	for side in [-1, 1]:
-		box.box("ashtray", glass, ASHTRAY + Vector3(side * 0.054, 0.016, 0), Vector3(0.012, 0.032, 0.12), false)
-		box.box("ashtray", glass, ASHTRAY + Vector3(0, 0.016, side * 0.054), Vector3(0.12, 0.032, 0.012), false)
-	box.box("ashtray", DKGreybox.paint(Color(0.4, 0.39, 0.38), 0.2, 0.004), ASHTRAY + Vector3(0, 0.011, 0), Vector3(0.09, 0.004, 0.09), false)
+		box.box("ashtray", glass, Vector3(side * 0.054, 0.016, 0), Vector3(0.012, 0.032, 0.12), false)
+		box.box("ashtray", glass, Vector3(0, 0.016, side * 0.054), Vector3(0.12, 0.032, 0.012), false)
+	box.box("ashtray", DKGreybox.paint(Color(0.4, 0.39, 0.38), 0.2, 0.004), Vector3(0, 0.011, 0), Vector3(0.09, 0.004, 0.09), false)
 	box.finish()
 	for i in 6:
 		var butt := Node3D.new()
-		butt.position = ASHTRAY + Vector3(0.024 * cos(i * 2.1), 0.02 + i * 0.002, 0.024 * sin(i * 2.1))
+		butt.position = Vector3(0.024 * cos(i * 2.1), 0.02 + i * 0.002, 0.024 * sin(i * 2.1))
 		butt.rotation = Vector3(0, i * 1.3, 0.25)
 		butt.visible = false
-		add_child(butt)
+		tray.add_child(butt)
 		_stick(butt, 0.012)
 		_butt_nodes.append(butt)
-	var tray := DKInteractable.create(self, ASHTRAY + Vector3(0, 0.05, 0), Vector3(0.14, 0.1, 0.14), func() -> String:
-		return "Küllük: sigarayı söndür" if hands.has_cigarette else "Küllük")
-	tray.used.connect(func(_steps: int) -> void:
-		if hands.has_cigarette and not hands.busy:
-			hands.drop_cigarette()
-			butts += 1
-			for i in _butt_nodes.size():
-				_butt_nodes[i].visible = i < butts)
+	_item_spot("ashtray", Vector3(0, 0.05, 0), Vector3(0.14, 0.1, 0.14), func() -> String:
+		return "Küllük: sigarayı söndür" if hands.has_cigarette else "Küllük", _use_ashtray)
 
 	# Kırmızı paket: açık ağzından sarı filtreler görünür
 	var label := StandardMaterial3D.new()
 	label.albedo_texture = DKPrintFace.texture(self, "pack", _config["cigarette_brand"])
 	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	var pack := Node3D.new()
-	pack.position = PACK
+	var pack := _movable("pack", PACK)
 	pack.rotation = Vector3(0, 0.25, 0)
-	add_child(pack)
 	var body := DKGreybox.new(pack, LAYER)
 	body.box("pack", DKGreybox.paint(Color(0.62, 0.1, 0.09), 0.04, 0.01), Vector3(0, 0.041, 0), Vector3(0.056, 0.082, 0.023), false)
 	body.finish()
@@ -226,31 +230,142 @@ func _build_smoking() -> void:
 		pack.add_child(stick)
 		_stick(stick, 0.0)
 		_pack_sticks.append(stick)
-	var taking := DKInteractable.create(self, PACK + Vector3(0, 0.055, 0), Vector3(0.09, 0.12, 0.07), func() -> String:
+	_item_spot("pack", Vector3(0, 0.055, 0), Vector3(0.09, 0.12, 0.07), func() -> String:
 		if hands.has_cigarette:
 			return "Kırmızı sigara paketi"
-		return "Kırmızı sigara paketi: bir tane al (%d)" % cigarettes if cigarettes > 0 else "Kırmızı sigara paketi: boş")
-	taking.used.connect(func(_steps: int) -> void:
-		if hands.has_cigarette or cigarettes <= 0 or hands.busy:
-			return
-		cigarettes -= 1
-		hands.take_cigarette()
-		for i in _pack_sticks.size():
-			_pack_sticks[i].visible = i < cigarettes
-		notice.emit("Çakmakla yak."))
+		return "Kırmızı sigara paketi: bir tane al (%d)" % cigarettes if cigarettes > 0 else "Kırmızı sigara paketi: boş", _use_pack)
 
+	var lighter := _movable("lighter", LIGHTER)
+	lighter.rotation.y = -0.3
 	_table_lighter = DKHandItems.make_lighter(LAYER)
-	_table_lighter.position = LIGHTER
-	_table_lighter.rotation.y = -0.3
-	add_child(_table_lighter)
-	var flint := DKInteractable.create(self, LIGHTER + Vector3(0, 0.035, 0), Vector3(0.08, 0.09, 0.07), func() -> String:
-		return "Çakmak: sigarayı yak" if hands.has_cigarette and not hands.lit and hands.paper > 0.0 else "Çakmak: çak")
-	flint.used.connect(func(_steps: int) -> void:
-		if hands.busy:
-			return
-		hands.strike()
-		_table_lighter.visible = false
-		get_tree().create_timer(1.75, false).timeout.connect(func() -> void: _table_lighter.visible = true))
+	lighter.add_child(_table_lighter)
+	_item_spot("lighter", Vector3(0, 0.035, 0), Vector3(0.08, 0.09, 0.07), func() -> String:
+		return "Çakmak: sigarayı yak" if hands.has_cigarette and not hands.lit and hands.paper > 0.0 else "Çakmak: çak", _use_lighter)
+	_load_layout()
+
+
+func _use_ashtray() -> void:
+	if not hands.has_cigarette or hands.busy:
+		return
+	hands.drop_cigarette()
+	butts += 1
+	for i in _butt_nodes.size():
+		_butt_nodes[i].visible = i < butts
+
+
+func _use_pack() -> void:
+	if hands.has_cigarette or cigarettes <= 0 or hands.busy:
+		return
+	cigarettes -= 1
+	hands.take_cigarette()
+	for i in _pack_sticks.size():
+		_pack_sticks[i].visible = i < cigarettes
+	notice.emit("Çakmakla yak.")
+
+
+func _use_lighter() -> void:
+	if hands.busy:
+		return
+	hands.strike()
+	_table_lighter.visible = false
+	get_tree().create_timer(1.75, false).timeout.connect(func() -> void: _table_lighter.visible = true)
+
+
+# --- Eşyaların yerini değiştirme ---
+
+func _movable(id: String, at: Vector3) -> Node3D:
+	var item := Node3D.new()
+	item.position = at
+	add_child(item)
+	_items[id] = item
+	return item
+
+
+## Sol tık eşyayı kullanır, sağ tık yerinden kaldırır.
+func _item_spot(id: String, at: Vector3, size: Vector3, prompt: Callable, action: Callable) -> void:
+	var spot := DKInteractable.create(_items[id], at, size, func() -> String: return "%s\nSağ tık: yerini değiştir" % prompt.call())
+	spot.used.connect(func(steps: int) -> void:
+		if steps > 0:
+			action.call()
+		else:
+			lift(id))
+
+
+func item_position(id: String) -> Vector3:
+	return _items[id].position
+
+
+func is_moving() -> bool:
+	return _moving != ""
+
+
+func lift(id: String) -> void:
+	if _moving != "" or hands.busy:
+		return
+	_moving = id
+	_moved_from = _items[id].position
+	_player.carrying = _drop_item
+	notice.emit("Konsolda yer seç. Sol tık: koy · Sağ tık: vazgeç")
+
+
+## Oyuncu tıkladı: sol tık (+1) koyar, sağ tık (-1) eski yerine bırakır.
+func _drop_item(steps: int) -> void:
+	var item: Node3D = _items[_moving]
+	if steps < 0:
+		item.position = _moved_from
+	item.position.y = CONSOLE_Y
+	_moving = ""
+	_player.carrying = Callable()
+	notice.emit("")
+	_save_layout()
+
+
+## Eşya, bakılan noktayı konsolun üstünde izler. Dolu yerlerin üstünden geçerken son boş yerde bekler.
+func _drag_item() -> void:
+	var item: Node3D = _items[_moving]
+	var eye := _player.camera.global_position
+	var gaze := -_player.camera.global_basis.z
+	if eye.distance_to(item.global_position) > 2.6:
+		_drop_item(-1)
+		return
+	item.position.y = CONSOLE_Y + 0.025
+	if gaze.y > -0.05:
+		return
+	var at := eye + gaze * ((CONSOLE_Y - eye.y) / gaze.y)
+	var spot := Vector2(at.x, at.z).clamp(DESKTOP.position, DESKTOP.end)
+	if spot.distance_to(Vector2(at.x, at.z)) < 0.35 and is_free(_moving, spot):
+		item.position.x = spot.x
+		item.position.z = spot.y
+
+
+func is_free(id: String, spot: Vector2) -> bool:
+	var size: float = ITEM_SIZE[id]
+	if not DESKTOP.grow(0.001).has_point(spot):
+		return false
+	if TAKEN.any(func(area: Rect2) -> bool: return area.grow(size).has_point(spot)):
+		return false
+	for other in _items:
+		var place: Vector3 = _items[other].position
+		if other != id and Vector2(place.x, place.z).distance_to(spot) < size + float(ITEM_SIZE[other]):
+			return false
+	return true
+
+
+func _save_layout() -> void:
+	var file := ConfigFile.new()
+	for id in _items:
+		file.set_value("items", id, Vector2(_items[id].position.x, _items[id].position.z))
+	file.save(LAYOUT)
+
+
+func _load_layout() -> void:
+	var file := ConfigFile.new()
+	if file.load(LAYOUT) != OK:
+		return
+	for id in _items:
+		var spot: Variant = file.get_value("items", id, null)
+		if spot is Vector2 and is_free(id, spot):
+			_items[id].position = Vector3(spot.x, CONSOLE_Y, spot.y)
 
 
 ## Sarı filtreli sigara, X boyunca. paper_length 0 ise yalnızca filtre görünür.

@@ -20,6 +20,14 @@ Veri tarafında: `dark_settlements` listesi üreticiye bağlam olarak verilir.
 ## Açık nokta
 Km 14–41 arası köyler (Varnitsa, Lomka) yalnızca Bölüm 1'de sefer güzergâhında. Bkz. [[Açık Sorunlar]].
 
+## Durum (v0.01)
+- Fark edilenler: karanlık köy (gece ve gündüz), Km 38 mavi fener (gece), Km 64 kulübesinde ışık (tek sayılı günlerin gecesi). Metinler: `world_arc.window_observations` içindeki `note` ve `entry`.
+- Tren duvarı görüşü keser, cam kesmez. Aynı şey bir seferde bir kez not olur.
+- Kabinde deftere tıkla, alttaki not kâğıdına tıkla: satır yazılır. Sayfa yırtılabilir.
+- Yazılan karanlık köy, Gün 8'den itibaren yolcunun yalanında geçebilir. Işığı yanan köyden gelen dürüst yolcular da vardır.
+- Yok: sorgu kartları, müfettiş, örtbas bedeli, telsiz notları, öteki gözlemler. Kayıtlar oyun kapanınca silinir.
+- Kod: `scripts/log_book.gd`, `scripts/log_menu.gd`. Test: `tests/log_test.gd`.
+
 ## Nöbet Devri
 Eğitim bitince, Gün 4'te açılır. Zaman atlama ücretsiz, ama atlanan yoldaki gözlemler deftere girmez. Bkz. [[Sürüş]].
 

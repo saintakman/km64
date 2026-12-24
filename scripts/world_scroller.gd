@@ -15,6 +15,7 @@ const SIGHT_CLEAR := 62.0      ## köy ve istasyonların önünde ağaç bırak�
 signal someone_spoke(who: String, line: String)
 
 var dark_settlements: Array = []   ## ışığı yanmayan köyler
+var hut_lit := false               ## bu gece Km 64 makas kulübesinde ışık var mı
 var travelled := 0.0
 
 var _data: DKDataLoader
@@ -35,9 +36,11 @@ func setup(data: DKDataLoader, meters_per_km: float) -> void:
 	for s in data.route_map["stations"]:
 		_add_place(float(s["km"]), _build_station.bind(str(s["code"])))
 	for s in data.route_map["trackside_settlements"]:
-		_add_place(float(s["km"]), _build_settlement.bind(str(s["name"])))
-	_add_place(38.0, _build_blue_lamp)
-	_add_place(float(data.route_map["km64"]["km"]), _build_km64)
+		_add_place(float(s["km"]), _build_settlement.bind(str(s["name"])),
+			{"id": "OBS_DARK_SETTLEMENT", "place": str(s["name"]), "box": AABB(Vector3(11, -1.5, -36), Vector3(36, 6, 72))})
+	_add_place(38.0, _build_blue_lamp, {"id": "OBS_KM38_LAMP", "place": "", "box": AABB(Vector3(8, -1.5, -4), Vector3(7, 4.5, 8))})
+	_add_place(float(data.route_map["km64"]["km"]), _build_km64,
+		{"id": "OBS_KM64_HUT_LIGHT", "place": "", "box": AABB(Vector3(6, -1.5, 4), Vector3(6, 4.5, 8))})
 	_add_place(104.0, _build_smelter)
 
 
@@ -100,12 +103,29 @@ func _add_shape(shape: Shape3D, at: Vector3) -> void:
 	_walkable.add_child(collision)
 
 
+## Seyir defterine geçebilecek, şu an kurulu yerler: {"id", "place", "km", "box"}
+func sights() -> Array:
+	var out: Array = []
+	for place in _places:
+		if place["node"] == null or place["sight"].is_empty():
+			continue
+		var sight: Dictionary = place["sight"]
+		if sight["id"] == "OBS_DARK_SETTLEMENT" and not dark_settlements.has(sight["place"]):
+			continue
+		if sight["id"] == "OBS_KM64_HUT_LIGHT" and not hut_lit:
+			continue
+		var box: AABB = sight["box"]
+		out.append({"id": sight["id"], "place": sight["place"], "km": roundi(place["m"] / _meters_per_km),
+			"box": AABB(box.position + Vector3(0, 0, place["node"].position.z), box.size)})
+	return out
+
+
 func visible_places() -> int:
 	return _places.filter(func(p: Dictionary) -> bool: return p["node"] != null).size()
 
 
-func _add_place(km: float, build: Callable) -> void:
-	_places.append({"m": km * _meters_per_km, "build": build, "node": null})
+func _add_place(km: float, build: Callable, sight := {}) -> void:
+	_places.append({"m": km * _meters_per_km, "build": build, "node": null, "sight": sight})
 
 
 func _biome_at(meters: float) -> String:
@@ -325,7 +345,7 @@ func _build_blue_lamp(root: Node3D) -> void:
 ## Donmuş Makas #12: kulübe ve doğuya ayrılan paslı hat.
 func _build_km64(root: Node3D) -> void:
 	var box := DKGreybox.new(root)
-	_house(box, Vector2(9, 8), Vector3(3, 2.4, 3.4), false, Color(0.22, 0.2, 0.19))
+	_house(box, Vector2(9, 8), Vector3(3, 2.4, 3.4), hut_lit, Color(0.22, 0.2, 0.19))
 	var rust := DKGreybox.paint(Color(0.36, 0.2, 0.13))
 	for x in [-0.76, 0.76]:
 		box.box("spur", rust, Vector3(14.2 + x, GROUND_Y + 0.09, -32), Vector3(0.07, 0.12, 74), false, Vector3(0, -0.4, 0))

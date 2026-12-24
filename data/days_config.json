@@ -174,6 +174,8 @@
       { "id": "761-3", "display": "İkinci yatak vagonu", "compartments": [5, 6, 7, 8] }
     ],
     "compartments": 8,
+    "exterior": "ER9 banliyö trenine benzer: yuvarlak burun, tek büyük far, yeşil yivli gövde, turuncu kuşaklar, gri çatı. Dizel, pantograf ve arma yok.",
+    "layout_notes": "Bölmeler vagonları uçtan uca doldurur; yalnızca arka sahanlık boştur.",
     "berths_per_compartment": 2,
     "reserved_compartment": 0,
     "usable_berths": 16,
@@ -186,6 +188,17 @@
       "need_per_sip": 0.09,
       "need_per_minute": 0.03,
       "need_warning": 0.7
+    },
+    "cab_radio": {
+      "notes": "Kabin radyosu. Müzik yayını Gün 25'te kesilir, sonra yalnızca cızırtı vardır. Kayıtlar tools/radyo_muzikleri.py ile üretilir; bestecilerin eser hakları sona ermiştir, ötekiler özgündür.",
+      "music_until_day": 24,
+      "stations": [
+        { "khz": 648, "name": "Başkent Radyosu", "title": "Satie, Gymnopedie No. 1", "track": "gimnopedi.ogg" },
+        { "khz": 819, "name": "Halk Konser Saati", "title": "Bach, Do majör prelüd", "track": "preludyum.ogg" },
+        { "khz": 1035, "name": "Kuzey Bölge Radyosu", "title": "Kuzey Vardiyası, vals", "track": "kuzey_vardiyasi.ogg" },
+        { "khz": 1242, "name": "Demiryolu Gece Bandı", "title": "Gece Sevkiyatı", "track": "gece_sevkiyati.ogg" },
+        { "khz": 1476, "name": "Adı verilmeyen istasyon", "title": "Boş Peron", "track": "bos_peron.ogg" }
+      ]
     },
     "requisition": {
       "compartment": 4,

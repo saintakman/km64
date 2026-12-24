@@ -30,8 +30,20 @@ Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer
 ## Makinistin eşyaları
 - **Propaganda bardağı:** emaye, "Uyanık vatandaş uyumaz" ve hiç kapanmayan göz. Çay ya da kahve demliğinden dolar, altı yudum.
 - **Sigara:** paketten al, çakmakla yak, sağ tıkla çek, küllükte söndür. Kendi kendine de yanar.
+- **Yer değiştirme:** küllük, paket ve çakmak sağ tıkla konsolda başka yere konur, yerleri bilgisayarda saklanır.
 - **Tuvalet:** içtikçe ihtiyaç artar, oyun yalnızca hatırlatır. Cezası yok.
 - Hiçbiri puan ya da güç vermez. Ayar: `days_config.train.comforts`. Kod: `scripts/comforts.gd`, `scripts/hand_items.gd`.
+
+## Kabin radyosu
+| kHz | İstasyon | Parça |
+| :-- | :-- | :-- |
+| 648 | Başkent Radyosu | Satie, Gymnopedie No. 1 (kısaltılmış düzenleme) |
+| 819 | Halk Konser Saati | Bach, Do majör prelüd |
+| 1035 | Kuzey Bölge Radyosu | Kuzey Vardiyası, vals (özgün) |
+| 1242 | Demiryolu Gece Bandı | Gece Sevkiyatı (özgün) |
+| 1476 | Adı verilmeyen istasyon | Boş Peron, atmosfer (özgün) |
+
+Arada bir yayın kısa süre zayıflar. Gün 25'ten itibaren müzik yok, yalnızca cızırtı. Kayıtların hepsi `tools/radyo_muzikleri.py` ile bizde üretildi: Satie ve Bach'ın telif süresi doldu, ötekiler bu oyun için yazıldı. Ayar: `days_config.train.cab_radio`. Kod: `scripts/cab_radio.gd`.
 
 ## Geçici sesler
 Kodla üretilir (`scripts/placeholder_sounds.gd`). Sıvı sesleri düz gürültüden değil, perdesi yükselen baloncuklardan kurulur. Faz 1'de gerçek kayıtlarla değişir.

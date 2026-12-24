@@ -2,7 +2,7 @@ extends Node3D
 ## Oynanabilir deneme sahnesi (F5): garda biniş, sürüş ve akan hat tek sahnede. Gün 3 gündüz seferiyle Korvan'da başlar.
 ## Kapı yalnızca garda açılır. Açık kapıda katlanır masa kurulur, kamera masaya kayar; sahne değişmez.
 
-enum View { WALK, DESK, OUTSIDE, MAP }
+enum View { WALK, DESK, OUTSIDE, MAP, LOG }
 
 const START_DAY := 3
 const BOARDING_MINUTES := 10.0   ## kalkıştan önce garda geçen süre
@@ -11,7 +11,7 @@ const DOOR_REACH := 30.0         ## peron bu kadar metre içinde durulursa kapı
 const PLATFORM_CLEAR := 62.0     ## gara bu kadar metre kala ve geçe peron basamağın yolunu keser
 const FIELD := Rect2(-45, -60, 90, 135)   ## gar dışında inince yürünebilen alan (x, z)
 const MISS_KMH := 75.0           ## ileri sarınca saatin ilerleme hızı
-const INSIDE_SPOT := Vector3(0.55, 0.02, -5.55)
+const INSIDE_SPOT := Vector3(0.95, 0.02, -5.55)
 const NIGHT_SNOW := Color(0.6, 0.66, 0.76)
 const DAY_SNOW := Color(0.72, 0.73, 0.75)
 const REFUSALS := {
@@ -24,6 +24,7 @@ const HELP := {
 	View.WALK: "WASD, Shift: koş · Tık: kullan · M: harita · V: dışarı · N: gar · G: gece · Esc",
 	View.DESK: "Tık: eline al · Sürükle: taşı · Sağ tık: çevir · Boşluk: geri ver · E: kalk",
 	View.MAP: "",
+	View.LOG: "",
 	View.OUTSIDE: "Fare: çevir · V: içeri dön · N: sonraki gar · G: gündüz/gece",
 }
 
@@ -35,6 +36,10 @@ var calls: Array = []            ## bu seferin durduğu garlar
 var marks := DKRouteMarks.new()  ## haritadaki işaretler; oyun kapanınca silinir (kayıt sistemi henüz yok)
 var map := DKMapMenu.new()
 var menu := DKPauseMenu.new()
+var radio := DKCabRadio.new()
+var panel := DKCabPanel.new()
+var log_book := DKLogBook.new()
+var log_menu := DKLogMenu.new()
 
 var _orbit := Vector2(0.75, 0.16)
 var _notice_time := 0.0
@@ -81,6 +86,20 @@ func _ready() -> void:
 	comforts.setup(data, player, marks)
 	comforts.notice.connect(notify)
 	comforts.map_requested.connect(open_map)
+	add_child(radio)
+	radio.setup(data, Vector3(1.08, 0.9, -8.42))
+	radio.notice.connect(notify)
+	add_child(panel)
+	panel.setup(Vector3(0.92, 0.9, -8.03))
+	add_child(log_book)
+	log_book.setup(data, Vector3(-1.08, 0.9, -8.03))
+	log_book.noticed.connect(func(note: Dictionary) -> void: notify("Not aldın: %s. Kabindeki seyir defterine yaz." % note["note"]))
+	log_book.open_requested.connect(open_log)
+	add_child(log_menu)
+	log_menu.setup(log_book)
+	log_menu.closed.connect(_on_map_closed)
+	boarding.log_book = log_book
+	boarding.dark_settlements = world.dark_settlements
 	add_child(map)
 	map.setup(data, marks)
 	map.closed.connect(_on_map_closed)
@@ -125,6 +144,8 @@ func start_day(new_day: int) -> void:
 	desk.present_passenger({})
 	var departure: PackedStringArray = str(DKDaylight.timetable(data, day)["dep"]).split(":")
 	drive.clock_seconds = (int(departure[0]) * 60 + int(departure[1]) - BOARDING_MINUTES) * 60.0
+	radio.day = day
+	world.hut_lit = day % 2 == 1
 	set_daylight(DKDaylight.is_day_service(data.days_config, day))
 	stop_at(str(calls[0]))
 
@@ -199,6 +220,8 @@ func _process(delta: float) -> void:
 	map.show_position(drive.km, calls, drive.clock_text())
 	comforts.show_position(drive.km, calls)
 	comforts.hands.visible = view == View.WALK
+	if view == View.WALK:
+		log_book.watch(delta, player.camera, world, {"day": day, "km": drive.km, "speed": drive.speed_kmh, "clock": drive.clock_text(), "is_day": DKDaylight.is_day})
 	_update_hud(delta)
 	if player.position.y < -4.0:
 		player.position = INSIDE_SPOT
@@ -229,7 +252,8 @@ func _track_station() -> void:
 		var lines: Array = station.announcements() if station != null else []
 		if not lines.is_empty():
 			say("Hoparlör", lines[0])
-		notify("%s garı. Biniş kapısı kabinin hemen arkasında." % here)
+		var lost := log_book.forget()
+		notify("%s garı. Biniş kapısı kabinin hemen arkasında." % here if lost == 0 else "%s garı. Deftere yazmadığın not unutuldu: %d" % [here, lost])
 	elif drive.speed_kmh > 2.0 and (car.field or (here == "" and _last_station != "")):
 		_leave_station()
 	for code in calls:
@@ -272,6 +296,7 @@ func _restart_day() -> void:
 		set_outside(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player.stand_up()
+	log_book.restart(day)
 	start_day(day)
 	player.position = INSIDE_SPOT
 	notify("Gün %d baştan başladı." % day)
@@ -285,6 +310,14 @@ func open_map() -> void:
 	view = View.MAP
 	_enable_player(false)
 	map.open()
+
+
+func open_log() -> void:
+	if view != View.WALK:
+		return
+	view = View.LOG
+	_enable_player(false)
+	log_menu.open("Gün %d · %s" % [day, DKCampaignCalendar.date_for_day(data.days_config, day)])
 
 
 func _on_map_closed() -> void:
@@ -382,7 +415,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_M:
 				open_map()
 			KEY_V:
-				if view != View.DESK:
+				if view in [View.WALK, View.OUTSIDE]:
 					set_outside(view == View.WALK)
 			KEY_N:
 				_jump_next()

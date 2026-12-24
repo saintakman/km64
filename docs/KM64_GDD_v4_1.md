@@ -53,6 +53,8 @@
   - *761-1, idare vagonu:* tek kişilik kabin, biniş girişi, tuvalet, çay kahve köşesi, idare odası (masa, dolap, duvarda hat haritası).
   - *761-2 ve 761-3, yatak vagonları:* 1–4 ve 5–8. kompartımanlar. Her kompartımanda 2 ranza var.
 - **Sekiz kompartıman da yolcular için: 16 ranza.**
+- **Boş bölme yoktur:** bölmeler vagonları uçtan uca doldurur. Kabin, girişin yanından tuvalete kadar uzanır; orada makinistin yatağı, sobası ve askısı vardır. Tek boş yer trenin en sonundaki sahanlıktır.
+- **Dış görünüş:** Sovyet **ER9** banliyö trenine benzer: yuvarlak burun, iki büyük ön cam ve köşe camları, çatıda tek büyük far, yeşil yivli gövde, turuncu kuşaklar, gri kar önlüğü, kubbeli gri çatı. Motoru dizeldir, pantografı yoktur. Gerçek trenin armaları ve seri yazıları kullanılmaz; üstünde yalnızca 761 yazar.
 - **Biniş kapısı** yalnızca idare vagonundadır. Katlanır masa kapalıyken içeride, kapının yanındaki duvarda asılı durur; kapı ağzına yalnızca masa açılınca gelir.
 - **4. Kompartıman:** Kilidi yok, baştan beri sıradan bir yolcu kompartımanı. Gün 15'ten itibaren devlet bazı geceler ona el koyar ve muhafız eşliğinde birini taşır. O gece kapı yine kilitli değildir, ama sana yaklaşmaman söylenir ve ranza 14'e düşer. Gördüğün tek şey koridor aynasındaki görüntüdür.
 - **Temel ekipman (Gün 1):**
@@ -65,6 +67,7 @@
 - **İç mekân:** Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma lambaları, laminat kaplama.
 - **Dış mekân:** Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabelalar, siyah-beyaz km direkleri.
 - **Gündüz seferleri:** Güneşsiz, düz gri gök, yoğun sis, sönük lambalar, soluk renkler. Gündüz de iç ısıtmaz: tek sıcak renk yine vagonun içidir.
+- **Tuşlu konsol:** Hız kolunun sağında altı şalter ve altı düğme. Basılır, lambaları yanar; oyuna etkileri henüz yoktur. Gri çelik ve pirinçtir (koyu yeşil konsol ve kırmızı acil düğme yasağı sürer).
 - **Belgeler:** Her belgenin kendi kâğıdı var (§6B). Mühürler mor anilin mürekkebiyle basılı. Kuzey Hattı'nın işareti kırık makas.
 
 ### C. Kamera
@@ -104,6 +107,8 @@ Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer
 - *Sandalye:* Kabinde oturarak sürersin. Kol, bardak ve sigara oturduğun yerden uzanılacak mesafededir.
 - *Propaganda bardağı:* Emaye, bir yüzünde **"Uyanık vatandaş uyumaz"**, öbür yüzünde hiç kapanmayan bir göz. Kabindeki bardaklıkta durur. Çay ya da kahve demliğinden doldurulur, altı yudumda biter.
 - *Sigara:* Kırmızı SEFER paketi, sarı filtreli sigara, kapaklı benzinli çakmak, küllük. Paketten al, yak, çek, küllükte söndür.
+- *Yer değiştirme:* Küllük, paket ve çakmak sağ tıkla alınıp konsolun üstünde istenen boş yere konur; yerleri saklanır. Bardaklığın yeri sabittir ve tektir.
+- *Radyo:* Kabindedir. Sol tık istasyon arar: ibre kayar, kısa bir cızırtıdan sonra müzik açılır. Sağ tık kapatır. Beş istasyon: Satie, Bach ve üç özgün parça. Gün 25'ten itibaren yalnızca cızırtı. (`days_config.train.cab_radio`)
 - *Tuvalet:* İçtikçe ihtiyaç artar. Oyun yalnızca hatırlatır, cezası yoktur.
 
 Bu eşyalar puan ya da güç vermez. Amaç vagonu oyuncunun evi yapmaktır.
@@ -252,6 +257,7 @@ Kabin panelinin üstünde, iplikle bağlı kalemiyle resmî bir defter. **Serbes
 3. **Unutmak:** Yazılmayan notlar bir sonraki istasyonda silinir.
 4. **Kullanmak:** Yolcunun sözünde defterdeki bir kayda değen kelime daire içine alınabilir hâle gelir ve ilgili soru kartı açılır. Kayıt yoksa kart da yoktur.
    - *Örnek (`ERR_ORIGIN_CLAIM`):* Gündüz seferinde pencere ışığı görünmez, köyün boş olduğu **tütmeyen bacadan** anlaşılır. Yolcular her zaman istasyonda biner. Bu hata biniş yeriyle ilgili değil, **istasyona gelmeden önce nerede olunduğuyla** ilgili. Hat kenarında istasyonu olmayan köyler var (`names_pool.trackside_settlements`). Lomka'yı karanlık görüp deftere yazdıysan, *"Lomka'dan kızakla geldim"* diyen yolcunun sözü çürür. Kayıt o geceden ya da önceki gecelerden olabilir.
+   - *İlk sürüm (v0.01):* Karanlık köy (gece ve gündüz), Km 38'deki mavi fener (gece) ve tek sayılı günlerin gecesinde Km 64 kulübesindeki ışık fark edilir. Tren duvarı görüşü keser, cam kesmez. Yazılan köy, Gün 8'den itibaren yolcunun yalanında geçebilir; ışığı yanan köylerden dürüst yolcular da gelir. Sorgu kartları, müfettiş ve telsiz notları henüz yok.
 5. **Bedeli:** Defter resmî bir belge. Müfettiş trene bindiğinde (şüphe 4) defteri okur ve örtbas maddesine aykırı her kayıt +1 şüphe getirir. Sayfayı yırtabilirsin, ama o sayfadan gelen ipuçlarını da kaybedersin.
 
 ---

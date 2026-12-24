@@ -33,7 +33,7 @@ func _run() -> void:
 
 	car._use_door(1)
 	_check(car.is_door_open() and scene.boarding.waiting.is_empty(), "kırda kapı açıldı, yolcu gelmedi")
-	player.position = Vector3(0.6, 0.02, -5.55)
+	player.position = Vector3(0.95, 0.02, -5.55)
 	player.rotation.y = -PI * 0.5
 	await _physics(60)
 	await _walk(150)
@@ -73,7 +73,7 @@ func _run() -> void:
 	_check(player.position.y > -0.1 and player.position.x < 1.4 and scene.station_here() == "TEMRA-2", "gara geçince oyuncu vagonda")
 	car._use_door(1)
 	_check(car.is_door_open() and not car.field, "garda kapı peron için açılıyor")
-	player.position = Vector3(0.6, 0.02, -5.55)
+	player.position = Vector3(0.95, 0.02, -5.55)
 	player.rotation.y = -PI * 0.5
 	await _physics(60)
 	await _walk(90)

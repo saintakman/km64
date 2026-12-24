@@ -44,7 +44,7 @@ func _run() -> void:
 	scene.set_daylight(true)
 
 	# Kapı ve masa: aynı sahnede, gerçek fareyle
-	player.position = Vector3(0.6, 0.02, -5.55)
+	player.position = Vector3(0.95, 0.02, -5.55)
 	player.rotation.y = -PI * 0.5
 	player.camera.rotation.x = 0.0
 	await _physics(5)
@@ -88,7 +88,7 @@ func _run() -> void:
 	_check(player.position.x > 2.2 and absf(player.position.y - DKStationBuilder.PLATFORM) < 0.05, "perona inildi: %s" % player.position)
 	player.rotation.y = PI * 0.5
 	_hold(KEY_W, true)
-	await _physics(170)
+	await _physics(210)
 	_hold(KEY_W, false)
 	_check(player.position.x < 1.2 and absf(player.position.y) < 0.05, "vagona geri binildi: %s" % player.position)
 

@@ -12,6 +12,7 @@ const FLOOR := DKStationBuilder.PLATFORM
 const STAND := Vector3(2.62, FLOOR, DOOR_Z)
 const LINE_START := Vector3(3.5, FLOOR, DOOR_Z + 1.0)
 const EXIT := Vector3(8.0, FLOOR, DOOR_Z + 13.0)
+const ORIGIN_CHANCE := 0.3     ## temiz yolcunun da geldiği köyü söyleme olasılığı
 const SEATS_PER_ROOM := 2
 const ERROR_NAMES := {
 	"ERR_DATE_EXPIRED": "fişin tarihi geçmiş",
@@ -23,6 +24,7 @@ const ERROR_NAMES := {
 	"ERR_VERBAL_DESTINATION": "söylediği yer fişteki varışla uyuşmuyor",
 	"ERR_OBSOLETE_FORM": "belgenin formu artık geçersiz",
 	"ERR_FOREIGN_STATION": "izinli istasyon varışla uyuşmuyor",
+	"ERR_ORIGIN_CLAIM": "geldiğini söylediği köy karanlıktı, defterinde yazıyor",
 	"ERR_ZONE_DATE": "bölge izninin tarihi geçmiş",
 }
 
@@ -35,6 +37,8 @@ var _data: DKDataLoader
 var _generator: DKPassengerGenerator
 var _desk: DKDoorDesk
 var _car: DKTrainCar
+var log_book: DKLogBook               ## karanlık köy kayıtları yolcunun yalanını kurar
+var dark_settlements: Array = []
 var _visited := ""                     ## sırası kurulmuş gar
 var _open := false
 
@@ -120,7 +124,13 @@ func _passengers_for(code: String, day: int, next_calls: Array) -> Array:
 	var count := ceili(float(limits[1]) / 2.0) if next_calls.size() > 1 else floori(float(limits[1]) / 2.0)
 	count = clampi(count, 1, _car.seat_count() - aboard.size())
 	while out.size() < count:
-		out.append(_generator.generate_passenger(day, code, next_calls[randi() % next_calls.size()]))
+		var known: Array = log_book.dark_places() if log_book != null else []
+		var passenger := _generator.generate_passenger(day, code, next_calls[randi() % next_calls.size()], {"dark_settlements": known})
+		# Köy adı yalnızca yalanda geçmesin: ışığı yanan bir köyden gelenler de söyler
+		if passenger["claimed_origin"] == "" and not known.is_empty() and randf() < ORIGIN_CHANCE:
+			var lit: Array = _data.route_map["trackside_settlements"].filter(func(s: Dictionary) -> bool: return not dark_settlements.has(s["name"]))
+			passenger["claimed_origin"] = lit[randi() % lit.size()]["name"]
+		out.append(passenger)
 	return out
 
 
@@ -147,7 +157,11 @@ func _on_arrived(entry: Dictionary) -> void:
 	_desk.drop_documents()
 	var passenger: Dictionary = entry["passenger"]
 	var line: String = passenger.get("dialogue", {}).get("platform_ask_destination", "")
-	called.emit(passenger, line if line != "" else "%s, lütfen." % passenger.get("spoken_destination", passenger["exit_station"]))
+	if line == "":
+		line = "%s, lütfen." % passenger.get("spoken_destination", passenger["exit_station"])
+	if passenger.get("claimed_origin", "") != "":
+		line += " %s köyünden kızakla geldim." % passenger["claimed_origin"]
+	called.emit(passenger, line)
 
 
 func _on_decided(passenger: Dictionary, decision: String) -> void:

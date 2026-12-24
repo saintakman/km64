@@ -30,6 +30,10 @@ Kısa ve Türkçe, ne yaptığını söylesin: `Kapı masasına RED damgası ekl
 - Godot sürümünü yükseltmeden önce konuşun; ikimiz de aynı sürümde olmalıyız (şu an **4.8**).
 - PR açmadan önce duman testini çalıştırın (README → Başlarken).
 
+## Sürüm numarası
+
+İlk sürüm **v0.01**. Her büyük değişiklikte 0.01 artırılır (v0.02, v0.03...). Aynı commit'te `project.godot` içindeki `config/version` ve `docs/DEGISIKLIK_GUNLUGU.md` güncellenir. Küçük düzeltmelerde numara değişmez.
+
 ## Tasarım değişiklikleri
 
 - Tasarımın tek kaynağı `docs/KM64_GDD_v4_1.md`. Mekanik ya da hikâye değişikliği önce GDD'ye yazılır, sonra koda.

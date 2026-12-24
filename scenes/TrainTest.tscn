@@ -58,7 +58,7 @@ script = ExtResource("8_boarding")
 script = ExtResource("9_comforts")
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.3, 0.02, -5.55)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.95, 0.02, -5.55)
 
 [node name="OutsideCamera" type="Camera3D" parent="."]
 fov = 55.0

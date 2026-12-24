@@ -1,5 +1,16 @@
 # Değişiklik Günlüğü
 
+## v0.01
+Numaralandırılan ilk sürüm. Aşağıdaki Faz 0 işlerinin tamamını ve şunları içerir:
+- **Kabin radyosu:** cızırtıyla istasyon arar, beş müzik (Satie, Bach, üç özgün parça). Gün 25'ten sonra müzik yok.
+- **Tuşlu konsol:** hız kolunun sağında 12 şalter ve düğme, şimdilik yalnızca lambaları yanar.
+- **Kadranlar** panonun içine sığdırıldı.
+- **Eşyaların yeri:** küllük, paket ve çakmak sağ tıkla konsolda taşınır ve yeri saklanır. Bardaklık tek ve sabit.
+- **Boş alanlar kalktı:** kabinin arkasına dinlenme köşesi, kompartımanlar 2,2 m yerine 2,5 m, idare odası vagon sonuna kadar. Yalnızca en sondaki sahanlık boş.
+- **Dış görünüş** ER9 banliyö trenine benzetildi.
+- **Seyir defterinin ilk hali:** pencereden fark etme, not, deftere yazma, unutma, sayfa yırtma ve `ERR_ORIGIN_CLAIM` bağı.
+- **Hata:** perondan vagona binerken eşikte takılma giderildi.
+
 ## Faz 0: kapı masası
 - Kapı masası. Karar, Yol Fişine basılan yeşil **ONAY** ya da kırmızı **RED** damgasıyla verilir (zımba kalktı). Fişe tek damga basılır, damgasız fiş geri verilemez.
 - Damgalar kaşe görünümünde ve ekranın sağındaki **Damgalar** menüsünde. Belge ele alınınca başlık belirir. Yolcu kapıya varınca belgeler kendiliğinden masaya düşer.

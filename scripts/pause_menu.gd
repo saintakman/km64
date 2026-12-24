@@ -120,6 +120,7 @@ func _load() -> void:
 
 func _save() -> void:
 	var file := ConfigFile.new()
+	file.load(SETTINGS)
 	file.set_value("settings", "volume", volume)
 	file.set_value("settings", "mouse_speed", mouse_speed)
 	file.set_value("settings", "fullscreen", fullscreen)
@@ -137,6 +138,7 @@ func _build() -> void:
 	card.add_theme_stylebox_override("panel", _box(PAPER, INK, 2))
 	add_child(card)
 	_label(card, "KM 64", 32, Rect2(0, 10, 240, 36), INK)
+	_label(card, "v%s" % ProjectSettings.get_setting("application/config/version"), 16, Rect2(180, 20, 56, 18), RED)
 	_label(card, "MOLA · SEFER 761 BEKLİYOR", 16, Rect2(0, 46, 240, 18), RED)
 	var y := 74.0
 	for id in ["resume", "volume", "mouse", "fullscreen", "restart", "quit"]:

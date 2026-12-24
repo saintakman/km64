@@ -137,6 +137,40 @@ static func lighter() -> AudioStreamWAV:
 	return _to_wav(samples, rate)
 
 
+## Konsol düğmesi: bakalit tıkırtı.
+static func button() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := _silence(0.16, rate)
+	_drop(samples, rate, 0.0, 1150.0, 0.006, 0.6, 0.0)
+	_drop(samples, rate, 0.004, 310.0, 0.012, 0.7, -0.2)
+	_drop(samples, rate, 0.075, 860.0, 0.005, 0.35, 0.0)
+	return _to_wav(samples, rate)
+
+
+## Kurşun kalem: kâğıda değen kısa, yumuşak vuruşlar.
+static func pencil() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := _silence(0.6, rate)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 41
+	for stroke in 5:
+		for i in 9:
+			_drop(samples, rate, stroke * 0.1 + i * 0.007, noise.randf_range(900.0, 1700.0), 0.003, 0.28 * sin(PI * (i + 1) / 10.0), 0.0)
+	return _to_wav(samples, rate)
+
+
+## Yırtılan kâğıt: hızlanan ince tıkırtılar.
+static func tear() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := _silence(0.6, rate)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 9
+	for i in 90:
+		var x := pow(i / 90.0, 0.8)
+		_drop(samples, rate, x * 0.5, noise.randf_range(1100.0, 2600.0), 0.004, 0.22 * sin(PI * minf(x + 0.05, 1.0)), 0.0)
+	return _to_wav(samples, rate)
+
+
 ## Sıvı sesi: düz gürültü değil, perdesi yükselerek sönen yüzlerce baloncuk. Aralıklar (Hz) süre boyunca pitch_a'dan pitch_b'ye kayar.
 ## body: baloncukların altındaki boğuk su kütlesi.
 static func _liquid(seconds: float, per_second: float, pitch_a: Vector2, pitch_b: Vector2, body: float, flow: Callable) -> AudioStreamWAV:

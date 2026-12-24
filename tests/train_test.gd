@@ -51,7 +51,7 @@ func _run() -> void:
 	_key(KEY_W, true)
 	await _physics(1130)
 	_key(KEY_W, false)
-	_check(player.position.z > 24.0 and player.position.z < 25.3, "hareketli trende üç vagon boyunca kabinden arka sahanlığa yüründü: z=%.2f" % player.position.z)
+	_check(player.position.z > DKTrainCar.REAR.x and player.position.z < DKTrainCar.REAR.y, "hareketli trende üç vagon boyunca kabinden arka sahanlığa yüründü: z=%.2f" % player.position.z)
 	_check(absf(player.position.y) < 0.1 and drive.km > 20.5, "zeminden düşmedi, tren ilerledi: Km %.1f" % drive.km)
 
 	# Shift ile koşma: aynı sürede iki kattan fazla yol
@@ -76,7 +76,7 @@ func _run() -> void:
 	_check(player.position.x < 1.3, "dış duvardan geçilmiyor: x=%.2f" % player.position.x)
 
 	# Kompartıman kapısı: kapalıyken geçilmiyor, açılınca giriliyor
-	var door_z: float = scene.car.compartment_z(5) + 1.625
+	var door_z: float = scene.car.compartment_z(5) + 1.775
 	player.position = Vector3(0.95, 0.02, door_z)
 	player.rotation.y = PI * 0.5
 	_key(KEY_W, true)
@@ -90,7 +90,7 @@ func _run() -> void:
 	_check(player.position.x < 0.0, "açılan kapıdan kompartımana girildi: x=%.2f" % player.position.x)
 
 	# Biniş kapısı hareket hâlinde açılmıyor
-	player.position = Vector3(0.6, 0.02, -5.55)
+	player.position = Vector3(0.95, 0.02, -5.55)
 	player.rotation.y = -PI * 0.5
 	await _physics(5)
 	player.use(1)

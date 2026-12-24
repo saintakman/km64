@@ -415,6 +415,10 @@
   "window_observations": [
     {
       "id": "OBS_KM38_LAMP",
+      "note": "mavi fener",
+      "entry": {
+        "night": "Km {km}: kullanılmayan durakta mavi bir fener yanıyor."
+      },
       "day_range": [
         1,
         8
@@ -426,6 +430,11 @@
     },
     {
       "id": "OBS_KM64_HUT_LIGHT",
+      "note": "kulübede ışık",
+      "entry": {
+        "night": "Km {km}: makas kulübesinin penceresinde ışık var."
+      },
+      "nights": "Yalnızca tek sayılı günlerin gecesi.",
       "day_range": [
         1,
         35
@@ -438,6 +447,11 @@
     },
     {
       "id": "OBS_DARK_SETTLEMENT",
+      "note": "{place} karanlık",
+      "entry": {
+        "night": "Km {km}, {place}: pencerelerde ışık yok, bacalarda duman yok.",
+        "day": "Km {km}, {place}: hiçbir bacada duman yok, ortalıkta kimse yok."
+      },
       "day_range": [
         3,
         35
@@ -579,6 +593,7 @@
   "log_book": {
     "description": "Kabindeki resmî seyir defteri. Serbest metin yok; satırlar el yazısıyla kendiliğinden yazılır.",
     "notice_gaze_seconds": 1.0,
+    "entry_notes": "Gözlemlerin note alanı not kâğıdındaki kısa yazı, entry alanı deftere geçen satırdır. day yoksa o şey gündüz fark edilmez.",
     "notice_feedback": "Hafif kalem cızırtısı; defterin kenarına küçük bir not kâğıdı iliştirilir.",
     "write_action": "Kabinde nota tıkla → satır yazılır (oyun içi ~20 sn).",
     "fade_rule": "Yazılmamış notlar bir sonraki istasyonda silinir.",

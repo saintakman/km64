@@ -16,6 +16,8 @@ var target: DKInteractable
 var seated := false
 var look_scale := 1.0    ## menüdeki fare hızı
 
+var carrying := Callable()   ## elde yer aranan bir eşya varsa tıkları o alır: steps
+
 var _time := 0.0
 var _step := 0.0
 var _eye := EYE_HEIGHT
@@ -34,7 +36,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			return
-		if target == null and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if target == null and not carrying.is_valid() and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			clicked_nothing.emit(1 if event.button_index == MOUSE_BUTTON_LEFT else -1)
 		match event.button_index:
 			MOUSE_BUTTON_LEFT, MOUSE_BUTTON_WHEEL_UP:
@@ -53,7 +55,9 @@ func look(relative: Vector2) -> void:
 
 
 func use(steps: int) -> void:
-	if target != null:
+	if carrying.is_valid():
+		carrying.call(steps)
+	elif target != null:
 		target.used.emit(steps)
 
 

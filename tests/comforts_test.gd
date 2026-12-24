@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(DKComforts.LAYOUT))
 	scene = load("res://scenes/TrainTest.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
@@ -143,7 +144,7 @@ func _check_map() -> void:
 	# Hat dört sırada kesintisiz; Km 64 yerleşkesi resmî haritada yok
 	_check(DKRouteChart.point_at(0).x == DKRouteChart.LEFT and DKRouteChart.point_at(108).x == DKRouteChart.RIGHT, "ilk sıra Korvan'dan Sevrak-6'ya")
 	_check(absf(DKRouteChart.km_near(DKRouteChart.point_at(176)) - 176.0) < 0.01, "ters akan sırada km doğru")
-	await _look_at(Vector3(-0.4, 0.02, 0.95), DKComforts.WALL_MAP)
+	await _look_at(Vector3(-0.4, 0.02, 1.5), DKComforts.WALL_MAP)
 	_check(_prompt().contains("Hat haritası"), "duvardaki harita bulunuyor: %s" % _prompt())
 	player.use(1)
 	_check(scene.view == scene.View.MAP and scene.map.visible, "duvardaki harita menüyü açıyor")
