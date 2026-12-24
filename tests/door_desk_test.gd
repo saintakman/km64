@@ -24,12 +24,13 @@ func _run() -> void:
 	desk.action_refused.connect(func(reason: String) -> void: _refusals.append(reason))
 	await _settle()
 
+	var menu: DKStampMenu = desk.get_node("Interface/StampMenu")
 	var brodek: Dictionary = data.get_story_day(1)["passengers"][0]
 	desk.present_passenger(brodek)
-	_check(not desk.has_documents(), "istenmeden belge gelmiyor")
-	_click(Vector2(320, 20))
+	_check(not desk.has_documents() and not menu.visible, "yolcu varmadan belge ve menü yok")
+	desk.drop_documents()
 	await _settle()
-	_check(desk.documents.size() == 2, "yolcuya tıklayınca 2 belge masada")
+	_check(desk.documents.size() == 2, "2 belge masada")
 
 	# Eline alma: kâğıt ekrana piksel piksel oturuyor mu?
 	var slip := _document("travel_slip")
@@ -47,10 +48,12 @@ func _run() -> void:
 	# Damga: yalnızca fişin ön yüzüne, bir kez
 	_key(KEY_SPACE)
 	_check(desk.documents.size() == 2 and _refusals == ["not_stamped"], "damgasız fiş geri verilemiyor")
-	var approve_stamp: Node3D = desk.get_node("ApproveStamp")
-	_check(desk.document_at(desk.camera.unproject_position(approve_stamp.global_position)).is_empty(), "eldeki belgeler damgayı kapatmıyor")
-	_click(desk.camera.unproject_position(approve_stamp.global_position))
-	_check(desk.stamp_in_hand == "approve", "damga tıklanarak alınıyor")
+	_check(menu.visible and not menu.open, "belge ele alınınca menü başlığı beliriyor")
+	_click(menu.header_center())
+	await _settle()
+	_check(menu.open and desk.stamp_in_hand == "", "başlığa tıklayınca menü açılıyor")
+	_click(menu.slot_center("approve"))
+	_check(desk.stamp_in_hand == "approve" and menu.open, "ONAY kaşesi ele geliyor")
 	_click(_screen_of(card, Vector2i(120, 90)))
 	_click(_screen_of(slip, Vector2i(30, 30)), MOUSE_BUTTON_RIGHT)
 	_check(desk.stamp_in_hand == "", "sağ tık damgayı bırakıyor")
@@ -65,7 +68,7 @@ func _run() -> void:
 	_click(_screen_of(slip, Vector2i(70, 200)))
 	await _settle()
 	_check(slip.decision == "approve" and slip.stamp_pixel == Vector2i(70, 200), "ONAY tıklanan pikselde: %s" % slip.stamp_pixel)
-	_check(desk.stamp_in_hand == "", "damga basınca yerine dönüyor")
+	_check(desk.stamp_in_hand == "" and not menu.open and not desk.get_node("ApproveStamp").visible, "basınca kaşe yerine dönüyor, menü kapanıyor")
 	_key(KEY_2)
 	_click(_screen_of(slip, Vector2i(70, 100)))
 	await _settle()
@@ -82,15 +85,15 @@ func _run() -> void:
 
 	# Masada taşıma ve masada duran fişe RED basma
 	desk.present_passenger(data.get_story_day(2)["passengers"][0])
-	_key(KEY_SPACE)
+	desk.drop_documents()
 	await _settle()
 	slip = _document("travel_slip")
 	var from := _screen_of(slip, slip.size_px / 2)
 	_drag(from, from + Vector2(-60, 10))
 	await _settle()
 	_check(_screen_of(slip, slip.size_px / 2).distance_to(from + Vector2(-60, 10)) < 3.0 and desk.held.is_empty(), "belge fareyle taşınıyor")
-	_click(desk.camera.unproject_position(desk.get_node("RejectStamp").global_position))
-	_check(desk.stamp_in_hand == "reject", "damga masadan alınıyor")
+	_check(not menu.visible, "elde belge yokken menü gizli")
+	_key(KEY_2)
 	_click(_screen_of(slip, Vector2i(78, 200)))
 	await _settle()
 	_key(KEY_SPACE)
@@ -104,7 +107,7 @@ func _run() -> void:
 		for foreign in [true, false, false]:
 			var p := generator.generate_passenger(day, "TEMRA-2", "SEKTOR-9", {"force_foreign": foreign})
 			desk.present_passenger(p)
-			desk.request_documents()
+			desk.drop_documents()
 			for document in desk.documents:
 				forms[document.form] = true
 	await _settle()

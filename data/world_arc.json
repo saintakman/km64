@@ -606,9 +606,9 @@
       "notes": "Yolcuların arketipe göre bekleme sabrı yoktur. 60 sn başlangıç değeridir, oynanış testinde ayarlanır."
     },
     "actions": {
-      "request_docs": "Elini uzat; belgeler masaya düşer.",
-      "approve": "Yol Fişine yeşil ONAY damgasını bas, belgeleri geri ver.",
-      "reject": "Yol Fişine kırmızı RED damgasını bas, belgeleri geri ver.",
+      "request_docs": "Yolcu kapıya varınca belgelerini kendiliğinden masaya bırakır.",
+      "approve": "Damga menüsünden yeşil ONAY kaşesini al, Yol Fişine bas, belgeleri geri ver.",
+      "reject": "Damga menüsünden kırmızı RED kaşesini al, Yol Fişine bas, belgeleri geri ver.",
       "report": "Fişe kırmızı kalemle çarpı at, peron muhafızına el salla.",
       "bribe": "Belgelerin arasında para görünür; alırsan cebine girer."
     },

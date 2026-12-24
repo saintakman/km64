@@ -49,7 +49,7 @@ func _ready() -> void:
 	data = get_node_or_null("/root/DataLoader")
 	generator = DKPassengerGenerator.new(data)
 	desk.decided.connect(_on_decided)
-	desk.documents_requested.connect(func(_p: Dictionary) -> void:
+	desk.documents_dropped.connect(func(_p: Dictionary) -> void:
 		_speech.text = _spoken_line()
 		_result.text = "")
 	desk.action_refused.connect(func(reason: String) -> void: _result.text = REFUSALS[reason])
@@ -71,7 +71,9 @@ func next_passenger() -> void:
 	_figure = _build_figure(passenger["visuals"])
 	_figure.position = QUEUE_SIDE
 	add_child(_figure)
-	create_tween().tween_property(_figure, "position", STAND, 0.9).set_trans(Tween.TRANS_SINE)
+	var tween := create_tween()
+	tween.tween_property(_figure, "position", STAND, 0.9).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(desk.drop_documents)
 
 
 func _spoken_line() -> String:

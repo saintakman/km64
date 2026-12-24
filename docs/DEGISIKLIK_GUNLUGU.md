@@ -2,6 +2,7 @@
 
 ## Faz 0: kapı masası
 - İlk oynanabilir sahne: `scenes/DoorDeskTest.tscn`. Karar, Yol Fişine basılan yeşil **ONAY** ya da kırmızı **RED** damgasıyla verilir (zımba kalktı). Fişe tek damga basılır, damgasız fiş geri verilemez.
+- Damgalar kaşe görünümünde ve ekranın sağındaki **Damgalar** menüsünde. Belge ele alınınca başlık belirir. Yolcu kapıya varınca belgeler kendiliğinden masaya düşer.
 - Proje ayarları: 640x360 iç çözünürlük (tam sayı katı büyütme), Compatibility çizici, F5 deneme sahnesini açar.
 
 ## Değişiklik kümesi 1 (v4.2 üzerine)

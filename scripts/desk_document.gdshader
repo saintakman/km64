@@ -4,7 +4,7 @@ render_mode unshaded, cull_back;
 
 uniform sampler2D face : source_color, filter_nearest;
 uniform vec2 size_px = vec2(156.0, 270.0);
-uniform vec2 stamp_size = vec2(84.0, 34.0);
+uniform vec2 stamp_size = vec2(112.0, 50.0);
 uniform vec2 preview = vec2(-1.0);
 uniform float brightness = 1.0;
 

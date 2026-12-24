@@ -4,9 +4,10 @@ extends Node3D
 ## Karar menüyle değil aletle verilir: Yol Fişine basılan ONAY ya da RED damgası, belgeler geri verilince geçerli olur.
 ## Yolcuyu ve peronu bilmez, yalnızca belgeleri yönetir. Kullanım:
 ##   desk.present_passenger(yolcu)          # DKPassengerGenerator sözlüğü
+##   desk.drop_documents()                  # yolcu kapıya varınca
 ##   desk.decided.connect(func(p, karar): ...)
 
-signal documents_requested(passenger: Dictionary)
+signal documents_dropped(passenger: Dictionary)
 signal stamped(document: DKDeskDocument, decision: String)
 signal action_refused(reason: String)  ## "only_slip", "front_only", "already_stamped", "not_stamped"
 signal decided(passenger: Dictionary, decision: String)  ## "approve" ya da "reject"
@@ -19,10 +20,7 @@ const DRAG_THRESHOLD := 4.0     ## piksel; altı tıklama sayılır
 const MAX_HELD := 2             ## iki belge yan yana karşılaştırılır
 const HELD_GAP := 12            ## belge pikseli
 const HELD_MARGIN := 24         ## belge pikseli; altta durur ki yolcunun yüzü görünsün
-const STAMP_RESTS := {"approve": Vector2(0.235, -0.09), "reject": Vector2(0.235, 0.05)}
-const STAMP_READY := {"approve": Vector2(0.918, 0.56), "reject": Vector2(0.918, 0.8)}  ## ekran oranı
-const STAMP_READY_DISTANCE := 0.2
-const STAMP_GRAB_RADIUS := 0.028
+const STAMP_DISTANCE := 0.14     ## belge eldeyken kaşenin kameraya uzaklığı
 const DESK_BRIGHTNESS := 0.82
 
 @export var camera: Camera3D
@@ -44,16 +42,18 @@ var _press_target := {}         ## basılırken sabitlenen {"document", "pixel"}
 
 @onready var _documents_root: Node3D = $Documents
 @onready var _stamps := {"approve": $ApproveStamp, "reject": $RejectStamp}
+@onready var _stamp_menu: DKStampMenu = $Interface/StampMenu
 @onready var _stamp_sound: AudioStreamPlayer = $StampSound
 
 
 func _ready() -> void:
 	_stamp_sound.stream = _make_thump()
+	_stamp_menu.stamp_chosen.connect(take_stamp)
 	for decision in _stamps:
-		_stamps[decision].global_transform = _stamp_rest(decision)
+		_stamps[decision].hide()
 
 
-## Yeni yolcu kapıda. Belgeler request_documents() çağrılana kadar yolcudadır.
+## Yeni yolcu yaklaşıyor. Kapıya varınca drop_documents() çağrılır.
 func present_passenger(new_passenger: Dictionary) -> void:
 	for child in _documents_root.get_children():
 		_documents_root.remove_child(child)
@@ -70,8 +70,8 @@ func has_documents() -> bool:
 	return not documents.is_empty()
 
 
-## Elini uzat: yolcunun belgeleri masaya düşer.
-func request_documents() -> void:
+## Kapıya varan yolcu belgelerini masaya bırakır.
+func drop_documents() -> void:
 	if passenger.is_empty() or has_documents() or not _handed_over.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
@@ -88,7 +88,7 @@ func request_documents() -> void:
 		document.set_meta("spot", spot)
 		document.global_transform = Transform3D(Basis.from_euler(Vector3(-0.6, rng.randf_range(-0.8, 0.8), 0.0)),
 			to_global(Vector3(spot.x * 0.5, 0.25 + i * 0.05, -DESK_SIZE.y * 0.9)))
-	documents_requested.emit(passenger)
+	documents_dropped.emit(passenger)
 
 
 ## Bir belgeyi yolcuya geri verir. Son belge de verilince karar kesinleşir.
@@ -132,8 +132,12 @@ func toggle_held(document: DKDeskDocument) -> void:
 
 ## Damgayı eline alır. Boş metin elindekini yerine bırakır.
 func take_stamp(decision: String) -> void:
-	if not _stamp_busy:
-		stamp_in_hand = decision
+	if _stamp_busy or stamp_in_hand == decision:
+		return
+	stamp_in_hand = decision
+	if decision != "":
+		_stamps[decision].global_transform = _stamp_home(decision)
+		_stamps[decision].show()
 
 
 ## Damgayı belgeye basar. Yalnızca Yol Fişinin ön yüzüne, bir kez.
@@ -170,9 +174,15 @@ func document_at(screen_position: Vector2) -> Dictionary:
 	return {}
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## Fare menünün üstündeyken de izlenir, sürükleme orada da bırakılabilir.
+func _input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		_mouse = event.position
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_release_left()
+
+
+func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if _pressed != null and _mouse.distance_to(_press_position) > DRAG_THRESHOLD:
 			_begin_drag(_pressed)
@@ -188,8 +198,6 @@ func _handle_button(event: InputEventMouseButton) -> void:
 		MOUSE_BUTTON_LEFT:
 			if event.pressed:
 				_press_left(hit)
-			else:
-				_release_left()
 		MOUSE_BUTTON_RIGHT:
 			if event.pressed:
 				if stamp_in_hand != "":
@@ -204,10 +212,7 @@ func _handle_button(event: InputEventMouseButton) -> void:
 func _handle_key(keycode: Key) -> void:
 	match keycode:
 		KEY_SPACE:
-			if has_documents():
-				hand_back_all()
-			else:
-				request_documents()
+			hand_back_all()
 		KEY_1, KEY_KP_1:
 			take_stamp("" if stamp_in_hand == "approve" else "approve")
 		KEY_2, KEY_KP_2:
@@ -219,23 +224,15 @@ func _handle_key(keycode: Key) -> void:
 
 
 func _press_left(hit: Dictionary) -> void:
-	var near := _stamp_near(_mouse)
 	if stamp_in_hand != "":
 		if not hit.is_empty():
 			_press_stamp(hit)
-		elif near != "":
-			take_stamp("" if near == stamp_in_hand else near)
-		return
-	if near != "":
-		take_stamp(near)
 		return
 	if not hit.is_empty():
 		_pressed = hit["document"]
 		_press_position = _mouse
 	elif not held.is_empty():
 		held.clear()
-	elif not has_documents() and _is_beyond_desk(_mouse):
-		request_documents()
 
 
 func _release_left() -> void:
@@ -288,7 +285,8 @@ func _press_stamp(hit: Dictionary) -> void:
 	tween.tween_callback(func() -> void:
 		_stamp_busy = false
 		_press_target = {}
-		take_stamp(""))
+		take_stamp("")
+		_stamp_menu.close())
 
 
 func _process(delta: float) -> void:
@@ -337,6 +335,8 @@ func _flip_basis(document: DKDeskDocument) -> Basis:
 
 
 func _update_stamps(delta: float) -> void:
+	_stamp_menu.shown = not held.is_empty() or stamp_in_hand != ""
+	_stamp_menu.empty_slot = stamp_in_hand
 	var hit := {}
 	if stamp_in_hand != "":
 		hit = _press_target if not _press_target.is_empty() else document_at(_mouse)
@@ -347,47 +347,38 @@ func _update_stamps(delta: float) -> void:
 		document.set_stamp_preview(hit["pixel"] if over else Vector2i(-1, -1))
 	for decision in _stamps:
 		var stamp: Node3D = _stamps[decision]
-		var goal := _stamp_hover(hit) if decision == stamp_in_hand else _stamp_rest(decision)
+		var goal := _stamp_hover(hit) if decision == stamp_in_hand else _stamp_home(decision)
 		# Basarken gecikme olmasın: kâğıda değdiği an mürekkep de çıkar
 		var weight := 1.0 if _stamp_busy and decision == stamp_in_hand else 1.0 - exp(-22.0 * delta)
 		stamp.global_transform = stamp.global_transform.interpolate_with(goal, weight)
+		if decision != stamp_in_hand and stamp.global_position.distance_to(goal.origin) < 0.004:
+			stamp.hide()
 
 
-## Damganın bekleme yeri. Belge eldeyken masayı kapattığı için damgalar ekranın sağına gelir.
-func _stamp_rest(decision: String) -> Transform3D:
-	if held.is_empty():
-		var spot: Vector2 = STAMP_RESTS[decision]
-		return global_transform * Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.006, spot.y))
-	var screen := get_viewport().get_visible_rect().size
-	var place: Vector2 = STAMP_READY[decision]
-	var point := camera.project_position(place * screen, STAMP_READY_DISTANCE)
-	return Transform3D(camera.global_basis * Basis(Vector3.RIGHT, 0.45), point)
+## Menüdeki yeri. Kaşe seçilince buradan ele gelir, basılınca buraya döner.
+func _stamp_home(decision: String) -> Transform3D:
+	return _stamp_near_camera(_stamp_menu.slot_center(decision))
 
 
-## Havadayken yana kayık ve eğik durur ki basılacak yer görünsün, basılınca kâğıda oturur.
+func _stamp_near_camera(screen_position: Vector2) -> Transform3D:
+	return Transform3D(camera.global_basis * Basis(Vector3.RIGHT, 0.45), camera.project_position(screen_position, STAMP_DISTANCE))
+
+
+## Havadayken basılacak yerin üstünde durur, çerçeve altta görünür. Basılınca kâğıda oturur.
 func _stamp_hover(hit: Dictionary) -> Transform3D:
 	if hit.is_empty():
+		if not held.is_empty():
+			return _stamp_near_camera(_mouse)
 		var spot := _desk_position(_mouse)
 		spot = spot.clamp(-DESK_SIZE * 0.5, DESK_SIZE * 0.5)
 		return global_transform * Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.03, spot.y))
 	var document: DKDeskDocument = hit["document"]
-	var paper := document.global_basis.orthonormalized()
 	var contact := document.global_from_pixel(hit["pixel"])
-	var flat := paper * Basis(Vector3.RIGHT, PI * 0.5)
-	var tilted := flat * Basis(Vector3.RIGHT, -0.5) * Basis(Vector3.BACK, -0.35)
-	var hover := contact + paper.x * 0.016 - paper.y * 0.022 + paper.z * 0.012
-	return Transform3D(tilted, hover).interpolate_with(Transform3D(flat, contact), _press)
-
-
-## Fareye yakın damganın adı. Yoksa boş metin.
-func _stamp_near(screen_position: Vector2) -> String:
-	for decision in STAMP_RESTS:
-		var center := _stamp_rest(decision) * Vector3(0, 0.02, 0)
-		var edge := center + camera.global_basis.x * STAMP_GRAB_RADIUS
-		var on_screen := camera.unproject_position(center)
-		if screen_position.distance_to(on_screen) < on_screen.distance_to(camera.unproject_position(edge)):
-			return decision
-	return ""
+	var flat := Transform3D(document.global_basis.orthonormalized() * Basis(Vector3.RIGHT, PI * 0.5), contact)
+	var hover := flat.translated_local(Vector3(0.0, 0.035, -0.02))
+	if held.has(document):
+		hover = Transform3D(camera.global_basis * Basis(Vector3.RIGHT, 0.35), contact + camera.global_basis * Vector3(0.0, 0.016, 0.014))
+	return hover.interpolate_with(flat, _press)
 
 
 func _is_beyond_desk(screen_position: Vector2) -> bool:

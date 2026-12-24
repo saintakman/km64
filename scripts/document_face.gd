@@ -8,7 +8,7 @@ const INK := Color8(44, 40, 46)
 const FADED := Color8(112, 104, 96)
 const STAMP := Color8(104, 58, 132)
 const STAMP_ALPHA := 0.6
-const DECISION_SIZE := Vector2i(84, 34)
+const DECISION_SIZE := Vector2i(112, 50)  ## 56 x 25 mm kaşe
 const DECISIONS := {
 	"approve": {"text": "ONAY", "ink": Color8(24, 104, 62)},
 	"reject": {"text": "RED", "ink": Color8(176, 32, 34)},
@@ -98,8 +98,7 @@ func _draw_travel_slip() -> void:
 	_field(144, "Ücret", fields["fare"])
 	_field(164, "Seri", fields["serial_no"])
 	# Karar damgası için boş kutu
-	draw_rect(Rect2(10, 176, size.x - 20, 42), FADED, false, 1.0)
-	_text(Vector2(16, 190), "KARAR", FADED)
+	draw_rect(Rect2(10, 170, size.x - 20, 54), FADED, false, 1.0)
 	# Perforeli koçan
 	for x in range(2, int(size.x), 6):
 		draw_rect(Rect2(x, edge, 3, 1), INK)
@@ -221,16 +220,20 @@ func _draw_portrait(rect: Rect2) -> void:
 		draw_rect(Rect2(c.x - half - 2, c.y - 23, half * 2 + 6, 9), dark)
 
 
-## Oyuncunun bastığı karar damgası: çift çerçeve, iri yazı ve yer yer tutmamış mürekkep.
+## Oyuncunun bastığı kaşe: çift çerçeve, üstte sefer satırı, altta iri karar, yer yer tutmamış mürekkep.
 func _draw_decision() -> void:
 	var ink: Color = DECISIONS[_decision]["ink"]
-	var half := Vector2(DECISION_SIZE) * 0.5
+	var full := Vector2(DECISION_SIZE)
+	var half := full * 0.5
 	draw_set_transform(_decision_center, _decision_angle)
-	draw_rect(Rect2(-half + Vector2.ONE, DECISION_SIZE - Vector2i(2, 2)), ink, false, 2.0)
-	draw_string(FONT, Vector2(-half.x, 11), str(DECISIONS[_decision]["text"]), HORIZONTAL_ALIGNMENT_CENTER, DECISION_SIZE.x, FONT_SIZE * 2, ink)
+	draw_rect(Rect2(-half + Vector2.ONE, full - Vector2(2, 2)), ink, false, 2.0)
+	draw_rect(Rect2(-half + Vector2(4.5, 4.5), full - Vector2(9, 9)), ink, false, 1.0)
+	draw_string(FONT, Vector2(-half.x, -7), "SEFER 761", HORIZONTAL_ALIGNMENT_CENTER, full.x, FONT_SIZE, ink)
+	draw_rect(Rect2(-half.x + 8, -4, full.x - 16, 1), ink)
+	draw_string(FONT, Vector2(-half.x, 19), str(DECISIONS[_decision]["text"]), HORIZONTAL_ALIGNMENT_CENTER, full.x, FONT_SIZE * 2, ink)
 	var noise := RandomNumberGenerator.new()
 	noise.seed = hash(_decision_center)
-	for _i in 34:
+	for _i in 60:
 		draw_rect(Rect2(noise.randf_range(-half.x, half.x - 2), noise.randf_range(-half.y, half.y - 1), noise.randi_range(1, 2), 1), paper)
 	draw_set_transform(Vector2.ZERO)
 
