@@ -33,6 +33,7 @@ func _run() -> void:
 
 	# Kol: bakıp kullanınca hareket ediyor
 	scene.jump_to(20.0)
+	drive.lever = DKTrainDrive.COAST
 	player.position = Vector3(0.35, 0.02, -7.4)
 	player.rotation.y = 0.0
 	player.camera.rotation.x = -0.75
@@ -83,8 +84,9 @@ func _run() -> void:
 	_check(not scene.car.is_door_open(), "biniş kapısı hareket hâlinde kapalı")
 	drive.speed_kmh = 0.0
 	drive.lever = DKTrainDrive.BRAKE
+	scene.jump_to(30.0)
 	player.use(1)
-	_check(scene.car.is_door_open(), "tren dururken biniş kapısı açılıyor")
+	_check(not scene.car.is_door_open(), "gar dışında dururken de kapalı")
 
 	scene.queue_free()
 	await process_frame

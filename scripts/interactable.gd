@@ -4,6 +4,8 @@ extends StaticBody3D
 
 signal used(steps: int)
 
+const TALK_LAYER := 2         ## bakınca bulunur ama oyuncunun yolunu kesmez
+
 ## Bakınca ekranda görünecek metni döndürür.
 var prompt := Callable()
 

@@ -3,6 +3,9 @@ extends Node3D
 ## MV-761: kabin, giriş, 4 kompartıman ve koridor. Tren dünyada sabittir, ileri yönü -Z, doğu (koridor ve kapı) +X.
 ## Şimdilik kutulardan kurulur. Göstergeler, kol ve tekerlekler `drive` değerlerini izler.
 
+signal door_opened
+signal desk_requested
+
 const INSIDE := 2              ## görünürlük katmanı: iç ışıklar dışarıyı, dış ışıklar içeriyi aydınlatmaz
 const HALF := 1.45
 const HEIGHT := 2.2
@@ -23,6 +26,7 @@ const DARK := Color(0.12, 0.11, 0.11)
 const LAMP := Color(1.0, 0.77, 0.52)
 
 var drive: DKTrainDrive
+var station_here := Callable()   ## tren bir garda duruyorsa garın kodunu, yoksa "" döndürür
 
 var _speed_needle: Node3D
 var _hour_hand: Node3D
@@ -68,6 +72,20 @@ func compartment_z(index: int) -> float:
 
 func is_door_open() -> bool:
 	return _door_open
+
+
+func close_door() -> void:
+	_door_open = false
+
+
+## Alt ranzaların kenarı: her kompartımanda iki kişi.
+func seat_count() -> int:
+	return 8
+
+
+func seat_transform(seat: int) -> Transform3D:
+	var room := seat % 4
+	return Transform3D(Basis.IDENTITY, Vector3(-0.92 if seat < 4 else -0.05, 0.55 - DKFigure.HIP, compartment_z(room) + 0.86))
 
 
 # --- Gövde ---
@@ -179,10 +197,15 @@ func _build_outside() -> void:
 		box.box("tail", DKGreybox.glow(Color(0.8, 0.08, 0.05)), Vector3(x, 0.2, ends.y + 0.04), Vector3(0.16, 0.16, 0.06), false)
 	# Pencerelerden kara düşen ışık
 	var spill := DKGreybox.glow(Color(1.0, 0.5, 0.2, 0.15))
+	var glow_root := Node3D.new()
+	add_child(glow_root)
+	var glow := DKGreybox.new(glow_root)
 	for side in [-1, 1]:
 		for w in _windows(side):
 			if w[2] > 0.0:
-				box.box("spill", spill, Vector3(side * 3.3, DKWorldScroller.GROUND_Y + 0.03, (w[0] + w[1]) * 0.5), Vector3(1.7, 0.01, w[1] - w[0]), false)
+				glow.box("spill", spill, Vector3(side * 3.3, DKWorldScroller.GROUND_Y + 0.03, (w[0] + w[1]) * 0.5), Vector3(1.7, 0.01, w[1] - w[0]), false)
+	glow.finish()
+	DKDaylight.night_only(glow_root)
 	box.finish()
 	for side in [-1, 1]:
 		_text("761", Vector3(side * 1.54, 0.42, -4.2), side * PI * 0.5, 0.04, Color(0.8, 0.8, 0.74), 1)
@@ -349,13 +372,49 @@ func _build_entry_door() -> void:
 		var paint := DKGreybox.paint(Color(0.13, 0.2, 0.28) if layer == 1 else CREAM)
 		leaf.wall_along_z("leaf", paint, x, 0.03, Vector2(-6.02, -5.08), Vector2(0, 2.0), [[-5.85, -5.25, 1.05, 1.75]])
 		leaf.finish()
-	var handle := DKInteractable.create(self, Vector3(HALF, 1.0, -5.55), Vector3(0.14, 2.0, 0.9), func() -> String:
-		if drive.speed_kmh > 0.5:
-			return "Biniş kapısı: tren dururken açılır"
-		return "Biniş kapısı: %s" % ("kapat" if _door_open else "aç"))
-	handle.used.connect(func(_steps: int) -> void:
-		if drive.speed_kmh <= 0.5:
-			_door_open = not _door_open)
+	var handle := DKInteractable.create(self, Vector3(HALF, 1.0, -5.55), Vector3(0.2, 2.0, 0.9), _door_prompt)
+	handle.collision_layer = DKInteractable.TALK_LAYER   # açık kapıdan perona inilebilsin
+	handle.used.connect(_use_door)
+	# Peronla vagon arasındaki basamak: görünmez rampa üstünde yürünür
+	_ghost(Vector3(1.78, -0.17, -5.55), Vector3(0.86, 0.1, 0.9), -0.36)
+	var step := DKGreybox.new(self)
+	step.box("step", DKGreybox.paint(DARK), Vector3(1.64, -0.16, -5.55), Vector3(0.3, 0.05, 0.86), false)
+	step.finish()
+	# Trenin önünde ve arkasında perondan raya düşülmesin
+	_ghost(Vector3(1.7, 0.8, -8.7 - 30.0), Vector3(0.1, 3.0, 60.0))
+	_ghost(Vector3(1.7, 0.8, 5.7 + 30.0), Vector3(0.1, 3.0, 60.0))
+
+
+func _ghost(at: Vector3, size: Vector3, tilt := 0.0) -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = size
+	body.add_child(shape)
+	body.position = at
+	body.rotation.z = tilt
+	add_child(body)
+
+
+func _door_prompt() -> String:
+	if _door_open:
+		return "Sol tık: masayı aç\nSağ tık: kapıyı kapat"
+	return "Biniş kapısı: aç" if _can_open_door() else "Biniş kapısı yalnızca garda, tren dururken açılır"
+
+
+func _can_open_door() -> bool:
+	return drive.speed_kmh <= 0.5 and station_here.is_valid() and station_here.call() != ""
+
+
+func _use_door(steps: int) -> void:
+	if not _door_open:
+		if _can_open_door():
+			_door_open = true
+			door_opened.emit()
+	elif steps < 0:
+		_door_open = false
+	else:
+		desk_requested.emit()
 
 
 func _build_lights() -> void:
@@ -384,6 +443,7 @@ func _build_lights() -> void:
 	beam.spot_angle = 26.0
 	beam.light_cull_mask = 1
 	add_child(beam)
+	DKDaylight.night_only(beam)
 
 
 func _light(at: Vector3, reach: float, energy: float) -> void:

@@ -12,6 +12,8 @@ Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma
 ## Dış mekân
 Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabelalar, siyah-beyaz km direkleri.
 
+**Gündüz seferleri:** Güneşsiz, düz gri gök, yoğun sis, sönük lambalar, soluk renkler. Tek sıcak renk yine vagonun içidir. Günler: [[Kampanya Haftaları]].
+
 ## Belgeler
 Her belgenin kendi kâğıdı var. Mühürler **mor anilin mürekkebiyle** basılı. Kuzey Hattı'nın işareti **kırık makas**. Bkz. [[Belgeler ve Hatalar]].
 

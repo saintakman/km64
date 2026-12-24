@@ -1,0 +1,202 @@
+class_name DKBoarding
+extends Node3D
+## Garda biniş: kapının önündeki sıra, masaya gelen yolcu, karar ve kompartımanlara yerleşme.
+## Dünya koordinatlarında çalışır, tren garda dururken etkindir.
+
+signal called(passenger: Dictionary, line: String)   ## yolcu kapıya vardı ve konuştu
+signal judged(text: String)
+signal queue_finished
+
+const DOOR_Z := -5.55
+const FLOOR := DKStationBuilder.PLATFORM
+const STAND := Vector3(2.62, FLOOR, DOOR_Z)
+const LINE_START := Vector3(3.5, FLOOR, DOOR_Z + 1.0)
+const EXIT := Vector3(8.0, FLOOR, DOOR_Z + 13.0)
+const SEATS_PER_ROOM := 2
+const ERROR_NAMES := {
+	"ERR_DATE_EXPIRED": "fişin tarihi geçmiş",
+	"ERR_NAME_TYPO": "fişteki ad belgeyle uyuşmuyor",
+	"ERR_WRONG_TRAIN": "fiş başka sefere kesilmiş",
+	"ERR_PASS_EXPIRED": "sevk kâğıdının süresi dolmuş",
+	"ERR_PLANT_MISMATCH": "tesis kodu varış yeriyle uyuşmuyor",
+	"ERR_PHOTO_MISMATCH": "fotoğraf yolcuya ait değil",
+	"ERR_VERBAL_DESTINATION": "söylediği yer fişteki varışla uyuşmuyor",
+	"ERR_OBSOLETE_FORM": "belgenin formu artık geçersiz",
+	"ERR_FOREIGN_STATION": "izinli istasyon varışla uyuşmuyor",
+	"ERR_ZONE_DATE": "bölge izninin tarihi geçmiş",
+}
+
+var waiting: Array[Dictionary] = []    ## {"passenger", "figure"}
+var aboard: Array[Dictionary] = []     ## {"passenger", "figure", "seat"}
+var current: Dictionary = {}
+
+var _stepping_in: Array[Dictionary] = []   ## onaylandı, henüz oturmadı
+var _data: DKDataLoader
+var _generator: DKPassengerGenerator
+var _desk: DKDoorDesk
+var _car: DKTrainCar
+var _visited := ""                     ## sırası kurulmuş gar
+var _open := false
+
+
+func setup(data: DKDataLoader, desk: DKDoorDesk, car: DKTrainCar) -> void:
+	_data = data
+	_generator = DKPassengerGenerator.new(data)
+	_desk = desk
+	_car = car
+	_desk.decided.connect(_on_decided)
+
+
+func clear() -> void:
+	for child in get_children():
+		child.queue_free()
+	waiting.clear()
+	_stepping_in.clear()
+	aboard.clear()
+	current = {}
+	_visited = ""
+
+
+## Biniş kapısı bir garda ilk kez açıldı: inecekler iner, binecekler sıraya girer. İnen sayısını döndürür.
+func open_doors(code: String, day: int, next_calls: Array) -> int:
+	if _visited == code:
+		return 0
+	_visited = code
+	var left := 0
+	for entry in aboard.duplicate():
+		if entry["passenger"]["exit_station"] == code:
+			aboard.erase(entry)
+			entry["figure"].queue_free()
+			var walker := _figure(entry["passenger"], STAND + Vector3(0, 0, left * -0.7))
+			walker.arrived.connect(walker.queue_free)
+			walker.go_to([STAND + Vector3(1.6, 0, -1.5 - left), Vector3(8.0, FLOOR, DOOR_Z - 9.0 - left)])
+			left += 1
+	if next_calls.is_empty():
+		return left
+	for passenger in _passengers_for(code, day, next_calls):
+		var figure := _figure(passenger, Vector3(randf_range(6.0, 8.0), FLOOR, DOOR_Z + randf_range(5.0, 14.0)))
+		waiting.append({"passenger": passenger, "figure": figure})
+	_close_ranks()
+	return left
+
+
+## Tren gardan ayrıldı: peronda kalanlar silinir, onaylanıp kapıya yürüyenler yerine oturur.
+func depart() -> void:
+	waiting.clear()
+	for entry in _stepping_in.duplicate():
+		_seat(entry)
+	var seated := aboard.map(func(e: Dictionary) -> DKFigure: return e["figure"])
+	for child in get_children():
+		if not seated.has(child):
+			child.queue_free()
+
+
+func open_desk() -> void:
+	_open = true
+	if current.is_empty():
+		_call_next()
+
+
+## Masada belge varken kapatılamaz.
+func can_close() -> bool:
+	return not _desk.has_documents()
+
+
+func close_desk() -> void:
+	_open = false
+	if not current.is_empty():
+		waiting.push_front(current)
+		current = {}
+		_close_ranks()
+
+
+func _passengers_for(code: String, day: int, next_calls: Array) -> Array:
+	var out: Array = []
+	for passenger in _data.get_story_day(day).get("passengers", []):
+		if passenger["board_station"] == code:
+			out.append(passenger)
+	var limits: Array = _data.get_week_for_day(day)["passengers_per_day"]
+	# Günün yolcuları biniş yapılan iki gara bölünür, ilk garda bir kişi fazla olabilir
+	var count := ceili(float(limits[1]) / 2.0) if next_calls.size() > 1 else floori(float(limits[1]) / 2.0)
+	count = clampi(count, 1, _car.seat_count() - aboard.size())
+	while out.size() < count:
+		out.append(_generator.generate_passenger(day, code, next_calls[randi() % next_calls.size()]))
+	return out
+
+
+func _call_next() -> void:
+	if not _open or not current.is_empty():
+		return
+	if waiting.is_empty():
+		queue_finished.emit()
+		return
+	current = waiting.pop_front()
+	_desk.present_passenger(current["passenger"])
+	var figure: DKFigure = current["figure"]
+	var entry := current
+	figure.arrived.connect(func() -> void: _on_arrived(entry), CONNECT_ONE_SHOT)
+	figure.go_to([STAND])
+	_close_ranks()
+
+
+func _on_arrived(entry: Dictionary) -> void:
+	if current != entry or not _open:
+		return
+	var figure: DKFigure = entry["figure"]
+	create_tween().tween_property(figure, "rotation:y", wrapf(-PI * 0.5, figure.rotation.y - PI, figure.rotation.y + PI), 0.2)
+	_desk.drop_documents()
+	var passenger: Dictionary = entry["passenger"]
+	var line: String = passenger.get("dialogue", {}).get("platform_ask_destination", "")
+	called.emit(passenger, line if line != "" else "%s, lütfen." % passenger.get("spoken_destination", passenger["exit_station"]))
+
+
+func _on_decided(passenger: Dictionary, decision: String) -> void:
+	if current.is_empty():
+		return
+	var entry := current
+	current = {}
+	var approved := decision == "approve"
+	var problem := ""
+	for error in passenger.get("errors", []):
+		problem = ERROR_NAMES.get(error["error_id"], str(error["error_id"]))
+	judged.emit("%s karar: %s" % ["Doğru" if approved == (problem == "") else "Yanlış", problem if problem != "" else "belgeleri temizdi"])
+	var figure: DKFigure = entry["figure"]
+	if approved:
+		# Vagonun yanından geçip gözden kaybolur, kompartımanında belirir
+		_stepping_in.append(entry)
+		figure.arrived.connect(func() -> void: _seat(entry), CONNECT_ONE_SHOT)
+		figure.go_to([Vector3(2.15, FLOOR, DOOR_Z + 2.4)])
+	else:
+		figure.arrived.connect(figure.queue_free, CONNECT_ONE_SHOT)
+		figure.go_to([STAND + Vector3(1.9, 0, -1.2), EXIT])
+	await get_tree().create_timer(0.9).timeout
+	_call_next()
+
+
+func _seat(entry: Dictionary) -> void:
+	if not _stepping_in.has(entry):
+		return
+	_stepping_in.erase(entry)
+	entry["figure"].queue_free()
+	var taken := aboard.map(func(e: Dictionary) -> int: return e["seat"])
+	var seat := 0
+	while taken.has(seat):
+		seat += 1
+	var figure := DKFigure.create(DKFigure.passenger_look(entry["passenger"]["visuals"]), "sit", DKTrainCar.INSIDE)
+	figure.transform = _car.seat_transform(seat)
+	add_child(figure)
+	aboard.append({"passenger": entry["passenger"], "figure": figure, "seat": seat})
+
+
+func _close_ranks() -> void:
+	for i in waiting.size():
+		var figure: DKFigure = waiting[i]["figure"]
+		figure.go_to([LINE_START + Vector3(0.12 * (i % 2), 0, i * 0.85), LINE_START + Vector3(0.1 * (i % 2), 0, i * 0.85 - 0.1)])
+
+
+func _figure(passenger: Dictionary, at: Vector3) -> DKFigure:
+	var figure := DKFigure.create(DKFigure.passenger_look(passenger["visuals"]))
+	figure.position = at
+	figure.speed = 1.6
+	add_child(figure)
+	return figure

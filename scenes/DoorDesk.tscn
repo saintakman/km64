@@ -72,18 +72,21 @@ fov = 60.0
 near = 0.02
 far = 60.0
 
-[node name="Top" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+[node name="Leaf" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31, 0, 0)
+
+[node name="Top" type="MeshInstance3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, -0.01, 0)
 mesh = SubResource("mesh_top")
 surface_material_override/0 = SubResource("mat_laminate")
 
-[node name="TrimFar" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.008, -0.184)
+[node name="TrimFar" type="MeshInstance3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, -0.008, -0.184)
 mesh = SubResource("mesh_trim")
 surface_material_override/0 = SubResource("mat_brass")
 
-[node name="TrimNear" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.008, 0.184)
+[node name="TrimNear" type="MeshInstance3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, -0.008, 0.184)
 mesh = SubResource("mesh_trim")
 surface_material_override/0 = SubResource("mat_brass")
 

@@ -13,7 +13,7 @@ Kabin panelinin üstünde, iplikle bağlı kalemiyle resmî bir defter. **Serbes
 5. **Bedeli:** Defter resmî bir belge. Müfettiş trene bindiğinde (şüphe 4) defteri okur ve örtbas maddesine aykırı her kayıt +1 şüphe getirir. Sayfayı yırtabilirsin, ama o sayfadan gelen ipuçlarını da kaybedersin.
 
 ## ERR_ORIGIN_CLAIM
-Yolcular her zaman istasyonda biner. Bu hata biniş yeriyle değil, **istasyona gelmeden önce nerede olunduğuyla** ilgili. Hat kenarında istasyonu olmayan köyler var (`trackside_settlements`). Lomka'yı karanlık görüp deftere yazdıysan, *"Lomka'dan kızakla geldim"* diyen yolcunun sözü çürür. Kayıt o geceden ya da önceki gecelerden olabilir.
+Yolcular her zaman istasyonda biner. Bu hata biniş yeriyle değil, **istasyona gelmeden önce nerede olunduğuyla** ilgili. Hat kenarında istasyonu olmayan köyler var (`trackside_settlements`). Lomka'yı karanlık görüp deftere yazdıysan, *"Lomka'dan kızakla geldim"* diyen yolcunun sözü çürür. Kayıt o geceden ya da önceki gecelerden olabilir. Gündüz seferinde köyün boş olduğu pencereden değil, **tütmeyen bacadan** anlaşılır.
 
 Veri tarafında: `dark_settlements` listesi üreticiye bağlam olarak verilir.
 

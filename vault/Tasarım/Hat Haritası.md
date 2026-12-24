@@ -34,4 +34,4 @@ Km 64 makası (62–65, 30 km/s) ve viyadük (274–288, 40 km/s). Bkz. [[Sürü
 ## Teknik
 `DKDataLoader.settlements_between(from_km, to_km)` o geceki köyleri, `station_km(code)` istasyon km'sini verir. `WorldScroller` chunk'ları km'ye göre yerleştirir.
 
-Bağlantılar: [[Kampanya Haftaları]] · [[Tasarım]]
+Bağlantılar: [[Garlar]] · [[Kampanya Haftaları]] · [[Tasarım]]

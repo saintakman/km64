@@ -2,7 +2,7 @@
 
 **Belge sürümü:** v4.2 (v4.1 + 35 günlük kampanya + öğrenme günleri + açık 4. Kompartıman). Dosya adı bağlantılar bozulmasın diye aynı kaldı.
 **Çalışma başlığı:** *Km 64*
-**Tür:** Birinci şahıs belge inceleme · tek kişilik gece seferi · distopik atmosfer
+**Tür:** Birinci şahıs belge inceleme · tek kişilik gece (ve bazı günler gri gündüz) seferi · distopik atmosfer
 **Platform:** PC (Steam) · **Motor:** Godot 4.x
 **Kampanya:** 35 günlük "Kış Tarifesi" (4 bölüm / 4 biyom; A ve B kapsam katmanları)
 **Tahmini süre:** ~5–6 saat (zaman atlamalı) / ~8–10 saat (tam seyir)
@@ -60,10 +60,23 @@
 - PS1 low-poly, nearest-neighbor dokular, düşük iç çözünürlük, Bayer dithering.
 - **İç mekân:** Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma lambaları, laminat kaplama.
 - **Dış mekân:** Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabelalar, siyah-beyaz km direkleri.
+- **Gündüz seferleri:** Güneşsiz, düz gri gök, yoğun sis, sönük lambalar, soluk renkler. Gündüz de iç ısıtmaz: tek sıcak renk yine vagonun içidir.
 - **Belgeler:** Her belgenin kendi kâğıdı var (§6B). Mühürler mor anilin mürekkebiyle basılı. Kuzey Hattı'nın işareti kırık makas.
 
 ### C. Kamera
 Birinci şahıs. Peronda kamera hafif titrer ve omuzlar kalkık durur. Kapı kapanınca kamera gevşer (FOV +2) ve titreme durur. Bu, sığınak hissinin bedensel karşılığı.
+
+### D. Garlar ve Peron Hayatı
+Her gar kendi görünümü ve kalabalığıyla kurulur (`data/station_life.json`). Askerler nöbet tutar ve devriye gezer, yakından geçerken başlarıyla seni izler. Satıcılar tezgâhından seslenir, yolcular bekler, oturur, gezinir. Bakıp tıklayınca tek cümle söylerler. Peronda kimse açılmaz, bu sözler ipucu taşımaz.
+
+| Gar | Görünüm |
+| :-- | :-- |
+| Korvan | Başkent: saat kuleli büyük gar, sundurma, gazete ve çay tezgâhı, apartman blokları, kör hatta yük vagonları |
+| Temra-2 | Kasaba: küçük ahşap gar, pişi, balık, yün ve çay tezgâhları, atlı kızak, su kulesi, ufukta baraj |
+| Sevrak-6 | Kapalı şehir: dikenli tel, kontrol kapısı, gözetleme kulesi, vardiya kuyruğu, tüten izabe bacaları |
+| Tayga-9, Krasna-7, Gorny-3, Sektör-9 | İlk taslak: tomruk, kömür, taşocağı, askerî son durak |
+
+Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
 ---
 
@@ -168,11 +181,13 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 | 3 (20–27) | Dağ geçitleri | 5–6 | %55 | Gün 23+ yeni Yol Fişi (Y-9) | B |
 | 4 (28–35) | Kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 6) | B |
 
+- **Gündüz seferleri:** Bütün seferler gece değil. Gün 3, 7, 11, 16, 20, 24, 27, 31 kasvetli, gri bir gündüzde geçer (kalkış Bölüm 1–2'de 12:00, Bölüm 3'te 11:00, Bölüm 4'te 10:00). Hikâyenin gece geçen günleri gece kaldı. (`days_config.day_service`)
+
 ---
 
 ## 6. Biniş: Kapı Masası
 
-1. **Yanaşma:** Peron dur işaretine göre frenlersin, kapıyı açarsın. Kapıya asılı katlanır masa açılır. Sen basamakta, yolcular karda sıradadır.
+1. **Yanaşma:** Peron dur işaretine göre frenlersin, kapıyı açarsın. Kapıya asılı katlanır masa açılır. Sen basamakta, yolcular karda sıradadır. Kapı yalnızca **garda, tren dururken** açılır. Açık kapıda "masayı aç" deyince katlanır masa pervazdan iner ve kamera masa başına kayar: sahne değişmez, gar arkada yaşamaya devam eder. Masada belge varken kalkılmaz. Masa kapalıyken açık kapıdan perona inilebilir.
 2. **Kontrol:** Yolcu kapıya varınca belgelerini masaya bırakır. Eline alıp okur, çevirir, UV lamban varsa altına tutarsın. En fazla iki belge yan yana tutulur, yolcunun yüzü üstlerinde görünür kalır. Şüpheli alanı kalemle daire içine alıp sorgu defterindeki karta sürüklersin.
 3. **Zaman:** Hedef yolcu başına 40–60 sn. Yolcuların bekleme sabrı yoktur, sınır trenin kalkış saatidir. Her istasyonda peron saati kalkışa kalan süreyi gösterir. Süre kapıdaki yolcu sayısına göre belirlenir (başlangıç değeri: yolcu başına 60 sn). Süre dolunca yolcular gitmez, ama geçen her dakika tarife payından düşer. Pay bitince rötar başlar. (§8)
 4. **Karar aletle verilir:**
@@ -224,7 +239,7 @@ Kabin panelinin üstünde, iplikle bağlı kalemiyle resmî bir defter. **Serbes
 2. **Yazmak:** Kabinde nota tıklarsın, satır el yazısıyla kendiliğinden yazılır (oyun içinde ~20 sn): *"23:14 — Km 41, Lomka: pencerelerde ışık yok, bacalarda duman yok."* Telsiz anonsları da aynı şekilde not olur.
 3. **Unutmak:** Yazılmayan notlar bir sonraki istasyonda silinir.
 4. **Kullanmak:** Yolcunun sözünde defterdeki bir kayda değen kelime daire içine alınabilir hâle gelir ve ilgili soru kartı açılır. Kayıt yoksa kart da yoktur.
-   - *Örnek (`ERR_ORIGIN_CLAIM`):* Yolcular her zaman istasyonda biner. Bu hata biniş yeriyle ilgili değil, **istasyona gelmeden önce nerede olunduğuyla** ilgili. Hat kenarında istasyonu olmayan köyler var (`names_pool.trackside_settlements`). Lomka'yı karanlık görüp deftere yazdıysan, *"Lomka'dan kızakla geldim"* diyen yolcunun sözü çürür. Kayıt o geceden ya da önceki gecelerden olabilir.
+   - *Örnek (`ERR_ORIGIN_CLAIM`):* Gündüz seferinde pencere ışığı görünmez, köyün boş olduğu **tütmeyen bacadan** anlaşılır. Yolcular her zaman istasyonda biner. Bu hata biniş yeriyle ilgili değil, **istasyona gelmeden önce nerede olunduğuyla** ilgili. Hat kenarında istasyonu olmayan köyler var (`names_pool.trackside_settlements`). Lomka'yı karanlık görüp deftere yazdıysan, *"Lomka'dan kızakla geldim"* diyen yolcunun sözü çürür. Kayıt o geceden ya da önceki gecelerden olabilir.
 5. **Bedeli:** Defter resmî bir belge. Müfettiş trene bindiğinde (şüphe 4) defteri okur ve örtbas maddesine aykırı her kayıt +1 şüphe getirir. Sayfayı yırtabilirsin, ama o sayfadan gelen ipuçlarını da kaybedersin.
 
 ---
@@ -236,6 +251,7 @@ Kabin panelinin üstünde, iplikle bağlı kalemiyle resmî bir defter. **Serbes
 - **Sabit Hız Kolu:** Kolun kademeleri: fren, boş, 30, 50, 70, 80. Kol, sınırı aşan bir hız tutuyorsa yavaşlama bölgesinden 3 km önce boşa düşer, frene oyuncu basar.
 - **Tarife payı:** Her seferde 6–8 dakika pay var. Oyuncu bu payı yavaşlamaya, isteğe bağlı durağa ya da peronda kalkış saatini aşan sorguya harcar. Pay bitince rötar başlar.
 - **Kritik anlar doğal yavaşlama bölgelerinde:** Km 64 makası (her gece 30 km/s, arızada zaten duruyorsun), viyadük (40 km/s), tipi (50 km/s). Kurallara uyan oyuncu bu anları kendiliğinden görür.
+- **Gara yanaşma:** Yaklaşırken ekranda kalan mesafe, sırası gelince "şimdi fren" uyarısı görünür. Peron boyunca durulan her yer kapıya denk gelir.
 - **Kaçırmak ceza değil:** Kayıt yoksa ilgili hata üretilmez. Gizli final 12 kaynaktan 5'ini ister.
 - **Aynı bilgiye başka yollar:** Brodek'in sohbeti, gazete, telsiz.
 - **Nöbet Devri (Gün 4'ten itibaren):** Eğitim günlerinde (Gün 1–3) yoktur, Gün 4 başında açılır. Zaman atlama ücretsiz, ama atlanan yoldaki gözlemler deftere girmez.
@@ -314,7 +330,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 
 ## 13. Godot 4 Teknik Mimarisi
 
-- `data/`: `names_pool`, `error_excuses`, `passengers_story_intro` (ilk 6 gün), `newspapers`, `upgrades_and_events`, `documents` (belge takvimi), `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
+- `data/`: `station_life` (garların görünümü, peron kalabalığı, tezgâhlar, sözler), `names_pool`, `error_excuses`, `passengers_story_intro` (ilk 6 gün), `newspapers`, `upgrades_and_events`, `documents` (belge takvimi), `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
 - `scripts/`: `DKDataLoader` (Autoload `DataLoader`), `DKPassengerGenerator` (yeni: `blocked_compartments`), `DKCampaignState` (yeni stat: `yuri_trust`), `DKCampaignCalendar`.
 
 **Sahne ağacı:** `Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus` (`Wind`, `RailLoop`, `Diesel`, `Heating`, `RadioMusic`, `Foley`). Kapı açılıp kapanınca `Wind` low-pass filtresi ve `RadioMusic` seviyesi birlikte değişir (ilk nefes).
@@ -354,6 +370,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 | 3 | Temra-2 → Krasna-7 → Gorny-3 | 255 | 21:30–02:20 |
 | 4 | Temra-2 → Sevrak-6 → Sektör-9 | 312 | 21:00–02:50 |
 
+- Tablodaki saatler gece seferleri içindir. Gündüz seferlerinin saatleri `days_config.day_service.timetable` içindedir.
 - **Resmî harita ile tasarımcı haritası:** Kabindeki resmî hat haritası paslı yan hattı ve Km 64 Yerleşkesi'ni göstermez. Oyuncunun eline geçen eski belgeler (seyir defteri sayfası, tahliye emri) yan hattı gösterir. İki harita arasındaki fark başlı başına bir ipucudur.
 - **Teknik:** `DKDataLoader.settlements_between(from_km, to_km)` o geceki yoldaki köyleri, `station_km(code)` istasyonların km'sini verir. `WorldScroller` chunk'ları km'ye göre yerleştirir.
 

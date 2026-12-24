@@ -24,7 +24,7 @@
 ```text
 km64/
 ├── project.godot          # Godot 4.8; DataLoader Autoload tanımlı
-├── data/                  # Oyun verisi (9 JSON): yolcular, hat, genelgeler, world_arc...
+├── data/                  # Oyun verisi (10 JSON): yolcular, hat, genelgeler, world_arc...
 ├── scripts/               # DKDataLoader, DKPassengerGenerator, DKCampaignState, DKCampaignCalendar
 ├── scenes/                # .tscn sahneleri
 ├── assets/                # models/ textures/ audio/ fonts/ (Git LFS)
@@ -46,11 +46,12 @@ godot --headless --import
 godot --headless --script res://tests/smoke_test.gd
 ```
 
-Denemek için projeyi açıp **F5**'e bas: tren sahnesi açılır, **F1** kapı masasına, **F2** trene geçer. Testler:
+Denemek için projeyi açıp **F5**'e bas: Korvan garında, gri bir gündüzde başlarsın. Kapıyı garda açıp masayı kurar, sonra treni sürersin. **N** sonraki gar, **G** gündüz/gece. Testler:
 
 ```powershell
 godot --headless --script res://tests/door_desk_test.gd
 godot --headless --script res://tests/train_test.gd
+godot --headless --script res://tests/station_test.gd
 ```
 
 ## Yol haritası

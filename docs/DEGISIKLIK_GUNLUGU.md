@@ -1,10 +1,13 @@
 # Değişiklik Günlüğü
 
 ## Faz 0: kapı masası
-- İlk oynanabilir sahne: `scenes/DoorDeskTest.tscn`. Karar, Yol Fişine basılan yeşil **ONAY** ya da kırmızı **RED** damgasıyla verilir (zımba kalktı). Fişe tek damga basılır, damgasız fiş geri verilemez.
+- Kapı masası. Karar, Yol Fişine basılan yeşil **ONAY** ya da kırmızı **RED** damgasıyla verilir (zımba kalktı). Fişe tek damga basılır, damgasız fiş geri verilemez.
 - Damgalar kaşe görünümünde ve ekranın sağındaki **Damgalar** menüsünde. Belge ele alınınca başlık belirir. Yolcu kapıya varınca belgeler kendiliğinden masaya düşer.
 - **Hareket eden tren:** `scenes/TrainTest.tscn`. Zaman ölçeği (10 kat) ve hız kolu kademeleri `days_config.driving` içine geldi.
-- Proje ayarları: 640x360 iç çözünürlük (tam sayı katı büyütme), Compatibility çizici, F5 tren sahnesini açar (F1 kapı masası, F2 tren).
+- **Masa tren sahnesine bağlandı:** kapı yalnızca garda açılır, kamera masaya kayar, sahne değişmez. `DoorDeskTest` sahnesi kalktı.
+- **Yaşayan garlar:** yeni `data/station_life.json`, yedi garın görünümü ve peron kalabalığı.
+- **Gri gündüz seferleri:** Gün 3, 7, 11, 16, 20, 24, 27, 31 (`days_config.day_service`).
+- Proje ayarları: 640x360 iç çözünürlük (tam sayı katı büyütme), Compatibility çizici, F5 tren sahnesini açar.
 
 ## Değişiklik kümesi 1 (v4.2 üzerine)
 - **Yuri'nin Bölüm 3 bileti Krasna-7:** Gün 21 ve 25'te Sevrak-6 yerine Krasna-7'ye biner, çünkü sefer Sevrak-6'da durmuyor. Yeni durak yok. `world_arc.yuri_thread.visits` içine `exit` ve `platform_line` alanları geldi.

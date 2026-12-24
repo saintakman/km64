@@ -22,8 +22,23 @@ const HELD_GAP := 12            ## belge pikseli
 const HELD_MARGIN := 24         ## belge pikseli; altta durur ki yolcunun yüzü görünsün
 const STAMP_DISTANCE := 0.14     ## belge eldeyken kaşenin kameraya uzaklığı
 const DESK_BRIGHTNESS := 0.82
+const LAMP_ENERGY := 0.45
 
 @export var camera: Camera3D
+
+## Masa kapıda katlı durur. Kapalıyken fare ve klavyeyi dinlemez.
+var active := true:
+	set(value):
+		active = value
+		set_process_unhandled_input(value)
+		_pressed = null
+		_dragged = null
+## 0 kapı pervazına katlı, 1 açık
+var unfolded := 1.0:
+	set(value):
+		unfolded = value
+		$Leaf.rotation.z = -PI * 0.5 * (1.0 - value)
+		$Lamp.light_energy = LAMP_ENERGY * value
 
 var passenger: Dictionary = {}
 var documents: Array[DKDeskDocument] = []  ## alttan üste sıralı

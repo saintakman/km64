@@ -10,7 +10,9 @@ const AHEAD := 330.0
 const BEHIND := 170.0
 const SLEEPER_GAP := 0.7
 const TREES_PER_CHUNK := {"steppe": 7, "taiga": 46, "mountain": 26, "industrial": 5}
-const SIGHT_CLEAR := 45.0      ## köy ve istasyonların önünde ağaç bırakılmayan yarıçap
+const SIGHT_CLEAR := 62.0      ## köy ve istasyonların önünde ağaç bırakılmayan yarıçap
+
+signal someone_spoke(who: String, line: String)
 
 var dark_settlements: Array = []   ## ışığı yanmayan köyler
 var travelled := 0.0
@@ -126,7 +128,7 @@ func _build_chunk(index: int) -> Node3D:
 		var z := rng.randf() * CHUNK
 		var height := rng.randf_range(0.75, 1.5)
 		var turn := rng.randf() * TAU
-		if side > 0.0 and _near_place(start + z):
+		if (side > 0.0 or x > -14.0) and _near_place(start + z):
 			continue
 		spots.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(1, height, 1) * rng.randf_range(0.85, 1.2)), Vector3(x, GROUND_Y - 0.1, -z)))
 	if not spots.is_empty():
@@ -146,10 +148,14 @@ func _build_chunk(index: int) -> Node3D:
 	for x in [-5.1, -4.1]:
 		box.box("wire", DKGreybox.glow(Color(0.05, 0.06, 0.08)), Vector3(x, GROUND_Y + 5.6, -CHUNK * 0.5), Vector3(0.025, 0.025, CHUNK), false)
 	var km := start / _meters_per_km
-	if start >= 0.0 and is_equal_approx(km, roundf(km)):
+	if start >= 0.0 and is_equal_approx(km, roundf(km)) and not _at_station(km):
 		_build_km_post(chunk, box, int(roundf(km)))
 	box.finish()
 	return chunk
+
+
+func _at_station(km: float) -> bool:
+	return _data.route_map["stations"].any(func(s: Dictionary) -> bool: return is_equal_approx(float(s["km"]), km))
 
 
 func _near_place(meters: float) -> bool:
@@ -189,7 +195,7 @@ func _house(box: DKGreybox, at: Vector2, size: Vector3, lit: bool, wall: Color) 
 		Transform3D(Basis(Vector3.UP, PI * 0.5), base + Vector3(0, size.y * 0.775, 0)))
 	box.box("roof2", DKGreybox.paint(Color(0.2, 0.17, 0.16)), base + Vector3(size.x * 0.2, size.y * 0.95, size.z * 0.2), Vector3(0.5, size.y * 0.7, 0.5), false)
 	# Pencereler raya (batıya) bakar
-	var glass := DKGreybox.glow(Color(1.0, 0.68, 0.28) if lit else Color(0.03, 0.035, 0.05))
+	var glass := DKDaylight.lamp(Color(1.0, 0.68, 0.28) if lit else Color(0.03, 0.035, 0.05))
 	for z in [-size.z * 0.25, size.z * 0.25]:
 		box.box("window", glass, base + Vector3(-size.x * 0.5, 0.1, z), Vector3(0.08, 0.9, 0.8), false)
 
@@ -202,7 +208,10 @@ func _build_settlement(root: Node3D, settlement: String) -> void:
 	for i in 9:
 		var at := Vector2(rng.randf_range(13, 42), -30.0 + i * 7.5 + rng.randf_range(-2, 2))
 		var size := Vector3(rng.randf_range(4, 6), rng.randf_range(2.4, 3.2), rng.randf_range(4.5, 6.5))
-		_house(box, at, size, lit and rng.randf() < 0.85, Color(0.3, 0.25, 0.21).darkened(rng.randf() * 0.3))
+		var home := lit and rng.randf() < 0.85
+		if home:
+			_chimney_smoke(root, Vector3(at.x + size.x * 0.2, GROUND_Y + size.y * 1.85, at.y + size.z * 0.2))
+		_house(box, at, size, home, Color(0.3, 0.25, 0.21).darkened(rng.randf() * 0.3))
 	box.box("sign", DKGreybox.paint(Color(0.2, 0.19, 0.18)), Vector3(6.0, GROUND_Y + 1.0, 32), Vector3(0.12, 2.0, 0.12), false)
 	box.box("sign2", DKGreybox.paint(Color(0.7, 0.7, 0.68)), Vector3(6.0, GROUND_Y + 2.1, 32), Vector3(1.9, 0.5, 0.08), false)
 	_label(root, settlement.to_upper(), Vector3(6.0, GROUND_Y + 2.1, 32.05), 0.0, 0.022, Color(0.06, 0.06, 0.07))
@@ -211,37 +220,72 @@ func _build_settlement(root: Node3D, settlement: String) -> void:
 	box.finish()
 
 
+## Gündüz köyün boş mu dolu mu olduğu bacalardan anlaşılır: oturulan evin bacası tüter.
+func _chimney_smoke(root: Node3D, at: Vector3) -> void:
+	var smoke := CPUParticles3D.new()
+	var puff := BoxMesh.new()
+	puff.size = Vector3.ONE * 0.75
+	smoke.mesh = puff
+	smoke.material_override = DKGreybox.glow(Color(0.3, 0.3, 0.32, 0.42))
+	smoke.amount = 9
+	smoke.lifetime = 5.0
+	smoke.preprocess = 5.0
+	smoke.local_coords = true
+	smoke.direction = Vector3(0.3, 1, 0.2)
+	smoke.spread = 6.0
+	smoke.gravity = Vector3(0.12, 0, 0.05)
+	smoke.initial_velocity_min = 0.7
+	smoke.initial_velocity_max = 1.1
+	smoke.position = at
+	root.add_child(smoke)
+
+
 func _lamp(root: Node3D, box: DKGreybox, at: Vector3, color: Color, height: float, energy: float) -> void:
 	box.box("lamp", DKGreybox.paint(Color(0.12, 0.12, 0.13)), Vector3(at.x, GROUND_Y + height * 0.5, at.z), Vector3(0.12, height, 0.12), false)
-	box.box("bulb%s" % color.to_html(), DKGreybox.glow(color), Vector3(at.x, GROUND_Y + height, at.z), Vector3(0.5, 0.16, 0.3), false)
+	box.box("bulb%s" % color.to_html(), DKDaylight.lamp(color), Vector3(at.x, GROUND_Y + height, at.z), Vector3(0.5, 0.16, 0.3), false)
 	var light := OmniLight3D.new()
 	light.light_color = color
 	light.light_energy = energy
 	light.omni_range = 11.0
 	light.position = Vector3(at.x, GROUND_Y + height - 0.3, at.z)
 	root.add_child(light)
+	DKDaylight.night_only(light)
 
 
-## Peron doğu yanında. Kapının durduğu nokta tam istasyon kilometresidir.
+## Peron doğu yanında. Trenin ortası istasyon kilometresinde durur.
 func _build_station(root: Node3D, code: String) -> void:
-	var box := DKGreybox.new(root)
-	var concrete := DKGreybox.paint(Color(0.5, 0.53, 0.58))
-	for i in 6:
-		box.box("platform%d" % i, concrete, Vector3(4.3, GROUND_Y + 0.45, -25 + i * 10), Vector3(5.0, 0.9, 10), false)
-	box.box("edge", DKGreybox.paint(Color(0.75, 0.68, 0.4)), Vector3(1.95, GROUND_Y + 0.91, 0), Vector3(0.2, 0.02, 60), false)
-	_house(box, Vector2(11, 4), Vector3(7, 4.4, 20), true, Color(0.4, 0.36, 0.3))
-	for z in [-22.0, -4.0, 14.0]:
-		_lamp(root, box, Vector3(5.6, 0, z), Color(1.0, 0.56, 0.2), 4.6, 2.0)
-	for z in [-14.0, 22.0]:
-		box.box("sign", DKGreybox.paint(Color(0.16, 0.2, 0.26)), Vector3(6.4, GROUND_Y + 3.0, z), Vector3(0.1, 0.8, 3.6), false)
-		_label(root, code, Vector3(6.33, GROUND_Y + 3.0, z), -PI * 0.5, 0.045, Color(0.9, 0.9, 0.86))
-	box.finish()
+	var station := DKStation.new()
+	station.name = "Station"
+	root.add_child(station)
+	station.setup(_data, code)
+	station.spoke.connect(func(who: String, line: String) -> void: someone_spoke.emit(who, line))
+
+
+## Yakında kurulu olan gar. Yoksa null.
+func station(code: String) -> DKStation:
+	for place in _places:
+		if place["node"] != null and place["node"].has_node("Station") and place["node"].get_node("Station").code == code:
+			return place["node"].get_node("Station")
+	return null
+
+
+func set_snow_color(color: Color) -> void:
+	_ground_material.set_shader_parameter("snow", color)
+
+
+## Işık değişince ya da yeni gün başlayınca yakındaki yerler yeniden kurulur.
+func rebuild_places() -> void:
+	for place in _places:
+		if place["node"] != null:
+			place["node"].free()
+			place["node"] = null
+	set_travelled(travelled)
 
 
 func _build_blue_lamp(root: Node3D) -> void:
 	var box := DKGreybox.new(root)
 	_house(box, Vector2(12, 0), Vector3(3.4, 2.4, 3.6), false, Color(0.24, 0.21, 0.19))
-	box.box("blue", DKGreybox.glow(Color(0.35, 0.6, 1.0)), Vector3(10.2, GROUND_Y + 1.35, 0.9), Vector3(0.12, 0.7, 0.6), false)
+	box.box("blue", DKDaylight.lamp(Color(0.35, 0.6, 1.0), Color(0.2, 0.3, 0.45)), Vector3(10.2, GROUND_Y + 1.35, 0.9), Vector3(0.12, 0.7, 0.6), false)
 	_lamp(root, box, Vector3(9.6, 0, 0.9), Color(0.35, 0.6, 1.0), 1.5, 1.6)
 	box.finish()
 
@@ -263,9 +307,9 @@ func _build_smelter(root: Node3D) -> void:
 	var dark := DKGreybox.paint(Color(0.12, 0.11, 0.12))
 	box.box("smelter", dark, Vector3(75, GROUND_Y + 8, 0), Vector3(30, 16, 44), false)
 	box.box("smelter", dark, Vector3(68, GROUND_Y + 22, -10), Vector3(5, 44, 5), false)
-	box.box("fire", DKGreybox.glow(Color(1.0, 0.42, 0.12)), Vector3(68, GROUND_Y + 45, -10), Vector3(5.4, 2.5, 5.4), false)
+	box.box("fire", DKDaylight.lamp(Color(1.0, 0.42, 0.12), Color(0.5, 0.28, 0.18)), Vector3(68, GROUND_Y + 45, -10), Vector3(5.4, 2.5, 5.4), false)
 	for z in range(-18, 20, 6):
-		box.box("fire", DKGreybox.glow(Color(1.0, 0.42, 0.12)), Vector3(59.9, GROUND_Y + 9, z), Vector3(0.3, 1.4, 2.6), false)
+		box.box("fire", DKDaylight.lamp(Color(1.0, 0.42, 0.12), Color(0.5, 0.28, 0.18)), Vector3(59.9, GROUND_Y + 9, z), Vector3(0.3, 1.4, 2.6), false)
 	box.finish()
 
 

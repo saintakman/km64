@@ -1,0 +1,124 @@
+class_name DKStation
+extends Node3D
+## Bir gar ve içindeki hayat: nöbet tutan ve devriye gezen askerler, satıcılar, bekleyenler, gezinenler.
+## Görünüm ve sayılar data/station_life.json içindedir. DKWorldScroller tren yaklaşınca kurar, uzaklaşınca siler.
+
+signal spoke(who: String, line: String)
+
+const NAMES := {
+	"soldier": "Asker", "officer": "Subay", "railwayman": "Hareket memuru", "sweeper": "Süpürücü", "vendor": "Satıcı",
+	"citizen": "Yolcu", "walker": "Yolcu", "sitting": "Yolcu", "worker": "İşçi", "child": "Çocuk",
+}
+const LANE := Vector2(2.4, 4.6)        ## kapı kuyruğuna ayrılan şerit; duran insanlar ve eşya buraya konmaz
+
+var code := ""
+var clock_seconds := 0.0
+var people: Array[DKFigure] = []
+
+var _builder: DKStationBuilder
+var _life: Dictionary
+var _rng := RandomNumberGenerator.new()
+
+
+func setup(data: DKDataLoader, station_code: String) -> void:
+	code = station_code
+	_life = data.station_life
+	_rng.seed = hash(code)
+	var config: Dictionary = _life["stations"][code]
+	_builder = DKStationBuilder.new(self, code, config, _life["stalls"])
+	for spot in _builder.stall_spots:
+		var vendor := _person("vendor", spot["at"], -PI * 0.5, "vendor", _life["stalls"][spot["id"]]["lines"])
+		vendor.name = "Vendor_" + spot["id"]
+	for role in config["people"]:
+		var count := int(config["people"][role])
+		if not DKDaylight.is_day and not role in ["soldier", "officer", "railwayman"]:
+			count = ceili(count * float(_life["night_crowd"]))
+		for i in count:
+			_place(role, i)
+
+
+func announcements() -> Array:
+	return _life["stations"][code].get("announcements", [])
+
+
+func _process(_delta: float) -> void:
+	var minutes := clock_seconds / 60.0
+	for i in _builder.clock_hands.size():
+		var turn := fmod(minutes / 60.0, 12.0) / 12.0 if i % 2 == 0 else fmod(minutes, 60.0) / 60.0
+		_builder.clock_hands[i].rotation.x = TAU * turn
+
+
+func _place(role: String, index: int) -> void:
+	var y := DKStationBuilder.PLATFORM
+	match role:
+		"soldier":
+			if index < _builder.guard_posts.size():
+				var post := _builder.guard_posts[index]
+				_person(role, post.origin, post.basis.get_euler().y, "guard")
+			elif index % 2 == 0:
+				# Nöbet: peron boyunca, yüzü trene dönük
+				_person(role, Vector3(5.2, y, -17.0 + index * 9.0), -PI * 0.5, "guard")
+			else:
+				var z := -30.0 + index * 9.0
+				_walk(_person(role, Vector3(5.0, y, z), 0.0, "guard"), [Vector3(5.0, y, z), Vector3(5.2, y, z + 19.0)], 0.95)
+		"officer":
+			_person(role, Vector3(5.0, y, -8.6 + index * 14.0), -PI * 0.5 - 0.3, "guard")
+		"railwayman":
+			_person(role, Vector3(2.9, y, -13.0), -PI * 0.5 + 0.5, "idle")
+		"sweeper":
+			var z := 26.0
+			_walk(_person(role, Vector3(6.0, y, z), 0.0, "sweep"), [Vector3(6.0, y, z), Vector3(5.6, y, z - 9.0)], 0.4)
+		"sitting":
+			if index < _builder.seats.size():
+				var seat := _builder.seats[(index * 5) % _builder.seats.size()]
+				_person("citizen", seat.origin - Vector3(0, DKFigure.HIP - 0.1, 0), -PI * 0.5, "sit")
+		"walker":
+			var z := _rng.randf_range(-34, 12)
+			var x := _rng.randf_range(4.7, 6.0)
+			_walk(_person("citizen", Vector3(x, y, z), 0.0, "idle"), [Vector3(x, y, z), Vector3(_rng.randf_range(4.8, 6.0), y, z + _rng.randf_range(12, 24))], _rng.randf_range(0.8, 1.3))
+		"worker":
+			if index < _builder.queue_line.size():
+				_person(role, _builder.queue_line[index], 0.0 if index > 2 else PI * 0.5, "idle")
+			else:
+				_stand(role, index)
+		_:
+			_stand(role, index)
+
+
+## Tezgâh önünde ya da ikişerli üçerli gruplar hâlinde bekleyenler.
+func _stand(role: String, index: int) -> void:
+	var y := DKStationBuilder.PLATFORM
+	if index < _builder.stall_spots.size():
+		var stall: Vector3 = _builder.stall_spots[index]["at"]
+		_person(role, Vector3(stall.x - 1.75, y, stall.z + _rng.randf_range(-0.7, 0.5)), PI * 0.5, "idle")
+		return
+	var group := (index - _builder.stall_spots.size()) / 2
+	var center := Vector3(5.7 + 0.4 * (group % 2), y, 3.5 + group * 6.5)
+	var angle := index * PI + _rng.randf_range(-0.5, 0.5)
+	var offset := Vector3(sin(angle), 0, cos(angle)) * 0.5
+	_person(role, center + offset, angle + PI, "idle")
+
+
+func _walk(figure: DKFigure, points: Array, pace: float) -> void:
+	figure.speed = pace
+	figure.patrol(points)
+	(figure.get_node("Talk") as DKInteractable).collision_layer = DKInteractable.TALK_LAYER
+
+
+func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array = []) -> DKFigure:
+	var figure := DKFigure.create(DKFigure.role_look(role, _rng), mode)
+	figure.position = at
+	figure.rotation.y = yaw
+	add_child(figure)
+	people.append(figure)
+	var words: Array = lines if not lines.is_empty() else _life["lines"].get(role, [])
+	var who: String = NAMES[role]
+	var talk := DKInteractable.create(figure, Vector3(0, 0.88, 0), Vector3(0.5, 1.75, 0.42), func() -> String: return "%s: konuş" % who)
+	talk.name = "Talk"
+	talk.collision_layer = DKInteractable.TALK_LAYER | 1
+	var next := [_rng.randi()]
+	talk.used.connect(func(steps: int) -> void:
+		if steps > 0 and not words.is_empty():
+			next[0] += 1
+			spoke.emit(who, words[next[0] % words.size()]))
+	return figure
