@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü
 
+## v0.02
+- **Açılış ekranı:** `scenes/Title.tscn`. Gece treni, oyunun adı, yağan kar; bir tuşla oyuna geçer, Esc çıkar. Resim oyunun içinden çekildi (`tools/acilis_gorseli.gd`).
+- **Godot yazısı kalktı:** motorun açılış resmi aynı görseldir.
+- **İkon:** pencere ve Windows exe'si için piksel tren (`assets/icon/`).
+
 ## v0.01
 Numaralandırılan ilk sürüm. Aşağıdaki Faz 0 işlerinin tamamını ve şunları içerir:
 - **Kabin radyosu:** cızırtıyla istasyon arar, beş müzik (Satie, Bach, üç özgün parça). Gün 25'ten sonra müzik yok.

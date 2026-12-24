@@ -3,7 +3,15 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Her büyük değişiklikte numara 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.02**.
+Her büyük değişiklikte numara 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.03**.
+
+## v0.02 (25.12.2026)
+Windows dosyası: depoda `surumler/Km64-v0.02.exe`.
+
+**Yeni:**
+- Açılış ekranı: gece treni ve oyunun adı → [[Görsel Dil]]
+- Açılışta Godot yazısı yok
+- Oyunun kendi ikonu (pencere ve exe)
 
 ## v0.01 (25.12.2026)
 Oynanabilen ilk deneme. Oyunun commit'i: [213f08e](https://github.com/saintakman/km64/commit/213f08e). Windows dosyası: depoda `surumler/Km64-v0.01.exe` (64 bit, tek dosya, kurulum istemez).
