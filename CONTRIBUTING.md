@@ -36,7 +36,7 @@ Kısa ve Türkçe, ne yaptığını söylesin: `Kapı masasına RED damgası ekl
 
 Biten her sürüm iki yere eklenir: `vault/Yol Haritası/Sürümler.md` içine kaydı yazılır, GitHub'da `v0.02` biçiminde bir etiketle yayımlanır (Releases).
 
-Windows exe'si (4.8 dışa aktarma şablonları kuruluyken): `godot --headless --export-release Windows build/Km64-v0.02.exe`. `build/` commit'lenmez.
+Windows exe'si (4.8 dışa aktarma şablonları kuruluyken): `godot --headless --export-release Windows build/Km64-v0.02.exe`. `build/` commit'lenmez; biten sürümün exe'si `surumler/` klasörüne konur (Git LFS, sıradan pull'da inmez).
 
 ## Tasarım değişiklikleri
 

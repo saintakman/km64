@@ -6,7 +6,7 @@ tags: [km64, surum]
 Her büyük değişiklikte numara 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.02**.
 
 ## v0.01 (25.12.2026)
-Oynanabilen ilk deneme. Oyunun commit'i: [213f08e](https://github.com/saintakman/km64/commit/213f08e). Windows dosyası: `Km64-v0.01.exe` (64 bit, tek dosya, kurulum istemez).
+Oynanabilen ilk deneme. Oyunun commit'i: [213f08e](https://github.com/saintakman/km64/commit/213f08e). Windows dosyası: depoda `surumler/Km64-v0.01.exe` (64 bit, tek dosya, kurulum istemez).
 
 **Var:**
 - [[Kapı Masası]]: belgeler, ONAY ve RED damgası, yalnızca garda açılır
