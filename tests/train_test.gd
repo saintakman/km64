@@ -54,6 +54,19 @@ func _run() -> void:
 	_check(player.position.z > 24.0 and player.position.z < 25.3, "hareketli trende üç vagon boyunca kabinden arka sahanlığa yüründü: z=%.2f" % player.position.z)
 	_check(absf(player.position.y) < 0.1 and drive.km > 20.5, "zeminden düşmedi, tren ilerledi: Km %.1f" % drive.km)
 
+	# Shift ile koşma: aynı sürede iki kattan fazla yol
+	var covered: Array[float] = []
+	for running in [false, true]:
+		player.position = Vector3(0.92, 0.02, 4.6)
+		await _physics(20)
+		_key(KEY_SHIFT, running)
+		_key(KEY_W, true)
+		await _physics(100)
+		covered.append(player.position.z - 4.6)
+		_key(KEY_W, false)
+		_key(KEY_SHIFT, false)
+	_check(covered[1] > covered[0] * 1.9 and player.position.x < 1.45, "Shift ile koşuluyor: %.1f m yerine %.1f m" % covered)
+
 	# Duvardan geçilmiyor
 	player.position = Vector3(0.95, 0.02, 1.3)
 	player.rotation.y = -PI * 0.5

@@ -12,6 +12,7 @@
 - **Harita:** M ile açılır, canlı konum ve oyuncu işaretleri. İdare odasındaki duvar haritası aynı işaretleri gösterir. Resmî haritadır: Km 64 Yerleşkesi ve isteğe bağlı duraklar yoktur.
 - **Hata:** kapalı masa artık kapının içinden geçmez, içeride duvarda asılı durur.
 - **Gar dışında inme:** kol frendeyken her yerde durup basamaktan kara inilir. Masa yine yalnızca garda.
+- **Koşma:** Shift basılı tutulur.
 - **Esc menüsü:** oyunu durdurur; ses, fare hızı, tam ekran, günü baştan başlatma, çıkış.
 - **Eşya sesleri** yeniden yazıldı, hışırtı kalktı.
 - Proje ayarları: 640x360 iç çözünürlük (tam sayı katı büyütme), Compatibility çizici, F5 tren sahnesini açar.

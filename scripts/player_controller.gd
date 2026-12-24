@@ -7,6 +7,7 @@ signal clicked_nothing(steps: int)   ## bakılan bir şey yokken sol (+1) ya da 
 signal stood_up
 
 const WALK_SPEED := 1.9
+const RUN_SPEED := 4.2       ## Shift basılıyken
 const LOOK_SPEED := 0.0032
 const EYE_HEIGHT := 1.6
 
@@ -85,7 +86,8 @@ func _physics_process(delta: float) -> void:
 		if wish != Vector3.ZERO:
 			stand_up()
 		return
-	var goal := basis * wish.normalized() * WALK_SPEED
+	var speed := RUN_SPEED if Input.is_physical_key_pressed(KEY_SHIFT) else WALK_SPEED
+	var goal := basis * wish.normalized() * speed
 	velocity.x = move_toward(velocity.x, goal.x, 14.0 * delta)
 	velocity.z = move_toward(velocity.z, goal.z, 14.0 * delta)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta

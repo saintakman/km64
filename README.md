@@ -46,7 +46,7 @@ godot --headless --import
 godot --headless --script res://tests/smoke_test.gd
 ```
 
-Denemek için projeyi açıp **F5**'e bas: Korvan garında, gri bir gündüzde başlarsın. Kapıyı garda açıp masayı kurar, sonra treni sürersin. **Esc** menü (oyun durur), **M** harita, **N** sonraki gar, **G** gündüz/gece. Bardak elindeyken boşluğa sol tık yudum, sigara elindeyken sağ tık nefestir. Testler:
+Denemek için projeyi açıp **F5**'e bas: Korvan garında, gri bir gündüzde başlarsın. Kapıyı garda açıp masayı kurar, sonra treni sürersin. **Shift** koşma, **Esc** menü (oyun durur), **M** harita, **N** sonraki gar, **G** gündüz/gece. Bardak elindeyken boşluğa sol tık yudum, sigara elindeyken sağ tık nefestir. Testler:
 
 ```powershell
 godot --headless --script res://tests/door_desk_test.gd

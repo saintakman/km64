@@ -35,6 +35,9 @@ Yaklaşırken ekranda kalan mesafe, sırası gelince "şimdi fren" uyarısı gö
 - Peronun ucuna denk gelen yerde kapı açılmaz.
 - Şimdilik yalnızca yürünür. Kulübe, makas ve köylerde etkileşim yok.
 
+## Yürüme ve koşma
+WASD yürür (1,9 m/s), **Shift** basılıyken koşar (4,2 m/s). Yorulma yok.
+
 ## Kabin Dürbünü
 Yavaşlama bölgelerinde fark etme süresini yarıya indirir.
 
