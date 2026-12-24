@@ -46,10 +46,11 @@ godot --headless --import
 godot --headless --script res://tests/smoke_test.gd
 ```
 
-Kapı masasını denemek için projeyi açıp **F5**'e bas. Testi:
+Denemek için projeyi açıp **F5**'e bas: tren sahnesi açılır, **F1** kapı masasına, **F2** trene geçer. Testler:
 
 ```powershell
 godot --headless --script res://tests/door_desk_test.gd
+godot --headless --script res://tests/train_test.gd
 ```
 
 ## Yol haritası

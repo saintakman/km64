@@ -7,6 +7,7 @@ tags: [km64, oynanis, mekanik]
 
 ## Hız ve zaman
 - Normal seyir **70–80 km/s**. Gündelik gözlemler (karanlık köy, Km 38 lambası) bu hızda yapılır, yalnızca o yöne bakmak gerekir (gözlem eşikleri 90 km/s'ye çıkarılmıştı).
+- **Zaman ölçeği:** Oyun saati 10 kat hızlı akar ve kilometre saatle ilerler: 50 km'lik etap 75 km/s ile yaklaşık 4 dakikadır. Manzara gerçek hızda akar, 1 km = 100 m manzara.
 - **Tarife payı:** her seferde 6–8 dakika. Oyuncu bunu yavaşlamaya, isteğe bağlı durağa ya da peronda kalkış saatini aşan sorguya harcar. Bkz. [[Kapı Masası]]. Pay bitince rötar başlar (−15 R).
 - Kritik anlar **doğal yavaşlama bölgelerinde** olur.
 
@@ -19,6 +20,11 @@ tags: [km64, oynanis, mekanik]
 ## Temel ekipman (Gün 1)
 - **Sabit Hız Kolu:** Hızı korur, kırmızı sinyalde ve makas yaklaşımında kendiliğinden bırakır.
 - **Uyanıklık Zili:** Kabin boşken 90 sn'de bir çalar. 30 sn içinde susturulmazsa acil fren ve rötar.
+
+Kolun kademeleri: fren, boş, 30, 50, 70, 80. Kol, sınırı aşan bir hız tutuyorsa yavaşlama bölgesinden 3 km önce boşa düşer, frene oyuncu basar.
+
+## Durum (Faz 0)
+`scenes/TrainTest.tscn` ile denenir (F5). Var: vagon içinde yürüme, hız kolu, akan hat, köyler, Mavi Lamba, Km 64 makası, istasyonlar. Yok: uyanıklık zili, sinyaller, tarife payı, kapı masasına bağlantı.
 
 ## Kabin Dürbünü
 Yavaşlama bölgelerinde fark etme süresini yarıya indirir.

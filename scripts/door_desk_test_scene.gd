@@ -1,5 +1,5 @@
 extends Node3D
-## Kapı masası deneme sahnesi (F5). Peron ve yolcu geçici kutulardır, oyunun kendi sahneleri gelince kalkar.
+## Kapı masası deneme sahnesi. F2 tren sahnesine geçer. Peron ve yolcu geçici kutulardır, oyunun kendi sahneleri gelince kalkar.
 ## Sırayla Brodek (Gün 1), Nadia (Gün 2), sonra üreticiden yolcular gelir.
 
 const STAND := Vector3(0.0, -1.5, -1.15)
@@ -54,6 +54,11 @@ func _ready() -> void:
 		_result.text = "")
 	desk.action_refused.connect(func(reason: String) -> void: _result.text = REFUSALS[reason])
 	next_passenger()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.pressed and event.physical_keycode == KEY_F2:
+		get_tree().change_scene_to_file("res://scenes/TrainTest.tscn")
 
 
 func next_passenger() -> void:

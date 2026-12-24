@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Km 64"
 config/description="Birinci şahıs belge inceleme · tek kişilik gece seferi · 1987 kışı"
-run/main_scene="res://scenes/DoorDeskTest.tscn"
+run/main_scene="res://scenes/TrainTest.tscn"
 config/features=PackedStringArray("4.8")
 
 [autoload]

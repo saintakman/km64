@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/train_test_scene.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://scenes/MV761.tscn" id="2_car"]
+[ext_resource type="PackedScene" path="res://scenes/WorldScroller.tscn" id="3_world"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="4_player"]
+[ext_resource type="Shader" path="res://scripts/ps1_dither.gdshader" id="5_dither"]
+[ext_resource type="FontFile" path="res://assets/fonts/unifont-latin.otf" id="6_font"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.05, 0.07, 0.105, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.5, 0.7, 1)
+ambient_light_energy = 0.42
+fog_enabled = true
+fog_light_color = Color(0.05, 0.07, 0.105, 1)
+fog_density = 0.011
+
+[sub_resource type="StandardMaterial3D" id="mat_flake"]
+shading_mode = 0
+albedo_color = Color(0.7, 0.74, 0.82, 1)
+
+[sub_resource type="BoxMesh" id="mesh_flake"]
+size = Vector3(0.03, 0.03, 0.03)
+
+[sub_resource type="ShaderMaterial" id="mat_dither"]
+shader = ExtResource("5_dither")
+
+[node name="TrainTest" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="WorldScroller" parent="." instance=ExtResource("3_world")]
+
+[node name="MV761" parent="." instance=ExtResource("2_car")]
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.02, -7.35)
+
+[node name="OutsideCamera" type="Camera3D" parent="."]
+fov = 55.0
+near = 0.1
+far = 400.0
+
+[node name="Snow" type="Node3D" parent="."]
+
+[node name="East" type="CPUParticles3D" parent="Snow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.5, -14)
+material_override = SubResource("mat_flake")
+amount = 170
+lifetime = 3.0
+preprocess = 3.0
+local_coords = true
+mesh = SubResource("mesh_flake")
+emission_shape = 3
+emission_box_extents = Vector3(5, 2.5, 14)
+direction = Vector3(0, -0.25, 1)
+spread = 6.0
+gravity = Vector3(0, -0.2, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 8.0
+
+[node name="West" type="CPUParticles3D" parent="Snow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.5, -14)
+material_override = SubResource("mat_flake")
+amount = 170
+lifetime = 3.0
+preprocess = 3.0
+local_coords = true
+mesh = SubResource("mesh_flake")
+emission_shape = 3
+emission_box_extents = Vector3(5, 2.5, 14)
+direction = Vector3(0, -0.25, 1)
+spread = 6.0
+gravity = Vector3(0, -0.2, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 8.0
+
+[node name="Ahead" type="CPUParticles3D" parent="Snow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -36)
+material_override = SubResource("mat_flake")
+amount = 60
+lifetime = 3.0
+preprocess = 3.0
+local_coords = true
+mesh = SubResource("mesh_flake")
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 2.4, 9)
+direction = Vector3(0, -0.25, 1)
+spread = 6.0
+gravity = Vector3(0, -0.2, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 8.0
+
+[node name="Dither" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Rect" type="ColorRect" parent="Dither"]
+material = SubResource("mat_dither")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Hud" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Crosshair" type="ColorRect" parent="Hud"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1.0
+offset_top = -1.0
+offset_right = 1.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0.95, 0.8, 0.8)
+
+[node name="Status" type="Label" parent="Hud"]
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 632.0
+offset_bottom = 22.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 16
+
+[node name="Notice" type="Label" parent="Hud"]
+anchor_right = 1.0
+offset_top = 28.0
+offset_bottom = 46.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="Prompt" type="Label" parent="Hud"]
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = 20.0
+offset_bottom = 56.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="Help" type="Label" parent="Hud"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -20.0
+offset_bottom = -2.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 16
+text = "WASD: yürü · E: kullan · V: dışarıdan bak · N: ileri sar · F1: kapı masası"
+horizontal_alignment = 1
+
+[node name="Hum" type="AudioStreamPlayer" parent="."]
+
+[node name="Clack" type="AudioStreamPlayer" parent="."]

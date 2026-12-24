@@ -184,6 +184,16 @@
     "B_reduced": "Azaltılmış içerik: A setlerinden türetilen modüler parçalar, daha çok prosedürel gün. Zaman kalırsa zenginleşir."
   },
   "driving": {
+    "time_scale": 10,
+    "time_scale_notes": "Oyun saati gerçek zamandan 10 kat hızlı akar, kilometre de saatle ilerler. 50 km'lik etap 75 km/s ile yaklaşık 4 dakikadır. Manzara gerçek hızda akar: 1 km = 100 m manzara.",
+    "lever_notches_kmh": [
+      30,
+      50,
+      70,
+      80
+    ],
+    "cruise_release_km": 3,
+    "cruise_release_notes": "Kol, sınırı aşan bir hız tutuyorsa yavaşlama bölgesinden bu kadar km önce boşa düşer. Frene oyuncu basar.",
     "cruise_speed_kmh": [
       70,
       80
