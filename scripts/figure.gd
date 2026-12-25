@@ -25,6 +25,10 @@ const ARMY := Color(0.5, 0.48, 0.36)
 const LUGGAGE := [Color(0.62, 0.38, 0.22), Color(0.45, 0.31, 0.22), Color(0.4, 0.42, 0.36), Color(0.34, 0.33, 0.35)]
 const CALM := 22.0             ## bundan uzaktaki insan seyrek oynatılır
 const STILL := 60.0            ## bundan uzaktaki yalnızca yürürken oynatılır
+const STANCE := 0.6            ## adımın bu kadarında ayak yerdedir
+const TOE := 0.15              ## burnun ve topuğun bilekten uzaklığı
+const HEEL := 0.06
+const FOOT := 11              ## ayak kemikleri yalnızca Blender modelinde vardır; DKFigureMesh kemiklerinden sonra gelir
 const PER_FRAME := 6           ## bir karede ağı takılan insan sayısı
 
 static var watched: Node3D     ## muhafızların gözünün takıldığı kişi (oyuncu)
@@ -43,7 +47,7 @@ var _route: Array[Vector3] = []
 var _patrol: Array[Vector3] = []
 var _pause := 0.0
 var _time := randf() * 20.0
-var _stride := 0.0
+var _stride := 0.0             ## yürüyüşün evresi: 1 = iki adım
 var _swing := 0.0
 var _glance := 0.0
 var _next_glance := randf() * 4.0
@@ -56,6 +60,8 @@ var _task := -1                ## ağları ören iş; bitince -1
 var _woven: Array = []
 var _model: DKFigureModel     ## Blender modeli; yoksa ağı DKFigureMesh örer
 var _hip := Vector3(0, HIP, 0)
+var _knee := DKFigureMesh.KNEE
+var _ankle := Vector3(0, 0.085, 0)
 var _hold := Vector2.ZERO      ## eşya taşıyan sağ kolun duruşu: omuz, dirsek
 
 
@@ -130,8 +136,10 @@ static func passenger_look(visuals: Dictionary) -> Dictionary:
 static func model_of(visuals: Dictionary) -> String:
 	var pick := absi(hash("%s/%s/%s/%s" % [visuals.get("head_type", ""), visuals.get("hat", ""), visuals.get("coat", ""), visuals.get("accessory", "")]))
 	if is_woman(visuals):
-		return "nine" if str(visuals.get("head_type", "")) == "head_elder" else ["genc_kadin", "ogretmen", "koylu"][pick % 3]
-	return "dede" if str(visuals.get("head_type", "")) == "head_elder" else ["isci", "madenci", "memur", "balikci"][pick % 4]
+		return "nine" if str(visuals.get("head_type", "")) == "head_elder" else ["genc_kadin", "ogretmen", "koylu", "hemsire", "makasci", "terzi", "dokumaci", "ebe"][pick % 8]
+	if str(visuals.get("head_type", "")) == "head_elder":
+		return ["dede", "coban", "doktor"][pick % 3]
+	return ["isci", "madenci", "memur", "balikci", "demirci", "ogrenci", "sofor"][pick % 7]
 
 
 static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
@@ -174,11 +182,14 @@ static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
 			if role == "child":
 				out.merge({"head": DKFigureMesh.CHILD, "head_half": 0.1, "scale": rng.randf_range(0.62, 0.72), "hat": ["beanie", "ushanka"][rng.randi() % 2]}, true)
 				out.erase("bag")
-	if not role in ["child", "sweeper"]:
-		out["model"] = DKFigureModel.for_role(role, out.get("woman", false), rng)
-		out["dye"] = DKFigureModel.DYES[rng.randi() % DKFigureModel.DYES.size()]
-		if role in ["soldier", "officer", "railwayman", "clerk"]:
-			out["dye"] = {"officer": Color(0.8, 0.82, 0.8), "railwayman": Color(0.6, 0.7, 1.3)}.get(role, Color.WHITE)
+	out["model"] = DKFigureModel.for_role(role, out.get("woman", false), rng)
+	out["dye"] = DKFigureModel.DYES[rng.randi() % DKFigureModel.DYES.size()]
+	out["hat_dye"] = DKFigureModel.HAT_DYES[rng.randi() % DKFigureModel.HAT_DYES.size()]
+	if role in ["soldier", "officer", "railwayman", "clerk", "sweeper"]:
+		out["hat_dye"] = Color.WHITE
+		out["dye"] = {"officer": Color(0.8, 0.82, 0.8), "railwayman": Color(0.6, 0.7, 1.3), "sweeper": Color(1.5, 0.95, 0.5)}.get(role, Color.WHITE)
+	elif role == "child":
+		out["size"] = rng.randf_range(0.94, 1.06)
 	return out
 
 
@@ -245,7 +256,7 @@ func _step(delta: float) -> bool:
 		return false
 	turn_to(atan2(flat.x, flat.y), delta)
 	position += to.limit_length(speed * delta)
-	_stride += speed * delta * 4.6
+	_stride += speed * delta / _pace(speed) * STANCE
 	return true
 
 
@@ -262,13 +273,14 @@ func _is_blocked(to: Vector3) -> bool:
 
 
 func _animate(delta: float) -> void:
-	var leg := sin(_stride) * (0.5 if _model == null else 0.42) * _swing
+	var step := _walk_pose()
+	var leg: float = step["reach"]
 	var sway := sin(_time * 1.3)
-	var chest := Vector3(0.0, 0.0, sway * 0.012 * (1.0 - _swing))
-	var rise := absf(cos(_stride)) * 0.022 * _swing
-	var hips := [leg, -leg]
-	var knees := [maxf(0.0, cos(_stride)) * 0.75 * _swing, maxf(0.0, -cos(_stride)) * 0.75 * _swing]
-	var arms := [Vector2(-leg * 0.8, -0.18), Vector2(leg * 0.8, -0.18)]       # omuz, dirsek
+	var chest := Vector3(0.035 * _swing, -float(step["twist"]) * 1.7, sway * 0.012 * (1.0 - _swing) - float(step["lean"]) * 0.5)
+	var hips: Array = step["hips"]
+	var knees: Array = step["knees"]
+	# Kol karşı bacakla gider; öne gelirken dirsek biraz bükülür
+	var arms := [Vector2(leg * 0.52, -0.14 - maxf(-leg, 0.0) * 0.5), Vector2(-leg * 0.52, -0.14 - maxf(leg, 0.0) * 0.5)]       # omuz, dirsek
 	var spread := 0.0 if _model != null else 0.05      # modelin kolları zaten açık durur
 	var inward := 0.0
 	var nod := 0.0
@@ -282,7 +294,7 @@ func _animate(delta: float) -> void:
 			arms = [Vector2(-0.7 + push, -0.5), Vector2(-0.5 + push, -0.35)]
 			chest.y = sin(_time * 2.4) * 0.28
 		"guard":
-			arms = [Vector2(-leg * 0.5, -0.12), Vector2(leg * 0.5, -0.12)]
+			arms = [Vector2(leg * 0.45, -0.12), Vector2(-leg * 0.45, -0.12)]
 		"sit", "read":
 			hips = [-1.5, -1.5]
 			knees = [1.45, 1.45]
@@ -291,16 +303,24 @@ func _animate(delta: float) -> void:
 			if mode == "read":
 				# Ara sıra sayfa çevirir
 				var turn := clampf(sin(_time * 0.45) * 8.0 - 7.0, 0.0, 1.0)
-				arms = [Vector2(-0.5, -1.25), Vector2(-0.5 - turn * 0.2, -1.25 - turn * 0.25)]
+				var fold := -0.9 if _model != null else -1.25
+				arms = [Vector2(-0.5, fold), Vector2(-0.5 - turn * 0.2, fold - turn * 0.25)]
 				inward = 0.4
 				nod = 0.36
 		"lie":
 			arms = [Vector2.ZERO, Vector2.ZERO]
-			inward = 0.09
+			inward = 0.2 if _model != null else 0.09
+			step["feet"] = [0.8, 0.8]
 		"window":
 			arms[0] = Vector2(-0.3, -0.5)
+		"warm":
+			# Ellerini ateşe uzatır, ara sıra ovuşturur
+			var rub := clampf(sin(_time * 0.6) * 5.0 - 3.0, 0.0, 1.0)
+			arms = [Vector2(-0.62 - rub * 0.1 + sin(_time * 11.0) * 0.05 * rub, -0.78 - rub * 0.3), Vector2(-0.58 - rub * 0.1 - sin(_time * 11.0) * 0.05 * rub, -0.82 - rub * 0.3)]
+			inward = 0.1 + rub * 0.16
+			nod = 0.16
 	if _hold != Vector2.ZERO:
-		arms[1] = _hold
+		arms[1] = _hold + Vector2(-leg * 0.12, 0.0)       # yük kolu ağırlaştırır
 	_next_glance -= delta
 	if _next_glance <= 0.0:
 		_next_glance = randf_range(2.0, 6.0)
@@ -311,15 +331,70 @@ func _animate(delta: float) -> void:
 		if at.length() < 11.0 and at.z > -0.3:
 			aim = clampf(atan2(at.x, at.z), -1.2, 1.2)
 	_yaw = lerp_angle(_yaw, aim, 1.0 - exp(-4.0 * delta))
-	_bones.set_bone_pose_position(DKFigureMesh.HIPS, _hip + Vector3(0, rise + sway * 0.002, 0))
+	_bones.set_bone_pose_position(DKFigureMesh.HIPS, _hip + Vector3(float(step["side"]), float(step["rise"]) + sway * 0.002, 0))
+	_turn(DKFigureMesh.HIPS, Vector3(0.0, step["twist"], step["lean"]))
 	_turn(DKFigureMesh.CHEST, chest)
-	_turn(DKFigureMesh.HEAD, Vector3(nod, _yaw, 0.0))
+	_turn(DKFigureMesh.HEAD, Vector3(nod - chest.x, _yaw - chest.y - float(step["twist"]), 0.0))
 	for side in 2:
 		var out := (spread if side == 1 else -spread) - (inward if side == 1 else -inward)
 		_turn(DKFigureMesh.ARM_L + side * 2, Vector3(arms[side].x, 0, out))
 		_turn(DKFigureMesh.FORE_L + side * 2, Vector3(arms[side].y, 0, 0))
-		_turn(DKFigureMesh.LEG_L + side * 2, Vector3(hips[side], 0, 0))
+		_turn(DKFigureMesh.LEG_L + side * 2, Vector3(hips[side], -float(step["twist"]), -float(step["lean"])))
 		_turn(DKFigureMesh.SHIN_L + side * 2, Vector3(knees[side], 0, 0))
+		if _model != null:
+			_turn(FOOT + side, Vector3(step["feet"][side], 0, 0))
+
+
+## Bir ayağın yerde kaldığı sürede gövdenin aldığı yol (m).
+func _pace(at: float) -> float:
+	return (0.3 + 0.26 * at) * scale.x
+
+
+## Yürüyüş: ayak yere bastığı sürece yere göre durur, sonra kalkıp öne gelir. Diz ve kalça açıları ayağın yerinden bulunur,
+## bu yüzden adım kaymaz. _swing 0 iken herkes dik durur.
+func _walk_pose() -> Dictionary:
+	var out := {"hips": [0.0, 0.0], "knees": [0.0, 0.0], "feet": [0.0, 0.0], "rise": 0.0, "side": 0.0, "twist": 0.0, "lean": 0.0, "reach": 0.0}
+	if _swing <= 0.0:
+		return out
+	var turn := TAU * _stride
+	var rise := (-0.026 - 0.016 * cos(turn * 2.0)) * _swing
+	var ankle := _ankle.y
+	var length := _pace(speed) / scale.x
+	for side in 2:
+		var phase := fposmod(_stride + side * 0.5, 1.0)
+		var forward: float
+		var pitch: float           # artı: burun aşağı
+		var lift := 0.0
+		if phase < STANCE:
+			var t := phase / STANCE
+			forward = length * (0.5 - t)
+			pitch = lerpf(-0.24, 0.0, minf(t / 0.16, 1.0)) + 0.62 * smoothstep(0.6, 1.0, t)
+		else:
+			var t := (phase - STANCE) / (1.0 - STANCE)
+			forward = length * (-0.5 + smoothstep(0.0, 1.0, t))
+			pitch = lerpf(0.62, -0.24, smoothstep(0.0, 0.8, t))
+			lift = 0.05 * sin(PI * t)
+		pitch *= _swing
+		lift = lift * _swing + maxf(sin(pitch) * TOE, -sin(pitch) * HEEL)
+		var angles := _bend(forward * _swing, _hip.y + rise - ankle - lift, _hip.y - _knee, _knee - ankle)
+		out["hips"][side] = angles.x
+		out["knees"][side] = angles.y
+		out["feet"][side] = pitch - angles.x - angles.y
+	out["rise"] = rise
+	out["side"] = -sin(turn) * 0.014 * _swing
+	out["lean"] = sin(turn) * 0.022 * _swing
+	var reach := cos(turn + 0.3) * _swing
+	out["twist"] = -reach * 0.07
+	out["reach"] = reach * clampf(speed * 0.55, 0.3, 0.8)
+	return out
+
+
+## İki kemikli bacak: bileğin yerinden kalça ve diz açısı.
+func _bend(forward: float, down: float, thigh: float, shin: float) -> Vector2:
+	var far := clampf(Vector2(forward, down).length(), 0.3, (thigh + shin) * 0.9995)
+	var knee := PI - acos(clampf((thigh * thigh + shin * shin - far * far) / (2.0 * thigh * shin), -1.0, 1.0))
+	var tilt := acos(clampf((thigh * thigh + far * far - shin * shin) / (2.0 * thigh * far), -1.0, 1.0))
+	return Vector2(-atan2(forward, down) - tilt, knee)
 
 
 func _turn(bone: int, angles: Vector3) -> void:
@@ -328,17 +403,19 @@ func _turn(bone: int, angles: Vector3) -> void:
 
 func _build(layers: int) -> void:
 	scale = Vector3.ONE * float(look.get("scale", 1.0))
-	if look.has("model") and mode != "lie":
+	if look.has("model"):
 		_model = DKFigureModel.named(look["model"])
-		scale = Vector3.ONE * _model.height
+		scale = Vector3.ONE * _model.height * float(look.get("size", 1.0))
 		_hip = _model.joints[0]
+		_knee = _model.joints[DKFigureMesh.SHIN_L].y
+		_ankle = _model.joints[FOOT]
 	if mode == "lie":
 		# Yatan yolcunun şapkası başında olmaz
 		look["hat"] = "bob" if look.get("woman", false) else ""
 		look["blanket"] = [Color(0.6, 0.34, 0.3), Color(0.42, 0.5, 0.6), Color(0.6, 0.56, 0.42)][randi() % 3]
 	elif mode == "read":
 		look["book"] = [Color(0.6, 0.24, 0.2), Color(0.3, 0.44, 0.54), Color(0.46, 0.5, 0.32)][randi() % 3]
-	if not mode in ["sit", "read", "lie"]:
+	if not mode in ["sit", "read", "lie", "warm"]:
 		if look.has("bag"):
 			_hold = Vector2(-0.02, -0.04)
 		elif look.get("board", false) and _model == null:
@@ -400,14 +477,20 @@ func _add_level(lod: int, mesh: Mesh, material: Material, skin: Skin) -> MeshIns
 ## Hazır modeli giydirir: ağlar bütün kopyalarda ortaktır, örülecek bir şey yoktur.
 func _wear() -> void:
 	var dye: Color = look.get("dye", Color.WHITE)
+	var hat_dye: Color = look.get("hat_dye", Color.WHITE)
 	for lod in DKFigureMesh.RANGES.size():
 		var instance := _add_level(lod, _model.levels[lod], DKFigureModel.material(look["model"]), _model.skin)
 		instance.set_instance_shader_parameter("span", DKFigureMesh.RANGES[lod])
 		instance.set_instance_shader_parameter("dye", Vector3(dye.r, dye.g, dye.b))
+		instance.set_instance_shader_parameter("hat_dye", Vector3(hat_dye.r, hat_dye.g, hat_dye.b))
 		instance.set_instance_shader_parameter("bag", _hold != Vector2.ZERO)
 	if look.get("rifle", false):
 		_sling_rifle()
-	if not mode in ["sit", "read"] and _layers == 1:
+	if look.get("broom", false):
+		_hand_broom()
+	if mode in ["read", "lie"]:
+		_add_props()
+	if not mode in ["sit", "read", "lie"] and _layers == 1:
 		var shade := MeshInstance3D.new()
 		shade.mesh = _contact_quad()
 		shade.material_override = DKStationKit.contact_material()
@@ -440,6 +523,29 @@ func _sling_rifle() -> void:
 	box.finish()
 
 
+## Süpürücünün elindeki çalı süpürgesi.
+func _hand_broom() -> void:
+	var hand := BoneAttachment3D.new()
+	hand.bone_idx = DKFigureMesh.FORE_R
+	_bones.add_child(hand)
+	var broom := Node3D.new()
+	broom.position = Vector3(0.02, -0.26, 0.04)
+	broom.rotation = Vector3(0.05, 0, 0.1)
+	hand.add_child(broom)
+	var box := DKGreybox.new(broom, _layers)
+	box.box("broom", DKGreybox.paint(Color(0.5, 0.36, 0.22)), Vector3(0, -0.05, 0), Vector3(0.028, 1.2, 0.028), false)
+	box.box("broom", DKGreybox.paint(Color(0.56, 0.42, 0.22)), Vector3(0, -0.72, 0), Vector3(0.22, 0.22, 0.08), false)
+	box.finish()
+
+
+## Kitap ve battaniye: modelin parçası değildir, DKFigureMesh örer.
+func _add_props() -> void:
+	for lod in DKFigureMesh.RANGES.size() - 1:
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, DKFigureMesh.build_props(look, mode, lod))
+		_add_level(lod, mesh, DKFigureMesh.material(), _model.skin)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -458,6 +564,8 @@ func _build_bones() -> void:
 		rests["leg%d" % side] = [0, Vector3(leg, HIP, 0)]
 		rests["shin%d" % side] = [rests.size() - 1, Vector3(leg, DKFigureMesh.KNEE, 0)]
 	if _model != null:
+		for side in 2:
+			rests["foot%d" % side] = [DKFigureMesh.SHIN_L + side * 2, Vector3.ZERO]
 		var names := rests.keys()
 		for i in names.size():
 			rests[names[i]][1] = _model.joints[i]

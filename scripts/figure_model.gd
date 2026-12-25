@@ -4,13 +4,17 @@ extends Resource
 ## Aynı modelden kaç kişi olursa olsun ağ, doku ve malzeme bellekte bir tanedir; kabanın rengi kişiye göre değişir.
 
 const FOLDER := "res://assets/yolcular/"
-const MEN := ["isci", "dede", "madenci", "memur", "balikci"]
-const WOMEN := ["genc_kadin", "nine", "ogretmen", "koylu"]
-const ROLES := {"soldier": ["asker"], "officer": ["asker"], "railwayman": ["isci"], "clerk": ["memur"], "vendor": ["koylu", "nine"], "buffet": ["koylu"], "worker": ["madenci", "isci", "balikci"]}
+const MEN := ["isci", "dede", "madenci", "memur", "balikci", "demirci", "ogrenci", "sofor", "doktor", "coban"]
+const WOMEN := ["genc_kadin", "nine", "ogretmen", "koylu", "hemsire", "makasci", "terzi", "dokumaci", "ebe"]
+const CHILD := "cocuk"
+const ROLES := {"soldier": ["asker"], "officer": ["asker"], "railwayman": ["isci", "sofor"], "clerk": ["memur"], "vendor": ["koylu", "nine", "ebe", "dokumaci"], "buffet": ["koylu", "ebe"], "worker": ["madenci", "isci", "balikci", "demirci", "sofor"], "sweeper": ["madenci"], "child": [CHILD]}
 const PORTRAITS := preload("res://assets/yolcular/vesika.png")      ## tools/yolcular/vesika.gd çeker
 const PORTRAIT := Vector2(64, 80)
 ## Kabanın rengiyle çarpılır; 1'den büyüğü açar
 const DYES := [Color(1, 1, 1), Color(1.15, 0.92, 0.75), Color(0.78, 0.9, 1.1), Color(0.8, 0.8, 0.8), Color(1.2, 1.1, 0.9), Color(0.85, 1.02, 0.86)]
+
+## Şapka ve atkının rengi; yalnızca gardakilere verilir, yolcu vesikalığıyla aynı kalır
+const HAT_DYES := [Color(1, 1, 1), Color(0.75, 0.85, 1.1), Color(1.15, 1.0, 0.75), Color(0.72, 0.72, 0.74), Color(0.85, 1.05, 0.85)]
 
 @export var levels: Array[ArrayMesh] = []
 @export var joints := PackedVector3Array()     ## DKFigureMesh kemik sırasıyla, ayakta duruşta

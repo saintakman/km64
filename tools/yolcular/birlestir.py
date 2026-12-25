@@ -6,7 +6,7 @@ Eksenler Godot'a çevrilir: y yukarı, yüz +z'ye bakar. Kemik sırası DKFigure
 from kadro import *
 from PIL import Image
 
-ORDER = ["hips", "chest", "head", "arm_R", "fore_R", "arm_L", "fore_L", "leg_R", "shin_R", "leg_L", "shin_L"]
+ORDER = ["hips", "chest", "head", "arm_R", "fore_R", "arm_L", "fore_L", "leg_R", "shin_R", "leg_L", "shin_L", "foot_R", "foot_L"]
 LEVELS = [None, 2200, 700, 220]
 SIZE = 1024
 PLACES = {"kafa": (0, 0, 512), "kaban": (512, 0, 512), "sapka": (0, 512, 256), "sac": (256, 512, 256), "bacak": (512, 512, 256), "ayakkabi": (768, 512, 256), "atki": (0, 768, 256), "esya": (256, 768, 256),
@@ -32,7 +32,10 @@ def merge(name, source, out):
 	bpy.context.view_layer.update()
 	stand(rig, parts, o)
 	bpy.context.view_layer.update()
-	joints = {b: list(rig.matrix_world @ rig.pose.bones[b].head) for b in ORDER}
+	joints = {b: list(rig.matrix_world @ rig.pose.bones[b].head) for b in ORDER if not b.startswith("foot")}
+	for s in "LR":  # ayak bileği: baldır kemiğinin ucuna yakın
+		shin = rig.pose.bones["shin_" + s]
+		joints["foot_" + s] = list(rig.matrix_world @ shin.head.lerp(shin.tail, 0.88))
 	atlas, bumps = Image.new("RGB", (SIZE, SIZE)), Image.new("RGB", (SIZE // 2, SIZE // 2), (128, 128, 255))
 	view = bpy.context.evaluated_depsgraph_get()
 	for ob in parts:
@@ -61,6 +64,8 @@ def merge(name, source, out):
 		ob.modifiers.clear()
 		ob.data = fixed
 		ob.matrix_world = Matrix.Identity(4)
+		if n == "ayakkabi":
+			_ankles(ob, joints)
 		if n == "esya":
 			ob.vertex_groups.new(name="hand_L").add(list(range(len(fixed.vertices))), 1.0, "REPLACE")
 	bpy.ops.object.select_all(action="DESELECT")
@@ -87,6 +92,19 @@ def merge(name, source, out):
 	turned = {b: [p[0], p[2], -p[1]] for b, p in joints.items()}
 	json.dump({"joints": [turned[b] for b in ORDER], "levels": levels, "scale": o.get("scale", 1.0), "woman": bool(o["head"].get("woman"))}, open(f"{out}/{name}.json", "w"))
 	print("BIRLESTI", name, [l["triangles"] for l in levels], flush=True)
+
+
+def _ankles(ob, joints):
+	"""Bileğin altı ayak kemiğine geçer; koncu baldırda kalır."""
+	feet = {s: ob.vertex_groups.new(name="foot_" + s) for s in "LR"}
+	for v in ob.data.vertices:
+		s = "L" if v.co.x > 0 else "R"
+		a = joints["foot_" + s]
+		share = min(max((a[2] + 0.055 - v.co.z + 0.5 * max(a[1] - 0.05 - v.co.y, 0)) / 0.075, 0), 1)
+		if share > 0:
+			for g in list(v.groups):
+				ob.vertex_groups[g.group].add([v.index], g.weight * (1 - share), "REPLACE")
+			feet[s].add([v.index], share, "REPLACE")
 
 
 def _outward(mesh):

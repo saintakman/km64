@@ -6,7 +6,7 @@ from mathutils.bvhtree import BVHTree
 
 DATA = dict(np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "makehuman_kafa.npz")))
 FACE = {"woman": False, "age": 0.3, "weight": 0.0, "set": {}, "skin": V(0.74, 0.55, 0.45), "red": 0.6, "hair": V(0.2, 0.15, 0.11), "brow": 1.0, "brow_z": 0.0, "stubble": 0.0,
-	"beard": 0.0, "moustache": 0.0, "iris": V(0.27, 0.33, 0.36), "lip": None, "cut": "short", "under": False}
+	"beard": 0.0, "moustache": 0.0, "iris": V(0.27, 0.33, 0.36), "lip": None, "cut": "short", "under": False, "child": False}
 
 HEIGHTS = [-0.11, -0.06, -0.035, -0.012, 0.012, 0.034, 0.055, 0.072, 0.086, 0.14]
 LINES = {  # saçın her yükseklikte başladığı y
@@ -25,7 +25,7 @@ def shape(o):
 			return
 		v[t[:, 0].astype(int)] += amount * t[:, 1:]
 	sex = "female" if o["woman"] else "male"
-	for age, share in (("young", 1 - o["age"]), ("old", o["age"])):
+	for age, share in (("child", 1.0),) if o["child"] else (("young", 1 - o["age"]), ("old", o["age"])):
 		if share > 0:
 			push(f"macrodetails/caucasian-{sex}-{age}", share)
 			w = o["weight"]
@@ -79,7 +79,11 @@ def scalp(p, o):
 	z = p[:, 2]
 	side = 0.12 * p[:, 0] if o["cut"] == "swept" else 0
 	line = np.interp(z + side + 0.008 * (noise(p, (60, 60, 30), 2) - 0.5), HEIGHTS, LINES["swept" if o["cut"] == "bob" else o["cut"]])
-	return np.minimum(p[:, 1] - line, (z + 0.088) * 1.5)
+	d = np.minimum(p[:, 1] - line, (z + 0.088) * 1.5)
+	if o["woman"] and o["cut"] == "bun" or o["child"]:  # şakakta köşe kalmaz, alın yuvarlak açılır
+		oval = (np.hypot(p[:, 0] / 0.064, (z + 0.004) / 0.066) - 1) * 0.06 + 0.004 * (noise(p, (120, 120, 30), 2) - 0.5)
+		d = np.minimum(d, np.where(p[:, 1] < 0.0, oval, 1.0))
+	return d
 
 
 def whiskers(p, m, o):
@@ -133,6 +137,9 @@ def head(name, o, tris=2200, size=512):
 	bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in seen], context="FACES")
 	bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
 	bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, -0.158), plane_no=(0, 0, -1), clear_outer=True)
+	# dudak aralığından başın arkası görünmesin
+	slit = [e for e in bm.edges if e.is_boundary and all(abs(v.co.x) < m["width"] + 0.01 and abs(v.co.z - m["mouth"][2]) < 0.014 and v.co.y < -0.04 for v in e.verts)]
+	bmesh.ops.holes_fill(bm, edges=slit, sides=0)
 	bm.to_mesh(mesh)
 	bm.free()
 	s = high.modifiers.new("s", "SUBSURF"); s.levels = 2; s.render_levels = 2
@@ -150,10 +157,10 @@ def head(name, o, tris=2200, size=512):
 	beard, tache = whiskers(v, m, o)
 	ear = v[(mask_of(mesh, "ear") > 0.5) & (v[:, 0] > 0)]
 	mid, half = (ear.max(0) + ear.min(0)) / 2, (ear.max(0) - ear.min(0)) / 2
-	calm = 1 - step(0.88, 0.74, np.hypot((v[:, 1] - mid[1]) / half[1], (v[:, 2] - mid[2]) / half[2])) * step(0.050, 0.058, np.abs(v[:, 0]))
+	calm = 1 - step(0.80, 0.68, np.hypot((v[:, 1] - mid[1]) / half[1], (v[:, 2] - mid[2]) / half[2])) * step(0.050, 0.058, np.abs(v[:, 0]))
 	for key, value in (("hair", np.where(calm > 0.5, hair, -0.02)), ("beard", np.where(calm > 0.5, beard, -0.02)), ("tache", tache)):
 		mesh.attributes.new(key, "FLOAT", "POINT").data.foreach_set("value", value.astype(np.float32))
-	strand = noise(v, (200, 200, 30), 2) - 0.5
+	strand = noise(v, (200, 30, 200) if o["cut"] == "bun" else (200, 200, 30), 2) - 0.5
 	thick = {"short": 0.008, "swept": 0.012, "ring": 0.005, "bun": 0.010, "bob": 0.010}[o["cut"]]
 	if o["under"]:
 		thick = thick * step(0.060, 0.035, v[:, 2] + 0.18 * v[:, 1])
@@ -231,6 +238,9 @@ def _skin(ob, high, o, m, size):
 		sample = tree.query(fv, k=radius, workers=-1)[1][:, ::max(1, radius // 24)]
 		depth = ((fv[sample].mean(1) - fv) * fn).sum(1)
 		hollow = hollow + gain * np.clip(depth / (0.0011 * (radius / 24) ** 0.5), -0.6, 1.2)
+	# kulak ardı ve saç dibi: çukur gölgesi deriyi kızartmasın
+	beside = step(0.050, 0.060, np.abs(fv[:, 0])) * step(-0.030, -0.015, fv[:, 1])
+	hollow = hollow * (1 - 0.65 * beside)
 	masks = {k: mask_of(fine, k) for k in ("lips", "nose", "cheek", "ear", "hair", "beard", "tache")}
 	def colour(p, _):
 		dist, near = tree.query(p, k=4, workers=-1)
@@ -239,7 +249,7 @@ def _skin(ob, high, o, m, size):
 		get = lambda a: (a[near] * w).sum(1)
 		q = np.stack([(fv[near][:, :, i] * w).sum(1) for i in range(3)], 1)
 		c = _colour(q, {k: get(a) for k, a in masks.items()}, o, m)
-		h = get(hollow)
+		h = get(hollow) * (1 - 0.8 * step(-0.012, -0.002, get(masks["hair"])))  # saç dibi kızarmasın
 		return c * (1 - np.clip(h, 0, 1.6)[:, None] * (0.9 + 0.7 * o["age"]) * V(0.24, 0.33, 0.33) + 0.09 * np.clip(-h, 0, 1)[:, None])
 	return paint_plain(colour, co, idx.reshape(-1, 3), uv.reshape(-1, 3, 2), size)
 
@@ -256,7 +266,7 @@ def _colour(p, mask, o, m):
 	c = np.tile(o["skin"], (len(p), 1))
 	c = c * (0.93 + 0.14 * noise(p, 45, 3))[:, None]
 	c = c * (0.965 + 0.07 * noise(p, 420, 2))[:, None]
-	warm = np.clip(0.9 * spot(m["nose"], 0.016) + 0.7 * spot((0.040, my + 0.022, m["nose"][2] + 0.004), 0.021) + 0.45 * mask["ear"] + 0.4 * spot(m["chin"], 0.016), 0, 1)
+	warm = np.clip(0.9 * spot(m["nose"], 0.016) + 0.7 * spot((0.040, my + 0.022, m["nose"][2] + 0.004), 0.021) + 0.22 * mask["ear"] + 0.4 * spot(m["chin"], 0.016), 0, 1)
 	c = c * (1 - (warm * o["red"] * (0.7 + 0.6 * noise(p, 130, 2)))[:, None] * V(0.02, 0.24, 0.23))
 	forehead = step(0.02, 0.05, z) * front
 	c = c * (1 + 0.05 * forehead)[:, None] * mix(np.ones((len(p), 3), np.float32), np.tile(V(1.02, 1.01, 0.94), (len(p), 1)), forehead)
@@ -309,7 +319,11 @@ def _colour(p, mask, o, m):
 		c = mix(c, lock, step(-0.003, 0.002, beard))
 	if o["moustache"]:
 		c = mix(c, lock * 0.8 + hair * 0.2, step(-0.0015, 0.001, tache))
-	comb = (0.80 + 0.35 * np.abs(np.sin(np.arctan2(p[:, 0], p[:, 1]) * 16 + 4 * noise(p, 16, 1))))[:, None]
+	way = np.arctan2(p[:, 0], z + 0.02) * 13 if o["cut"] == "bun" else np.arctan2(p[:, 0], p[:, 1]) * 16
+	comb = (0.80 + 0.35 * np.abs(np.sin(way + 4 * noise(p, 16, 1))))[:, None]
+	if o["cut"] == "bun":
+		parting = np.exp(-((p[:, 0] - 0.004) / 0.0016) ** 2) * step(0.055, 0.075, z) * step(0.02, -0.01, y)
+		comb = comb * (1 - 0.45 * parting)[:, None]
 	c = mix(c, lock * comb, step(-0.006, 0.002, mask["hair"] + 1.6 * edge))
 	return c
 

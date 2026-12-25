@@ -71,16 +71,30 @@ static func build(look: Dictionary, mode: String, lod: int) -> Array:
 	maker._sides = SIDES[lod]
 	maker._range = RANGES[lod]
 	maker._person(look, mode)
+	return maker._arrays()
+
+
+## Yalnızca eldekiler ve örtü (kitap, battaniye); gövdesi hazır model olan insan için.
+static func build_props(look: Dictionary, mode: String, lod: int) -> Array:
+	var maker := DKFigureMesh.new()
+	maker._lod = lod
+	maker._sides = SIDES[lod]
+	maker._range = RANGES[lod]
+	maker._belongings(look, mode)
+	return maker._arrays()
+
+
+func _arrays() -> Array:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = maker._points
-	arrays[Mesh.ARRAY_NORMAL] = maker._normals
-	arrays[Mesh.ARRAY_TEX_UV] = maker._uvs
-	arrays[Mesh.ARRAY_TEX_UV2] = maker._ranges
-	arrays[Mesh.ARRAY_COLOR] = maker._colors
-	arrays[Mesh.ARRAY_BONES] = maker._bones
-	arrays[Mesh.ARRAY_WEIGHTS] = maker._weights
-	arrays[Mesh.ARRAY_INDEX] = maker._indices
+	arrays[Mesh.ARRAY_VERTEX] = _points
+	arrays[Mesh.ARRAY_NORMAL] = _normals
+	arrays[Mesh.ARRAY_TEX_UV] = _uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = _ranges
+	arrays[Mesh.ARRAY_COLOR] = _colors
+	arrays[Mesh.ARRAY_BONES] = _bones
+	arrays[Mesh.ARRAY_WEIGHTS] = _weights
+	arrays[Mesh.ARRAY_INDEX] = _indices
 	return arrays
 
 
@@ -270,7 +284,7 @@ func _belongings(look: Dictionary, mode: String) -> void:
 		_box(Vector3(0, 1.1, 0.42), Vector3(0.31, 0.21, 0.02), "book", Color.WHITE, CHEST, Vector3(-0.5, PI, 0))
 		_box(Vector3(0, 1.093, 0.434), Vector3(0.33, 0.225, 0.014), "plain", look.get("book", Color(0.45, 0.16, 0.14)), CHEST, Vector3(-0.5, PI, 0))
 	if mode == "lie":
-		_loft([[1.2, 0.02, 0.02, 0.0, 3], [1.19, 0.3, 0.19, 0.0, 3], [0.9, 0.315, 0.215, 0.0, 1], [0.5, 0.31, 0.22, 0.0, 2], [0.1, 0.26, 0.2, 0.0, 1], [0.0, 0.24, 0.17, 0.0, 3], [0.0, 0.02, 0.02, 0.0, 3]],
+		_loft([[1.2, 0.02, 0.02, 0.0, 3], [1.19, 0.3, 0.19, 0.0, 3], [0.9, 0.32, 0.22, 0.0, 1], [0.5, 0.33, 0.205, 0.0, 2], [0.1, 0.27, 0.185, 0.0, 1], [-0.08, 0.24, 0.16, 0.0, 3], [-0.08, 0.02, 0.02, 0.0, 3]],
 			Vector3.ZERO, _tile("blanket"), look.get("blanket", Color(0.45, 0.25, 0.22)), HIPS, {"square": 0.7})
 
 

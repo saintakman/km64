@@ -7,6 +7,7 @@ uniform sampler2D bumps : hint_normal, filter_linear_mipmap, repeat_disable;
 instance uniform vec2 span = vec2(0.0, 0.0);
 instance uniform bool bag = true;
 instance uniform vec3 dye = vec3(1.0);
+instance uniform vec3 hat_dye = vec3(1.0);
 
 varying float fade_in;
 varying float fade_out;
@@ -34,7 +35,9 @@ void fragment() {
 	}
 	// Atlasın sağ üst çeyreği kabandır
 	bool coat = UV.x > 0.5 && UV.y < 0.5;
-	ALBEDO = texture(atlas, UV).rgb * (coat ? dye : vec3(1.0));
+	// Sol alt şerit şapka ve atkıdır
+	bool hat = UV.x < 0.25 && UV.y > 0.5;
+	ALBEDO = texture(atlas, UV).rgb * (coat ? dye : hat ? hat_dye : vec3(1.0));
 	NORMAL_MAP = texture(bumps, UV).rgb;
 	NORMAL_MAP_DEPTH = 0.7;
 	ROUGHNESS = 1.0;

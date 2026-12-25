@@ -141,7 +141,7 @@ func _stand(role: String, index: int) -> void:
 	if warm:
 		center.x = 5.7
 	var offset := Vector3(sin(angle), 0, cos(angle)) * (0.85 if warm else 0.5)
-	_person(role, center + offset, angle + PI, "idle")
+	_person(role, center + offset, angle + PI, "warm" if warm else "idle")
 
 
 func _walk(figure: DKFigure, points: Array, pace: float) -> void:

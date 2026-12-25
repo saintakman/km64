@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var people := ["isci", "dede", "madenci", "memur", "balikci", "genc_kadin", "nine", "ogretmen", "koylu"]
+	var people := DKFigureModel.MEN + DKFigureModel.WOMEN
 	var strip := Image.create(64 * people.size(), 80, false, Image.FORMAT_RGB8)
 	var view := SubViewport.new()
 	view.size = Vector2i(256, 320)

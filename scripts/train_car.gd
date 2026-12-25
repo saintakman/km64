@@ -128,7 +128,7 @@ func seat_transform(seat: int, pose := "sit") -> Transform3D:
 	var upper := seat >= COMPARTMENTS
 	match pose:
 		"lie":
-			return Transform3D(Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), Vector3(0.34, (1.36 if upper else 0.42) + 0.27, z + 0.4))
+			return Transform3D(Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), Vector3(0.34, (1.36 if upper else 0.42) + 0.215, z + 0.4))
 		"window":
 			return Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-0.72, 0, z + 1.6))
 	return Transform3D(Basis.IDENTITY, Vector3(-0.05 if upper else -0.92, 0.55 - DKFigure.HIP, z + 0.86))
