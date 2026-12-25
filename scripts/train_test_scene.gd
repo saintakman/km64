@@ -67,6 +67,7 @@ var _desk_fov := 60.0
 var _lean := 0.0
 var _last_station := ""
 var _in_town := false
+var _in_tunnel := false
 var _autosaved := ""             ## son otomatik kaydın günü ve garı
 var _saved_note: Label
 var _saved_time := 0.0
@@ -294,6 +295,11 @@ func station_here() -> String:
 func _step_down_block() -> String:
 	if drive.lever != DKTrainDrive.BRAKE:
 		return "Önce kolu frene al"
+	match world.no_footing():
+		"viaduct":
+			return "Viyadükte inilmez"
+		"tunnel":
+			return "Tünelde inilmez"
 	for station in data.route_map["stations"]:
 		if absf(float(station["km"]) - drive.km) * drive.meters_per_km() < PLATFORM_CLEAR:
 			return "Kapı peronun ucuna denk geliyor"
@@ -748,6 +754,12 @@ func _update_snow() -> void:
 	for flakes in $Snow.get_children():
 		flakes.speed_scale = pace
 	var station := world.station(_last_station) if _last_station != "" else null
+	var bored := world.in_tunnel()
+	if bored != _in_tunnel:
+		_in_tunnel = bored
+		$Snow.visible = not bored
+		var look: Dictionary = DKDaylight.LOOKS["day" if DKDaylight.is_day else "night"]
+		get_world_3d().environment.ambient_light_energy = look["energy"] * (0.35 if bored else 1.0)
 	$Snow/East.visible = station == null or not station.is_in_hall(player.global_position)
 
 
@@ -757,6 +769,8 @@ func _update_outside_camera() -> void:
 	if _last_station != "":
 		# Garda kamera binaya ve yandaki vagonlara girmesin
 		offset.x = clampf(offset.x, -5.2, 7.6)
+	if world.in_tunnel():
+		offset = Vector3(clampf(offset.x, -2.4, 2.4), clampf(offset.y, 0.0, 3.6), offset.z)
 	_outside_camera.position = center + offset
 	_outside_camera.position.y = maxf(_outside_camera.position.y, DKWorldScroller.GROUND_Y + (2.4 if _last_station != "" and offset.x > 0.0 else 0.5))
 	_outside_camera.look_at(center)
@@ -765,7 +779,7 @@ func _update_outside_camera() -> void:
 func _update_sound(delta: float) -> void:
 	var ratio := clampf(drive.speed_kmh / 80.0, 0.0, 1.0)
 	_hum.pitch_scale = 0.7 + ratio * 0.7
-	_hum.volume_db = lerpf(-24.0, -13.0, ratio)
+	_hum.volume_db = lerpf(-24.0, -13.0, ratio) + (5.0 if _in_tunnel else 0.0)
 	# Gar uğultusu kapı kapalıyken boğuk, açıkken ve peronda gürdür
 	var loud := -60.0
 	if _last_station != "":
