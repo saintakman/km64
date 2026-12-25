@@ -12,6 +12,8 @@ const SLEEPER_GAP := 0.7
 const TREES_PER_CHUNK := {"steppe": 7, "taiga": 46, "mountain": 26, "industrial": 5}
 const SIGHT_CLEAR := 62.0      ## köy ve istasyonların önünde ağaç bırakılmayan yarıçap
 
+const TREE_LEVELS := [[0.0, 35.0, 8, 4], [35.0, 70.0, 6, 3], [70.0, 120.0, 4, 2], [120.0, 0.0, 0, 0]]
+
 signal someone_spoke(who: String, line: String)
 
 var dark_settlements: Array = []   ## ışığı yanmayan köyler
@@ -21,8 +23,9 @@ var travelled := 0.0
 var _data: DKDataLoader
 var _meters_per_km := 100.0
 var _chunks := {}
+var _stale := false                ## yerler silindi, yeniden kurulmalı
 var _places: Array = []            ## {"m", "build", "node"}
-var _tree: ArrayMesh
+var _trees: Array[ArrayMesh] = []
 var _sleepers: MultiMeshInstance3D
 var _ground_material: ShaderMaterial
 var _walkable: StaticBody3D         ## yalnızca gar dışında inilince kurulan zemin ve ağaç gövdeleri
@@ -31,7 +34,7 @@ var _walkable: StaticBody3D         ## yalnızca gar dışında inilince kurulan
 func setup(data: DKDataLoader, meters_per_km: float) -> void:
 	_data = data
 	_meters_per_km = meters_per_km
-	_tree = _make_tree()
+	_trees = _make_trees()
 	_build_track()
 	for s in data.route_map["stations"]:
 		_add_place(float(s["km"]), _build_station.bind(str(s["code"])))
@@ -46,6 +49,9 @@ func setup(data: DKDataLoader, meters_per_km: float) -> void:
 
 ## metre cinsinden trenin yolu. Sıçramalar da güvenlidir.
 func set_travelled(meters: float) -> void:
+	if meters == travelled and not _chunks.is_empty() and not _stale:
+		return             # duran trende manzara yerindedir
+	_stale = false
 	travelled = meters
 	_ground_material.set_shader_parameter("travel", fposmod(meters, 4000.0))
 	_sleepers.position.z = fposmod(meters, SLEEPER_GAP)
@@ -184,14 +190,22 @@ func _build_chunk(index: int) -> Node3D:
 		spots.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(1, height, 1) * rng.randf_range(0.85, 1.2)), Vector3(x, GROUND_Y - 0.1, -z)))
 	chunk.set_meta("trees", spots)
 	if not spots.is_empty():
-		var trees := MultiMeshInstance3D.new()
-		trees.multimesh = MultiMesh.new()
-		trees.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		trees.multimesh.mesh = _tree
-		trees.multimesh.instance_count = spots.size()
-		for i in spots.size():
-			trees.multimesh.set_instance_transform(i, spots[i])
-		chunk.add_child(trees)
+		for level in _trees.size():
+			var trees := MultiMeshInstance3D.new()
+			trees.multimesh = MultiMesh.new()
+			trees.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+			trees.multimesh.mesh = _trees[level]
+			trees.multimesh.instance_count = spots.size()
+			for i in spots.size():
+				trees.multimesh.set_instance_transform(i, spots[i])
+			trees.material_override = DKGreybox.painted(true)
+			trees.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# Parçanın içindeki her ağaç düzeyini kendi uzaklığından seçer; hiçbiri bu düzeyde değilse ağ hiç çizilmez
+			var reach := trees.multimesh.get_aabb().size.length() * 0.5 + 2.0
+			trees.visibility_range_begin = maxf(float(TREE_LEVELS[level][0]) - reach, 0.0)
+			if TREE_LEVELS[level][1] > 0.0:
+				trees.visibility_range_end = float(TREE_LEVELS[level][1]) + reach
+			chunk.add_child(trees)
 	var box := DKGreybox.new(chunk)
 	var wood := DKGreybox.paint(Color(0.17, 0.14, 0.12))
 	# Telgraf direği ve teli
@@ -218,8 +232,8 @@ func _near_place(meters: float) -> bool:
 func _build_km_post(chunk: Node3D, box: DKGreybox, km: int) -> void:
 	for i in 5:
 		var color := Color(0.78, 0.8, 0.82) if i % 2 == 0 else Color(0.07, 0.07, 0.08)
-		box.box("post%d" % (i % 2), DKGreybox.paint(color), Vector3(2.7, GROUND_Y + 0.17 + i * 0.34, 0), Vector3(0.2, 0.34, 0.2), false)
-	box.box("post0", DKGreybox.paint(Color(0.78, 0.8, 0.82)), Vector3(2.7, GROUND_Y + 1.95, 0), Vector3(0.62, 0.42, 0.1), false)
+		box.box("post", DKGreybox.paint(color), Vector3(2.7, GROUND_Y + 0.17 + i * 0.34, 0), Vector3(0.2, 0.34, 0.2), false)
+	box.box("post", DKGreybox.paint(Color(0.78, 0.8, 0.82)), Vector3(2.7, GROUND_Y + 1.95, 0), Vector3(0.62, 0.42, 0.1), false)
 	for back in [false, true]:
 		_label(chunk, str(km), Vector3(2.7, GROUND_Y + 1.95, -0.06 if back else 0.06), PI if back else 0.0, 0.021, Color(0.05, 0.05, 0.06))
 
@@ -234,24 +248,26 @@ func _label(parent: Node3D, text: String, at: Vector3, yaw: float, pixel: float,
 	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	label.modulate = color
 	label.position = at
+	label.visibility_range_end = 90.0
 	label.rotation.y = yaw
 	parent.add_child(label)
 
 
 func _house(box: DKGreybox, at: Vector2, size: Vector3, lit: bool, wall: Color) -> void:
 	var base := Vector3(at.x, GROUND_Y + size.y * 0.5, at.y)
-	box.box("house", DKGreybox.paint(wall), base, size)
+	box.box("village", DKGreybox.paint(wall), base, size)
 	var roof := PrismMesh.new()
 	roof.size = Vector3(size.z + 0.8, size.y * 0.55, size.x + 0.6)
-	box.add_mesh("roof", DKGreybox.paint(Color(0.52, 0.57, 0.66)), roof,
+	box.add_mesh("village", DKGreybox.paint(Color(0.52, 0.57, 0.66)), roof,
 		Transform3D(Basis(Vector3.UP, PI * 0.5), base + Vector3(0, size.y * 0.775, 0)))
-	box.box("roof2", DKGreybox.paint(Color(0.2, 0.17, 0.16)), base + Vector3(size.x * 0.2, size.y * 0.95, size.z * 0.2), Vector3(0.5, size.y * 0.7, 0.5), false)
+	box.box("village", DKGreybox.paint(Color(0.2, 0.17, 0.16)), base + Vector3(size.x * 0.2, size.y * 0.95, size.z * 0.2), Vector3(0.5, size.y * 0.7, 0.5), false)
 	# Pencereler raya (batıya) bakar
 	var glass := DKDaylight.lamp(Color(1.0, 0.68, 0.28) if lit else Color(0.03, 0.035, 0.05))
 	for z in [-size.z * 0.25, size.z * 0.25]:
 		box.box("window", glass, base + Vector3(-size.x * 0.5, 0.1, z), Vector3(0.08, 0.9, 0.8), false)
 
 
+## Dokuz evin duvarı, çatısı ve bacası renk ayırmadan tek ağdır (HLOD); uzaktan da tek çizimdir.
 func _build_settlement(root: Node3D, settlement: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(settlement)
@@ -264,8 +280,8 @@ func _build_settlement(root: Node3D, settlement: String) -> void:
 		if home:
 			_chimney_smoke(root, Vector3(at.x + size.x * 0.2, GROUND_Y + size.y * 1.85, at.y + size.z * 0.2))
 		_house(box, at, size, home, Color(0.3, 0.25, 0.21).darkened(rng.randf() * 0.3))
-	box.box("sign", DKGreybox.paint(Color(0.2, 0.19, 0.18)), Vector3(6.0, GROUND_Y + 1.0, 32), Vector3(0.12, 2.0, 0.12), false)
-	box.box("sign2", DKGreybox.paint(Color(0.7, 0.7, 0.68)), Vector3(6.0, GROUND_Y + 2.1, 32), Vector3(1.9, 0.5, 0.08), false)
+	box.box("village", DKGreybox.paint(Color(0.2, 0.19, 0.18)), Vector3(6.0, GROUND_Y + 1.0, 32), Vector3(0.12, 2.0, 0.12), false)
+	box.box("village", DKGreybox.paint(Color(0.7, 0.7, 0.68)), Vector3(6.0, GROUND_Y + 2.1, 32), Vector3(1.9, 0.5, 0.08), false)
 	_label(root, settlement.to_upper(), Vector3(6.0, GROUND_Y + 2.1, 32.05), 0.0, 0.022, Color(0.06, 0.06, 0.07))
 	if lit:
 		_lamp(root, box, Vector3(10, 0, -4), Color(1.0, 0.7, 0.35), 3.2, 1.2)
@@ -293,7 +309,7 @@ func _chimney_smoke(root: Node3D, at: Vector3) -> void:
 
 
 func _lamp(root: Node3D, box: DKGreybox, at: Vector3, color: Color, height: float, energy: float) -> void:
-	box.box("lamp", DKGreybox.paint(Color(0.12, 0.12, 0.13)), Vector3(at.x, GROUND_Y + height * 0.5, at.z), Vector3(0.12, height, 0.12), false)
+	box.box("village", DKGreybox.paint(Color(0.12, 0.12, 0.13)), Vector3(at.x, GROUND_Y + height * 0.5, at.z), Vector3(0.12, height, 0.12), false)
 	box.box("bulb%s" % color.to_html(), DKDaylight.lamp(color), Vector3(at.x, GROUND_Y + height, at.z), Vector3(0.5, 0.16, 0.3), false)
 	var light := OmniLight3D.new()
 	light.light_color = color
@@ -331,6 +347,7 @@ func rebuild_places() -> void:
 		if place["node"] != null:
 			place["node"].free()
 			place["node"] = null
+	_stale = true
 	set_travelled(travelled)
 
 
@@ -365,29 +382,54 @@ func _build_smelter(root: Node3D) -> void:
 	box.finish()
 
 
-func _make_tree() -> ArrayMesh:
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.1
-	trunk.bottom_radius = 0.17
-	trunk.height = 1.6
-	trunk.radial_segments = 5
-	trunk.rings = 1
-	var mesh := ArrayMesh.new()
-	var wood := SurfaceTool.new()
-	wood.append_from(trunk, 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.8, 0)))
-	wood.commit(mesh)
-	mesh.surface_set_material(0, DKGreybox.paint(Color(0.16, 0.12, 0.1)))
-	for snowy in [false, true]:
-		var needles := SurfaceTool.new()
-		for i in 3:
-			var cone := CylinderMesh.new()
-			cone.top_radius = 0.0
-			cone.bottom_radius = (1.75 - i * 0.45) * (0.8 if snowy else 1.0)
-			cone.height = 2.1 * (0.8 if snowy else 1.0)
-			cone.radial_segments = 6
-			cone.rings = 1
-			needles.append_from(cone, 0, Transform3D(Basis(Vector3.UP, i * 0.5), Vector3(0, 2.2 + i * 1.35 + (0.3 if snowy else 0.0), 0)))
-		needles.commit(mesh)
-		mesh.surface_set_material(mesh.get_surface_count() - 1,
-			DKGreybox.paint(Color(0.55, 0.61, 0.7) if snowy else Color(0.1, 0.15, 0.14)))
-	return mesh
+## Ağacın ayrıntı düzeyleri: [başladığı, bittiği uzaklık, çevre bölünmesi, dal katı]. Son düzey iki düz yüzeyli uzak görüntüdür.
+func _make_trees() -> Array[ArrayMesh]:
+	var out: Array[ArrayMesh] = []
+	for level in TREE_LEVELS:
+		var span := Vector2(level[0], level[1])
+		var sides: int = level[2]
+		var tiers: int = level[3]
+		var parts: Array = []
+		if tiers == 0:
+			for turn in 2:
+				var turned := Basis(Vector3.UP, turn * PI * 0.5)
+				parts.append(_triangle(turned, 1.55, 1.1, 6.9, Color(0.1, 0.15, 0.14), span))
+				parts.append(_triangle(turned, 0.95, 2.9, 7.0, Color(0.42, 0.48, 0.56), span))
+			out.append(DKGreybox.join(parts))
+			continue
+		parts.append(_cone(0.17, 0.1, 1.8, sides, Transform3D(Basis.IDENTITY, Vector3(0, 0.9, 0)), Color(0.16, 0.12, 0.1), span))
+		for i in tiers:
+			var t := float(i) / tiers
+			var width := lerpf(1.8, 0.55, t)
+			var height := 5.9 / tiers * 1.55
+			var at := Transform3D(Basis(Vector3.UP, i * 0.5), Vector3(0, 1.1 + 5.0 * t + height * 0.5, 0))
+			parts.append(_cone(width, 0.0, height, sides, at, Color(0.1, 0.15, 0.14).lightened(t * 0.04), span))
+			parts.append(_cone(width * 0.6, 0.0, height * 0.52, sides, at.translated(Vector3(0, height * 0.27, 0)), Color(0.55, 0.61, 0.7), span))
+		out.append(DKGreybox.join(parts))
+	return out
+
+
+func _cone(bottom: float, top: float, height: float, sides: int, at: Transform3D, color: Color, span: Vector2) -> Array:
+	var cone := CylinderMesh.new()
+	cone.bottom_radius = bottom
+	cone.top_radius = top
+	cone.height = height
+	cone.radial_segments = sides
+	cone.rings = 0
+	cone.cap_top = false
+	var tool := SurfaceTool.new()
+	tool.append_from(cone, 0, at)
+	tool.deindex()
+	return DKGreybox.tinted(tool.commit_to_arrays(), DKGreybox.paint(color), span)
+
+
+## İki yüzlü düz üçgen: 120 metreden ötede ağacın silueti.
+func _triangle(turned: Basis, half: float, bottom: float, top: float, color: Color, span: Vector2) -> Array:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for flip in [1.0, -1.0]:
+		for corner in [Vector3(0, top, 0), Vector3(half * flip, bottom, 0), Vector3(-half * flip, bottom, 0)]:
+			tool.set_normal(turned * Vector3(0, 0.3, flip).normalized())
+			tool.set_uv(Vector2.ZERO)
+			tool.add_vertex(turned * (corner + Vector3(0, 0, 0.02 * flip if color.r > 0.3 else 0.0)))
+	return DKGreybox.tinted(tool.commit_to_arrays(), DKGreybox.paint(color), span)

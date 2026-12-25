@@ -11,6 +11,7 @@ var book: DKLogBook
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_log"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 
@@ -64,9 +65,9 @@ func _run() -> void:
 	player.rotation.y = -PI * 0.5
 	await create_timer(1.4).timeout
 	var notes := book.pending.size()
-	player.position = Vector3(-0.9, 0.02, -7.5)
-	player.rotation.y = 0.25
-	player.camera.rotation.x = -0.85
+	player.position = Vector3(0.87, 0.02, -7.45)
+	player.rotation.y = 0.0
+	player.camera.rotation.x = -0.87
 	for _i in 4:
 		await physics_frame
 	await process_frame

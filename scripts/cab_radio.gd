@@ -72,10 +72,10 @@ func has_music() -> bool:
 func prompt() -> String:
 	if current < 0:
 		return "Radyo: aç"
-	var name_text := "Radyo · %d kHz" % int(stations[current]["khz"])
+	var name_text := tr("Radyo · %d kHz") % int(stations[current]["khz"])
 	if not is_tuning():
-		name_text = "%s\n%s" % [stations[current]["name"], stations[current]["title"]] if has_music() else "Radyo · yayın yok"
-	return "%s\nSol tık: istasyon ara · Sağ tık: kapat" % name_text
+		name_text = "%s, %s" % [stations[current]["name"], stations[current]["title"]] if has_music() else tr("Radyo · yayın yok")
+	return tr("%s · Sol tık: istasyon ara · Sağ tık: kapat") % name_text
 
 
 func use(steps: int) -> void:

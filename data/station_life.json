@@ -39,6 +39,7 @@
         "child": 1
       },
       "slogan": "TARİFE DİSİPLİNDİR",
+      "hall": {"z": [-8, 12], "height": 4.6, "wall": "#a89a78", "ticket_sign": "GİŞE · BİLET", "timetable": ["761  SEKTOR-9   22:00  TAM", "759  TAIGA-9    23:10  KAR", "763  KRASNA-7   01:40  İPTAL", "118  BASKENT    05:55  TAM"], "pictures": ["tarife", "viyaduk", "omuz", "bavul", "telsiz", "ekmek", "baskan", "ihbar"], "people": {"sitting": 7, "queue": 4, "walker": 3, "soldier": 1}},
       "announcements": [
         "Sefer 761, birinci perondan kuzey yönüne kalkacaktır.",
         "Belgelerinizi kapıda hazır bulundurunuz."
@@ -78,6 +79,7 @@
         "worker": 2
       },
       "slogan": "BARAJ IŞIKTIR",
+      "hall": {"z": [3, 17], "height": 3.0, "wall": "#7d8c78", "ticket_sign": "GİŞE", "timetable": ["761  SEVRAK-6   22:50  TAM", "402  VARNITSA   06:15  KAR", "118  KORVAN     07:30  TAM"], "pictures": ["sicak", "gol", "maden", "huslar", "kar", "semaver", "komur", "harita"], "people": {"sitting": 4, "queue": 2, "walker": 2, "soldier": 1}},
       "announcements": [
         "Sefer 761 perona girmiştir. Durma süresi on beş dakikadır.",
         "Peronda ateş yakmak yasaktır."
@@ -296,6 +298,9 @@
       "Hat açık. Rötar yazdırma bana.",
       "Makaslar buz tutmuş, yavaş git."
     ],
+    "clerk": ["Bir kişi, bir fiş. İtme.", "763 iptal. Nedenini kâğıt söylemiyor.", "Fişi kestim, gerisi sizin kapınızda."],
+    "buffet": ["Çay sıcak, çörek dünün.", "Şeker haftaya gelir. Geçen hafta da öyle dediler.", "Memura veresiye yok."],
+    "hall": ["Trenler geç kalmaz, biz erken geliriz.", "İçerisi sıcak diye oturuyorum, trenim yarın.", "Panoya bakma, bakınca değişiyor.", "Kitap izinli kitap, damgası var.", "Üç saattir ayakta uyuyorum."],
     "sweeper": [
       "Ben süpürüyorum, o yağıyor."
     ],

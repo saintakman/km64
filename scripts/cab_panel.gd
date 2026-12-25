@@ -1,8 +1,9 @@
 class_name DKCabPanel
 extends Node3D
-## Hız kolunun yanındaki tuşlu konsol. Düğmeler basılır, şalterler iner kalkar, lambaları yanar; oyuna etkileri henüz yoktur.
+## Tuşlu konsol: batı duvarı ile hız kolu arasındaki boşluğun tam ortasında durur. Düğmeler basılır, şalterler iner kalkar, lambaları yanar; oyuna etkileri henüz yoktur.
 
 const LAYER := DKTrainCar.INSIDE
+const PLACE := Vector3(-0.58, 0.9, -8.03)
 const TILT := 0.3
 const COLUMN := 0.115
 const LAMP_ON := {"amber": Color(1.0, 0.62, 0.18), "white": Color(0.95, 0.92, 0.75), "blue": Color(0.45, 0.68, 0.95)}
@@ -81,7 +82,7 @@ func _control(body: Node3D, id: String, color: String, at: Vector3, is_switch: b
 	_moving[id] = {"node": part, "switch": is_switch}
 	_show(id, false)
 	var spot := DKInteractable.create(body, at + Vector3(0, 0.02, -0.01), Vector3(COLUMN - 0.01, 0.06, 0.12), func() -> String:
-		return "%s: %s" % [id, "açık" if states[id] else "kapalı"])
+		return "%s: %s" % [tr(id), tr("açık") if states[id] else tr("kapalı")])
 	spot.used.connect(func(_steps: int) -> void: press(id))
 
 

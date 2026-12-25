@@ -2,7 +2,7 @@ class_name DKLogBook
 extends Node3D
 ## Seyir defteri: kabindeki defterin kendisi, fark edilen şeyler ve yazılan kayıtlar.
 ## Pencereden bir şeye ~1 saniye bakılırsa not olur; not kabinde deftere yazılır, yazılmayan not sonraki garda silinir.
-## Neyin fark edileceği data/world_arc.json window_observations, kurallar log_book içindedir. Kayıtlar oyun kapanınca silinir.
+## Neyin fark edileceği data/world_arc.json window_observations, kurallar log_book içindedir. Defter oyunla birlikte kaydedilir.
 
 signal noticed(note: Dictionary)
 signal open_requested
@@ -123,6 +123,17 @@ func restart(day: int) -> void:
 	_refresh()
 
 
+func state() -> Dictionary:
+	return {"pending": pending, "entries": entries, "seen": _seen}
+
+
+func restore(saved: Dictionary) -> void:
+	pending.assign(saved["pending"])
+	entries.assign(saved["entries"])
+	_seen = saved["seen"]
+	_refresh()
+
+
 func page_count() -> int:
 	return maxi(1, ceili(entries.size() / float(LINES_PER_PAGE)))
 
@@ -194,5 +205,5 @@ func _build() -> void:
 		note.finish()
 		_slips.append(slip)
 	var spot := DKInteractable.create(self, Vector3(0, 0.03, 0), Vector3(0.42, 0.08, 0.3), func() -> String:
-		return "Seyir defteri: aç" if pending.is_empty() else "Seyir defteri: aç\nYazılmamış not: %d" % pending.size())
+		return "Seyir defteri: aç" if pending.is_empty() else tr("Seyir defteri: aç · Yazılmamış not: %d") % pending.size())
 	spot.used.connect(func(_steps: int) -> void: open_requested.emit())

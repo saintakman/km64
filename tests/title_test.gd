@@ -1,5 +1,5 @@
 extends SceneTree
-## Km 64 — Açılış ekranı: motorun yazısı yerine oyunun resmi, sürüm numarası ve oyuna geçiş.
+## Km 64 — Ana menü: motorun yazısı yerine oyunun resmi, müzik, ayarlar, dil ve yeni oyun.
 ## Çalıştırma (proje kökünden):
 ##   godot --headless --import
 ##   godot --headless --script res://tests/title_test.gd
@@ -8,6 +8,7 @@ var _failures: int = 0
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_title"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 
@@ -17,6 +18,8 @@ func _run() -> void:
 	_check(ResourceLoader.exists(ProjectSettings.get_setting("application/config/icon")), "oyun ikonu var")
 	_check(FileAccess.file_exists(ProjectSettings.get_setting("application/config/windows_native_icon")), "Windows ikonu var")
 
+	for slot in DKSaveSlots.SLOTS:
+		DirAccess.remove_absolute(DKSaveSlots._path(slot))
 	var main: String = ProjectSettings.get_setting("application/run/main_scene")
 	change_scene_to_file(main)
 	await scene_changed
@@ -24,19 +27,27 @@ func _run() -> void:
 	_check(title != null, "oyun açılış ekranıyla başlıyor")
 	_check(title.get_node("Version").text == "v%s" % ProjectSettings.get_setting("application/config/version"), "sürüm numarası görünüyor")
 
-	var motion := InputEventMouseMotion.new()
-	motion.relative = Vector2(5, 5)
-	root.push_input(motion)
-	await create_timer(0.8).timeout
-	_check(current_scene == title, "fare oynatmak oyunu başlatmıyor")
+	_check(title._music.playing and title._music.stream.loop, "menü müziği çalıyor")
+	_check(title._buttons["continue"].disabled and title._buttons["load"].disabled, "kayıt yokken Devam et ve Kayıtlı oyunlar kapalı")
+	title.press("settings")
+	_check(title.settings.visible, "ayarlar açılıyor")
+	var language: String = DKSettings.values["language"]
+	while DKSettings.values["language"] != "en":
+		title.settings.step("language", 1)
+	_check(title.tr("Yeni oyun") == "New game", "dil İngilizceye geçiyor")
+	while DKSettings.values["language"] != language:
+		title.settings.step("language", 1)
+	title.settings.close()
+	title.press("credits")
+	_check(title.credits.visible, "emeği geçenler açılıyor")
+	title._close_credits()
+	_check(current_scene == title, "menüde gezinmek oyunu başlatmıyor")
 
-	var key := InputEventKey.new()
-	key.keycode = KEY_SPACE
-	key.pressed = true
-	root.push_input(key)
+	title.press("new")
 	await scene_changed
-	_check(current_scene.scene_file_path == DKTitleScreen.GAME, "bir tuş tren sahnesini açıyor")
+	_check(current_scene.scene_file_path == DKTitleScreen.GAME, "Yeni oyun tren sahnesini açıyor")
 	await process_frame
+	_check(current_scene.film != null and current_scene.view == current_scene.View.FILM, "oyun haber filmiyle başlıyor")
 
 	print("\n%s" % ("TÜM TESTLER GEÇTİ" if _failures == 0 else "%d HATA" % _failures))
 	quit(_failures)

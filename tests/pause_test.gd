@@ -8,6 +8,7 @@ var _failures: int = 0
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_pause"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 
@@ -27,11 +28,17 @@ func _run() -> void:
 	var clock: float = scene.drive.clock_seconds
 	await create_timer(0.6).timeout
 	_check(scene.drive.km == km and scene.drive.clock_seconds == clock, "tren ve saat ilerlemiyor")
-	var speed := menu.mouse_speed
-	menu.press("mouse")
-	_check(menu.mouse_speed != speed and is_equal_approx(scene.player.look_scale, menu.mouse_speed / 100.0), "fare hızı değişiyor")
-	while menu.mouse_speed != speed:
-		menu.press("mouse")
+	menu.press("settings")
+	_check(menu.settings.visible, "ayarlar Esc menüsünden açılıyor")
+	var before: Dictionary = DKSettings.values.duplicate()
+	menu.settings.step("mouse_speed", 1)
+	menu.settings.step("fov", 1)
+	_check(is_equal_approx(scene.player.look_scale, DKSettings.values["mouse_speed"] / 100.0) and DKSettings.values["mouse_speed"] != before["mouse_speed"], "fare hızı değişiyor")
+	_check(is_equal_approx(scene.player.camera.fov, DKSettings.values["fov"]) and DKSettings.values["fov"] != before["fov"], "bakış açısı değişiyor")
+	menu.settings.step("mouse_speed", -1)
+	menu.settings.step("fov", -1)
+	await _press(KEY_ESCAPE)
+	_check(menu.visible and not menu.settings.visible, "Esc önce ayarları kapatıyor")
 	await _press(KEY_ESCAPE)
 	_check(not menu.visible and not paused, "Esc yeniden devam ettiriyor")
 	await create_timer(0.4).timeout

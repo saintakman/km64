@@ -1,27 +1,42 @@
 class_name DKFigure
 extends Node3D
-## Kutulardan insan: yolcu, asker, satıcı, işçi. Yüzü +Z'ye bakar, ayakları y = 0'dadır, boyu 1.75 m.
-## Rengi köşe renginden gelir, böylece bir insan en çok 6 çizim çağrısıdır. Faz 1'de gerçek modellerle değişir.
+## İnsan: yolcu, asker, satıcı, işçi. Yüzü +Z'ye bakar, ayakları y = 0'dadır, boyu 1.75 m.
+## Ağı DKFigureMesh örer; bir insan tek ağ, tek malzeme ve 11 kemiktir. Uzaklaştıkça dört ayrıntı düzeyinden geçer,
+## görünmeyen ya da uzaktaki insanın iskeleti oynatılmaz.
 ##   var asker := DKFigure.create(DKFigure.role_look("soldier", rng), "guard")
 
 signal arrived                 ## go_to() yolu bitti
 
 const WALK_SPEED := 1.15
-const HIP := 0.78
-const SHOULDER := 1.36
-const SKINS := [Color(0.72, 0.58, 0.47), Color(0.66, 0.52, 0.42), Color(0.76, 0.63, 0.54)]
+const HIP := DKFigureMesh.HIP
 const COATS := {
-	"olive": "#4A5240", "navy": "#334155", "ochre": "#7A6034", "beige": "#8C7B60", "brown": "#5E4637",
-	"black": "#232528", "charcoal": "#3A3C40", "burgundy": "#5A2A2E", "rust": "#7A432A", "leather": "#4A3424",
+	"olive": "#6B7050", "navy": "#3C4A63", "ochre": "#8A6E40", "beige": "#A08E70", "brown": "#7A5638",
+	"black": "#34353A", "charcoal": "#4A4C52", "burgundy": "#6E343A", "rust": "#8A5236", "leather": "#5C4230", "grey": "#7A7C7E",
 }
-const DARK := Color(0.14, 0.13, 0.14)
-const ARMY := Color(0.36, 0.35, 0.27)
+const STYLES := {
+	"padded_olive": "quilt", "work": "padded", "canvas": "padded", "wool": "wool", "overcoat": "overcoat", "tailored": "tailored",
+	"long": "overcoat", "heavy": "overcoat", "parka": "quilt", "leather": "leather",
+}
+const HATS := {"scarf": "shawl", "ushanka": "ushanka", "fedora": "fedora", "beret": "beret", "beanie": "beanie", "bob": "bob", "hair_short": "", "navy": "peaked"}
+const WOMENS_HATS := ["hair_bob", "headscarf", "beret", "beanie"]      ## visuals.sex yoksa kadını şapkası söyler
+const GLANCES := {"read": 0.12, "lie": 0.5, "window": 0.6}   ## bu duruşlarda baş daha az döner
+const DARK := Color(0.2, 0.19, 0.2)
+const ARMY := Color(0.5, 0.48, 0.36)
+const LUGGAGE := [Color(0.62, 0.38, 0.22), Color(0.45, 0.31, 0.22), Color(0.4, 0.42, 0.36), Color(0.34, 0.33, 0.35)]
+const CALM := 22.0             ## bundan uzaktaki insan seyrek oynatılır
+const STILL := 60.0            ## bundan uzaktaki yalnızca yürürken oynatılır
+const PER_FRAME := 6           ## bir karede ağı takılan insan sayısı
 
 static var watched: Node3D     ## muhafızların gözünün takıldığı kişi (oyuncu)
-static var _material: StandardMaterial3D
+static var _eye_frame := -1
+static var _eye := Vector3.ZERO
+static var _skin: Skin
+static var _dress_frame := -1
+static var _dressed := 0
 
-var mode := "idle"             ## idle, guard, sit, vendor, sweep
+var mode := "idle"             ## idle, guard, sit, read, lie, window, vendor, sweep
 var speed := WALK_SPEED
+var look := {}
 
 var _route: Array[Vector3] = []
 var _patrol: Array[Vector3] = []
@@ -31,70 +46,123 @@ var _stride := 0.0
 var _swing := 0.0
 var _glance := 0.0
 var _next_glance := randf() * 4.0
-var _body: Node3D
-var _head: Node3D
-var _arms: Array[Node3D] = []
-var _legs: Array[Node3D] = []
-var _hold := 0.0               ## eşya taşıyan sağ kolun duruşu
+var _bones := Skeleton3D.new()
+var _seen := VisibleOnScreenNotifier3D.new()
+var _yaw := 0.0                ## başın yönü
+var _saved := 0.0              ## atlanan karelerin süresi
+var _layers := 1
+var _task := -1                ## ağları ören iş; bitince -1
+var _woven: Array = []
+var _hold := Vector2.ZERO      ## eşya taşıyan sağ kolun duruşu: omuz, dirsek
 
 
-static func create(look: Dictionary, figure_mode := "idle", layers := 1) -> DKFigure:
+static func create(figure_look: Dictionary, figure_mode := "idle", layers := 1) -> DKFigure:
 	var figure := DKFigure.new()
 	figure.mode = figure_mode
-	figure._build(look, layers)
+	figure.look = figure_look
+	figure._build(layers)
 	return figure
+
+
+static func is_woman(visuals: Dictionary) -> bool:
+	if visuals.has("sex"):
+		return visuals["sex"] == "female"
+	return WOMENS_HATS.any(func(part: String) -> bool: return str(visuals.get("hat", "")).contains(part))
+
+
+## Yolcunun yüzü: visuals sözlüğünden hep aynı yüz çıkar, belgedeki fotoğraf da bunu kullanır.
+static func face_of(visuals: Dictionary) -> int:
+	var type := str(visuals.get("head_type", ""))
+	var pick := absi(hash("%s/%s/%s/%s" % [type, visuals.get("hat", ""), visuals.get("coat", ""), visuals.get("accessory", "")]))
+	if is_woman(visuals):
+		return 7 if type == "head_elder" else [6, 8, 9][pick % 3]
+	if type == "head_elder":
+		return [1, 5][pick % 2]
+	if str(visuals.get("accessory", "")).contains("mustache"):
+		return [2, 11][pick % 2]
+	return {"head_gaunt": 3, "head_angular": [0, 3][pick % 2]}.get(type, [0, 4][pick % 2])
+
+
+## Fotoğrafı tutmayan belge için aynı cinsten başka bir yüz.
+static func another_face(head: int) -> int:
+	var faces: Array = DKFigureMesh.WOMEN if head in DKFigureMesh.WOMEN else DKFigureMesh.MEN
+	return faces[(faces.find(head) + 2) % faces.size()]
 
 
 ## passenger_generator'ın visuals sözlüğünden görünüm. Yüz genişliği fotoğraf kontrolü için korunur.
 static func passenger_look(visuals: Dictionary) -> Dictionary:
-	var coat := Color("#64696C")
+	var woman := is_woman(visuals)
+	var coat := str(visuals.get("coat", ""))
+	var out := {"woman": woman, "head": face_of(visuals), "coat": Color(COATS["grey"]), "style": "overcoat", "scale": 0.94 if woman else 1.0}
 	for key in COATS:
-		if str(visuals.get("coat", "")).contains(key):
-			coat = Color(COATS[key])
+		if coat.contains(key):
+			out["coat"] = Color(COATS[key])
+	for key in STYLES:
+		if coat.contains(key):
+			out["style"] = STYLES[key]
+			break
+	if woman and out["style"] in ["overcoat", "wool", "tailored"]:
+		out["style"] = "woman"
 	var hat := str(visuals.get("hat", ""))
-	var hat_color := DARK
+	out["hat"] = "cap"
+	for part in HATS:
+		if hat.contains(part):
+			out["hat"] = HATS[part]
+			break
+	out["hat_color"] = {"shawl": Color(0.5, 0.5, 0.48), "beret": Color(0.42, 0.3, 0.26), "beanie": Color(0.52, 0.3, 0.26), "cap": Color(0.42, 0.42, 0.36), "fedora": Color(0.3, 0.28, 0.27)}.get(out["hat"], DARK)
 	if hat.contains("grey"):
-		hat_color = Color(0.42, 0.42, 0.44)
+		out["hat_color"] = Color(0.56, 0.56, 0.56)
 	elif hat.contains("blue") or hat.contains("navy"):
-		hat_color = Color(0.2, 0.28, 0.42)
-	var kind := "cap"
-	if hat.contains("scarf") or hat.contains("ushanka"):
-		kind = "ushanka"
-	elif hat.contains("fedora"):
-		kind = "fedora"
-	var half: float = {"head_broad": 0.105, "head_gaunt": 0.075, "head_angular": 0.085}.get(str(visuals.get("head_type", "")), 0.092)
-	var look := {"coat": coat, "head_half": half, "hat": kind, "hat_color": hat_color}
-	if str(visuals.get("accessory", "")).contains("scarf"):
-		look["scarf"] = Color(0.42, 0.16, 0.14)
-	return look
+		out["hat_color"] = Color(0.34, 0.42, 0.56)
+	out["head_half"] = {"head_broad": 0.102, "head_gaunt": 0.082, "head_angular": 0.088}.get(str(visuals.get("head_type", "")), 0.093)
+	out["build"] = {"head_broad": 1.08, "head_gaunt": 0.93}.get(str(visuals.get("head_type", "")), 1.0)
+	if str(visuals.get("accessory", "")).contains("scarf_"):
+		out["scarf"] = Color(0.6, 0.24, 0.2)
+	out["glasses"] = str(visuals.get("accessory", "")).contains("glasses")
+	return out
 
 
 static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
-	var look := {"skin": SKINS[rng.randi() % SKINS.size()], "head_half": rng.randf_range(0.08, 0.1), "scale": rng.randf_range(0.94, 1.03)}
+	var out := {"head": DKFigureMesh.MEN[rng.randi() % DKFigureMesh.MEN.size()], "head_half": rng.randf_range(0.086, 0.099),
+		"scale": rng.randf_range(0.96, 1.03), "build": rng.randf_range(0.94, 1.1), "style": "overcoat"}
 	match role:
 		"soldier":
-			look.merge({"coat": ARMY, "long": true, "hat": "ushanka", "hat_color": Color(0.42, 0.4, 0.36), "badge": Color(0.7, 0.55, 0.22), "belt": Color(0.24, 0.15, 0.09), "rifle": true, "scale": rng.randf_range(1.0, 1.05)})
+			out.merge({"head": [0, 2, 3, 4, 11][rng.randi() % 5], "coat": ARMY, "style": "uniform", "trousers": ARMY.darkened(0.2), "boots": true, "shoes": DARK, "gloves": DARK, "hat": "ushanka", "hat_color": Color(0.58, 0.55, 0.48),
+				"badge": Color(0.8, 0.62, 0.26), "belt": Color(0.4, 0.26, 0.16), "rifle": true, "scale": rng.randf_range(1.0, 1.05)}, true)
 		"officer":
-			look.merge({"coat": ARMY.darkened(0.12), "long": true, "hat": "peaked", "hat_color": ARMY.darkened(0.2), "badge": Color(0.75, 0.6, 0.25), "belt": Color(0.24, 0.15, 0.09), "board": true, "scale": 1.04})
+			out.merge({"head": [2, 1, 11][rng.randi() % 3], "coat": ARMY.darkened(0.12), "style": "uniform", "trousers": ARMY.darkened(0.3), "boots": true, "shoes": DARK, "gloves": DARK, "hat": "peaked", "hat_color": ARMY.darkened(0.1),
+				"badge": Color(0.85, 0.68, 0.28), "belt": Color(0.4, 0.26, 0.16), "board": true, "scale": 1.04}, true)
+		"clerk":
+			out.merge({"coat": Color(0.36, 0.43, 0.54), "style": "tailored", "hat": "peaked", "hat_color": Color(0.26, 0.32, 0.42)})
 		"railwayman":
-			look.merge({"coat": Color(0.15, 0.19, 0.28), "long": true, "hat": "peaked", "hat_color": Color(0.42, 0.13, 0.11), "belt": Color(0.62, 0.48, 0.2)})
-		"vendor":
-			look.merge({"coat": Color(COATS[["brown", "burgundy", "navy"][rng.randi() % 3]]), "long": true, "hat": "shawl", "hat_color": [Color(0.58, 0.32, 0.24), Color(0.6, 0.57, 0.5), Color(0.34, 0.4, 0.5)][rng.randi() % 3], "apron": Color(0.68, 0.67, 0.62), "scale": rng.randf_range(0.88, 0.95)})
+			out.merge({"coat": Color(0.27, 0.32, 0.45), "style": "wool", "hat": "peaked", "hat_color": Color(0.56, 0.2, 0.17), "belt": Color(0.72, 0.56, 0.26)}, true)
+		"vendor", "buffet":
+			out.merge({"woman": true, "head": DKFigureMesh.WOMEN[rng.randi() % 4], "coat": Color(COATS[["brown", "burgundy", "navy"][rng.randi() % 3]]), "style": "woman", "hat": "shawl",
+				"hat_color": [Color(0.7, 0.42, 0.33), Color(0.7, 0.67, 0.6), Color(0.45, 0.52, 0.62)][rng.randi() % 3], "apron": Color(0.8, 0.79, 0.74), "scale": rng.randf_range(0.9, 0.95)}, true)
 		"worker":
-			look.merge({"coat": [Color(0.33, 0.3, 0.24), Color(0.27, 0.28, 0.3), Color(0.38, 0.28, 0.2)][rng.randi() % 3], "hat": "helmet" if rng.randf() < 0.5 else "cap", "hat_color": Color(0.68, 0.42, 0.14) if rng.randf() < 0.6 else DARK, "bag": rng.randf() < 0.4})
+			out.merge({"coat": [Color(0.48, 0.45, 0.36), Color(0.42, 0.43, 0.46), Color(0.55, 0.42, 0.3)][rng.randi() % 3], "style": ["padded", "quilt"][rng.randi() % 2],
+				"hat": "helmet" if rng.randf() < 0.5 else "cap", "hat_color": Color(0.8, 0.52, 0.2) if rng.randf() < 0.6 else DARK}, true)
+			if rng.randf() < 0.4:
+				out["bag"] = LUGGAGE[rng.randi() % 4]
 		"sweeper":
-			look.merge({"coat": Color(0.62, 0.36, 0.16), "hat": "ushanka", "hat_color": DARK, "broom": true})
+			out.merge({"coat": Color(0.76, 0.47, 0.22), "style": "padded", "hat": "ushanka", "hat_color": DARK, "broom": true}, true)
 		_:
 			var woman := rng.randf() < 0.5
-			look.merge({"coat": Color(COATS.values()[rng.randi() % COATS.size()]), "long": woman or rng.randf() < 0.3,
-				"hat": "shawl" if woman and rng.randf() < 0.7 else ["ushanka", "cap", "fedora"][rng.randi() % 3],
-				"hat_color": [DARK, Color(0.42, 0.42, 0.44), Color(0.45, 0.24, 0.2), Color(0.32, 0.36, 0.42)][rng.randi() % 4],
-				"bag": rng.randf() < 0.55})
-			if rng.randf() < 0.4:
-				look["scarf"] = [Color(0.42, 0.16, 0.14), Color(0.5, 0.46, 0.36)][rng.randi() % 2]
+			out["coat"] = Color(COATS.values()[rng.randi() % COATS.size()])
+			out["hat_color"] = [Color(0.3, 0.29, 0.3), Color(0.55, 0.55, 0.56), Color(0.56, 0.33, 0.28), Color(0.42, 0.47, 0.54)][rng.randi() % 4]
+			if woman:
+				out.merge({"woman": true, "head": DKFigureMesh.WOMEN[rng.randi() % 4], "style": "woman" if rng.randf() < 0.8 else "quilt",
+					"hat": ["shawl", "shawl", "shawl", "beret", "beanie", "bob"][rng.randi() % 6], "scale": rng.randf_range(0.9, 0.98)}, true)
+			else:
+				out.merge({"style": ["overcoat", "wool", "quilt", "leather", "padded", "overcoat"][rng.randi() % 6], "hat": ["ushanka", "cap", "cap", "fedora", ""][rng.randi() % 5]}, true)
+			if rng.randf() < 0.55:
+				out["bag"] = LUGGAGE[rng.randi() % 4]
+			if rng.randf() < 0.3:
+				out["scarf"] = [Color(0.6, 0.24, 0.2), Color(0.66, 0.6, 0.46)][rng.randi() % 2]
 			if role == "child":
-				look["scale"] = rng.randf_range(0.62, 0.72)
-	return look
+				out.merge({"head": DKFigureMesh.CHILD, "head_half": 0.1, "scale": rng.randf_range(0.62, 0.72), "hat": ["beanie", "ushanka"][rng.randi() % 2]}, true)
+				out.erase("bag")
+	return out
 
 
 ## Verilen noktalardan geçer, sonuncuda durup arrived yayar. Koordinatlar üst düğüme göredir.
@@ -114,10 +182,28 @@ func is_walking() -> bool:
 
 
 func _process(delta: float) -> void:
+	if _task >= 0:
+		_dress()
 	_time += delta
 	var moving := _step(delta)
 	_swing = move_toward(_swing, 1.0 if moving else 0.0, delta * 5.0)
-	_animate(delta)
+	_saved += delta
+	if not _seen.is_on_screen() and DisplayServer.get_name() != "headless":
+		return
+	var away := global_position.distance_to(_camera_at())
+	if away > STILL and not moving or away > CALM and _saved < 0.08:
+		return
+	_animate(_saved)
+	_saved = 0.0
+
+
+## Kameranın yeri karede bir kez sorulur.
+func _camera_at() -> Vector3:
+	if _eye_frame != Engine.get_process_frames():
+		_eye_frame = Engine.get_process_frames()
+		var camera := get_viewport().get_camera_3d()
+		_eye = camera.global_position if camera != null else global_position
+	return _eye
 
 
 func _step(delta: float) -> bool:
@@ -159,189 +245,153 @@ func _is_blocked(to: Vector3) -> bool:
 
 
 func _animate(delta: float) -> void:
-	var leg := sin(_stride) * 0.55 * _swing
-	if _legs.size() == 2:
-		_legs[0].rotation.x = leg
-		_legs[1].rotation.x = -leg
+	var leg := sin(_stride) * 0.5 * _swing
 	var sway := sin(_time * 1.3)
-	_body.position.y = absf(cos(_stride)) * 0.025 * _swing + sway * 0.004
-	_body.rotation.z = sway * 0.012 * (1.0 - _swing)
-	var left := -leg * 0.9
-	var right := leg * 0.9
+	var chest := Vector3(0.0, 0.0, sway * 0.012 * (1.0 - _swing))
+	var rise := absf(cos(_stride)) * 0.022 * _swing
+	var hips := [leg, -leg]
+	var knees := [maxf(0.0, cos(_stride)) * 0.75 * _swing, maxf(0.0, -cos(_stride)) * 0.75 * _swing]
+	var arms := [Vector2(-leg * 0.8, -0.18), Vector2(leg * 0.8, -0.18)]       # omuz, dirsek
+	var spread := 0.05
+	var inward := 0.0
+	var nod := 0.0
 	match mode:
 		"vendor":
 			# Ara sıra elini kaldırıp müşteri çağırır
 			var call_out := clampf(sin(_time * 0.7) * 4.0 - 2.6, 0.0, 1.0)
-			right = lerpf(-0.75, -2.3 + sin(_time * 9.0) * 0.25, call_out)
-			left = -0.75
+			arms = [Vector2(-0.35, -0.9), Vector2(lerpf(-0.35, -2.4 + sin(_time * 9.0) * 0.2, call_out), lerpf(-0.9, -0.4, call_out))]
 		"sweep":
-			right = -0.7 + sin(_time * 2.4) * 0.25
-			left = -0.9 + sin(_time * 2.4) * 0.25
-			_body.rotation.y = sin(_time * 2.4) * 0.3
-		"sit":
-			left = -0.6
-			right = -0.6
-	if _hold != 0.0:
-		right = _hold
-	_arms[0].rotation.x = left
-	_arms[1].rotation.x = right
+			var push := sin(_time * 2.4) * 0.22
+			arms = [Vector2(-0.7 + push, -0.5), Vector2(-0.5 + push, -0.35)]
+			chest.y = sin(_time * 2.4) * 0.28
+		"guard":
+			arms = [Vector2(-leg * 0.5, -0.12), Vector2(leg * 0.5, -0.12)]
+		"sit", "read":
+			hips = [-1.5, -1.5]
+			knees = [1.45, 1.45]
+			arms = [Vector2(-0.42, -0.75), Vector2(-0.42, -0.75)]
+			inward = 0.12
+			if mode == "read":
+				# Ara sıra sayfa çevirir
+				var turn := clampf(sin(_time * 0.45) * 8.0 - 7.0, 0.0, 1.0)
+				arms = [Vector2(-0.5, -1.25), Vector2(-0.5 - turn * 0.2, -1.25 - turn * 0.25)]
+				inward = 0.4
+				nod = 0.36
+		"lie":
+			arms = [Vector2.ZERO, Vector2.ZERO]
+			inward = 0.09
+		"window":
+			arms[0] = Vector2(-0.3, -0.5)
+	if _hold != Vector2.ZERO:
+		arms[1] = _hold
 	_next_glance -= delta
 	if _next_glance <= 0.0:
 		_next_glance = randf_range(2.0, 6.0)
 		_glance = randf_range(-0.7, 0.7)
-	var look := _glance * (1.0 - _swing)
+	var aim := _glance * (1.0 - _swing) * float(GLANCES.get(mode, 1.0))
 	if mode == "guard" and watched != null and is_inside_tree():
 		var at := to_local(watched.global_position)
 		if at.length() < 11.0 and at.z > -0.3:
-			look = clampf(atan2(at.x, at.z), -1.2, 1.2)
-	_head.rotation.y = lerp_angle(_head.rotation.y, look, 1.0 - exp(-4.0 * delta))
+			aim = clampf(atan2(at.x, at.z), -1.2, 1.2)
+	_yaw = lerp_angle(_yaw, aim, 1.0 - exp(-4.0 * delta))
+	_bones.set_bone_pose_position(DKFigureMesh.HIPS, Vector3(0, HIP + rise + sway * 0.002, 0))
+	_turn(DKFigureMesh.CHEST, chest)
+	_turn(DKFigureMesh.HEAD, Vector3(nod, _yaw, 0.0))
+	for side in 2:
+		var out := (spread if side == 1 else -spread) - (inward if side == 1 else -inward)
+		_turn(DKFigureMesh.ARM_L + side * 2, Vector3(arms[side].x, 0, out))
+		_turn(DKFigureMesh.FORE_L + side * 2, Vector3(arms[side].y, 0, 0))
+		_turn(DKFigureMesh.LEG_L + side * 2, Vector3(hips[side], 0, 0))
+		_turn(DKFigureMesh.SHIN_L + side * 2, Vector3(knees[side], 0, 0))
 
 
-func _build(look: Dictionary, layers: int) -> void:
-	var coat: Color = look.get("coat", Color("#64696C"))
-	var skin: Color = look.get("skin", SKINS[0])
-	var trousers: Color = coat.darkened(0.25) if look.get("coat") == ARMY else Color(0.17, 0.16, 0.18)
-	var sleeve := coat.darkened(0.13)
-	var long: bool = look.get("long", false)
+func _turn(bone: int, angles: Vector3) -> void:
+	_bones.set_bone_pose_rotation(bone, Quaternion.from_euler(angles))
+
+
+func _build(layers: int) -> void:
 	scale = Vector3.ONE * float(look.get("scale", 1.0))
-	_body = Node3D.new()
-	add_child(_body)
+	if mode == "lie":
+		# Yatan yolcunun şapkası başında olmaz
+		look["hat"] = "bob" if look.get("woman", false) else ""
+		look["blanket"] = [Color(0.6, 0.34, 0.3), Color(0.42, 0.5, 0.6), Color(0.6, 0.56, 0.42)][randi() % 3]
+	elif mode == "read":
+		look["book"] = [Color(0.6, 0.24, 0.2), Color(0.3, 0.44, 0.54), Color(0.46, 0.5, 0.32)][randi() % 3]
+	if not mode in ["sit", "read", "lie"]:
+		if look.has("bag"):
+			_hold = Vector2(-0.02, -0.04)
+		elif look.get("board", false):
+			_hold = Vector2(-0.25, -1.2)
+	_build_bones()
+	add_child(_bones)
+	_layers = layers
+	_task = WorkerThreadPool.add_task(_weave)
+	_seen.aabb = AABB(Vector3(-0.6, 0, -0.6), Vector3(1.2, 1.9, 1.3))
+	add_child(_seen)
+	_animate(0.0)
 
-	var torso := _tool()
-	_block(torso, Vector3(0, HIP - 0.06, 0), Vector2(0.4, 0.27), Vector2(0.45, 0.25), 0.68, coat)
-	if long and mode != "sit":
-		_block(torso, Vector3(0, 0.34, 0), Vector2(0.48, 0.34), Vector2(0.4, 0.27), HIP - 0.38, coat.darkened(0.06))
-	_block(torso, Vector3(0, 1.38, 0.005), Vector2(0.24, 0.23), Vector2(0.17, 0.17), 0.06, look.get("scarf", coat.darkened(0.2)))
-	# İlik çizgisi ve düğmeler kabanı düz kutu olmaktan çıkarır
-	_block(torso, Vector3(0, HIP, 0.125), Vector2(0.018, 0.02), Vector2(0.018, 0.02), 0.56, coat.darkened(0.35))
-	if look.has("belt"):
-		_block(torso, Vector3(0, HIP + 0.1, 0), Vector2(0.43, 0.285), Vector2(0.43, 0.285), 0.055, look["belt"])
-	if look.has("apron"):
-		_block(torso, Vector3(0, 0.45, 0.145), Vector2(0.36, 0.05), Vector2(0.3, 0.02), 0.78, look["apron"])
-	if look.get("rifle", false):
-		_block(torso, Vector3(0.12, 0.62, -0.17), Vector2(0.05, 0.05), Vector2(0.035, 0.04), 0.5, Color(0.32, 0.2, 0.11))
-		_block(torso, Vector3(0.12, 1.12, -0.17), Vector2(0.025, 0.025), Vector2(0.02, 0.02), 0.6, DARK)
-	_commit(torso, _body, layers)
 
-	_head = _part(_body, Vector3(0, 1.42, 0))
-	var half: float = look.get("head_half", 0.092)
-	var head := _tool()
-	_block(head, Vector3(0, 0, 0.005), Vector2(half * 1.6, 0.16), Vector2(half * 2, 0.19), 0.09, skin)
-	_block(head, Vector3(0, 0.09, 0.0), Vector2(half * 2, 0.19), Vector2(half * 1.85, 0.18), 0.14, skin)
-	_block(head, Vector3(0, 0.085, 0.105), Vector2(0.032, 0.03), Vector2(0.02, 0.012), 0.05, skin.darkened(0.12))
-	_block(head, Vector3(0, 0.05, 0.088), Vector2(0.05, 0.02), Vector2(0.05, 0.02), 0.012, skin.darkened(0.4))
-	for x in [-0.04, 0.04]:
-		_block(head, Vector3(x, 0.135, 0.092), Vector2(0.022, 0.01), Vector2(0.022, 0.01), 0.018, DARK)
-	_hat(head, str(look.get("hat", "")), look.get("hat_color", DARK), half, look)
-	_commit(head, _head, layers)
+## İş parçacığında çalışır: gar kurulurken onlarca insan kareyi bekletmesin.
+func _weave() -> void:
+	for lod in DKFigureMesh.RANGES.size():
+		_woven.append(DKFigureMesh.build(look, mode, lod))
 
-	for side in [-1, 1]:
-		var arm := _part(_body, Vector3(side * 0.275, SHOULDER, 0))
-		var tool := _tool()
-		_block(tool, Vector3(0, -0.52, 0.0), Vector2(0.1, 0.12), Vector2(0.12, 0.15), 0.56, sleeve)
-		_block(tool, Vector3(0, -0.61, 0.0), Vector2(0.07, 0.08), Vector2(0.085, 0.1), 0.09, DARK if look.get("coat") == ARMY else skin.darkened(0.08))
-		if side == 1:
-			if look.get("bag", false):
-				_block(tool, Vector3(0.02, -0.92, 0.02), Vector2(0.14, 0.42), Vector2(0.13, 0.4), 0.29, Color(0.33, 0.21, 0.13))
-				_hold = -0.02
-			elif look.get("board", false):
-				_block(tool, Vector3(-0.05, -0.62, 0.12), Vector2(0.24, 0.02), Vector2(0.24, 0.02), 0.32, Color(0.7, 0.66, 0.54))
-				_hold = -0.8
-			elif look.get("broom", false):
-				_block(tool, Vector3(-0.12, -1.5, 0.1), Vector2(0.03, 0.03), Vector2(0.03, 0.03), 1.4, Color(0.42, 0.3, 0.18))
-				_block(tool, Vector3(-0.12, -1.72, 0.1), Vector2(0.3, 0.16), Vector2(0.08, 0.06), 0.3, Color(0.4, 0.29, 0.15))
-		_commit(tool, arm, layers)
-		_arms.append(arm)
 
-	if mode == "sit":
-		var seat := _tool()
-		for x in [-0.1, 0.1]:
-			_block(seat, Vector3(x, HIP - 0.1, 0.2), Vector2(0.16, 0.5), Vector2(0.16, 0.5), 0.16, trousers)
-			_block(seat, Vector3(x, HIP - 0.5, 0.4), Vector2(0.12, 0.14), Vector2(0.14, 0.15), 0.42, trousers)
-			_block(seat, Vector3(x, HIP - 0.52, 0.44), Vector2(0.13, 0.27), Vector2(0.12, 0.2), 0.09, DARK)
-		_commit(seat, _body, layers)
+## Örülen ağları takar; aynı karede en çok birkaç insan.
+func _dress() -> void:
+	if not WorkerThreadPool.is_task_completed(_task):
 		return
+	if _dress_frame != Engine.get_process_frames():
+		_dress_frame = Engine.get_process_frames()
+		_dressed = 0
+	if _dressed >= PER_FRAME:
+		return
+	_dressed += 1
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	for lod in DKFigureMesh.RANGES.size():
+		var instance := MeshInstance3D.new()
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _woven[lod])
+		instance.mesh = mesh
+		instance.material_override = DKFigureMesh.material()
+		instance.layers = _layers
+		instance.skin = _skin
+		instance.skeleton = NodePath("..")
+		instance.custom_aabb = AABB(Vector3(-0.6, 0, -0.6), Vector3(1.2, 1.9, 1.3))
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lod == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# İki düzey sınırın iki yanında birlikte çizilir, gölgelendirici aralarında geçiş yapar
+		var span := DKFigureMesh.RANGES[lod]
+		instance.visibility_range_begin = maxf(span.x - 1.6, 0.0)
+		instance.visibility_range_end = span.y + 1.6
+		_bones.add_child(instance)
+	_woven.clear()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+
+
+func _build_bones() -> void:
+	var rests := {
+		"hips": [-1, Vector3(0, HIP, 0)], "chest": [0, Vector3(0, DKFigureMesh.WAIST, 0)], "head": [1, Vector3(0, DKFigureMesh.NECK, 0)],
+	}
 	for side in [-1, 1]:
-		var leg := _part(self, Vector3(side * 0.1, HIP, 0))
-		var tool := _tool()
-		_block(tool, Vector3(0, -HIP + 0.08, 0), Vector2(0.13, 0.15), Vector2(0.17, 0.2), HIP - 0.08, trousers)
-		_block(tool, Vector3(0, -HIP, 0.04), Vector2(0.14, 0.28), Vector2(0.13, 0.2), 0.1, DARK)
-		_commit(tool, leg, layers)
-		_legs.append(leg)
-
-
-func _hat(tool: SurfaceTool, kind: String, color: Color, half: float, look: Dictionary) -> void:
-	var width := half * 2
-	match kind:
-		"ushanka":
-			_block(tool, Vector3(0, 0.185, 0), Vector2(width + 0.06, 0.25), Vector2(width + 0.03, 0.22), 0.11, color)
-			for x in [-half - 0.014, half + 0.014]:
-				_block(tool, Vector3(x, 0.05, -0.015), Vector2(0.03, 0.12), Vector2(0.036, 0.18), 0.15, color.darkened(0.12))
-		"fedora":
-			_block(tool, Vector3(0, 0.205, 0), Vector2(width + 0.12, 0.33), Vector2(width + 0.12, 0.33), 0.018, color)
-			_block(tool, Vector3(0, 0.22, 0), Vector2(width + 0.01, 0.2), Vector2(width - 0.03, 0.15), 0.1, color)
-		"peaked":
-			_block(tool, Vector3(0, 0.19, 0), Vector2(width + 0.01, 0.2), Vector2(width + 0.01, 0.2), 0.04, DARK)
-			_block(tool, Vector3(0, 0.23, 0), Vector2(width + 0.02, 0.21), Vector2(width + 0.1, 0.3), 0.06, color)
-			_block(tool, Vector3(0, 0.185, 0.12), Vector2(width, 0.08), Vector2(width, 0.07), 0.015, DARK)
-		"helmet":
-			_block(tool, Vector3(0, 0.185, 0), Vector2(width + 0.05, 0.27), Vector2(width - 0.03, 0.17), 0.12, color)
-			_block(tool, Vector3(0, 0.205, 0.125), Vector2(0.05, 0.03), Vector2(0.05, 0.03), 0.05, Color(0.85, 0.82, 0.7))
-		"shawl":
-			_block(tool, Vector3(0, 0.17, -0.01), Vector2(width + 0.05, 0.23), Vector2(width - 0.02, 0.17), 0.1, color)
-			_block(tool, Vector3(0, -0.04, -0.05), Vector2(width + 0.12, 0.2), Vector2(width + 0.05, 0.15), 0.22, color)
-			_block(tool, Vector3(0, -0.04, 0.05), Vector2(width + 0.06, 0.13), Vector2(width * 0.9, 0.08), 0.05, color.darkened(0.12))
-		"cap":
-			_block(tool, Vector3(0, 0.2, 0), Vector2(width + 0.02, 0.21), Vector2(width + 0.03, 0.2), 0.065, color)
-			_block(tool, Vector3(0, 0.2, 0.12), Vector2(width, 0.07), Vector2(width, 0.06), 0.015, color.darkened(0.2))
-	if look.has("badge"):
-		_block(tool, Vector3(0, 0.225, 0.124 if kind == "ushanka" else 0.118), Vector2(0.03, 0.02), Vector2(0.03, 0.02), 0.03, look["badge"])
-
-
-func _part(parent: Node3D, at: Vector3) -> Node3D:
-	var node := Node3D.new()
-	node.position = at
-	parent.add_child(node)
-	return node
-
-
-static func _tool() -> SurfaceTool:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	return tool
-
-
-## Alttan üste daralabilen kutu. at: alt yüzün ortası.
-static func _block(tool: SurfaceTool, at: Vector3, bottom: Vector2, top: Vector2, height: float, color: Color) -> void:
-	var c: Array[Vector3] = []
-	for level in [[bottom, 0.0], [top, height]]:
-		var size: Vector2 = level[0] * 0.5
-		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-			c.append(at + Vector3(corner.x * size.x, level[1], corner.y * size.y))
-	var middle := at + Vector3(0, height * 0.5, 0)
-	tool.set_color(color)
-	for face in [[0, 1, 2, 3], [4, 5, 6, 7], [3, 2, 6, 7], [1, 0, 4, 5], [2, 1, 5, 6], [0, 3, 7, 4]]:
-		var a := c[face[0]]
-		var normal := (c[face[1]] - a).cross(c[face[3]] - a).normalized()
-		var outward := normal.dot((a + c[face[2]]) * 0.5 - middle) > 0.0
-		tool.set_normal(normal if outward else -normal)
-		# Godot'da ön yüz saat yönündedir
-		for i in ([0, 2, 1, 0, 3, 2] if outward else [0, 1, 2, 0, 2, 3]):
-			tool.add_vertex(c[face[i]])
-
-
-static func _commit(tool: SurfaceTool, parent: Node3D, layers: int) -> void:
-	if _material == null:
-		_material = StandardMaterial3D.new()
-		_material.vertex_color_use_as_albedo = true
-		_material.vertex_color_is_srgb = true
-		_material.roughness = 1.0
-		_material.albedo_texture = DKGreybox._grain_texture(0.07)
-		_material.uv1_triplanar = true
-		_material.uv1_scale = Vector3.ONE * 1.6
-		_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	var instance := MeshInstance3D.new()
-	instance.mesh = tool.commit()
-	instance.material_override = _material
-	instance.layers = layers
-	parent.add_child(instance)
+		var arm: float = side * DKFigureMesh.ARM_X
+		rests["arm%d" % side] = [1, Vector3(arm, DKFigureMesh.SHOULDER, 0)]
+		rests["fore%d" % side] = [rests.size() - 1, Vector3(arm, DKFigureMesh.ELBOW, 0)]
+	for side in [-1, 1]:
+		var leg: float = side * DKFigureMesh.LEG_X
+		rests["leg%d" % side] = [0, Vector3(leg, HIP, 0)]
+		rests["shin%d" % side] = [rests.size() - 1, Vector3(leg, DKFigureMesh.KNEE, 0)]
+	var places: Array = rests.values()
+	for bone in rests:
+		var index := _bones.add_bone(bone)
+		var parent: int = rests[bone][0]
+		_bones.set_bone_parent(index, parent)
+		var at: Vector3 = rests[bone][1] - (places[parent][1] if parent >= 0 else Vector3.ZERO)
+		_bones.set_bone_rest(index, Transform3D(Basis.IDENTITY, at))
+	_bones.reset_bone_poses()
+	if _skin == null:
+		_skin = _bones.create_skin_from_rest_transforms()

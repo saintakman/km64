@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "notes": "Yeni oyunun başındaki propaganda haber filmi. scene: çekimin yeri (gar kodu, km ya da kabin), camera: kamera yolu (metre, tren sıfırda), text: spikerin yazısı. Film devletin ağzıdır; yalanlarını oyun sonra kendisi gösterir. Toplam süre müziği (72 sn) geçmez."
+  },
+  "shots": [
+    { "kind": "countdown", "seconds": 3.0 },
+    { "kind": "card", "seconds": 4.2, "lines": [
+      { "size": "small", "text": "DEVLET FİLM İDARESİ SUNAR" },
+      { "size": "big", "text": "KUZEYİN SESİ" },
+      { "size": "small", "text": "Haftalık haber filmi · Sayı 312 · Şubat 1987" }
+    ] },
+    { "seconds": 8.0, "scene": "KORVAN", "text": "Kuzey Birleşik İşçi Cumhuriyeti! Dünya kış uykusundayken Korvan'da trenler dakikasında kalkar.",
+      "camera": { "from": [2.6, 1.6, -22], "to": [3.4, 2.4, -17], "look_from": [8, 5, 0], "look_to": [9, 7, 2], "fov": 58 } },
+    { "seconds": 7.0, "scene": "KORVAN", "text": "Sınırın ötesinde kuyruk, kıtlık ve yalan vardır. Bizde ise her yurttaşın bir işi, bir odası ve bir numarası vardır.",
+      "camera": { "from": [-6, 9, -40], "to": [-6, 12, -34], "look_from": [40, 7, 10], "look_to": [40, 8, 16], "fov": 52 } },
+    { "seconds": 6.6, "scene": "TEMRA-2", "text": "Temra barajı geceyi yendi. Işık devletindir, faturası milletindir.",
+      "camera": { "from": [20, 6, 10], "to": [24, 8, 4], "look_from": [70, 8, -34], "look_to": [70, 9, -46], "fov": 48 } },
+    { "seconds": 6.6, "scene": "SEVRAK-6", "text": "Sevrak'ın fırınları hiç sönmez. Orada çalışanlar o kadar mutludur ki geri dönmek istemezler.",
+      "camera": { "from": [4.2, 1.4, -26], "to": [4.4, 1.6, -21], "look_from": [8, 1.4, -10], "look_to": [8.2, 1.3, -8], "fov": 46 } },
+    { "seconds": 7.4, "scene": "KORVAN", "people": true, "text": "Ama düşman uyumaz. Düşman silah değil, kâğıt taşır: yanlış bir harf, eski bir tarih, fazla ağır bir bavul.",
+      "camera": { "from": [4.0, 1.35, 6], "to": [4.3, 1.4, 3.6], "look_from": [6.4, 1.1, -3], "look_to": [6.4, 1.15, -3], "fov": 40 } },
+    { "seconds": 7.6, "scene": "km", "km": 210, "speed": 70, "text": "İşte bu yüzden Sefer 761 vardır. Üç vagon, üç yüz altmış iki kilometre ve bütün bunlar için tek bir memur!",
+      "camera": { "from": [9, 1.0, -26], "to": [7, 0.4, -19], "look_from": [0, 1.0, -6], "look_to": [0, 1.2, 0], "fov": 48 } },
+    { "seconds": 7.6, "scene": "cab", "km": 212, "speed": 70, "text": "Treni o sürer, belgeyi o okur, damgayı o basar. Yorulmaz; çünkü yorgunluk bir görüştür.",
+      "camera": { "from": [0.9, 1.75, -6.5], "to": [0.5, 1.6, -6.9], "look_from": [-0.4, 1.0, -8.4], "look_to": [-0.3, 1.0, -8.4], "fov": 62 } },
+    { "seconds": 7.4, "scene": "poster", "km": 212, "speed": 70, "text": "İyi memur merak etmez, kontrol eder. İşini iyi yapan insan iyi insandır. Gerisi ayrıntıdır.",
+      "camera": { "from": [0.2, 1.5, -6.6], "to": [-0.35, 1.5, -6.6], "look_from": [-1.4, 1.5, -6.6], "look_to": [-1.4, 1.5, -6.6], "fov": 46 } },
+    { "kind": "card", "seconds": 6.4, "lines": [
+      { "size": "small", "text": "YURTTAŞ MEMUR!" },
+      { "size": "big", "text": "SIRA SENDE" },
+      { "size": "small", "text": "9 Şubat 1987 · Korvan · kalkış 22:00" },
+      { "size": "small", "text": "Tarife disiplindir. Belge namustur." }
+    ] }
+  ]
+}

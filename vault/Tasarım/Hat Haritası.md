@@ -32,7 +32,7 @@ Km 64 makası (62–65, 30 km/s) ve viyadük (274–288, 40 km/s). Bkz. [[Sürü
 **Resmî harita** (kabinde) paslı yan hattı ve Km 64 Yerleşkesi'ni göstermez. **Tasarımcı haritası** gösterir. Aradaki fark bir ipucudur. Bkz. [[Km 64 Köyü]].
 
 ## Oyundaki harita
-M tuşu ya da idare odasındaki duvar haritası açar. **Resmî haritadır:** canlı konum, garlar, köyler ve yavaşlama bölgeleri var; paslı yan hat, Km 64 Yerleşkesi ve isteğe bağlı duraklar yok. Oyuncu çarpı, daire, soru ve ünlem koyup siler, işaretler duvardaki haritayla ortaktır. Kayıt sistemi gelene kadar işaretler oyun kapanınca silinir. Kod: `scripts/route_chart.gd`, `map_menu.gd`, `route_marks.gd`.
+Dört sıraya bölünmüş ferah tablo: bölge adları sıraların arasında, işaret araçları altta. M tuşu ya da idare odasındaki duvar haritası açar. **Resmî haritadır:** canlı konum, garlar, köyler ve yavaşlama bölgeleri var; paslı yan hat, Km 64 Yerleşkesi ve isteğe bağlı duraklar yok. Oyuncu çarpı, daire, soru ve ünlem koyup siler, işaretler duvardaki haritayla ortaktır. İşaretler oyunla birlikte kaydedilir. Kod: `scripts/route_chart.gd`, `map_menu.gd`, `route_marks.gd`.
 
 ## Teknik
 `DKDataLoader.settlements_between(from_km, to_km)` o geceki köyleri, `station_km(code)` istasyon km'sini verir. `WorldScroller` chunk'ları km'ye göre yerleştirir.

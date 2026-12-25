@@ -32,7 +32,7 @@ Kısa ve Türkçe, ne yaptığını söylesin: `Kapı masasına RED damgası ekl
 
 ## Sürüm numarası
 
-İlk sürüm **v0.01**. Her büyük değişiklikte 0.01 artırılır (v0.02, v0.03...). Aynı commit'te `project.godot` içindeki `config/version` ve `docs/DEGISIKLIK_GUNLUGU.md` güncellenir. Küçük düzeltmelerde numara değişmez.
+İlk sürüm **v0.01**. Numara yalnızca **saintakman söyleyince** 0.01 artırılır (v0.02, v0.03...). Numara verilmeyen işler günlükte "Yayımlanmamış" başlığına yazılır, exe de yalnızca istenince çıkarılır. Artırılan commit'te `project.godot` içindeki `config/version` ve `docs/DEGISIKLIK_GUNLUGU.md` güncellenir.
 
 Biten her sürüm iki yere eklenir: `vault/Yol Haritası/Sürümler.md` içine kaydı yazılır, GitHub'da `v0.02` biçiminde bir etiketle yayımlanır (Releases).
 

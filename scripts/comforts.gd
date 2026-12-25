@@ -1,23 +1,23 @@
 class_name DKComforts
 extends Node3D
-## Makinistin eşyaları: kabin sandalyesi, bardaklık ve propaganda bardağı, sigara köşesi, çay kahve demlikleri,
+## Makinistin eşyaları: kabin sandalyesi, bardaklık ve kupa, sigara köşesi, çay kahve demlikleri,
 ## tuvalet ve duvardaki harita. Ayarlar data/days_config.json train.comforts içindedir.
 
 signal notice(text: String)
 signal map_requested
 
 const CONSOLE_Y := 0.9
-const HOLDER := Vector3(-0.62, CONSOLE_Y, -8.0)
+const HOLDER := Vector3(-1.18, CONSOLE_Y, -8.0)
 ## Aşağıdaki üçünün ilk yeri; oyuncu sağ tıkla alıp konsolun üstünde başka yere koyabilir.
-const ASHTRAY := Vector3(0.1, CONSOLE_Y, -8.02)
-const PACK := Vector3(-0.1, CONSOLE_Y, -8.02)
-const LIGHTER := Vector3(-0.27, CONSOLE_Y, -8.0)
+const ASHTRAY := Vector3(-0.08, CONSOLE_Y, -8.02)
+const PACK := Vector3(0.08, CONSOLE_Y, -8.1)
+const LIGHTER := Vector3(0.11, CONSOLE_Y, -7.98)
 const LAYOUT := "user://kabin.cfg"
 const DESKTOP := Rect2(-1.32, -8.28, 2.64, 0.36)     ## konsolun eşya konabilen üstü (x, z)
 const TAKEN: Array[Rect2] = [                        ## defter, bardaklık, kol, tuşlu konsol
-	Rect2(-1.31, -8.19, 0.46, 0.32), Rect2(-0.7, -8.08, 0.16, 0.16), Rect2(0.24, -8.2, 0.22, 0.34), Rect2(0.5, -8.24, 0.84, 0.4)]
+	Rect2(0.64, -8.19, 0.46, 0.32), Rect2(-1.26, -8.08, 0.16, 0.16), Rect2(0.24, -8.2, 0.22, 0.34), Rect2(-0.98, -8.24, 0.8, 0.42)]
 const ITEM_SIZE := {"ashtray": 0.08, "pack": 0.045, "lighter": 0.035}   ## yarıçap
-const CHAIR := Vector3(-0.2, 0, -7.32)
+const CHAIR := Vector3(-0.58, 0, -7.32)
 const TOILET := Vector3(-0.85, 0, -4.2)
 const SINK := Vector3(-0.95, 0, -3.14)
 const POTS := {"kahve": Vector3(-1.12, 0.945, -2.48), "çay": Vector3(-1.12, 0.945, -2.12)}
@@ -25,12 +25,13 @@ const WALL_MAP := Vector3(-0.5, 1.45, 2.765)
 const WALL_MAP_SIZE := Vector2(1.6, 0.9)
 const RELIEF_PER_SECOND := 0.16
 const LAYER := DKTrainCar.INSIDE
+const MAX_THROWN := 40
 
 var need := 0.25               ## tuvalet ihtiyacı, 0..1
 var cigarettes := 20
 var butts := 0
 var on_toilet := false
-var mug_home := true           ## bardak bardaklıkta
+var mug_home := true           ## kupa bardaklıkta
 var hands: DKHandItems
 var chart: DKRouteChart        ## duvardaki harita
 
@@ -40,6 +41,7 @@ var _mug: Node3D               ## bardaklıktaki kopya
 var _pack_sticks: Array[Node3D] = []
 var _butt_nodes: Array[Node3D] = []
 var _table_lighter: Node3D
+var _thrown: Array[Dictionary] = []   ## yere atılan sigaralar: {"node", "outside"}
 var _items := {}               ## yeri değişebilen eşyalar: ad -> Node3D
 var _moving := ""              ## elle taşınan eşya
 var _moved_from := Vector3.ZERO
@@ -137,8 +139,12 @@ func _build_chair() -> void:
 		return "" if _player.seated else "Makinist sandalyesi: otur")
 	seat.used.connect(func(_steps: int) -> void:
 		if not _player.seated:
-			_player.sit(Vector3(CHAIR.x, 0.02, CHAIR.z + 0.02), 0.0, 1.27, Vector3(0.6, 0.02, CHAIR.z))
-			notice.emit("Yürüyerek kalkarsın."))
+			sit_down()
+			notice.emit(tr("Yürüyerek kalkarsın.")))
+
+
+func sit_down() -> void:
+	_player.sit(Vector3(CHAIR.x, 0.02, CHAIR.z + 0.02), 0.0, 1.27, Vector3(0.6, 0.02, CHAIR.z))
 
 
 func _build_mug(mug_print: Texture2D) -> void:
@@ -167,12 +173,15 @@ func _build_mug(mug_print: Texture2D) -> void:
 	_mug.rotation.y = 0.5
 	add_child(_mug)
 	var spot := DKInteractable.create(self, HOLDER + Vector3(0, 0.07, 0), Vector3(0.14, 0.14, 0.14), func() -> String:
-		return "Propaganda bardağı: al" if mug_home else "Bardaklık: bardağı bırak")
+		return "Kupa: al" if mug_home else "Bardaklık: kupayı bırak")
 	spot.used.connect(_use_holder)
 
 
 func _use_holder(_steps: int) -> void:
 	if hands.busy:
+		return
+	if hands.right_taken:
+		notice.emit("Sağ elin dolu. Önce tabancayı çekmeceye bırak.")
 		return
 	mug_home = not mug_home
 	hands.take_mug(not mug_home)
@@ -181,7 +190,7 @@ func _use_holder(_steps: int) -> void:
 	if not mug_home and hands.fill > 0.02:
 		notice.emit("Boşluğa bakıp sol tık: yudum al.")
 	elif not mug_home:
-		notice.emit("Bardak boş. Çay kahve köşesi tuvaletin arkasında.")
+		notice.emit("Kupa boş. Çay kahve köşesi tuvaletin arkasında.")
 
 
 func _build_smoking() -> void:
@@ -233,7 +242,7 @@ func _build_smoking() -> void:
 	_item_spot("pack", Vector3(0, 0.055, 0), Vector3(0.09, 0.12, 0.07), func() -> String:
 		if hands.has_cigarette:
 			return "Kırmızı sigara paketi"
-		return "Kırmızı sigara paketi: bir tane al (%d)" % cigarettes if cigarettes > 0 else "Kırmızı sigara paketi: boş", _use_pack)
+		return tr("Kırmızı sigara paketi: bir tane al (%d)") % cigarettes if cigarettes > 0 else "Kırmızı sigara paketi: boş", _use_pack)
 
 	var lighter := _movable("lighter", LIGHTER)
 	lighter.rotation.y = -0.3
@@ -249,8 +258,77 @@ func _use_ashtray() -> void:
 		return
 	hands.drop_cigarette()
 	butts += 1
+	_show_butts()
+
+
+func _show_butts() -> void:
 	for i in _butt_nodes.size():
 		_butt_nodes[i].visible = i < butts
+
+
+## Kayda giren hâl. Eldeki kupa bardaklığa bırakılmış, yanan sigara bitmiş sayılır.
+func state() -> Dictionary:
+	return {"need": need, "cigarettes": cigarettes, "butts": butts, "drink": hands.drink, "fill": hands.fill}
+
+
+func restore(saved: Dictionary) -> void:
+	need = saved["need"]
+	cigarettes = saved["cigarettes"]
+	butts = saved["butts"]
+	_show_butts()
+	_show_pack()
+	hands.drink = saved["drink"]
+	hands.set_fill(saved["fill"])
+	DKHandItems.set_liquid(_mug, hands.drink, hands.fill)
+
+
+## Sigarayı ya da izmariti yere atar. İçerideki izmaritler durur, peronda ve karda kalanlar tren kalkınca geride kalır.
+func throw_cigarette() -> void:
+	if not hands.has_cigarette or hands.busy:
+		return
+	var was_lit := hands.lit
+	var from := hands.cigarette_position()
+	hands.drop_cigarette()
+	var eye := _player.camera.global_position
+	var ahead := -_player.global_basis.z
+	var space := get_world_3d().direct_space_state
+	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + ahead * 0.9, 1, [_player.get_rid()]))
+	var over: Vector3 = wall["position"] - ahead * 0.12 if not wall.is_empty() else eye + ahead * 0.8
+	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(over, over + Vector3.DOWN * 4.0, 1, [_player.get_rid()]))
+	var goal: Vector3 = ground["position"] + Vector3(0, 0.006, 0) if not ground.is_empty() else over + Vector3.DOWN * 1.6
+	var outside := absf(goal.x) > DKTrainCar.HALF or goal.y < -0.1
+	var butt := Node3D.new()
+	add_child(butt)
+	butt.global_position = from
+	butt.scale = Vector3.ONE * 1.7      # yerde de seçilsin
+	_stick(butt, 0.006 + 0.05 * hands.paper, 1 if outside else LAYER)
+	if was_lit:
+		var ember := DKHandItems.cylinder(0.005, 0.005, 0.005, DKGreybox.glow(Color(1.0, 0.36, 0.08)), 1 if outside else LAYER, 6)
+		ember.rotation.z = PI * 0.5
+		ember.position.x = 0.02 + 0.05 * hands.paper
+		butt.add_child(ember)
+		get_tree().create_timer(9.0, false).timeout.connect(func() -> void:
+			if is_instance_valid(ember):
+				ember.queue_free())
+	var tween := butt.create_tween()
+	tween.tween_method(func(x: float) -> void:
+		butt.global_position = from.lerp(goal, x) + Vector3(0, 0.25 * sin(PI * x) * (1.0 - x), 0)
+		butt.rotation = Vector3(0, x * 7.0, x * TAU * 2.0), 0.0, 1.0, 0.5)
+	_thrown.append({"node": butt, "outside": outside})
+	if _thrown.size() > MAX_THROWN:
+		_thrown.pop_front()["node"].queue_free()
+
+
+func thrown_count() -> int:
+	return _thrown.size()
+
+
+## Tren yola çıktı: dışarıya atılanlar geride kalır.
+func leave_outside() -> void:
+	for item in _thrown:
+		if item["outside"]:
+			item["node"].queue_free()
+	_thrown = _thrown.filter(func(item: Dictionary) -> bool: return not item["outside"])
 
 
 func _use_pack() -> void:
@@ -258,9 +336,13 @@ func _use_pack() -> void:
 		return
 	cigarettes -= 1
 	hands.take_cigarette()
+	_show_pack()
+	notice.emit("Çakmakla yak.")
+
+
+func _show_pack() -> void:
 	for i in _pack_sticks.size():
 		_pack_sticks[i].visible = i < cigarettes
-	notice.emit("Çakmakla yak.")
 
 
 func _use_lighter() -> void:
@@ -283,7 +365,7 @@ func _movable(id: String, at: Vector3) -> Node3D:
 
 ## Sol tık eşyayı kullanır, sağ tık yerinden kaldırır.
 func _item_spot(id: String, at: Vector3, size: Vector3, prompt: Callable, action: Callable) -> void:
-	var spot := DKInteractable.create(_items[id], at, size, func() -> String: return "%s\nSağ tık: yerini değiştir" % prompt.call())
+	var spot := DKInteractable.create(_items[id], at, size, func() -> String: return tr("%s · Sağ tık: yerini değiştir") % tr(prompt.call()))
 	spot.used.connect(func(steps: int) -> void:
 		if steps > 0:
 			action.call()
@@ -369,12 +451,12 @@ func _load_layout() -> void:
 
 
 ## Sarı filtreli sigara, X boyunca. paper_length 0 ise yalnızca filtre görünür.
-func _stick(root: Node3D, paper_length: float) -> void:
-	var filter := DKHandItems.cylinder(0.0046, 0.0046, 0.022, DKGreybox.paint(Color(0.82, 0.58, 0.15), 0.05, 0.003), LAYER, 6)
+func _stick(root: Node3D, paper_length: float, layers := LAYER) -> void:
+	var filter := DKHandItems.cylinder(0.0046, 0.0046, 0.022, DKGreybox.paint(Color(0.82, 0.58, 0.15), 0.05, 0.003), layers, 6)
 	filter.rotation.z = PI * 0.5
 	root.add_child(filter)
 	if paper_length > 0.0:
-		var ash := DKHandItems.cylinder(0.0044, 0.0044, paper_length, DKGreybox.paint(Color(0.62, 0.6, 0.57), 0.2, 0.003), LAYER, 6)
+		var ash := DKHandItems.cylinder(0.0044, 0.0044, paper_length, DKGreybox.paint(Color(0.62, 0.6, 0.57), 0.2, 0.003), layers, 6)
 		ash.rotation.z = PI * 0.5
 		ash.position.x = 0.011 + paper_length * 0.5
 		root.add_child(ash)
@@ -410,7 +492,7 @@ func _build_pots() -> void:
 		pot.add_child(steam)
 		var name_text: String = "Çay demliği" if is_tea else "Kahve demliği"
 		var spot := DKInteractable.create(self, at + Vector3(0, 0.13, 0), Vector3(0.24, 0.28, 0.28), func() -> String:
-			return "%s: bardağı doldur" % name_text if hands.has_mug else "%s\nBardağın kabindeki bardaklıkta" % name_text)
+			return tr("%s: kupayı doldur") % tr(name_text) if hands.has_mug else tr("%s · Kupan kabindeki bardaklıkta") % tr(name_text))
 		spot.used.connect(_pour.bind(drink, pot))
 
 
@@ -418,7 +500,7 @@ func _pour(_steps: int, drink: String, pot: Node3D) -> void:
 	if not hands.has_mug or hands.busy:
 		return
 	if hands.fill > 0.9 and hands.drink == drink:
-		notice.emit("Bardak dolu.")
+		notice.emit("Kupa dolu.")
 		return
 	hands.busy = true
 	hands.pour(drink)
@@ -429,7 +511,7 @@ func _pour(_steps: int, drink: String, pot: Node3D) -> void:
 	tween.tween_property(pot, "rotation:z", 0.0, 0.25)
 	tween.tween_callback(func() -> void:
 		hands.busy = false
-		notice.emit("Bardak %s dolu. Boşluğa bakıp sol tık: yudum al." % drink))
+		notice.emit(tr("Kupa %s dolu. Boşluğa bakıp sol tık: yudum al.") % tr(drink)))
 
 
 # --- Tuvalet ---

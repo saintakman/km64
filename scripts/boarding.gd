@@ -13,7 +13,9 @@ const STAND := Vector3(2.62, FLOOR, DOOR_Z)
 const LINE_START := Vector3(3.5, FLOOR, DOOR_Z + 1.0)
 const EXIT := Vector3(8.0, FLOOR, DOOR_Z + 13.0)
 const ORIGIN_CHANCE := 0.3     ## temiz yolcunun da geldiği köyü söyleme olasılığı
+const WOMEN_SHARE := 0.45      ## her garda binenlerin en az bu kadarı kadındır
 const SEATS_PER_ROOM := 2
+const RESTLESS := 0.4          ## yolcunun gardan kalkarken duruş değiştirme olasılığı
 const ERROR_NAMES := {
 	"ERR_DATE_EXPIRED": "fişin tarihi geçmiş",
 	"ERR_NAME_TYPO": "fişteki ad belgeyle uyuşmuyor",
@@ -26,11 +28,13 @@ const ERROR_NAMES := {
 	"ERR_FOREIGN_STATION": "izinli istasyon varışla uyuşmuyor",
 	"ERR_ORIGIN_CLAIM": "geldiğini söylediği köy karanlıktı, defterinde yazıyor",
 	"ERR_ZONE_DATE": "bölge izninin tarihi geçmiş",
+	"ERR_CONTRABAND": "bavulunda yasak eşya var",
 }
 
 var waiting: Array[Dictionary] = []    ## {"passenger", "figure"}
 var aboard: Array[Dictionary] = []     ## {"passenger", "figure", "seat"}
 var current: Dictionary = {}
+var inspection := DKInspection.new()
 
 var _stepping_in: Array[Dictionary] = []   ## onaylandı, henüz oturmadı
 var _data: DKDataLoader
@@ -61,6 +65,29 @@ func clear() -> void:
 	_visited = ""
 
 
+## Kayda giren hâl: sıradakiler, kompartımanlardakiler ve sırası kurulmuş gar.
+func state() -> Dictionary:
+	var riders := aboard.map(func(e: Dictionary) -> Dictionary: return {"passenger": e["passenger"], "seat": e["seat"], "pose": e["pose"]})
+	for entry in _stepping_in:
+		riders.append({"passenger": entry["passenger"], "seat": -1, "pose": ""})
+	var line := waiting.map(func(e: Dictionary) -> Dictionary: return e["passenger"])
+	if not current.is_empty():
+		line.push_front(current["passenger"])
+	return {"aboard": riders, "waiting": line, "visited": _visited, "count": _generator._id_counter}
+
+
+func restore(saved: Dictionary) -> void:
+	clear()
+	_visited = saved["visited"]
+	_generator._id_counter = saved["count"]
+	for rider in saved["aboard"]:
+		_take_seat(rider["passenger"], rider["seat"], rider["pose"])
+	for i in saved["waiting"].size():
+		var passenger: Dictionary = saved["waiting"][i]
+		waiting.append({"passenger": passenger, "figure": _figure(passenger, LINE_START + Vector3(0, 0, i * 0.85))})
+	_close_ranks()
+
+
 ## Biniş kapısı bir garda ilk kez açıldı: inecekler iner, binecekler sıraya girer. İnen sayısını döndürür.
 func open_doors(code: String, day: int, next_calls: Array) -> int:
 	if _visited == code:
@@ -78,6 +105,7 @@ func open_doors(code: String, day: int, next_calls: Array) -> int:
 	if next_calls.is_empty():
 		return left
 	for passenger in _passengers_for(code, day, next_calls):
+		inspection.prepare(passenger, day)
 		var figure := _figure(passenger, Vector3(randf_range(6.0, 8.0), FLOOR, DOOR_Z + randf_range(5.0, 14.0)))
 		waiting.append({"passenger": passenger, "figure": figure})
 	_close_ranks()
@@ -89,6 +117,10 @@ func depart() -> void:
 	waiting.clear()
 	for entry in _stepping_in.duplicate():
 		_seat(entry)
+	# Her kalkışta bazıları duruş değiştirir
+	for entry in aboard:
+		if randf() < RESTLESS:
+			_settle(entry)
 	var seated := aboard.map(func(e: Dictionary) -> DKFigure: return e["figure"])
 	for child in get_children():
 		if not seated.has(child):
@@ -119,13 +151,19 @@ func _passengers_for(code: String, day: int, next_calls: Array) -> Array:
 	for passenger in _data.get_story_day(day).get("passengers", []):
 		if passenger["board_station"] == code:
 			out.append(passenger)
-	var limits: Array = _data.get_week_for_day(day)["passengers_per_day"]
+	var week := _data.get_week_for_day(day)
+	var limits: Array = week["passengers_per_day"]
 	# Günün yolcuları biniş yapılan iki gara bölünür, ilk garda bir kişi fazla olabilir
 	var count := ceili(float(limits[1]) / 2.0) if next_calls.size() > 1 else floori(float(limits[1]) / 2.0)
+	if week.has("boarding_split"):
+		count = int(week["boarding_split"][0 if next_calls.size() > 1 else 1])
 	count = clampi(count, 1, _car.seat_count() - aboard.size())
+	var women := out.filter(func(p: Dictionary) -> bool: return DKFigure.is_woman(p["visuals"])).size()
 	while out.size() < count:
 		var known: Array = log_book.dark_places() if log_book != null else []
-		var passenger := _generator.generate_passenger(day, code, next_calls[randi() % next_calls.size()], {"dark_settlements": known})
+		var passenger := _generator.generate_passenger(day, code, next_calls[randi() % next_calls.size()], {"dark_settlements": known}.merged(
+			{"sex": "female"} if women < roundi(count * WOMEN_SHARE) else {}))
+		women += 1 if DKFigure.is_woman(passenger["visuals"]) else 0
 		# Köy adı yalnızca yalanda geçmesin: ışığı yanan bir köyden gelenler de söyler
 		if passenger["claimed_origin"] == "" and not known.is_empty() and randf() < ORIGIN_CHANCE:
 			var lit: Array = _data.route_map["trackside_settlements"].filter(func(s: Dictionary) -> bool: return not dark_settlements.has(s["name"]))
@@ -173,7 +211,7 @@ func _on_decided(passenger: Dictionary, decision: String) -> void:
 	var problem := ""
 	for error in passenger.get("errors", []):
 		problem = ERROR_NAMES.get(error["error_id"], str(error["error_id"]))
-	judged.emit("%s karar: %s" % ["Doğru" if approved == (problem == "") else "Yanlış", problem if problem != "" else "belgeleri temizdi"])
+	judged.emit("%s: %s" % [tr("Doğru karar") if approved == (problem == "") else tr("Yanlış karar"), tr(problem if problem != "" else "belgeleri ve bavulu temizdi")])
 	var figure: DKFigure = entry["figure"]
 	if approved:
 		# Vagonun yanından geçip gözden kaybolur, kompartımanında belirir
@@ -192,14 +230,50 @@ func _seat(entry: Dictionary) -> void:
 		return
 	_stepping_in.erase(entry)
 	entry["figure"].queue_free()
+	_take_seat(entry["passenger"])
+
+
+## seat -1 ise ilk boş yer, pose "" ise rastgele bir duruş seçilir.
+func _take_seat(passenger: Dictionary, seat := -1, pose := "") -> void:
 	var taken := aboard.map(func(e: Dictionary) -> int: return e["seat"])
-	var seat := 0
-	while taken.has(seat):
-		seat += 1
-	var figure := DKFigure.create(DKFigure.passenger_look(entry["passenger"]["visuals"]), "sit", DKTrainCar.INSIDE)
-	figure.transform = _car.seat_transform(seat)
+	if seat < 0:
+		seat = 0
+		while taken.has(seat):
+			seat += 1
+	var settled := {"passenger": passenger, "figure": null, "seat": seat, "pose": ""}
+	aboard.append(settled)
+	_settle(settled, pose)
+
+
+## Yolcu kompartımanında bir duruş seçer: oturur, okur, yatar ya da pencereden bakar.
+func _settle(entry: Dictionary, pose := "") -> void:
+	if entry["figure"] != null:
+		entry["figure"].queue_free()
+	if pose == "":
+		pose = _poses_for(entry).pick_random()
+	var figure := DKFigure.create(DKFigure.passenger_look(entry["passenger"]["visuals"]), pose, DKTrainCar.INSIDE)
+	figure.transform = _car.seat_transform(entry["seat"], pose)
 	add_child(figure)
-	aboard.append({"passenger": entry["passenger"], "figure": figure, "seat": seat})
+	entry["figure"] = figure
+	entry["pose"] = pose
+
+
+## İki yolcu aynı ranzanın kenarını paylaşır: biri orada oturuyorken öteki alt ranzaya yatamaz, biri yatıyorken öteki oraya oturamaz.
+func _poses_for(entry: Dictionary) -> Array:
+	var seat: int = entry["seat"]
+	var upper := seat >= DKTrainCar.COMPARTMENTS
+	var other := ""
+	for neighbour in aboard:
+		if neighbour != entry and neighbour["seat"] % DKTrainCar.COMPARTMENTS == seat % DKTrainCar.COMPARTMENTS:
+			other = neighbour["pose"]
+	var poses := ["sit", "read", "lie", "window"]
+	if other == "window":
+		poses.erase("window")
+	if upper and other == "lie":
+		return ["lie", "window"]
+	if not upper and other in ["sit", "read"]:
+		poses.erase("lie")
+	return poses
 
 
 func _close_ranks() -> void:
@@ -209,7 +283,10 @@ func _close_ranks() -> void:
 
 
 func _figure(passenger: Dictionary, at: Vector3) -> DKFigure:
-	var figure := DKFigure.create(DKFigure.passenger_look(passenger["visuals"]))
+	var look := DKFigure.passenger_look(passenger["visuals"])
+	if not passenger.get("bag", {}).get("items", []).is_empty():
+		look["bag"] = DKFigure.LUGGAGE[absi(hash(passenger["id"])) % DKFigure.LUGGAGE.size()]
+	var figure := DKFigure.create(look)
 	figure.position = at
 	figure.speed = 1.6
 	add_child(figure)

@@ -18,8 +18,14 @@ Biniş mekaniği. Karar aletle verilir.
 5. **Yerleştirme:** Yolcuya pirinç bir ranza fişi verir, numarasını Yol Fişine yazarsın. Koridordaki **manifesto panosunda** kompartıman yuvasına isim kartı takarsın.
 6. **Kalkış:** Kapıyı kapat (**ilk nefes**), kabine dön, yeşil feneri göster.
 
+## Kitapçık, sorular, bavul
+- **Kural kitapçığı:** masadaki kırmızı kitapçık ya da K. O günün belgeleri, kontrol listesi, yasak eşyalar.
+- **Sorular:** soldaki SORULAR menüsü: nereye, nereden, neden, doğum yılı, bavul var mı, bavulu aç. Hatalı yolcunun cevabı hatasını ele verir.
+- **Bavul:** içindekiler masaya serilir. Yasak eşya kuralları: [[Belgeler ve Hatalar]].
+- Kaynak: `data/inspection.json`. Kod: `scripts/inspection.gd`, `question_menu.gd`, `desk_papers.gd`.
+
 ## Durum (Faz 0)
-`scenes/TrainTest.tscn` içinde, garda denenir (F5). Var: sahne atlamadan masaya geçiş, sıra, inen ve binen yolcular, belgelerin masaya düşmesi, taşıma, çevirme, iki belgeyi karşılaştırma, damga menüsü, ONAY ve RED kaşeleri, geri verme. Yok: kalkış saati, UV, kalemle daire ve sorgu, ihbar, rüşvet, ranza fişi.
+`scenes/TrainTest.tscn` içinde, garda denenir (F5). Var: sahne atlamadan masaya geçiş, sıra, inen ve binen yolcular, belgelerin masaya düşmesi, taşıma, çevirme, iki belgeyi karşılaştırma, damga menüsü, kural kitapçığı, sorular, bavul arama, ONAY ve RED kaşeleri, geri verme. Yok: kalkış saati, UV, kalemle daire, ihbar, rüşvet, ranza fişi.
 
 ## Ranza
 8 kompartımanda 16 ranza. Devlet 4. Kompartımana el koyduğu gecelerde (Gün 15+) 14, Gün 29+ askerler 1. Kompartımana yerleşince 14, ikisi aynı geceye denk gelirse 12 ranza. `allocate_berth(occupied, blocked)`.

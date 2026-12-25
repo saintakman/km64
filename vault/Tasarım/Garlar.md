@@ -14,6 +14,11 @@ Her gar kendi görünümü ve kalabalığıyla kurulur (`data/station_life.json`
 
 Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
+## Gar salonları
+Korvan ve Temra-2'nin içine kapıdan yürünür, sahne değişmez. Gişe, bekleme sıraları, büfe, saat, tarife, afişler; gişe memuru, büfeci, oturan, okuyan ve gezinen insanlar. Öteki garların salonu kapalı. Ayar: `station_life.json` içinde `hall`. Kod: `scripts/station_hall.gd`.
+
+Peronda ve salonda insan uğultusu yok: rüzgâr, uzak ayak sesi, saat, yankı (`tools/gar_sesleri.py`).
+
 ## Yeni gar parçası eklemek
 `data/station_life.json` içinde garın `features`, `stalls` ve `people` alanları değiştirilir. Parçaların modeli `scripts/station_builder.gd`, insanların davranışı `scripts/station.gd`, kutu insanlar `scripts/figure.gd` içindedir. Modeller geçicidir, Faz 1'de değişir.
 

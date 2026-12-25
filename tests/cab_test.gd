@@ -10,6 +10,7 @@ var player: DKPlayerController
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_cab"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 
@@ -71,7 +72,7 @@ func _check_radio() -> void:
 func _check_panel() -> void:
 	var panel: DKCabPanel = scene.panel
 	_check(panel.states.size() == 12, "on iki tuş ve şalter")
-	await _look_at(Vector3(0.95, 0.02, -7.5), panel._moving["Kapı kilidi"]["node"].global_position)
+	await _look_at(Vector3(0.1, 0.02, -7.45), panel._moving["Kapı kilidi"]["node"].global_position)
 	_check(_prompt() == "Kapı kilidi: kapalı", "tuş bulunuyor: %s" % _prompt())
 	player.use(1)
 	_check(panel.states["Kapı kilidi"] and panel._lamps["Kapı kilidi"].visible, "tuşa basınca lambası yanıyor")
@@ -83,11 +84,11 @@ func _check_items() -> void:
 	_check(_prompt().contains("yerini değiştir"), "küllük bulunuyor: %s" % _prompt())
 	player.use(-1)
 	_check(comforts.is_moving(), "sağ tık küllüğü kaldırıyor")
-	var goal := Vector3(-0.42, 0.9, -7.98)
+	var goal := Vector3(0.55, 0.9, -8.02)
 	await _aim(goal)
 	player.use(1)
 	_check(not comforts.is_moving() and comforts.item_position("ashtray").distance_to(goal) < 0.06, "küllük yeni yerinde: %s" % comforts.item_position("ashtray"))
-	await _aim(goal + Vector3(0, 0.03, 0))
+	await _look_at(Vector3(0.6, 0.02, -7.5), goal + Vector3(0, 0.03, 0))
 	_check(_prompt().contains("Küllük"), "yeni yerinde kullanılıyor")
 	player.use(-1)
 	await _aim(DKComforts.HOLDER)

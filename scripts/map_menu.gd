@@ -5,9 +5,9 @@ extends CanvasLayer
 signal closed
 
 const NAMES := {"cross": "Çarpı", "circle": "Daire", "question": "Soru", "alert": "Ünlem"}
-const BUTTON := Vector2(76, 22)
-const BUTTONS_AT := Vector2(16, 304)
-const HELP := "Sol tık: işaretle · Sağ tık: sil · 1-4: işaret seç · M: kapat"
+const BUTTON := Vector2(24, 22)
+const BUTTONS_AT := Vector2(20, 324)
+const HELP := "Sol tık: işaretle · Sağ tık: sil · M: kapat"
 
 var chart := DKRouteChart.new()
 var marks: DKRouteMarks
@@ -48,7 +48,7 @@ func show_position(km: float, calls: Array, clock: String) -> void:
 	if visible:
 		chart.km = km
 		chart.calls = calls
-		chart.corner_text = "%s · Km %.1f" % [clock, km]
+		chart.corner_text = tr("%s · Km %.1f") % [clock, km]
 		chart.queue_redraw()
 
 
@@ -97,11 +97,18 @@ func _draw_tools() -> void:
 	for i in DKRouteMarks.KINDS.size():
 		var name_key: String = DKRouteMarks.KINDS[i]
 		var rect := _button(i)
-		_tools.draw_rect(rect, Color8(214, 204, 178) if name_key == kind else DKRouteChart.PAPER)
-		_tools.draw_rect(rect, DKRouteChart.INK, false, 2.0 if name_key == kind else 1.0)
-		DKRouteChart.draw_mark(_tools, name_key, rect.position + Vector2(14, 11))
-		_tools.draw_string(DKRouteChart.FONT, rect.position + Vector2(28, 17), NAMES[name_key], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, DKRouteChart.INK)
+		if name_key == kind:
+			_tools.draw_rect(rect, DKRouteChart.FAINT)
+			_tools.draw_rect(Rect2(rect.position + Vector2(0, rect.size.y - 2), Vector2(rect.size.x, 2)), DKRouteChart.TRAIN)
+		DKRouteChart.draw_mark(_tools, name_key, rect.position + Vector2(12, 10))
+	_write(tr(NAMES[kind]), Vector2(BUTTONS_AT.x + 4 * (BUTTON.x + 6) + 4, 339), DKRouteChart.INK)
+	var help := tr(HELP)
+	_write(help, Vector2(620 - help.length() * DKRouteChart.LETTER, 339), DKRouteChart.FADED)
+	# İmleçteki kilometre fareyi izler
 	var km := DKRouteChart.km_near(_pointer)
 	if km >= 0.0:
-		_tools.draw_string(DKRouteChart.FONT, Vector2(424, 321), "İmleç: Km %d" % roundi(km), HORIZONTAL_ALIGNMENT_RIGHT, 200, 16, DKRouteChart.INK)
-	_tools.draw_string(DKRouteChart.FONT, Vector2(16, 347), HELP, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, DKRouteChart.INK)
+		_write(tr("Km %d") % roundi(km), _pointer + Vector2(10, -8), DKRouteChart.TRAIN)
+
+
+func _write(text: String, at: Vector2, color: Color) -> void:
+	_tools.draw_string(DKRouteChart.FONT, at.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, DKRouteChart.FONT_SIZE, color)

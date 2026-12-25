@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "notes": "Kapı masasında yolcuya sorulan sorular, cevaplar, bavul içleri ve kural kitapçığının sabit sayfaları. Hatalı yolcunun cevabı hatasını ele verir (fotoğraf uyuşmuyorsa doğum yılını şaşırır). Yasak eşya taşıyan yolcu bavul sorusunda her zaman bir ipucu verir. {…} alanları yolcudan doldurulur."
+  },
+  "questions": [
+    { "id": "destination", "text": "Nereye gidiyorsunuz?" },
+    { "id": "origin", "text": "Nereden geliyorsunuz?" },
+    { "id": "purpose", "text": "Neden gidiyorsunuz?" },
+    { "id": "birth", "text": "Doğum yılınız?" },
+    { "id": "luggage", "text": "Bavulunuz var mı?" },
+    { "id": "open_bag", "text": "Bavulu açın." }
+  ],
+  "answers": {
+    "destination": ["{destination}. Fişte de yazıyor.", "{destination}'ye kadar.", "{destination}, son durak değil umarım."],
+    "origin": ["{origin}'de oturuyorum. Doğma büyüme.", "Buralıyım. {origin}.", "{origin}. Karnemde yazılı."],
+    "origin_foreign": ["{country} vatandaşıyım. İki gündür yoldayım.", "{country}'dan. İznim yanımda."],
+    "origin_claimed": ["{claimed} köyünden. Kızakla geldim.", "{claimed}. Işıkları yanıyordu çıkarken."],
+    "birth": ["{year}.", "{year}. Kış doğumluyum.", "Bin dokuz yüz… {year}."],
+    "birth_wrong": ["{wrong_year}. Yok, {year}. Soğuktan aklım karıştı.", "{wrong_year}. Karnede öyle yazmıyor mu?"],
+    "purpose": {
+      "citizen": ["Kardeşimi göreceğim.", "Halam hasta. Üç gün kalacağım.", "Çamaşırhanede iş var dediler."],
+      "worker": ["Gece vardiyası. Geç kalırsam yevmiye yanar.", "Yeni ekibe yazıldım. Kuyu dört.", "Fırın bakımı. On gün."],
+      "diplomat": ["Bakanlık işi. Ayrıntısı seni aşar.", "Teftiş."],
+      "smuggler": ["Ziyaret. Kısa bir ziyaret.", "Eşya taşıyorum… kendi eşyamı."],
+      "agent": ["Sen neden soruyorsun?", "Görev. Yazma bunu."]
+    },
+    "luggage": {
+      "yes": ["Var, {bag}. Giysi, biraz yiyecek.", "Şu {bag}. İçinde ne olsun, çamaşır.", "{bag}, o kadar. Bakabilirsiniz."],
+      "none": ["Yok. Üstümdekiler.", "Bavulum yok. Akşama dönüyorum."],
+      "nervous": ["Var… ama yalnızca giysi. Açmaya gerek yok.", "{bag}. Kilidi bozuk, zor kapanıyor. Boş verin.", "Bir arkadaşın. Ben sadece götürüyorum."],
+      "exempt": ["Muafiyet kartımı gördünüz. Çantam aranmaz."]
+    },
+    "open_bag": {
+      "yes": ["Buyurun.", "Bakın, acelem yok.", "Tren kaçmasın da."],
+      "none": ["Açacak bavulum yok ki."],
+      "nervous": ["Peki. Ama onlar benim değil.", "Hepsi mi? …Peki."],
+      "exempt": ["Genelgeyi okuyun memur. Bu çanta aranmaz."]
+    }
+  },
+  "bags": {
+    "metal_lunchbox": "sefertası", "canvas_toolbag": "alet çantası", "cloth_satchel": "bez çanta", "small_suitcase": "küçük bavul",
+    "locked_briefcase_green": "kilitli evrak çantası", "leather_folio": "deri dosya", "heavy_suitcase_strapped": "kayışlı bavul",
+    "wrapped_bundle": "sarılı çıkın", "thin_satchel": "ince çanta"
+  },
+  "items": {
+    "kazak": "Yün kazak", "corap": "Çorap", "ekmek": "Ekmek", "konserve": "Konserve", "kitap": "Kitap", "termos": "Termos", "fotograf": "Aile fotoğrafı",
+    "sabun": "Sabun", "oyuncak": "Tahta oyuncak", "alet": "Anahtar takımı", "cay": "Çay paketi", "iplik": "Yün yumağı", "dosya": "Evrak dosyası", "vida": "Vida kutusu", "gazete": "Kuzeyin Sesi",
+    "telsiz": "El telsizi", "doviz": "Yabancı para", "muhur": "Boş mühür", "harita": "İşaretli hat haritası", "bildiri": "Basılı bildiri", "fisek": "Fişek kutusu", "ilac": "Etiketsiz ilaç"
+  },
+  "packing": {
+    "citizen": ["kazak", "corap", "ekmek", "kitap", "fotograf", "sabun", "oyuncak", "cay", "iplik", "gazete"],
+    "worker": ["alet", "vida", "konserve", "ekmek", "termos", "corap", "sabun", "gazete", "cay"],
+    "smuggler": ["kazak", "corap", "konserve", "cay", "sabun", "gazete", "termos"],
+    "agent": ["dosya", "gazete", "termos", "kazak"],
+    "diplomat": ["dosya", "gazete", "kitap"]
+  },
+  "banned": ["telsiz", "doviz", "muhur", "harita", "bildiri", "fisek", "ilac"],
+  "contraband": {
+    "error_id": "ERR_CONTRABAND",
+    "min_day": 3,
+    "chance": { "citizen": 0.14, "worker": 0.14, "smuggler": 0.5, "agent": 0.0, "diplomat": 0.0 },
+    "nervous_when_clean": 0.12,
+    "penalty_if_approved": -50,
+    "reward_if_rejected": 30,
+    "suspicion_if_approved": 1,
+    "question": "Bavulunuzda yasak eşya var.",
+    "excuse": "Onu ben koymadım. Yemin ederim."
+  },
+  "rulebook": {
+    "checks": [
+      { "from_day": 1, "text": "Fişteki tarih bugünün tarihi olacak." },
+      { "from_day": 1, "text": "Fişteki soyad belgedeki soyadla harfi harfine aynı olacak." },
+      { "from_day": 1, "text": "Fotoğraf kapıdaki yüze benzeyecek." },
+      { "from_day": 1, "text": "Yolcunun söylediği yer fişteki varış olacak." },
+      { "from_day": 1, "text": "Sefer numarası 761 olacak." },
+      { "from_day": 3, "text": "Yolcunun geldiği köy o gece karanlık olmayacak. Seyir defterine bak." },
+      { "from_day": 13, "text": "Sevk kâğıdının tesisi varış yerinde olacak, süresi dolmamış olacak." }
+    ],
+    "asking": [
+      "Belgeler masadayken soldaki SORULAR'ı aç.",
+      "Cevabı kâğıtla karşılaştır. Doğum yılını şaşıran, fotoğraftaki kişi olmayabilir.",
+      "Bavulu hakkında lafı dolandırana bavulunu açtır.",
+      "Bakanlık Muafiyet Kartı taşıyanın çantası aranmaz."
+    ],
+    "motto": "Şüphe yorgunluk değildir. Görevdir."
+  }
+}

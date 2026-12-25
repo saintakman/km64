@@ -88,7 +88,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), PANEL_DARK)
 	var header := PANEL.lightened(0.12) if _hover == "header" else PANEL
 	draw_rect(Rect2(2, 2, WIDTH - 2, HEADER_HEIGHT - 4), header)
-	_text(HEADER_HEIGHT - 8, "DAMGALAR", PAPER)
+	_text(HEADER_HEIGHT - 8, tr("DAMGALAR"), PAPER)
 	for i in ORDER.size():
 		var top := HEADER_HEIGHT + SLOT_HEIGHT * i
 		if top + SLOT_HEIGHT <= size.y + 1.0:

@@ -111,6 +111,7 @@
             "portrait_matches": true
           },
           "visuals": {
+            "sex": "male",
             "head_type": "head_broad",
             "hat": "cap_flat",
             "coat": "coat_padded_olive",
@@ -201,6 +202,7 @@
             "portrait_matches": true
           },
           "visuals": {
+            "sex": "female",
             "head_type": "head_round",
             "hat": "headscarf_blue",
             "coat": "coat_wool_navy",
@@ -322,6 +324,7 @@
             "stamp_status": "clean"
           },
           "visuals": {
+            "sex": "male",
             "head_type": "head_angular",
             "hat": "fedora_dark",
             "coat": "coat_tailored_black",
@@ -433,6 +436,7 @@
             "portrait_matches": true
           },
           "visuals": {
+            "sex": "male",
             "head_type": "head_elder",
             "hat": "ushanka_grey",
             "coat": "coat_overcoat_grey",
@@ -531,6 +535,7 @@
             "portrait_matches": true
           },
           "visuals": {
+            "sex": "female",
             "head_type": "head_gaunt",
             "hat": "fur_beret",
             "coat": "coat_burgundy_heavy",

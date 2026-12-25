@@ -11,6 +11,7 @@ var comforts: DKComforts
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_comforts"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 
@@ -73,7 +74,7 @@ func _check_chair_and_mug() -> void:
 	await _physics(90)
 	_check(player.seated and absf(player.camera.position.y - 1.27) < 0.05, "sandalyeye oturuldu")
 	await _aim(DKComforts.HOLDER + Vector3(0, 0.06, 0))
-	_check(_prompt().contains("Propaganda bardağı"), "oturunca bardağa uzanılıyor: %s" % _prompt())
+	_check(_prompt().begins_with("Kupa"), "oturunca bardağa uzanılıyor: %s" % _prompt())
 	player.use(1)
 	_check(comforts.hands.has_mug and not comforts.mug_home, "bardak elde")
 	await _aim(Vector3(0.35, 1.05, -8.02))
