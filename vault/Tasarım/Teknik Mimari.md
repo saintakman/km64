@@ -17,7 +17,7 @@ km64/
 ├── vault/             # bu Obsidian vault'u
 └── docs/              # GDD, değişiklik günlüğü, Godot kurulum, referans kuralları
 ```
-**Esc menüsü** (`scripts/pause_menu.gd`): oyunun tamamını durdurur (`get_tree().paused`). Ses, müzik, fare hızı, bakış açısı, tam ekran ve dil `user://settings.cfg` içinde saklanır. Durunca beklemesi gereken zamanlayıcılar `create_timer(süre, false)` ile kurulur.
+**Esc menüsü** (`scripts/pause_menu.gd`): oyunun tamamını durdurur (`get_tree().paused`). Ses, müzik, fare hızı, bakış açısı, tam ekran ve dil `user://settings.cfg` içinde saklanır. Durunca beklemesi gereken zamanlayıcılar `create_timer(süre, false)` ile kurulur. Kart küçük ve köşeleri yuvarlaktır; kâğıtların ortak görünümü `scripts/menu_style.gd` içindedir.
 
 Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --headless --script res://tests/smoke_test.gd`. PR açmadan önce çalıştırılır.
 
@@ -50,7 +50,7 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 - `DKStationHall`, `DKHallPieces`: gar salonları · `DKTown`: kasabalar · `DKLineScenery`: garların arası · `DKTrainSystems`: konsol ve korna · `DKTrainHome`: memurun köşesi · `DKType`: fontlar
 
 ## Testler
-`tests/` içindeki her dosya ayrı çalışır. `route_test` salonları, kasabaya yürüyüşü, yolu ve konsolu; `clipping_test` tabela ve tabloların duvara girmediğini denetler.
+`tests/` içindeki her dosya ayrı çalışır. `route_test` salonları, kasabaya yürüyüşü, yolu ve konsolu; `surface_test` trende titreyen yüzeyleri; `teleport_test` ışınlanmayı, öğreticiyi ve Esc menüsünü; `clipping_test` tabela ve tabloların duvara girmediğini denetler.
 
 ## Başarım
 - **Görüş dışı ve duvar arkası:** Godot'nun kendi gizlemesi açık; büyük kutular kendiliğinden engel yüzeyi olur (`DKGreybox`). Kapı ve camlar engel değildir.

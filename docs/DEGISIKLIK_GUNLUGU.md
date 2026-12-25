@@ -11,6 +11,11 @@
 - **Yazılar:** ince ve okunur fontlar (`assets/fonts/README.md`), küçük kural kitapçığı, okunan kupa.
 - **Tabela ve tablolar:** duvara, saçağa ve direğe girenler taşındı; `clipping_test` hepsini ölçer.
 - **Testler:** `route_test`, `clipping_test`.
+- **Haritadan ışınlanma:** M haritasında gara tıklayınca tren o garda durur, oyuncu peronda belirir (`travel_to()`, `scripts/train_test_scene.gd`).
+- **Esc menüsü** küçüldü; bütün kâğıt ve düğmelerin köşeleri yuvarlak (`scripts/menu_style.gd`).
+- **Öğretici** küçüldü, metin kutuya sığar, uzunsa ok tuşlarıyla kayar. Enter adımı, Backspace tümünü geçer.
+- **Kapı pervazları** titremez, tabancanın ucu çekmeceden taşmaz. `surface_test` aynı düzlemde üst üste binen yüzeyleri arar.
+- **Testler:** `surface_test`, `teleport_test`.
 
 ## v0.05
 - **Garlar:** yedi garın hepsi Blender'da kodla üretilen parçalarla yeniden kuruldu (`tools/gar/`, `scripts/station_kit.gd`). Temra-2 ahşap ve köylü, Sevrak-6 ve Sektör-9 beton, Tayga-9 kütük ve ormanlık, Krasna-7 tuğla ve kömürlü, Gorny-3 taş. Ayar: `data/station_life.json` içinde `front`, `clutter`, `lamp`, `glow`, `ground`, `snow`.

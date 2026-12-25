@@ -36,6 +36,6 @@ Yeni oyun *Kuzeyin Sesi* haber filmiyle başlar: siyah beyaz, 72 saniye, Boşluk
 Gün 1 gecesi, 21:42. Oyuncu kabinde oturur, tren Korvan'a yanaşır. Fren yapmasa da ilk garda tren kendiliğinden durur. Kalkış 22:00.
 
 ## Öğretici
-15 kısa adım, yapılınca geçer, T gizler: kabin, hız kolu, ayağa kalk, kapı, masa, belgeler, kural kitapçığı, sorular, damga, karar, sıra, kapıyı kapat, kalkış, harita, görev. Kaynak: `data/tutorial.json`, kod: `scripts/tutorial.gd`.
+15 kısa adım, yapılınca geçer. Kâğıt küçüktür, uzun metin ok tuşlarıyla kayar. **Enter** adımı, **Backspace** tümünü geçer, **T** gizler: kabin, hız kolu, ayağa kalk, kapı, masa, belgeler, kural kitapçığı, sorular, damga, karar, sıra, kapıyı kapat, kalkış, harita, görev. Kaynak: `data/tutorial.json`, kod: `scripts/tutorial.gd`.
 
 Bağlantılar: [[Kapı Masası]] · [[Sürüş]] · [[Dünya ve Ton]] · [[Oynanış]]

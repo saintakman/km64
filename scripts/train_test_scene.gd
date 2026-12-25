@@ -15,6 +15,7 @@ const PLATFORM_CLEAR := 62.0     ## gara bu kadar metre kala ve geçe peron basa
 const FIELD := Rect2(-45, -60, 90, 135)   ## gar dışında inince yürünebilen alan (x, z)
 const MISS_KMH := 75.0           ## ileri sarınca saatin ilerleme hızı
 const INSIDE_SPOT := Vector3(0.95, 0.02, -5.55)
+const ARRIVAL_SPOT := Vector3(2.9, DKStationBuilder.PLATFORM + 0.02, -7.0)   ## haritadan ışınlanan oyuncunun perondaki yeri
 const PLATFORM_SOUND := preload("res://assets/audio/ambience/peron.ogg")
 const HALL_SOUND := preload("res://assets/audio/ambience/salon.ogg")
 const NIGHT_SNOW := Color(0.6, 0.66, 0.76)
@@ -134,6 +135,7 @@ func _ready() -> void:
 	add_child(map)
 	map.setup(data, marks)
 	map.closed.connect(_on_map_closed)
+	map.travel_requested.connect(travel_to)
 	add_child(menu)
 	menu.setup(player)
 	menu.restart_requested.connect(_restart_day)
@@ -431,7 +433,7 @@ func _restart_day() -> void:
 func state() -> Dictionary:
 	return {
 		"day": day, "place": _last_station, "clock": drive.clock_text(), "is_day": DKDaylight.is_day,
-		"km": drive.km, "speed": drive.speed_kmh, "lever": drive.lever, "seconds": drive.clock_seconds,
+		"km": drive.km, "speed": drive.speed_kmh, "lever": drive.lever, "seconds": drive.clock_seconds, "calls": calls,
 		"player": INSIDE_SPOT if is_afoot() else player.position, "yaw": player.rotation.y, "pitch": player.camera.rotation.x,
 		"in_chair": player.seated and not comforts.on_toilet,
 		"boarding": boarding.state(), "comforts": comforts.state(), "log": log_book.state(), "marks": marks.items,
@@ -440,6 +442,7 @@ func state() -> Dictionary:
 
 func restore(saved: Dictionary) -> void:
 	start_day(saved["day"])
+	calls = saved.get("calls", calls)
 	if DKDaylight.is_day != saved["is_day"]:
 		set_daylight(saved["is_day"])
 	drive.speed_kmh = saved["speed"]
@@ -512,6 +515,26 @@ func open_map() -> void:
 	view = View.MAP
 	_enable_player(false)
 	map.open()
+
+
+## Haritada tıklanan gara ışınlar: tren o garda durur, kapı açılır, oyuncu perondadır. Saat ilerlemez.
+## Gar bu seferin durağı değilse durak olur. Otomatik kayıt yazılmaz, bakmaya gelen ilerlemesini kaybetmez.
+func travel_to(code: String) -> void:
+	map.close()
+	if station_here() == code:
+		notify("Zaten bu gardasın.")
+		return
+	if not calls.has(code):
+		calls = calls.duplicate()
+		calls.append(code)
+		calls.sort_custom(func(a: String, b: String) -> bool: return data.station_km(a) < data.station_km(b))
+	player.stand_up()
+	_autosaved = "%d/%s" % [day, code]
+	stop_at(code)
+	player.position = ARRIVAL_SPOT if car.open_door() else INSIDE_SPOT
+	player.velocity = Vector3.ZERO
+	player.rotation.y = -PI * 0.5
+	player.camera.rotation.x = 0.0
 
 
 func open_log() -> void:
@@ -648,6 +671,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				open_rule_book()
 			KEY_T:
 				tutorial.toggle()
+			KEY_ENTER, KEY_KP_ENTER:
+				tutorial.skip()
+			KEY_BACKSPACE:
+				tutorial.skip_all()
+			KEY_DOWN, KEY_PAGEDOWN:
+				tutorial.scroll(1)
+			KEY_UP, KEY_PAGEUP:
+				tutorial.scroll(-1)
 			KEY_Q:
 				if view == View.WALK:
 					comforts.throw_cigarette()

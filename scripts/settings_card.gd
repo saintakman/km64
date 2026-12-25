@@ -17,7 +17,7 @@ static func create(parent: Node, at: Vector2) -> DKSettingsCard:
 	card.position = at
 	card.size = SIZE
 	card.visible = false
-	card.add_theme_stylebox_override("panel", DKMenuStyle.box(DKMenuStyle.PAPER, DKMenuStyle.INK, 2))
+	card.add_theme_stylebox_override("panel", DKMenuStyle.box(DKMenuStyle.PAPER, DKMenuStyle.INK, 2, DKMenuStyle.CARD_CORNER))
 	parent.add_child(card)
 	card._build()
 	return card

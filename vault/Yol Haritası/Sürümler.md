@@ -6,13 +6,16 @@ tags: [km64, surum]
 Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.06**.
 
 ## Yayımlanmamış (numara hâlâ v0.05)
-Windows dosyası: depoda `surumler/Km64-v0.05-yeni.exe`.
+Windows dosyası: depoda `surumler/Km64-v0.05-yeni2.exe`.
 
 **Yeni:**
 - [[Garlar]]: yedi garın içi, her biri farklı; Korvan garından geçilen kasaba; 23 çeşit insan
 - [[Hat Haritası]]: yolun tamamı, viyadük, tünel, dokuz durak
 - [[MV-761]]: çalışan konsol tuşları, korna, memurun köşesi ve aile fotoğrafı, görünür kalan kompartıman kapıları
 - [[Görsel Dil]]: ince ve okunur yazılar, küçük kural kitapçığı, duvara girmeyen tabela ve tablolar
+- [[Hat Haritası]]: gara tıklayınca ışınlanma
+- [[Oyunun Girişi]]: küçük, kaydırmalı ve geçilebilir öğretici; küçük, yuvarlak köşeli Esc menüsü
+- [[MV-761]]: titremeyen kapı pervazları, çekmeceye sığan tabanca
 
 ## v0.05 (25.12.2026)
 Windows dosyası: depoda `surumler/Km64-v0.05.exe`.

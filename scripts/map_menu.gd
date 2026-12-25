@@ -1,13 +1,14 @@
 class_name DKMapMenu
 extends CanvasLayer
-## Tam ekran harita: canlı konum ve işaretleme. İşaretler duvardaki haritayla ortaktır.
+## Tam ekran harita: canlı konum, işaretleme ve garlara ışınlanma. İşaretler duvardaki haritayla ortaktır.
 
 signal closed
+signal travel_requested(code: String)   ## bir gara tıklandı: oraya ışınlan
 
 const NAMES := {"cross": "Çarpı", "circle": "Daire", "question": "Soru", "alert": "Ünlem"}
 const BUTTON := Vector2(24, 22)
 const BUTTONS_AT := Vector2(20, 324)
-const HELP := "Sol tık: işaretle · Sağ tık: sil · M: kapat"
+const HELP := "Gara tıkla: ışınlan · Boş yere tıkla: işaretle · Sağ tık: sil · M: kapat"
 
 var chart := DKRouteChart.new()
 var marks: DKRouteMarks
@@ -80,7 +81,10 @@ func click(at: Vector2) -> void:
 		if _button(i).has_point(at):
 			_choose(DKRouteMarks.KINDS[i])
 			return
-	if at.y < BUTTONS_AT.y - 4 and at.y > 34:
+	var code := chart.station_at(at)
+	if code != "":
+		travel_requested.emit(code)
+	elif at.y < BUTTONS_AT.y - 4 and at.y > 34:
 		marks.add(kind, at.round())
 
 
@@ -104,10 +108,25 @@ func _draw_tools() -> void:
 	_write(tr(NAMES[kind]), Vector2(BUTTONS_AT.x + 4 * (BUTTON.x + 6) + 4, 339), DKRouteChart.INK)
 	var help := tr(HELP)
 	_write(help, Vector2(620 - DKType.width(DKRouteChart.FONT, help, DKRouteChart.FONT_SIZE), 339), DKRouteChart.FADED)
+	var code := chart.station_at(_pointer)
+	if code != "":
+		_draw_station_hint(code)
+		return
 	# İmleçteki kilometre fareyi izler
 	var km := DKRouteChart.km_near(_pointer)
 	if km >= 0.0:
 		_write(tr("Km %d") % roundi(km), _pointer + Vector2(10, -8), DKRouteChart.TRAIN)
+
+
+## İmlecin altındaki gar: çevresine halka, altına "ışınlan" etiketi.
+func _draw_station_hint(code: String) -> void:
+	var at := DKRouteChart.point_at(chart.data.station_km(code))
+	_tools.draw_arc(at, 10.0, 0.0, TAU, 32, DKRouteChart.TRAIN, 2.0, true)
+	var words := tr("Işınlan: %s") % code
+	var wide := DKType.width(DKRouteChart.FONT, words, DKRouteChart.FONT_SIZE)
+	var box := Rect2(clampf(at.x - wide * 0.5 - 6.0, 10.0, chart.size.x - wide - 22.0), at.y + 14.0, wide + 12.0, 18.0)
+	_tools.draw_style_box(DKMenuStyle.box(DKRouteChart.TRAIN, DKRouteChart.TRAIN, 0), box)
+	_write(words, box.position + Vector2(6, 13), DKRouteChart.PAPER)
 
 
 func _write(text: String, at: Vector2, color: Color) -> void:

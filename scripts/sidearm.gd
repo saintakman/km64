@@ -184,9 +184,9 @@ func _build_drawer() -> void:
 	box.box("shells", DKGreybox.paint(Color(0.5, 0.42, 0.28)), Vector3(0.15, -0.035, -0.09), Vector3(0.08, 0.05, 0.06), false)
 	box.finish()
 	_stored = make_gun(LAYER)
-	_stored.position = Vector3(-0.05, -0.045, -0.17)
+	_stored.position = Vector3(0.06, -0.04, -0.21)
 	_stored.rotation = Vector3(0, PI * 0.5, PI * 0.5)
-	_stored.scale = Vector3.ONE * 1.15
+	_stored.scale = Vector3.ONE * 1.1      # namlu çekmecenin iki yanından da taşmaz
 	_tray.add_child(_stored)
 	var spot := DKInteractable.create(_tray, Vector3(0, 0, -0.04), Vector3(SIZE.x, SIZE.y + 0.04, 0.24), _prompt)
 	spot.collision_layer = DKInteractable.TALK_LAYER

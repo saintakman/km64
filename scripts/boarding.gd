@@ -157,7 +157,7 @@ func _passengers_for(code: String, day: int, next_calls: Array) -> Array:
 	var count := ceili(float(limits[1]) / 2.0) if next_calls.size() > 1 else floori(float(limits[1]) / 2.0)
 	if week.has("boarding_split"):
 		count = int(week["boarding_split"][0 if next_calls.size() > 1 else 1])
-	count = clampi(count, 1, _car.seat_count() - aboard.size())
+	count = mini(maxi(count, 1), _car.seat_count() - aboard.size())
 	var women := out.filter(func(p: Dictionary) -> bool: return DKFigure.is_woman(p["visuals"])).size()
 	while out.size() < count:
 		var known: Array = log_book.dark_places() if log_book != null else []
