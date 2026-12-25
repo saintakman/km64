@@ -46,6 +46,7 @@ var map := DKMapMenu.new()
 var menu := DKPauseMenu.new()
 var radio := DKCabRadio.new()
 var panel := DKCabPanel.new()
+var systems := DKTrainSystems.new()
 var log_book := DKLogBook.new()
 var log_menu := DKLogMenu.new()
 var sidearm := DKSidearm.new()
@@ -101,7 +102,8 @@ func _ready() -> void:
 	car.setup(drive)
 	car.door_opened.connect(_on_door_opened)
 	car.desk_requested.connect(open_desk)
-	car.bed_used.connect(open_saves)
+	car.home.bed_used.connect(open_saves)
+	car.home.notice.connect(notify)
 	comforts.setup(data, player, marks)
 	comforts.notice.connect(notify)
 	comforts.map_requested.connect(open_map)
@@ -110,6 +112,11 @@ func _ready() -> void:
 	radio.notice.connect(notify)
 	add_child(panel)
 	panel.setup(DKCabPanel.PLACE)
+	add_child(systems)
+	systems.setup(car, panel, drive)
+	systems.notice.connect(notify)
+	systems.spoke.connect(say)
+	_notice_time = 0.0
 	add_child(sidearm)
 	sidearm.setup(player, comforts.hands)
 	sidearm.notice.connect(notify)
@@ -340,7 +347,7 @@ func _keep_near_train() -> void:
 
 
 func _brake_distance() -> float:
-	return drive.speed_ms() * drive.speed_ms() / (2.0 * DKTrainDrive.BRAKING)
+	return drive.speed_ms() * drive.speed_ms() / (2.0 * drive.braking())
 
 
 func _track_station() -> void:
@@ -421,7 +428,7 @@ func state() -> Dictionary:
 		"player": INSIDE_SPOT if is_afoot() else player.position, "yaw": player.rotation.y, "pitch": player.camera.rotation.x,
 		"in_chair": player.seated and not comforts.on_toilet,
 		"boarding": boarding.state(), "comforts": comforts.state(), "log": log_book.state(), "marks": marks.items,
-		"rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index}
+		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index}
 
 
 func restore(saved: Dictionary) -> void:
@@ -439,6 +446,8 @@ func restore(saved: Dictionary) -> void:
 	log_book.restore(saved["log"])
 	marks.items = saved["marks"]
 	marks.changed.emit()
+	if saved.has("systems"):
+		systems.restore(saved["systems"])
 	sidearm.rounds = saved["rounds"]
 	if saved["radio"] >= 0:
 		radio.tune(saved["radio"])
@@ -623,6 +632,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				menu.open()
 			KEY_E:
 				close_desk()
+			KEY_H:
+				if view in [View.WALK, View.OUTSIDE] and not is_afoot():
+					systems.sound_horn()
 			KEY_M:
 				open_map()
 			KEY_K:

@@ -222,16 +222,6 @@ func _light(at: Vector3, color: Color, energy: float, reach: float) -> void:
 
 
 func _text(text: String, at: Vector3, pixel: float, color: Color, yaw: float) -> Label3D:
-	var label := Label3D.new()
-	label.text = text
-	label.font = DKStationBuilder.FONT
-	label.font_size = 16
-	label.outline_size = 0
-	label.pixel_size = pixel
-	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	label.modulate = color
-	label.position = at
-	label.rotation.y = yaw
+	var label := DKType.sign_label(_root, text, at, yaw, pixel, color)
 	label.layers = LAYER
-	_root.add_child(label)
 	return label

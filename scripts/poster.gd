@@ -50,7 +50,7 @@ static func _material(id: String, texture: Texture2D) -> StandardMaterial3D:
 	if not _materials.has(id):
 		var material := StandardMaterial3D.new()
 		material.albedo_texture = texture
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		material.emission_enabled = true
 		material.emission_texture = texture
 		material.emission_energy_multiplier = 0.1

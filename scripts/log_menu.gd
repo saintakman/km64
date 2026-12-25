@@ -4,7 +4,7 @@ extends CanvasLayer
 
 signal closed
 
-const FONT := preload("res://assets/fonts/unifont-latin.otf")
+const FONT := DKType.TEXT
 const PAPER := Color8(226, 217, 192)
 const INK := Color8(42, 41, 38)
 const FADED := Color8(150, 140, 118)
@@ -163,18 +163,14 @@ func _draw_page() -> void:
 		_text(book.pending[i]["note"], rect.position + Vector2(8, 20), INK)
 
 
-## Yatık, harfleri hafif oynak el yazısı.
+## Dolma kalemle el yazısı.
 func _handwriting(line: String, at: Vector2) -> void:
-	for i in line.length():
-		var hop := roundf(sin(i * 2.3 + at.y) * 0.8)
-		_canvas.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-0.24, 1), at + Vector2(i * 8.0, hop)))
-		_canvas.draw_string(FONT, Vector2.ZERO, line[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, PEN)
-	_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	_canvas.draw_string(DKType.HAND, at + Vector2(0, 1), line, HORIZONTAL_ALIGNMENT_LEFT, 540, 21, PEN)
 
 
 func _button(rect: Rect2, text: String, color: Color) -> void:
 	_canvas.draw_rect(rect, color, false, 1.0)
-	_text(text, rect.position + Vector2((rect.size.x - text.length() * 8.0) * 0.5, 16), color)
+	_text(text, rect.position + Vector2((rect.size.x - DKType.width(FONT, text, 16)) * 0.5, 16), color)
 
 
 func _text(text: String, at: Vector2, color: Color) -> void:

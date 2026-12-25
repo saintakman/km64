@@ -5,7 +5,7 @@ extends Control
 
 signal stamp_chosen(decision: String)
 
-const FONT := preload("res://assets/fonts/unifont-latin.otf")
+const FONT := DKType.TEXT
 const FONT_SIZE := 16
 const WIDTH := 92.0
 const HEADER_HEIGHT := 26.0

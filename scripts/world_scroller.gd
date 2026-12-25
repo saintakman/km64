@@ -239,18 +239,7 @@ func _build_km_post(chunk: Node3D, box: DKGreybox, km: int) -> void:
 
 
 func _label(parent: Node3D, text: String, at: Vector3, yaw: float, pixel: float, color: Color) -> void:
-	var label := Label3D.new()
-	label.text = text
-	label.font = preload("res://assets/fonts/unifont-latin.otf")
-	label.font_size = 16
-	label.outline_size = 0
-	label.pixel_size = pixel
-	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	label.modulate = color
-	label.position = at
-	label.visibility_range_end = 90.0
-	label.rotation.y = yaw
-	parent.add_child(label)
+	DKType.sign_label(parent, text, at, yaw, pixel, color).visibility_range_end = 90.0
 
 
 func _house(box: DKGreybox, at: Vector2, size: Vector3, lit: bool, wall: Color) -> void:

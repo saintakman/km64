@@ -11,7 +11,7 @@ const HALF_LENGTH := 45.0
 const LAMPS := [-34.0, -20.0, 1.0, 16.0, 32.0]
 const SODIUM := Color(1.0, 0.56, 0.2)
 const WINDOW := Color(1.0, 0.68, 0.28)
-const FONT := preload("res://assets/fonts/unifont-latin.otf")
+const FONT := DKType.SIGN
 
 const CONCRETE := Color(0.44, 0.45, 0.47)
 const SNOW := Color(0.62, 0.66, 0.72)
@@ -169,18 +169,8 @@ func _sign(at: Vector3) -> void:
 
 ## yaw: -PI/2 raya (batıya) bakar.
 func _text(text: String, at: Vector3, pixel: float, color: Color, yaw := -PI * 0.5) -> Label3D:
-	var label := Label3D.new()
-	label.text = text
-	label.font = FONT
-	label.font_size = 16
-	label.outline_size = 0
-	label.pixel_size = pixel
-	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	label.modulate = color
+	var label := DKType.sign_label(root, text, at, yaw, pixel, color)
 	label.shaded = true
-	label.position = at
-	label.rotation.y = yaw
-	root.add_child(label)
 	return label
 
 

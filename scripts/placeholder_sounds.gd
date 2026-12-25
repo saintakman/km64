@@ -53,6 +53,60 @@ static func chime() -> AudioStreamWAV:
 	return _to_wav(samples, rate)
 
 
+## Trenin kornası: üç borulu, hafif titreyen tok bir akor.
+static func horn() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := PackedFloat32Array()
+	var phases := [0.0, 0.0, 0.0]
+	for i in int(rate * 2.0):
+		var t := float(i) / rate
+		var swell := minf(t / 0.09, 1.0) * (1.0 if t < 1.35 else exp(-(t - 1.35) * 7.0))
+		var value := 0.0
+		for pipe in 3:
+			var tone: float = [185.0, 233.1, 277.2][pipe] * (1.0 - 0.04 * exp(-t * 16.0))
+			phases[pipe] += tone / rate
+			for harmonic in range(1, 7):
+				value += sin(TAU * phases[pipe] * harmonic) / pow(harmonic, 1.15)
+		samples.append(tanh(value * 0.42) * swell * (0.94 + 0.06 * sin(TAU * 5.5 * t)) * 0.8)
+	return _to_wav(samples, rate)
+
+
+## Uyarı zili: pirinç çanın art arda vuruşları.
+static func bell() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := _silence(1.6, rate)
+	for hit in 9:
+		for tone in [[1480.0, 0.4], [2960.0, 0.16], [3920.0, 0.08]]:
+			_drop(samples, rate, hit * 0.085, tone[0], 0.16, tone[1], 0.0)
+	return _to_wav(samples, rate)
+
+
+## Pervane: alçak, düzgün bir mırıltı.
+static func fan() -> AudioStreamWAV:
+	return _drone([[88.0, 0.4], [176.0, 0.22], [264.0, 0.1], [12.0, 0.15]], 6.0)
+
+
+## Kompresör: saniyede dört pat.
+static func compressor() -> AudioStreamWAV:
+	return _drone([[58.0, 0.5], [116.0, 0.25], [174.0, 0.12]], 4.0)
+
+
+## Bir saniyelik dikişsiz döngü. Frekanslar tam sayıdır; beat saniyedeki vuruş sayısı.
+static func _drone(tones: Array, beat: float) -> AudioStreamWAV:
+	var rate := 22050
+	var samples := PackedFloat32Array()
+	for i in rate:
+		var t := float(i) / rate
+		var value := 0.0
+		for tone in tones:
+			value += sin(TAU * tone[0] * t) * tone[1]
+		samples.append(value * (0.7 + 0.3 * cos(TAU * beat * t)))
+	var stream := _to_wav(samples, rate)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = rate
+	return stream
+
+
 ## Bardağa dolan çay ya da kahve: dolarken incelen baloncuklar.
 static func pour() -> AudioStreamWAV:
 	return _liquid(1.5, 110.0, Vector2(330, 620), Vector2(620, 1250), 0.05, func(x: float) -> float: return minf(x * 12.0, minf(1.0, (1.0 - x) * 7.0)))

@@ -103,7 +103,7 @@ func _draw_tools() -> void:
 		DKRouteChart.draw_mark(_tools, name_key, rect.position + Vector2(12, 10))
 	_write(tr(NAMES[kind]), Vector2(BUTTONS_AT.x + 4 * (BUTTON.x + 6) + 4, 339), DKRouteChart.INK)
 	var help := tr(HELP)
-	_write(help, Vector2(620 - help.length() * DKRouteChart.LETTER, 339), DKRouteChart.FADED)
+	_write(help, Vector2(620 - DKType.width(DKRouteChart.FONT, help, DKRouteChart.FONT_SIZE), 339), DKRouteChart.FADED)
 	# İmleçteki kilometre fareyi izler
 	var km := DKRouteChart.km_near(_pointer)
 	if km >= 0.0:

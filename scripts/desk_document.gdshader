@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_back;
 // Belge yüzü. Elde damga varken basılacağı yeri çerçeveyle gösterir.
 
-uniform sampler2D face : source_color, filter_nearest;
+uniform sampler2D face : source_color, filter_linear_mipmap_anisotropic;
 uniform vec2 size_px = vec2(156.0, 270.0);
 uniform vec2 stamp_size = vec2(112.0, 50.0);
 uniform vec2 preview = vec2(-1.0);
