@@ -4,9 +4,10 @@
 """
 import json, time
 from orgu import *
-import kafalar as K, govde as G
+import kafalar as K, govde as G, insan as I
 from mathutils import Vector, Matrix
 
+HEAD_SCALE = 1.05
 BONES = {  # ad: (üst kemik, baş, uç)
 	"hips": (None, (0, 0.01, 0.92), (0, 0.01, 1.04)), "chest": ("hips", (0, 0.01, 1.04), (0, 0.02, 1.46)), "head": ("chest", (0, 0.03, 1.48), (0, 0.02, 1.75)),
 	**{f"{n}_{s}": (p and (p if p in ("hips", "chest") else f"{p}_{s}"), (k * a[0], *a[1:]), (k * b[0], *b[1:])) for s, k in (("L", 1), ("R", -1)) for n, p, a, b in (
@@ -14,15 +15,15 @@ BONES = {  # ad: (üst kemik, baş, uç)
 		("leg", "hips", (0.092, 0.01, 0.90), G.KNEE), ("shin", "leg", G.KNEE, (0.102, 0.016, 0.03)))}}
 
 CAST = {
-	"isci": dict(head=dict(stubble=0.8, age=0.5, brow=1.15, tilt=-0.6, jaw=1.06, hair=V(0.17, 0.13, 0.10)), hair="short", hat=("cap", V(0.17, 0.165, 0.16)),
+	"isci": dict(head=dict(age=0.45, stubble=0.8, brow=1.15, hair=V(0.15, 0.11, 0.09), cut="short", set={"eyes/eye-height2-incr": 0.4, "head/head-square": 0.4, "nose/nose-hump-incr": 0.5, "cheek/cheek-bones-incr": 0.4}), hat=("cap", V(0.17, 0.165, 0.16)),
 		coat=("kaban", V(0.19, 0.225, 0.17)), shirt=V(0.45, 0.40, 0.33), scarf=(V(0.46, 0.12, 0.10), None), legs=("pantolon", V(0.17, 0.17, 0.18)), shoes=("bot", V(0.20, 0.13, 0.09)), bag=("bavul", V(0.36, 0.20, 0.11), V(0.20, 0.12, 0.08)), pose=dict(yaw=0.0)),
-	"dede": dict(head=dict(age=1, moustache=1.2, hair=V(0.60, 0.58, 0.55), nose=1.25, nose_w=1.2, red=0.8, brow=1.3, long=0.004), hair="ring", hat=("ushanka", V(0.30, 0.24, 0.19), V(0.23, 0.25, 0.23)),
+	"dede": dict(head=dict(age=1, moustache=1, hair=V(0.62, 0.60, 0.57), cut="ring", red=0.9, brow=1.3, set={"head/head-age-incr": 0.4, "eyes/eye-height2-incr": 0.5, "nose/nose-scale-horiz-incr": 0.5, "ears/ear-scale-incr": 0.5}), hat=("ushanka", V(0.30, 0.24, 0.19), V(0.23, 0.25, 0.23)),
 		coat=("palto", V(0.30, 0.30, 0.31)), shirt=V(0.34, 0.20, 0.18), legs=("pantolon", V(0.24, 0.21, 0.18)), shoes=("bot", V(0.13, 0.11, 0.10)), bag=("torba", V(0.40, 0.38, 0.26), V(0.28, 0.20, 0.12)), scale=0.98, build=1.05, pose=dict(stoop=0.10)),
-	"genc_kadin": dict(head=dict(woman=True, jaw=0.86, chin=0.8, nose=0.8, nose_w=0.85, lips=1.25, brow=0.85, cheek=1.05, eye=1.2, hair=V(0.33, 0.18, 0.10), skin=V(0.85, 0.67, 0.57)), hair="bob",
+	"genc_kadin": dict(head=dict(woman=True, age=0.05, hair=V(0.26, 0.14, 0.08), skin=V(0.80, 0.62, 0.53), lip=V(0.62, 0.30, 0.28), cut="bob", set={"eyes/eye-height2-incr": 0.3, "eyes/eye-scale-incr": 0.2, "head/head-oval": 0.4}),
 		coat=("kadin", V(0.36, 0.13, 0.14)), shirt=V(0.72, 0.68, 0.60), trim=V(0.40, 0.31, 0.24), button=V(0.17, 0.11, 0.08), legs=("corap", V(0.20, 0.18, 0.18)), shoes=("topuk", V(0.16, 0.10, 0.08)), bag=("canta", V(0.24, 0.12, 0.08), V(0.2, 0.1, 0.07)), scale=0.95, pose=dict(hip=0.5)),
-	"nine": dict(head=dict(woman=True, ears=False, age=1, jaw=0.98, cheek=1.12, nose=1.05, nose_w=1.1, red=0.8, hair=V(0.62, 0.60, 0.57), brow=0.9), hat=("scarf", V(0.56, 0.15, 0.13), V(0.84, 0.76, 0.64)),
+	"nine": dict(head=dict(woman=True, age=1, hair=V(0.60, 0.58, 0.55), weight=-0.2, red=0.8, cut="bun", set={"head/head-age-incr": 0.7, "eyes/eye-height2-incr": 0.4, "head/head-round": 0.5}), hat=("scarf", V(0.56, 0.15, 0.13), V(0.84, 0.76, 0.64)),
 		coat=("yunlu", V(0.20, 0.235, 0.29)), trim=V(0.16, 0.19, 0.26), button=V(0.10, 0.09, 0.09), legs=("valenki_corap", V(0.30, 0.25, 0.22)), shoes=("valenki", V(0.37, 0.35, 0.33)), bag=("file", V(0.72, 0.70, 0.66), V(0.20, 0.32, 0.55)), scale=0.89, build=1.08, pose=dict(stoop=0.16)),
-	"madenci": dict(head=dict(beard=1, hair=V(0.24, 0.14, 0.08), jaw=1.05, nose=1.1, age=0.3, brow=1.2), hair="short", hat=("beanie", V(0.22, 0.29, 0.38), V(0.68, 0.64, 0.55)),
+	"madenci": dict(head=dict(age=0.3, beard=1, moustache=1, hair=V(0.22, 0.13, 0.07), weight=0.2, cut="short", set={"eyes/eye-height2-incr": 0.4, "head/head-rectangular": 0.5}), hat=("beanie", V(0.22, 0.29, 0.38), V(0.68, 0.64, 0.55)),
 		coat=("yorgan", V(0.40, 0.32, 0.22)), legs=("pantolon", V(0.21, 0.23, 0.26)), shoes=("cizme", V(0.12, 0.11, 0.11)), bag=("torba", V(0.24, 0.28, 0.21), V(0.30, 0.22, 0.13)), scale=1.03, build=1.05, pose=dict(yaw=0.1)),
 }
 
@@ -30,31 +31,31 @@ CAST = {
 def _mix(head_of, body_of, /, **over):
 	"""Bir yolcunun kafası, ötekinin gövdesi; renkler değişir. Yeni model gerekmez."""
 	a, b = CAST[head_of], CAST[body_of]
-	out = {k: v for k, v in b.items() if k not in ("head", "hair", "hat", "scarf")}
-	out.update({k: a[k] for k in ("head", "hair", "hat") if k in a})
+	out = {k: v for k, v in b.items() if k not in ("head", "hat", "scarf")}
+	out.update({k: a[k] for k in ("head", "hat") if k in a})
 	out.update(over)
 	return out
 
 
 CAST.update({  # aynı parçalardan ikinci kadro
-	"memur": _mix("isci", "dede", hat=("papakha", V(0.20, 0.19, 0.19)), coat=("palto", V(0.17, 0.19, 0.24)), shirt=V(0.62, 0.62, 0.60), bag=("bavul", V(0.15, 0.13, 0.12), V(0.10, 0.09, 0.08)), scarf=(V(0.42, 0.40, 0.36), V(0.2, 0.2, 0.22)), pose=dict()),
-	"ogretmen": _mix("genc_kadin", "nine", head={**CAST["genc_kadin"]["head"], "hair": V(0.13, 0.10, 0.09), "age": 0.4, "iris": V(0.30, 0.20, 0.12)}, hair="bun", coat=("yunlu", V(0.30, 0.31, 0.24)), trim=V(0.22, 0.23, 0.18), shoes=("topuk", V(0.12, 0.09, 0.08)), legs=("corap", V(0.26, 0.21, 0.19)), scarf=(V(0.66, 0.58, 0.42), None), bag=("bavul", V(0.24, 0.27, 0.22), V(0.14, 0.12, 0.10)), scale=0.96, build=0.94, pose=dict()),
-	"balikci": _mix("dede", "madenci", hat=("beanie", V(0.38, 0.14, 0.12), None), coat=("kurk", V(0.34, 0.23, 0.15)), trim=V(0.56, 0.50, 0.40), shoes=("valenki", V(0.30, 0.28, 0.26)), bag=("file", V(0.60, 0.56, 0.48), V(0.45, 0.16, 0.14)), scale=0.99, build=1.05, pose=dict(stoop=0.06)),
-	"koylu": _mix("nine", "genc_kadin", head={**CAST["nine"]["head"], "age": 0.35, "hair": V(0.35, 0.24, 0.15)}, hat=("scarf", V(0.62, 0.60, 0.54), V(0.32, 0.40, 0.55)), coat=("yorgan", V(0.25, 0.30, 0.33)), shoes=("cizme", V(0.10, 0.10, 0.10)), legs=("pantolon", V(0.26, 0.20, 0.18)), bag=("torba", V(0.45, 0.35, 0.24), V(0.25, 0.16, 0.10)), scale=0.93, pose=dict()),
-	"asker": _mix("madenci", "isci", head={**CAST["isci"]["head"], "stubble": 0.35, "age": 0.0, "jaw": 0.98, "nose": 0.9, "hair": V(0.34, 0.25, 0.15), "tilt": 0.0}, hat=("ushanka", V(0.36, 0.34, 0.31), V(0.24, 0.26, 0.19)), coat=("yunlu", V(0.27, 0.28, 0.20)), trim=V(0.22, 0.23, 0.17), button=V(0.45, 0.36, 0.16), shoes=("cizme", V(0.08, 0.08, 0.08)), legs=("pantolon", V(0.22, 0.23, 0.17)), bag=("torba", V(0.27, 0.27, 0.19), V(0.20, 0.17, 0.11)), pose=dict()),
+	"memur": _mix("isci", "dede", head=dict(age=0.7, weight=0.5, hair=V(0.30, 0.28, 0.26), iris=V(0.22, 0.15, 0.09), cut="short", stubble=0.2, set={"head/head-fat-incr": 0.4, "nose/nose-curve-convex": 0.5, "chin/chin-width-incr": 0.3}), hat=("papakha", V(0.20, 0.19, 0.19)), coat=("palto", V(0.17, 0.19, 0.24)), shirt=V(0.62, 0.62, 0.60), bag=("bavul", V(0.15, 0.13, 0.12), V(0.10, 0.09, 0.08)), scarf=(V(0.42, 0.40, 0.36), V(0.2, 0.2, 0.22)), pose=dict()),
+	"ogretmen": _mix("genc_kadin", "nine", head=dict(woman=True, age=0.40, weight=-0.3, hair=V(0.12, 0.09, 0.08), iris=V(0.24, 0.15, 0.09), lip=V(0.56, 0.30, 0.28), cut="bun", set={"nose/nose-hump-incr": 0.4, "head/head-rectangular": 0.4, "eyes/eye-height2-incr": 0.3}), coat=("yunlu", V(0.30, 0.31, 0.24)), trim=V(0.22, 0.23, 0.18), shoes=("topuk", V(0.12, 0.09, 0.08)), legs=("corap", V(0.26, 0.21, 0.19)), scarf=(V(0.66, 0.58, 0.42), None), bag=("bavul", V(0.24, 0.27, 0.22), V(0.14, 0.12, 0.10)), scale=0.96, build=0.94, pose=dict()),
+	"balikci": _mix("dede", "madenci", head=dict(age=0.85, beard=1, moustache=1, hair=V(0.50, 0.47, 0.44), red=1.0, cut="ring", iris=V(0.30, 0.37, 0.40), set={"head/head-diamond": 0.4, "nose/nose-scale-depth-incr": 0.4, "eyes/eye-height2-incr": 0.4}), hat=("beanie", V(0.38, 0.14, 0.12), None), coat=("kurk", V(0.34, 0.23, 0.15)), trim=V(0.56, 0.50, 0.40), shoes=("valenki", V(0.30, 0.28, 0.26)), bag=("file", V(0.60, 0.56, 0.48), V(0.45, 0.16, 0.14)), scale=0.99, build=1.05, pose=dict(stoop=0.06)),
+	"koylu": _mix("nine", "genc_kadin", head=dict(woman=True, age=0.55, weight=0.6, hair=V(0.35, 0.24, 0.15), iris=V(0.28, 0.20, 0.12), cut="bun", red=0.9, set={"cheek/cheek-volume-incr": 0.5, "nose/nose-point-up": 0.4, "eyes/eye-height2-incr": 0.4}), hat=("scarf", V(0.62, 0.60, 0.54), V(0.32, 0.40, 0.55)), coat=("yorgan", V(0.25, 0.30, 0.33)), shoes=("cizme", V(0.10, 0.10, 0.10)), legs=("pantolon", V(0.26, 0.20, 0.18)), bag=("torba", V(0.45, 0.35, 0.24), V(0.25, 0.16, 0.10)), scale=0.93, pose=dict()),
+	"asker": _mix("madenci", "isci", head=dict(age=0.0, stubble=0.25, hair=V(0.36, 0.26, 0.16), skin=V(0.78, 0.60, 0.50), cut="short", set={"head/head-oval": 0.5, "ears/ear-wing-incr": 0.5, "nose/nose-point-up": 0.5, "eyes/eye-height2-incr": 0.5}), hat=("ushanka", V(0.36, 0.34, 0.31), V(0.24, 0.26, 0.19)), coat=("yunlu", V(0.27, 0.28, 0.20)), trim=V(0.22, 0.23, 0.17), button=V(0.45, 0.36, 0.16), shoes=("cizme", V(0.08, 0.08, 0.08)), legs=("pantolon", V(0.22, 0.23, 0.17)), bag=("torba", V(0.27, 0.27, 0.19), V(0.20, 0.17, 0.11)), pose=dict()),
 })
 
 
 def pieces(o):
 	"""(ad, alan, renk, kutu altı, kutu üstü, hücre, üçgen, doku, kemik)"""
-	h = {**K.BASE, **o["head"]}
+	h = {**I.FACE, **o["head"], "under": "hat" in o}
 	up = V(0, 0, G.EYE)
-	S = o.get("head_scale", 1.07)
+	S = HEAD_SCALE
 	at = lambda f: (lambda p: f((p - up) / S) * S)
 	tint_at = lambda f: (lambda p, n: f((p - up) / S, n))
-	head = [("kafa", K.head_field(h), K.head_colour(h), (-0.11, -0.15, -0.21), (0.11, 0.12, 0.14), 0.0022, 1200, 512)]
-	if o.get("hair"):
-		head.append(("sac", K.hair_field(o["hair"], "hat" in o), K.hair_colour(h["hair"]), (-0.13, -0.13, -0.12), (0.13, 0.17, 0.16), 0.003, 450, 256))
+	head = []
+	if h["cut"] in ("bob", "bun") and not (h["under"] and o["hat"][0] == "scarf"):
+		head.append(("sac", K.bob_field if h["cut"] == "bob" else K.bun_field, K.hair_colour(h["hair"]), (-0.13, -0.13, -0.12), (0.13, 0.17, 0.16), 0.003, 600 if h["cut"] == "bob" else 120, 256))
 	if o.get("hat"):
 		head.append(("sapka", K.hat_field(o["hat"][0]), K.hat_colour(*o["hat"]), (-0.16, -0.19, -0.23), (0.16, 0.17, 0.18), 0.003, 900, 512))
 	for n, f, c, lo, hi, cell, tris, size in head:
@@ -124,9 +125,15 @@ def build(name, o):
 	rig = skeleton(name)
 	parts = []
 	for n, field, colour, lo, hi, cell, tris, size, bone in pieces(o):
-		ob = weave(f"{name}_{n}", field, colour, lo, hi, cell, tris, size, reach=0.012 if n == "kafa" else 0.03, depth=0.45 if n == "kafa" else 0.75)
+		ob = weave(f"{name}_{n}", field, colour, lo, hi, cell, tris, size)
 		ob["parca"] = n
 		bind(ob, rig, bone)
+		parts.append(ob)
+	for n, ob in zip(("kafa", "goz"), I.head(name + "_kafa", {**o["head"], "under": "hat" in o})[:2]):
+		for v in ob.data.vertices:
+			v.co = v.co * HEAD_SCALE + Vector((0, 0, G.EYE))
+		ob["parca"] = n
+		bind(ob, rig, "head")
 		parts.append(ob)
 	if o.get("bag"):
 		kind = o["bag"][0]

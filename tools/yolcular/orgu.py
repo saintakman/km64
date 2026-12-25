@@ -9,7 +9,7 @@ def clear():
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def weave(name, field, colour, low, high, cell, tris, size=256, symmetric=False, rough=0.85, angle=66.0, reach=0.03, depth=0.75):
+def _reduce(name, field, low, high, cell, tris, symmetric):
 	v, f = sculpt(field, low, high, cell)
 	mesh = bpy.data.meshes.new(name)
 	mesh.from_pydata(v.tolist(), [], f.tolist())
@@ -22,6 +22,30 @@ def weave(name, field, colour, low, high, cell, tris, size=256, symmetric=False,
 	m.ratio = min(1.0, tris / len(f))
 	m.use_symmetry = symmetric
 	bpy.ops.object.modifier_apply(modifier="az")
+	return ob
+
+
+def weave(name, field, colour, low, high, cell, tris, size=256, symmetric=False, rough=0.85, angle=66.0, reach=0.03, depth=0.75):
+	best = None
+	for attempt in range(4):  # indirgeme bazen üçgeni ters katlar; temiz çıkana kadar ızgarayı azıcık değiştir
+		ob = _reduce(name, field, low, high, cell * (1 - 0.06 * attempt), tris, symmetric)
+		mid = np.array([t.center for t in ob.data.polygons], np.float32)
+		face = np.array([t.normal for t in ob.data.polygons], np.float32)
+		area = np.array([t.area for t in ob.data.polygons], np.float32)
+		bad = area[(face * grad(field, mid)).sum(1) < 0.1].sum() / area.sum()
+		if best is None or bad < best[0]:
+			if best:
+				bpy.data.objects.remove(best[1])
+			best = (bad, ob)
+		else:
+			bpy.data.objects.remove(ob)
+		if bad < 0.004:
+			break
+	ob = best[1]
+	ob.name = name
+	bpy.context.view_layer.objects.active = ob
+	bpy.ops.object.select_all(action="DESELECT")
+	ob.select_set(True)
 	bpy.ops.object.mode_set(mode="EDIT")
 	bpy.ops.mesh.select_all(action="SELECT")
 	bpy.ops.mesh.quads_convert_to_tris()

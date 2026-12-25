@@ -151,6 +151,21 @@ def head_colour(o):
 
 # --- saç -------------------------------------------------------------------------------------------------
 
+def bob_field(p):
+	"""Kulakları örten küt saçın yan ve arka hacmi; tepeyi baş ağı kendisi taşır."""
+	q = mirror(p)
+	x, y, z = q.T
+	d = join(skull(q, 0.010), egg(q, (0, 0.022, -0.045), (0.095, 0.086, 0.085)), 0.03)
+	start = np.interp(z, [-0.12, -0.06, 0.0, 0.03, 0.06, 0.09], [-0.026, -0.024, -0.020, -0.030, -0.030, 0.0])
+	d = -join(-d, -(start - y) * 0.8, 0.008)
+	d = np.maximum(d, -0.098 - z + 0.05 * y)
+	return d + _strands(p, 0.0022)
+
+
+def bun_field(p):
+	return egg(p, (0, 0.122, 0.040), (0.036, 0.032, 0.034)) + _strands(p, 0.002)
+
+
 def hair_field(kind, under=False):
 	"""under: şapka altında kalan tepe kesilir, kumaştan dışarı çıkmaz."""
 	# saç çizgisi: her yükseklikte saçın başladığı y
@@ -222,12 +237,12 @@ def hat_field(kind):
 		if kind == "ushanka":
 			t = z + 0.10 * y
 			d = np.maximum(join(skull(q, 0.016), egg(q, (0, 0.014, 0.090), (0.080, 0.095, 0.050)), 0.02), 0.030 - t)
-			fur = noise(p, 95, 3) - 0.5
+			fur = noise(p, 62, 2) - 0.5
 			flap = block(q, (0, -0.098, 0.082), (0.058, 0.011, 0.030), 0.010, -0.12)
 			flap = np.maximum(flap, -0.2 - z)
 			side = np.maximum(np.maximum(skull(q, 0.034), -skull(q, 0.010)), np.maximum(t - 0.106 - 0.02 * np.cos(y * 25), 0.030 - t))
 			side = np.maximum(side, -(y + 0.070))
-			d2 = join(side, flap, 0.012) - 0.007 * fur * 2
+			d2 = join(side, flap, 0.016) - 0.006 * fur * 2
 			return np.minimum(d, d2)
 		if kind == "scarf":  # başörtüsü
 			d = join(skull(q, 0.013), egg(q, (0, 0.030, -0.02), (0.099, 0.092, 0.110)), 0.03)
@@ -236,7 +251,7 @@ def hat_field(kind):
 			fold = 0.0025 * np.sin(95 * (z * 0.8 + y * 0.9) + 5 * noise(p, 18, 2)) * step(0.02, 0.05, x)
 			d = d - fold
 			opening = egg(q, (0, -0.105, -0.018), (0.058, 0.075, 0.084))
-			d = cut(d, opening, 0.008)
+			d = cut(d, opening, 0.014)
 			d = join(d, egg(q, (0, -0.070, -0.118), (0.040, 0.026, 0.016)), 0.012)
 			d = join(d, egg(q, (0, -0.092, -0.126), (0.017, 0.014, 0.014)), 0.006)
 			tail = rod(q, (0.004, -0.092, -0.130), (0.026, -0.108, -0.172), 0.009, 0.013)

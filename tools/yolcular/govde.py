@@ -303,7 +303,7 @@ def neck_scarf_field(p):
 	r = np.hypot(x, (y - 0.026) * 1.02)
 	def loop(radius, height, fat, tilt):
 		return np.hypot(r - radius, (z - height - tilt * np.cos(a)) * 0.62) - fat
-	d = np.minimum(loop(0.088, 1.470, 0.020, -0.016), loop(0.098, 1.438, 0.021, -0.030))
+	d = np.minimum(loop(0.094, 1.470, 0.022, -0.016), loop(0.110, 1.438, 0.023, -0.030))
 	d = join(d, egg(p, (0.022, -0.104, 1.425), (0.032, 0.022, 0.030)), 0.01)
 	t = np.clip((1.42 - z) / 0.26, 0, 1)
 	tail = block(p, (0.038, 0, 1.29), (0.036, 0.30, 0.135), 0.004)
