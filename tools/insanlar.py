@@ -6,12 +6,13 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 S = 4                                  # büyük çizip küçültme oranı
+K = 2                                  # atlas, scripts/figure_mesh.gd ATLAS ölçüsünün kaç katı
 HEAD, COAT, TILE = (128, 96), (128, 128), (64, 64)
 
 
 def shade(size, base, seed, grain):
     rng = np.random.default_rng(seed)
-    w, h = size
+    size = w, h = size[0] * K, size[1] * K
     noise = rng.normal(0, grain, (h, w, 1)) + np.asarray(
         Image.fromarray((rng.random((h // 8 + 1, w // 8 + 1)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), float)[..., None] / 255 * grain * 2 - grain
     return np.clip(np.asarray(base.resize(size, Image.LANCZOS), float) + noise, 0, 255).astype(np.uint8)
@@ -318,14 +319,14 @@ TILES = ["sleeve_wool", "sleeve_quilt", "sleeve_padded", "trousers", "fur", "kni
          "suitcase", "shoe", "hand", "plain", "book", "blanket"]
 
 if __name__ == "__main__":
-    atlas = np.zeros((288 + 256 + 128, 512, 3), np.uint8)
+    atlas = np.zeros(((288 + 256 + 128) * K, 512 * K, 3), np.uint8)
+
+    def put(x, y, pixels):
+        atlas[y * K:y * K + pixels.shape[0], x * K:x * K + pixels.shape[1]] = pixels
     for i, spec in enumerate(HEADS):
-        x, y = i % 4 * 128, i // 4 * 96
-        atlas[y:y + 96, x:x + 128] = head(i, **spec)
+        put(i % 4 * 128, i // 4 * 96, head(i, **spec))
     for i, kind in enumerate(COATS):
-        x, y = i % 4 * 128, 288 + i // 4 * 128
-        atlas[y:y + 128, x:x + 128] = coat(kind, 40 + i)
+        put(i % 4 * 128, 288 + i // 4 * 128, coat(kind, 40 + i))
     for i, kind in enumerate(TILES):
-        x, y = i % 8 * 64, 544 + i // 8 * 64
-        atlas[y:y + 64, x:x + 64] = tile(kind, 80 + i)
+        put(i % 8 * 64, 544 + i // 8 * 64, tile(kind, 80 + i))
     Image.fromarray(atlas).save("assets/people/insanlar.png")
