@@ -5,7 +5,7 @@ extends RefCounted
 
 const NIGHT_LIGHTS := "night_light"   ## yalnızca gece yanan ışık ve parlamaların grubu
 const LOOKS := {
-	"night": {"sky": Color(0.085, 0.115, 0.15), "ambient": Color(0.44, 0.54, 0.66), "energy": 0.62, "fog": 0.022, "sun": 0.0},
+	"night": {"sky": Color(0.05, 0.07, 0.105), "ambient": Color(0.4, 0.5, 0.7), "energy": 0.42, "fog": 0.011, "sun": 0.0},
 	"day": {"sky": Color(0.5, 0.52, 0.545), "ambient": Color(0.66, 0.67, 0.69), "energy": 0.82, "fog": 0.0105, "sun": 0.34},
 }
 
@@ -35,12 +35,6 @@ static func lamp(color: Color, off := Color(0.2, 0.22, 0.25)) -> StandardMateria
 	if not _lamps.has(key):
 		var material := StandardMaterial3D.new()
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		# Kirli cam: ışık düz bir renk değil, lekeli görünür
-		material.albedo_texture = preload("res://assets/textures/duvar.png")
-		material.uv1_triplanar = true
-		material.uv1_scale = Vector3.ONE * 0.8
-		color = Color(color.r * 1.7, color.g * 1.7, color.b * 1.7)
-		off = Color(off.r * 1.7, off.g * 1.7, off.b * 1.7)
 		material.set_meta("on", color)
 		material.set_meta("off", off)
 		material.albedo_color = off if is_day else color

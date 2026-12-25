@@ -11,20 +11,20 @@ const SHOULDER := 1.38
 const ELBOW := 1.11
 const KNEE := 0.49
 const NECK := 1.5
-const ARM_X := 0.21
+const ARM_X := 0.226
 const LEG_X := 0.095
 enum { HIPS, CHEST, HEAD, ARM_L, FORE_L, ARM_R, FORE_R, LEG_L, SHIN_L, LEG_R, SHIN_R }
 
 ## Uzaklık sınırları (metre) ve o düzeydeki çevre bölünmesi
 const RANGES: Array[Vector2] = [Vector2(0, 15), Vector2(15, 35), Vector2(35, 70), Vector2(70, 120)]
-const SIDES: Array[int] = [20, 12, 7, 4]
+const SIDES: Array[int] = [12, 8, 6, 4]
 
 ## Atlastaki yüzler: ten, saç rengi
 const HEADS := [
-	[Color8(207, 152, 133), Color8(51, 40, 30)], [Color8(199, 144, 124), Color8(132, 117, 105)], [Color8(207, 154, 132), Color8(35, 35, 33)],
-	[Color8(189, 144, 123), Color8(23, 23, 17)], [Color8(213, 170, 154), Color8(71, 57, 43)], [Color8(201, 148, 128), Color8(106, 91, 80)],
-	[Color8(215, 171, 153), Color8(56, 46, 36)], [Color8(216, 173, 154), Color8(118, 115, 108)], [Color8(207, 164, 145), Color8(34, 34, 31)],
-	[Color8(216, 181, 169), Color8(86, 56, 39)], [Color8(204, 161, 144), Color8(91, 72, 51)], [Color8(208, 156, 139), Color8(89, 59, 39)],
+	[Color8(196, 152, 122), Color8(74, 50, 36)], [Color8(200, 148, 124), Color8(150, 146, 142)], [Color8(182, 138, 108), Color8(38, 32, 32)],
+	[Color8(188, 148, 122), Color8(38, 32, 32)], [Color8(208, 164, 136), Color8(150, 116, 74)], [Color8(190, 142, 116), Color8(150, 146, 142)],
+	[Color8(206, 162, 134), Color8(74, 50, 36)], [Color8(198, 152, 126), Color8(150, 146, 142)], [Color8(200, 154, 128), Color8(38, 32, 32)],
+	[Color8(212, 170, 144), Color8(120, 66, 38)], [Color8(214, 172, 146), Color8(150, 116, 74)], [Color8(186, 140, 112), Color8(120, 66, 38)],
 ]
 const MEN := [0, 1, 2, 3, 4, 5, 11]
 const WOMEN := [6, 7, 8, 9]
@@ -115,7 +115,7 @@ func _person(look: Dictionary, mode: String) -> void:
 		_loft([[1.525, 0.06, 0.064, 0.004, 2], [1.505, 0.084, 0.088, 0.006, 2], [1.46, 0.102, 0.1, 0.006, 2], [1.43, 0.08, 0.08, 0.004, 1]],
 			Vector3.ZERO, _tile("knit"), look["scarf"], CHEST)
 		if _lod < 2:
-			_box(Vector3(0.045, 1.35, 0.137), Vector3(0.07, 0.19, 0.018), "knit", look["scarf"], CHEST, Vector3(-0.06, 0, 0.08))
+			_box(Vector3(0.045, 1.33, 0.135), Vector3(0.07, 0.24, 0.02), "knit", look["scarf"], CHEST, Vector3(-0.06, 0, 0.08))
 	elif _lod < 2:
 		# Dik yaka
 		_loft([[1.525, 0.074, 0.076, -0.004, 1], [1.48, 0.09, 0.086, 0.0, 1]], Vector3.ZERO, _tile("sleeve_wool"), coat.darkened(0.18), CHEST, {"open": 0.45})
@@ -138,14 +138,14 @@ func _person(look: Dictionary, mode: String) -> void:
 
 func _limbs(look: Dictionary, mode: String, woman: bool, skin: Color, coat: Color, style: String, wide: float) -> void:
 	var sleeve := _tile({"quilt": "sleeve_quilt", "padded": "sleeve_padded"}.get(style, "sleeve_wool"))
-	var glove: Color = look.get("gloves", skin.darkened(0.16))
+	var glove: Color = look.get("gloves", skin)
 	var trousers: Color = look.get("trousers", Color(0.24, 0.23, 0.25))
 	var shoes: Color = look.get("shoes", Color(0.3, 0.19, 0.13))
 	var slim := 0.9 if woman else 1.0
 	for side in [-1, 1]:
 		var arm := ARM_L if side < 0 else ARM_R
 		var x: float = side * ARM_X * lerpf(1.0, wide, 0.8)
-		_loft([[1.405, 0.012, 0.02, 0.0, 1], [1.385, 0.036, 0.05, 0.0, 3], [1.32, 0.06, 0.072, 0.0, 1], [1.24, 0.062, 0.07, 0.0, 2],
+		_loft([[1.41, 0.012, 0.02, 0.0, 1], [1.395, 0.04, 0.05, 0.0, 3], [1.33, 0.064, 0.074, 0.0, 1], [1.24, 0.062, 0.07, 0.0, 2],
 			[1.11, 0.056, 0.063, 0.0, 3], [1.0, 0.052, 0.058, 0.0, 1], [0.875, 0.05, 0.056, 0.0, 3], [0.874, 0.02, 0.02, 0.0, 3]],
 			Vector3(x, 0, 0), sleeve, coat.darkened(0.06), arm, {"scale_x": slim, "joint": ELBOW, "far": arm + 1})
 		if mode != "lie":
@@ -179,7 +179,7 @@ func _head(look: Dictionary, index: int, woman: bool) -> void:
 	if _lod < 2:
 		_nose(map, k, tint)
 	if _lod == 0:
-		var ear: Color = (HEADS[index][0] as Color).darkened(0.24)
+		var ear: Color = (HEADS[index][0] as Color).darkened(0.06)
 		for side in [-1, 1]:
 			_loft([[0.155, 0.004, 0.01, 0.0, 0], [0.14, 0.012, 0.02, -0.004, 0], [0.105, 0.009, 0.014, 0.0, 0], [0.09, 0.003, 0.005, 0.0, 0]],
 				Vector3(side * 0.08 * k, NECK, 0.0), _tile("hand"), ear, HEAD, {"sides": 6})
@@ -212,8 +212,8 @@ func _hat(kind: String, color: Color, hair: Color, k: float, look: Dictionary) -
 	var size := {"scale_x": k}
 	match kind:
 		"cap":
-			_loft([[0.284, 0.01, 0.01, -0.008, 3], [0.277, 0.06, 0.07, -0.006, 1], [0.254, 0.094, 0.108, 0.0, 3], [0.222, 0.1, 0.12, 0.004, 1], [0.198, 0.09, 0.108, 0.0, 2], [0.18, 0.084, 0.101, -0.004, 3]], at, _tile("sleeve_wool"), color, HEAD, size)
-			_loft([[0.216, 0.05, 0.03, 0.0, 2], [0.203, 0.074, 0.056, 0.006, 2], [0.192, 0.073, 0.056, 0.01, 1]], at + Vector3(0, 0, 0.098), _tile("sleeve_wool"), color.darkened(0.2), HEAD, size)
+			_loft([[0.286, 0.01, 0.01, 0.0, 3], [0.28, 0.066, 0.075, 0.0, 1], [0.255, 0.1, 0.116, 0.012, 3], [0.228, 0.102, 0.122, 0.014, 1], [0.205, 0.086, 0.104, 0.004, 3]], at, _tile("sleeve_wool"), color, HEAD, size)
+			_loft([[0.224, 0.05, 0.03, 0.0, 2], [0.216, 0.072, 0.05, 0.004, 2], [0.208, 0.07, 0.048, 0.006, 1]], at + Vector3(0, 0, 0.098), _tile("sleeve_wool"), color.darkened(0.2), HEAD, size)
 		"ushanka":
 			_loft([[0.3, 0.01, 0.01, 0.0, 3], [0.293, 0.07, 0.08, 0.0, 1], [0.262, 0.094, 0.108, 0.0, 3], [0.215, 0.096, 0.112, 0.0, 3]], at, _tile("sleeve_wool"), color.darkened(0.15), HEAD, size)
 			_loft([[0.262, 0.09, 0.108, 0.002, 2], [0.252, 0.106, 0.124, 0.002, 2], [0.196, 0.106, 0.124, 0.002, 2], [0.186, 0.086, 0.102, 0.002, 1]], at, _tile("fur"), color, HEAD, size)

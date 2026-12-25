@@ -3,7 +3,7 @@ render_mode cull_back, diffuse_lambert, specular_disabled;
 // İnsanlar: dokunun rengi köşe rengiyle çarpılır. UV2 bu ayrıntı düzeyinin başladığı ve bittiği uzaklıktır;
 // sınırda iki düzey birbirini tamamlayan noktalarla (dither) karışır, geçiş göze çarpmaz.
 
-uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D atlas : source_color, filter_nearest_mipmap, repeat_disable;
 
 varying float fade_in;
 varying float fade_out;
@@ -26,6 +26,6 @@ void fragment() {
 		}
 	}
 	// Kumaş dokusu açık boyanmıştır; köşe rengi biraz koyulaşınca kabanlar düz renk görünmez
-	ALBEDO = texture(atlas, UV).rgb * pow(COLOR.rgb, vec3(1.45));
+	ALBEDO = texture(atlas, UV).rgb * pow(COLOR.rgb, vec3(1.7));
 	ROUGHNESS = 1.0;
 }

@@ -204,9 +204,7 @@ func _draw_portrait(rect: Rect2) -> void:
 		Vector2(c.x + 9, rect.end.y - 22), Vector2(rect.end.x - 8, rect.end.y - 14), Vector2(rect.end.x - 3, rect.end.y)], (look["coat"] as Color).lightened(0.1))
 	draw_rect(Rect2(c.x - 7, c.y + 16, 14, 10), (DKFigureMesh.HEADS[head][0] as Color).darkened(0.25))
 	# Yüz dokusu silindire sarılıdır; dilim dilim açılınca önden görünüşü çıkar
-	var fine := DKFigureMesh.PAINT.get_width() / DKFigureMesh.ATLAS.x
 	var map := DKFigureMesh.head_region(head)
-	map = Rect2(map.position * fine, map.size * fine)
 	for x in range(-half, half + 1):
 		var t := float(x) / (half + 0.5)
 		var u := 0.5 + asin(t) / PI * 0.7

@@ -13,7 +13,6 @@ const OCCLUDER_AREA := 1.5           ## m²; bundan küçük yüzler örtücü s
 const INDOOR_REACH := 0.4            ## vagonun içi yalnızca pencerelerden görünür, ayrıntısı daha erken bırakılır
 const CELL := {1: 14.0, 2: 2.7, 4: 9.0}   ## katmana göre, bu kadar yakındaki bölümler tek ağda birleşir (ışık sınırı aşılmaz)
 const STRONGEST_GRAIN := 0.12
-const SURFACES := ["", "ahsap", "metal", "duvar", "beton", "siva", "kar", "yun"]   ## assets/textures; sırası shaders/world.gdshader TILES ile aynı
 const SHADOW_SIZE := 0.12            ## bundan küçük parçalar gölge düşürmez
 
 static var _materials := {}
@@ -185,10 +184,7 @@ static func tinted(arrays: Array, material: Material, span: Vector2) -> Array:
 	var grain: Array = material.get_meta("grain") if painted_with else [0.0, 1.0]
 	var colors := PackedColorArray()
 	colors.resize(count)
-	var color: Color = material.get_meta("paint") if painted_with else Color.WHITE
-	# Yüzeyin dokusu köşe renginin saydamlığında gölgelendiriciye gider
-	color.a = 1.0 - SURFACES.find(material.get_meta("surface", "")) * 0.1
-	colors.fill(color)
+	colors.fill(material.get_meta("paint") if painted_with else Color.WHITE)
 	var stains := PackedVector2Array()
 	stains.resize(count)
 	stains.fill(Vector2(grain[0] / STRONGEST_GRAIN, 1.0 / (grain[1] * 32.0)))
@@ -249,9 +245,8 @@ func _add_part(parts: Array, a0: float, a1: float, y0: float, y1: float) -> void
 
 
 ## Hafif lekeli, piksel dokulu düz renk. Aynı renk için aynı malzeme döner.
-## surface: SURFACES içinden bir yüzey; "auto" rengine bakıp seçer (boya mı, ahşap mı, kar mı).
-static func paint(color: Color, grain := 0.035, texel := 0.03, surface := "auto") -> StandardMaterial3D:
-	var key := "%s/%s/%s/%s" % [color.to_html(), grain, texel, surface]
+static func paint(color: Color, grain := 0.035, texel := 0.03) -> StandardMaterial3D:
+	var key := "%s/%s/%s" % [color.to_html(), grain, texel]
 	if not _materials.has(key):
 		var material := StandardMaterial3D.new()
 		material.albedo_color = color
@@ -263,34 +258,8 @@ static func paint(color: Color, grain := 0.035, texel := 0.03, surface := "auto"
 		material.roughness = 1.0
 		material.set_meta("paint", color)
 		material.set_meta("grain", [grain, texel])
-		material.set_meta("surface", surface_of(color) if surface == "auto" else surface)
 		_materials[key] = material
 	return _materials[key]
-
-
-## Rengin çağrıştırdığı yüzey. Yanlış seçerse paint() çağrısında yüzeyi elle ver.
-static func surface_of(color: Color) -> String:
-	if color.s < 0.2 and color.v > 0.64 and color.b >= color.r:
-		return "kar"
-	if color.s < 0.14:
-		return "beton" if color.v > 0.38 and color.v < 0.64 else ("metal" if color.v < 0.38 else "duvar")
-	if color.h > 0.02 and color.h < 0.13 and color.v < 0.52:
-		return "ahsap"
-	if color.h > 0.05 and color.h < 0.17 and color.v < 0.8 and color.s < 0.62:
-		return "duvar"
-	return "metal"
-
-
-static func _surface_layers() -> Texture2DArray:
-	var images: Array[Image] = []
-	for i in range(1, SURFACES.size()):
-		var image: Image = load("res://assets/textures/%s.png" % SURFACES[i]).get_image()
-		image.convert(Image.FORMAT_RGB8)
-		image.generate_mipmaps()
-		images.append(image)
-	var layers := Texture2DArray.new()
-	layers.create_from_images(images)
-	return layers
 
 
 ## Bütün boyaların ortak malzemesi: renk ve leke köşeden gelir. whole: ağaç gibi uzaklığı bütün ölçülenler için.
@@ -300,7 +269,6 @@ static func painted(whole := false) -> ShaderMaterial:
 		var material := ShaderMaterial.new()
 		material.shader = preload("res://shaders/world.gdshader")
 		material.set_shader_parameter("grain", _grain_texture(STRONGEST_GRAIN))
-		material.set_shader_parameter("surfaces", _surface_layers())
 		material.set_shader_parameter("whole", whole)
 		_materials[key] = material
 	return _materials[key]

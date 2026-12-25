@@ -65,7 +65,6 @@ var _wheels: Array[Node3D] = []
 var _surfaces: Array = [[], [], []]   ## vagon -> gövde yüzeylerinin dizileri
 var _door: Node3D
 var _door_open := false
-var _door_lamp: SpotLight3D
 var step_down_block := Callable()  ## gar dışında inilemiyorsa nedenini, inilebiliyorsa "" döndürür
 var field := false                 ## gar dışında durulmuş, kapıdan kara iniliyor
 
@@ -102,7 +101,6 @@ func _process(delta: float) -> void:
 		wheel.rotate_x(-drive.speed_ms() * delta / 0.42)
 	if drive.speed_kmh > 0.5:
 		_door_open = false
-	_door_lamp.visible = _door.position.z > 0.05
 	_door.position.z = move_toward(_door.position.z, 0.92 if _door_open else 0.0, delta * 1.4)
 
 
@@ -887,7 +885,6 @@ func _build_lights() -> void:
 		box.box("bulb", bulb, Vector3(-HALF + 0.07, 1.9, z + 1.65), Vector3(0.06, 0.1, 0.24), false)
 		_light(Vector3(-0.9, 1.8, z + 1.65), 2.0, 0.5)
 	_light(Vector3(0.2, 1.9, 25.1), 2.2, 0.35)
-	_build_door_lamp()
 	box.finish()
 	var beam := SpotLight3D.new()
 	beam.position = Vector3(0, 2.46, -9.2)
@@ -901,27 +898,6 @@ func _build_lights() -> void:
 	beam.light_cull_mask = 1
 	add_child(beam)
 	DKDaylight.night_only(beam)
-
-
-## Biniş kapısının dışında, üstte emaye siperli lamba: kapıdaki yolcunun yüzünü aydınlatır. Yalnızca kapı açıkken yanar.
-func _build_door_lamp() -> void:
-	var shade := DKGreybox.new(self)
-	var at := Vector3(1.72, 2.13, -5.2)
-	shade.box("doorlamp", DKGreybox.paint(DARK), at + Vector3(-0.1, 0.09, 0), Vector3(0.24, 0.03, 0.03), false)
-	shade.add_mesh("doorlamp", DKGreybox.paint(CREAM, 0.035, 0.03, "metal"), _cylinder(0.035, 0.12, 0.09), Transform3D(Basis.IDENTITY, at + Vector3(0, 0.05, 0)))
-	shade.add_mesh("doorbulb", DKGreybox.glow(Color(1.0, 0.86, 0.62)), _cylinder(0.05, 0.03, 0.05), Transform3D(Basis.IDENTITY, at - Vector3(0, 0.01, 0)))
-	shade.finish()
-	_door_lamp = SpotLight3D.new()
-	_door_lamp.position = at - Vector3(0, 0.03, 0)
-	_door_lamp.light_color = Color(1.0, 0.82, 0.58)
-	_door_lamp.light_energy = 1.5
-	_door_lamp.spot_range = 4.5
-	_door_lamp.spot_angle = 62.0
-	_door_lamp.spot_attenuation = 0.8
-	_door_lamp.shadow_enabled = true
-	_door_lamp.light_cull_mask = 1
-	add_child(_door_lamp)
-	_door_lamp.look_at_from_position(_door_lamp.position, Vector3(2.5, 0.9, -5.55))
 
 
 func _light(at: Vector3, reach: float, energy: float) -> void:

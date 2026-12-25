@@ -8,7 +8,7 @@ const PLATFORM := -0.25                    ## peronun üst yüzü
 const EDGE := 1.8
 const BACK := 8.8
 const HALF_LENGTH := 45.0
-const SODIUM := Color(1.0, 0.66, 0.36)
+const SODIUM := Color(1.0, 0.56, 0.2)
 const WINDOW := Color(1.0, 0.68, 0.28)
 const FONT := preload("res://assets/fonts/unifont-latin.otf")
 
@@ -51,11 +51,6 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 
 func _paint(color: Color) -> StandardMaterial3D:
 	return DKGreybox.paint(color)
-
-
-## Binanın dışı: dökülmüş sıva, altında tuğla.
-func _plaster(color: Color) -> StandardMaterial3D:
-	return DKGreybox.paint(color, 0.035, 0.03, "siva")
 
 
 ## Bina kapısının z'si.
@@ -182,13 +177,13 @@ func _building() -> void:
 		for i in pieces:
 			var length: float = (span.y - span.x) / pieces
 			var z: float = span.x + length * (i + 0.5)
-			_box.box("wall%d" % int(z), _plaster(wall), Vector3(face + size.x * 0.5, base + size.y * 0.5, z), Vector3(size.x, size.y, length), false)
-			_box.box("wall%d" % int(z), _plaster(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, z), Vector3(0.1, 1.2, length), false)
-	var trim := _plaster(wall.lightened(0.18))
+			_box.box("wall%d" % int(z), _paint(wall), Vector3(face + size.x * 0.5, base + size.y * 0.5, z), Vector3(size.x, size.y, length), false)
+			_box.box("wall%d" % int(z), _paint(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, z), Vector3(0.1, 1.2, length), false)
+	var trim := _paint(wall.lightened(0.18))
 	_box.box("cornice", trim, Vector3(face + size.x * 0.5, base + size.y, z0), Vector3(size.x + 0.6, 0.24, size.z + 0.6), false)
 	_box.box("roof", _paint(SNOW), Vector3(face + size.x * 0.5, base + size.y + 0.22, z0), Vector3(size.x + 0.4, 0.24, size.z + 0.4), false)
 	for z in [z0 - size.z * 0.3, z0 + size.z * 0.34]:
-		_box.box("chimney", _plaster(wall.darkened(0.4)), Vector3(face + size.x * 0.6, base + size.y + 0.8, z), Vector3(0.7, 1.6, 0.7), false)
+		_box.box("chimney", _paint(wall.darkened(0.4)), Vector3(face + size.x * 0.6, base + size.y + 0.8, z), Vector3(0.7, 1.6, 0.7), false)
 	_smoke(Vector3(face + size.x * 0.6, base + size.y + 1.7, z0 - size.z * 0.3), 0.5, 10)
 	var rows := maxi(1, floori(size.y / 3.2))
 	var columns := floori(size.z / 2.6)
@@ -239,13 +234,13 @@ func _hall_front(face: float, base: float, size: Vector3, wall: Color, inside: V
 	openings.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 	var top := base + size.y
 	var ceiling := hall.space.end.y + 0.1
-	_box.wall_along_z("hallfront", _plaster(wall), face + 0.06, 0.12, inside + Vector2(-0.14, 0.14), Vector2(base, top), openings)
+	_box.wall_along_z("hallfront", _paint(wall), face + 0.06, 0.12, inside + Vector2(-0.14, 0.14), Vector2(base, top), openings)
 	for span in [Vector2(inside.x, door_z - 1.0), Vector2(door_z + 1.0, inside.y)]:
-		_box.box("hallband", _plaster(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, (span.x + span.y) * 0.5), Vector3(0.1, 1.2, span.y - span.x), false)
+		_box.box("hallband", _paint(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, (span.x + span.y) * 0.5), Vector3(0.1, 1.2, span.y - span.x), false)
 	var middle := (inside.x + inside.y) * 0.5
-	_box.box("hallback", _plaster(wall), Vector3(face + size.x - 0.05, (base + top) * 0.5, middle), Vector3(0.1, size.y, inside.y - inside.x + 0.28), false)
+	_box.box("hallback", _paint(wall), Vector3(face + size.x - 0.05, (base + top) * 0.5, middle), Vector3(0.1, size.y, inside.y - inside.x + 0.28), false)
 	if top - ceiling > 0.1:
-		_box.box("halltop", _plaster(wall), Vector3(face + size.x * 0.5 + 0.06, (ceiling + top) * 0.5, middle), Vector3(size.x - 0.2, top - ceiling, inside.y - inside.x), false)
+		_box.box("halltop", _paint(wall), Vector3(face + size.x * 0.5 + 0.06, (ceiling + top) * 0.5, middle), Vector3(size.x - 0.2, top - ceiling, inside.y - inside.x), false)
 
 
 ## İçi görünen pencere: saydam cam, ince çıtalar. Gece salonun ışığı buradan perona sızar.
