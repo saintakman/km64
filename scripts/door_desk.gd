@@ -44,6 +44,8 @@ var unfolded := 1.0:
 		unfolded = value
 		_pose_leaf(value)
 		$Lamp.light_energy = LAMP_ENERGY * value
+		# Oyunun tek gölgeli ışığı: masa kapalıyken hem ışık hem gölge haritası hesaplanmaz
+		$Lamp.visible = value > 0.0
 
 var passenger: Dictionary = {}
 var documents: Array[DKDeskDocument] = []  ## alttan üste sıralı

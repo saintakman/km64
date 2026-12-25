@@ -8,6 +8,7 @@ var _failures: int = 0
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_title"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 
@@ -17,6 +18,8 @@ func _run() -> void:
 	_check(ResourceLoader.exists(ProjectSettings.get_setting("application/config/icon")), "oyun ikonu var")
 	_check(FileAccess.file_exists(ProjectSettings.get_setting("application/config/windows_native_icon")), "Windows ikonu var")
 
+	for slot in DKSaveSlots.SLOTS:
+		DirAccess.remove_absolute(DKSaveSlots._path(slot))
 	var main: String = ProjectSettings.get_setting("application/run/main_scene")
 	change_scene_to_file(main)
 	await scene_changed
@@ -25,7 +28,7 @@ func _run() -> void:
 	_check(title.get_node("Version").text == "v%s" % ProjectSettings.get_setting("application/config/version"), "sürüm numarası görünüyor")
 
 	_check(title._music.playing and title._music.stream.loop, "menü müziği çalıyor")
-	_check(title._buttons["continue"].disabled, "kayıt olmadığı için Devam et kapalı")
+	_check(title._buttons["continue"].disabled and title._buttons["load"].disabled, "kayıt yokken Devam et ve Kayıtlı oyunlar kapalı")
 	title.press("settings")
 	_check(title.settings.visible, "ayarlar açılıyor")
 	var language: String = DKSettings.values["language"]

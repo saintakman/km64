@@ -11,6 +11,7 @@ var desk: DKDoorDesk
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_station"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 

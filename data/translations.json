@@ -1,4 +1,8 @@
 {
+ "%d km/s": {
+  "en": "%d km/h",
+  "de": "%d km/h"
+ },
  "%d yolcu indi.": {
   "en": "%d passengers got off.",
   "de": "%d Fahrgäste ausgestiegen."
@@ -55,6 +59,10 @@
   "en": "9 February 1987 · Korvan · departure 22:00",
   "de": "9. Februar 1987 · Korvan · Abfahrt 22:00"
  },
+ "AYARLAR": {
+  "en": "SETTINGS",
+  "de": "EINSTELLUNGEN"
+ },
  "Aile fotoğrafı": {
   "en": "Family photo",
   "de": "Familienfoto"
@@ -71,33 +79,29 @@
   "en": "Set of wrenches",
   "de": "Schraubenschlüssel"
  },
- "Ayağa kalk": {
-  "en": "Stand up",
-  "de": "Aufstehen"
+ "Asker": {
+  "en": "Soldier",
+  "de": "Soldat"
  },
  "Ayarlar": {
   "en": "Settings",
   "de": "Einstellungen"
  },
- "AYARLAR": {
-  "en": "SETTINGS",
-  "de": "EINSTELLUNGEN"
+ "Ayağa kalk": {
+  "en": "Stand up",
+  "de": "Aufstehen"
  },
  "Açık kapıya bak, sol tıkla masayı aç.": {
   "en": "Look at the open door and left click to open the desk.",
   "de": "Sieh zur offenen Tür und klappe mit Linksklick den Tisch auf."
  },
- "Asker": {
-  "en": "Soldier",
-  "de": "Soldat"
+ "BOZKIR": {
+  "en": "STEPPE",
+  "de": "STEPPE"
  },
  "BOŞ": {
   "en": "COAST",
   "de": "LEER"
- },
- "BOZKIR": {
-  "en": "STEPPE",
-  "de": "STEPPE"
  },
  "Bakanlık Muafiyet Kartı": {
   "en": "Ministry Exemption Card",
@@ -175,6 +179,10 @@
   "en": "Boarding door: open, climb down",
   "de": "Einstiegstür: öffnen, absteigen"
  },
+ "Boş": {
+  "en": "Empty",
+  "de": "Leer"
+ },
  "Boş mühür": {
   "en": "Blank seal",
   "de": "Leerer Stempel"
@@ -219,10 +227,6 @@
   "en": "Citizens of the Republic",
   "de": "Bürger der Republik"
  },
- "Daire": {
-  "en": "Circle",
-  "de": "Kreis"
- },
  "DAMGALAR": {
   "en": "STAMPS",
   "de": "STEMPEL"
@@ -238,6 +242,10 @@
  "Daha uzağa gitme, treni gözden kaybedersin.": {
   "en": "Go no further, you will lose sight of the train.",
   "de": "Geh nicht weiter, sonst verlierst du den Zug aus den Augen."
+ },
+ "Daire": {
+  "en": "Circle",
+  "de": "Kreis"
  },
  "Damga": {
   "en": "Stamp",
@@ -303,6 +311,10 @@
   "en": "Hover an item: its name · Right click: close",
   "de": "Über Gegenstand fahren: Name · Rechtsklick: schließen"
  },
+ "FREN": {
+  "en": "BRAKE",
+  "de": "BREMSE"
+ },
  "Fare hızı": {
   "en": "Mouse speed",
   "de": "Mausgeschwindigkeit"
@@ -331,10 +343,6 @@
   "en": "The photo must match the face at the door.",
   "de": "Das Foto muss zum Gesicht an der Tür passen."
  },
- "FREN": {
-  "en": "BRAKE",
-  "de": "BREMSE"
- },
  "GEÇERLİ BELGELER": {
   "en": "VALID PAPERS",
   "de": "GÜLTIGE PAPIERE"
@@ -342,6 +350,10 @@
  "GEÇERSİZ: %s": {
   "en": "VOID: %s",
   "de": "UNGÜLTIG: %s"
+ },
+ "Gece.": {
+  "en": "Night.",
+  "de": "Nacht."
  },
  "Geri": {
   "en": "Back",
@@ -354,10 +366,6 @@
  "Gri gündüz.": {
   "en": "Grey daylight.",
   "de": "Grauer Tag."
- },
- "Gece.": {
-  "en": "Night.",
-  "de": "Nacht."
  },
  "GÜNÜN EMRİ": {
   "en": "ORDER OF THE DAY",
@@ -374,6 +382,10 @@
  "Göreve giden işçiler Görev Sevk Kâğıdı gösterecektir.": {
   "en": "Workers travelling to duty shall show a Duty Transfer Paper.",
   "de": "Arbeiter auf dem Weg zum Dienst zeigen einen Dienstmarschbefehl vor."
+ },
+ "Gün %d": {
+  "en": "Day %d",
+  "de": "Tag %d"
  },
  "Gün %d baştan başladı.": {
   "en": "Day %d restarted.",
@@ -403,6 +415,10 @@
   "en": "Weekly newsreel · No. 312 · February 1987",
   "de": "Wochenschau · Nr. 312 · Februar 1987"
  },
+ "Hareket memuru": {
+  "en": "Dispatcher",
+  "de": "Fahrdienstleiter"
+ },
  "Harita": {
   "en": "Map",
   "de": "Karte"
@@ -410,10 +426,6 @@
  "Hat haritası: aç, işaretle": {
   "en": "Line map: open, mark",
   "de": "Streckenkarte: öffnen, markieren"
- },
- "Hareket memuru": {
-  "en": "Dispatcher",
-  "de": "Fahrdienstleiter"
  },
  "Herkes": {
   "en": "Everyone",
@@ -438,6 +450,10 @@
  "KAPALI BÖLGE": {
   "en": "CLOSED ZONE",
   "de": "SPERRZONE"
+ },
+ "KAYITLI OYUNLAR": {
+  "en": "SAVED GAMES",
+  "de": "SPIELSTÄNDE"
  },
  "KUZEY HATTI": {
   "en": "NORTHERN LINE",
@@ -499,9 +515,25 @@
   "en": "The decision stamp goes only on the Travel Slip.",
   "de": "Der Entscheidungsstempel kommt nur auf den Reiseschein."
  },
- "Kayıt sistemi henüz yok, ilerleme silinir.": {
-  "en": "There is no save system yet, progress will be lost.",
-  "de": "Es gibt noch kein Speichern, der Fortschritt geht verloren."
+ "Kayıt yazılamadı": {
+  "en": "Could not write the save",
+  "de": "Speichern fehlgeschlagen"
+ },
+ "Kayıt yükle": {
+  "en": "Load game",
+  "de": "Spiel laden"
+ },
+ "Kayıt yüklendi.": {
+  "en": "Save loaded.",
+  "de": "Spielstand geladen."
+ },
+ "Kayıtlı oyunlar": {
+  "en": "Saved games",
+  "de": "Spielstände"
+ },
+ "Kayıttan sonraki ilerleme silinir. Yeniden tıkla.": {
+  "en": "Progress since the save is lost. Click again.",
+  "de": "Neuerer Fortschritt geht verloren. Nochmal klicken."
  },
  "Kitap": {
   "en": "Book",
@@ -663,6 +695,26 @@
   "en": "Click a note: write · E: close",
   "de": "Notiz anklicken: eintragen · E: schließen"
  },
+ "OYUNU KAYDET": {
+  "en": "SAVE GAME",
+  "de": "SPIEL SPEICHERN"
+ },
+ "Otomatik kayıt": {
+  "en": "Autosave",
+  "de": "Automatisch"
+ },
+ "Otomatik kayıt her yeni garda yenilenir.": {
+  "en": "The autosave renews at every new station.",
+  "de": "Automatisch gespeichert wird an jedem neuen Bahnhof."
+ },
+ "Otomatik kayıt yapıldı": {
+  "en": "Autosaved",
+  "de": "Automatisch gespeichert"
+ },
+ "Oyun kaydedildi": {
+  "en": "Game saved",
+  "de": "Spiel gespeichert"
+ },
  "Oyundan çık": {
   "en": "Quit the game",
   "de": "Spiel beenden"
@@ -807,6 +859,10 @@
   "en": "Open QUESTIONS on the left and ask something. If you are suspicious, have the bag opened.",
   "de": "Öffne links FRAGEN und frag etwas. Bei Verdacht lass das Gepäck öffnen."
  },
+ "Son kayıttan sonraki ilerleme silinir.": {
+  "en": "Progress since the last save will be lost.",
+  "de": "Alles seit dem letzten Speichern geht verloren."
+ },
  "Soru": {
   "en": "Question",
   "de": "Frage"
@@ -839,6 +895,10 @@
   "en": "See to the rest of the line. When it is empty, leave the desk with E.",
   "de": "Prüfe auch die übrigen. Wenn die Schlange leer ist, verlasse mit E den Tisch."
  },
+ "TAYGA": {
+  "en": "TAIGA",
+  "de": "TAIGA"
+ },
  "Tabanca boş.": {
   "en": "The pistol is empty.",
   "de": "Die Pistole ist leer."
@@ -867,10 +927,6 @@
   "en": "Passengers whose date, name and route do not match shall not board.",
   "de": "Fahrgäste, bei denen Datum, Name und Strecke nicht stimmen, steigen nicht ein."
  },
- "TAYGA": {
-  "en": "TAIGA",
-  "de": "TAIGA"
- },
  "Temra barajı geceyi yendi. Işık devletindir, faturası milletindir.": {
   "en": "The Temra dam has defeated the night. The light belongs to the state, the bill to the people.",
   "de": "Der Temra-Damm hat die Nacht besiegt. Das Licht gehört dem Staat, die Rechnung dem Volk."
@@ -883,17 +939,21 @@
   "en": "While the train is at a station you can leave the chair. W, A, S, D: walk. Shift: run.",
   "de": "Im Bahnhof kannst du den Sitz verlassen. W, A, S, D: gehen. Shift: rennen."
  },
+ "Trene dışarıdan yalnızca içindeyken bakabilirsin.": {
+  "en": "You can view the train from outside only while you are aboard.",
+  "de": "Die Außenansicht geht nur, wenn du im Zug bist."
+ },
  "Treni o sürer, belgeyi o okur, damgayı o basar. Yorulmaz; çünkü yorgunluk bir görüştür.": {
   "en": "He drives the train, reads the paper, presses the stamp. He does not tire, for tiredness is an opinion.",
   "de": "Er fährt den Zug, liest das Papier, drückt den Stempel. Er wird nicht müde, denn Müdigkeit ist eine Meinung."
  },
- "Tuvalete gitsen iyi olur.": {
-  "en": "You should visit the toilet.",
-  "de": "Du solltest zur Toilette."
- },
  "Tuvalet: otur": {
   "en": "Toilet: sit",
   "de": "Toilette: hinsetzen"
+ },
+ "Tuvalete gitsen iyi olur.": {
+  "en": "You should visit the toilet.",
+  "de": "Du solltest zur Toilette."
  },
  "Tüm yolcuların Yol Fişi ve İkamet Karnesi eksiksiz kontrol edilecektir.": {
   "en": "Every passenger's Travel Slip and Residence Card shall be checked in full.",
@@ -910,6 +970,10 @@
  "Vida kutusu": {
   "en": "Box of screws",
   "de": "Schachtel Schrauben"
+ },
+ "WASD, Shift: koş · Tık: kullan · M: harita · N: gar · G: gece · Esc": {
+  "en": "WASD, Shift: run · Click: use · M: map · N: station · G: night · Esc",
+  "de": "WASD, Shift: rennen · Klick: benutzen · M: Karte · N: Bahnhof · G: Nacht · Esc"
  },
  "WASD, Shift: koş · Tık: kullan · M: harita · V: dışarı · N: gar · G: gece · Esc": {
   "en": "WASD, Shift: run · Click: use · M: map · V: outside · N: station · G: night · Esc",
@@ -951,6 +1015,10 @@
   "en": "Wrong call",
   "de": "Falsch entschieden"
  },
+ "Yatak: oyunu kaydet": {
+  "en": "Bed: save the game",
+  "de": "Bett: Spiel speichern"
+ },
  "Yazı tipleri": {
   "en": "Fonts",
   "de": "Schriften"
@@ -958,6 +1026,10 @@
  "Yeni oyun": {
   "en": "New game",
   "de": "Neues Spiel"
+ },
+ "Yeni oyun otomatik kaydın üstüne yazar. Yuvalar kalır.": {
+  "en": "A new game overwrites the autosave. Slots stay.",
+  "de": "Ein neues Spiel ersetzt den Autosave. Die Plätze bleiben."
  },
  "Yol Fişi (Form Y-7)": {
   "en": "Travel Slip (form Y-7)",
@@ -991,6 +1063,10 @@
   "en": "The place the passenger names must be the destination on the slip.",
   "de": "Das genannte Ziel muss das auf dem Schein sein."
  },
+ "Yuva %d": {
+  "en": "Slot %d",
+  "de": "Platz %d"
+ },
  "Yün kazak": {
   "en": "Wool jumper",
   "de": "Wollpullover"
@@ -1011,17 +1087,9 @@
   "en": "open",
   "de": "öffnen"
  },
- "kapat": {
-  "en": "close",
-  "de": "schließen"
- },
  "açık": {
   "en": "on",
   "de": "an"
- },
- "kapalı": {
-  "en": "off",
-  "de": "aus"
  },
  "bavulunda yasak eşya var": {
   "en": "there is a forbidden item in the bag",
@@ -1070,6 +1138,18 @@
  "izinli istasyon varışla uyuşmuyor": {
   "en": "the permitted station does not match the destination",
   "de": "der erlaubte Bahnhof passt nicht zum Ziel"
+ },
+ "kahve": {
+  "en": "coffee",
+  "de": "Kaffee"
+ },
+ "kapalı": {
+  "en": "off",
+  "de": "aus"
+ },
+ "kapat": {
+  "en": "close",
+  "de": "schließen"
  },
  "sevk kâğıdının süresi dolmuş": {
   "en": "the transfer paper has expired",
@@ -1151,13 +1231,13 @@
   "en": "Exclamation",
   "de": "Ausrufezeichen"
  },
+ "Üstüne yazmak için yeniden tıkla.": {
+  "en": "Click again to overwrite.",
+  "de": "Zum Überschreiben nochmal klicken."
+ },
  "çay": {
   "en": "tea",
   "de": "Tee"
- },
- "kahve": {
-  "en": "coffee",
-  "de": "Kaffee"
  },
  "İkamet Karnesi": {
   "en": "Residence Card",
@@ -1190,9 +1270,5 @@
  "Şüphe yorgunluk değildir. Görevdir.": {
   "en": "Suspicion is not fatigue. It is duty.",
   "de": "Misstrauen ist keine Müdigkeit. Es ist Pflicht."
- },
- "%d km/s": {
-  "en": "%d km/h",
-  "de": "%d km/h"
  }
 }

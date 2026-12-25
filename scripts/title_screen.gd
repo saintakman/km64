@@ -7,7 +7,7 @@ const GAME := "res://scenes/TrainTest.tscn"
 const MUSIC := preload("res://assets/audio/music/menu.ogg")
 const FADE_SECONDS := 1.2
 const ENTRIES := {
-	"continue": "Devam et", "new": "Yeni oyun", "settings": "Ayarlar", "credits": "Emeği geçenler", "quit": "Çıkış"}
+	"continue": "Devam et", "new": "Yeni oyun", "load": "Kayıtlı oyunlar", "settings": "Ayarlar", "credits": "Emeği geçenler", "quit": "Çıkış"}
 const CREDITS := [
 	["KM 64", "tantotasto · saintakman"],
 	["Menü ve sinematik müziği", "Bu oyun için ElevenLabs Music ile üretildi"],
@@ -18,10 +18,13 @@ const CREDITS := [
 
 var settings: DKSettingsCard
 var credits: Panel
+var saves: DKSaveCard
 
 var _buttons := {}
 var _menu := Control.new()
 var _starting := false
+var _asked := false              ## yeni oyun otomatik kaydı silecek, onay bekleniyor
+var _note: Label
 var _music := AudioStreamPlayer.new()
 
 @onready var _shade: ColorRect = $Shade
@@ -45,9 +48,19 @@ func _ready() -> void:
 func press(id: String) -> void:
 	if _starting:
 		return
+	if id != "new":
+		_ask(false)
 	match id:
+		"continue":
+			load_slot(DKSaveSlots.latest())
 		"new":
-			start()
+			if not _asked and not DKSaveSlots.read(DKSaveSlots.AUTO).is_empty():
+				_ask(true)
+			else:
+				start()
+		"load":
+			_menu.visible = false
+			saves.open(false)
 		"settings":
 			_menu.visible = false
 			settings.open()
@@ -64,14 +77,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if settings.visible:
 			settings.close()
+		elif saves.visible:
+			saves.close()
 		elif credits.visible:
 			_close_credits()
 
 
 ## Yeni oyun: önce haber filmi, sonra Gün 1'de Korvan'a yanaşan trenin kabini.
 func start() -> void:
-	_starting = true
 	DKNewsreel.requested = true
+	_leave()
+
+
+## Kayıtlı oyun: film gösterilmez, tren kaydın kaldığı yerde açılır.
+func load_slot(slot: String) -> void:
+	DKSaveSlots.pending = DKSaveSlots.read(slot)
+	if not DKSaveSlots.pending.is_empty():
+		_leave()
+
+
+func _ask(value: bool) -> void:
+	_asked = value
+	_buttons["new"].text = "Emin misin? Tıkla" if value else ENTRIES["new"]
+	_note.text = "Yeni oyun otomatik kaydın üstüne yazar. Yuvalar kalır." if value else ""
+
+
+func _leave() -> void:
+	_starting = true
 	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tween := create_tween()
 	tween.tween_property(_shade, "color:a", 1.0, FADE_SECONDS)
@@ -89,16 +121,23 @@ func _build() -> void:
 	_menu.size = Vector2(640, 360)
 	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_menu)
-	var y := 172.0
+	var y := 168.0
 	for id in ENTRIES:
 		var button := _entry(ENTRIES[id], Rect2(36, y, 170, 24))
 		button.pressed.connect(press.bind(id))
 		_buttons[id] = button
 		y += 28.0
-	# Kayıt sistemi gelene kadar kapalı
-	_buttons["continue"].disabled = true
-	_buttons["continue"].focus_mode = Control.FOCUS_NONE
-	_buttons["new"].grab_focus()
+	var empty := DKSaveSlots.latest() == ""
+	for id in ["continue", "load"]:
+		_buttons[id].disabled = empty
+		_buttons[id].focus_mode = Control.FOCUS_NONE if empty else Control.FOCUS_ALL
+	_buttons["new" if empty else "continue"].grab_focus()
+	_note = DKMenuStyle.label(_menu, "", Rect2(216, y - 132, 400, 16), DKMenuStyle.PAPER, DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
+	saves = DKSaveCard.create(self, Vector2(160, 126))
+	saves.picked.connect(load_slot)
+	saves.closed.connect(func() -> void:
+		_menu.visible = true
+		_buttons["load"].grab_focus())
 	settings = DKSettingsCard.create(self, Vector2(170, 118))
 	settings.closed.connect(func() -> void:
 		_menu.visible = true

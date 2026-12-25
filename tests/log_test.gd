@@ -11,6 +11,7 @@ var book: DKLogBook
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_log"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 

@@ -9,6 +9,7 @@ extends RefCounted
 ##   occupied_berths: Array[String]    -> "kompartıman:ranza" ör. ["1:1", "3:2"]; boş ranza seçimi
 ##   blocked_compartments: Array[int]  -> ör. [1] (Gün 29+ askerler), [4] (devletin el koyduğu geceler, Gün 15+); bu kompartımanlara yolcu yerleştirilmez
 
+##   sex: "female" / "male"            -> yolcunun cinsiyetini belirler; yoksa rastgele
 ##   force_foreign: bool               -> yabancı yolcu üretir (documents.changes[].guarantee günleri için)
 
 var data: DKDataLoader
@@ -31,7 +32,7 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 	var date_str: String = DKCampaignCalendar.date_for_day(data.days_config, day_num)
 	var year: int = DKCampaignCalendar.year_for_day(data.days_config, day_num)
 	var archetype: String = _pick_archetype(week_num, week.get("archetype_weights", {}))
-	var is_male: bool = rng.randf() < 0.52
+	var is_male: bool = ctx["sex"] == "male" if ctx.has("sex") else rng.randf() < 0.52
 
 	var doc_meta: Dictionary = data.documents.get("meta", {})
 	var foreign_ok: Array = doc_meta.get("foreign_archetypes", [])
@@ -331,6 +332,7 @@ func _roll_visuals(archetype: String, is_male: bool) -> Dictionary:
 	var parts: Dictionary = data.names_pool.get("modular_visual_parts", {})
 	var palettes: Array = parts.get("clothing_palettes", [])
 	return {
+		"sex": "male" if is_male else "female",
 		"head_type": str(_pick(parts.get("head_types", ["head_round"]))),
 		"hat": str(_pick(parts.get("hats_male" if is_male else "hats_female", ["ushanka_grey"]))),
 		"coat": str(_pick(parts.get("coats_by_archetype", {}).get(archetype, ["coat_wool_navy"]))),

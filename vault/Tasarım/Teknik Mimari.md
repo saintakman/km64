@@ -45,6 +45,14 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 - `DKCampaignState`: `apply_outcome()`, `end_day()`, `is_arrested()`, `resolve_ending()`
 - `DKCampaignCalendar`: `date_for_day()`
 
+## Başarım
+- **Görüş dışı ve duvar arkası:** Godot'nun kendi gizlemesi açık; büyük kutular kendiliğinden engel yüzeyi olur (`DKGreybox`). Kapı ve camlar engel değildir.
+- **LOD:** 0–15, 15–35, 35–70, 70–120 m; insanlar ve ağaçlar dört ayrıntı düzeyinde. 120 m sonrası ağaç iki üçgen, gar tek parça uzak model. Geçiş, gölgelendiricide noktalı (dither) yapılır; motorun yumuşak geçişi Compatibility'de yok.
+- **Mesafe:** küçük parça 35 m, orta 90 m, büyük 260 m. `important` işaretlenen parça gizlenmez.
+- **Birleştirme:** Renkler vertex'e yazılır, düz boyalı her şey tek materyali paylaşır. Ağaçlar MultiMesh.
+- **Gölge:** Gölgeli tek ışık kapı masasının lambası, masa kapalıyken söner. Güneş gölgesi yok, bu yüzden cascade ayarı da yok.
+- Test: `tests/look_test.gd`.
+
 ## Sahne ağacı
 `Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus`.
 

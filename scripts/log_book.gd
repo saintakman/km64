@@ -2,7 +2,7 @@ class_name DKLogBook
 extends Node3D
 ## Seyir defteri: kabindeki defterin kendisi, fark edilen şeyler ve yazılan kayıtlar.
 ## Pencereden bir şeye ~1 saniye bakılırsa not olur; not kabinde deftere yazılır, yazılmayan not sonraki garda silinir.
-## Neyin fark edileceği data/world_arc.json window_observations, kurallar log_book içindedir. Kayıtlar oyun kapanınca silinir.
+## Neyin fark edileceği data/world_arc.json window_observations, kurallar log_book içindedir. Defter oyunla birlikte kaydedilir.
 
 signal noticed(note: Dictionary)
 signal open_requested
@@ -120,6 +120,17 @@ func restart(day: int) -> void:
 	for key in _seen.keys():
 		if key.ends_with("/%d" % day):
 			_seen.erase(key)
+	_refresh()
+
+
+func state() -> Dictionary:
+	return {"pending": pending, "entries": entries, "seen": _seen}
+
+
+func restore(saved: Dictionary) -> void:
+	pending.assign(saved["pending"])
+	entries.assign(saved["entries"])
+	_seen = saved["seen"]
 	_refresh()
 
 

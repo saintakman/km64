@@ -8,13 +8,14 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 ## Gün gün
 | Gün | Yeni öğrenilen | Yolcular |
 | :-- | :-- | :-- |
-| 1 | Bilet kontrolü, karar damgası, ranzaya yerleştirme, sürüş, durakta uyandırma. Bütün belgeler temiz. | Oleg Brodek işi öğretir, az sayıda sıradan yolcu |
+| 1 | Bilet kontrolü, karar damgası, ranzaya yerleştirme, sürüş, durakta uyandırma. Bütün belgeler temiz. | Oleg Brodek işi öğretir, 4 sıradan yolcu |
 | 2 | İlk hatalı belge: almak ya da almamak. Çay ve vagon sohbeti. | Nadia Kova (bileti dünün tarihli) |
 | 3 | İlk arıza ve tamir, seyir defterine not yazma. Gün sonunda ilk yükseltme. | Sıradan yolcular |
 | 4 | Nöbet Devri (zaman atlama) açılır. Tek yeni kural: Bakanlık Muafiyet Kartı taşıyanın eşyası aranamaz. | Viktor Salov |
 | 5 | Km 64 Donmuş Makas #12 onarımı ve ilk örtbas maddesi. | Yuri Demski |
 | 6 | Kırık makas işareti ve ilk rüşvet teklifi. | Mila Orska |
 
+**Gün 1 yolcuları:** Toplam 5 kişi: Korvan'da 4, Temra-2'de 1. En az biri kadındır.
 **Gün 1 kuralları:** Yol Fişi + İkamet Karnesi zorunlu. Tarih, isim veya güzergâh uyuşmayan alınmaz. Yolcular inmeden önce uyandırılır.
 **Gün 5 örtbas maddesi:** Km 64 kulübesindeki ışıklar deftere işlenmeyecek. Bkz. [[Örtbas Maddeleri]].
 

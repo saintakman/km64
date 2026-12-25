@@ -3,7 +3,17 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.04**.
+Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.05**.
+
+## v0.04 (25.12.2026)
+Windows dosyası: depoda `surumler/Km64-v0.04.exe`.
+
+**Yeni:**
+- [[Oyunun Girişi]]: kayıt yuvaları, garda otomatik kayıt, yataktan kayıt
+- [[Görsel Dil]]: insanlar konsept görseldeki gibi, kadın yolcular, 12 yeni afiş
+- [[İlk 6 Gün Yolcuları]]: ilk gün 5 yolcu
+- [[Teknik Mimari]]: LOD, gizleme, birleştirme
+- Trene dışarıdan bakış yalnızca trenin içindeyken
 
 ## v0.03 (25.12.2026)
 Windows dosyası: depoda `surumler/Km64-v0.03.exe`.

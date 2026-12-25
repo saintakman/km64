@@ -8,6 +8,7 @@ var _failures: int = 0
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_pause"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 

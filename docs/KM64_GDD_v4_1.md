@@ -73,10 +73,10 @@
 
 **Açılış ekranı ve ikon:** Gece, karlı çamlar arasında trenin burnu; solda büyük piksel harflerle **KM 64**, altında turuncu "Sefer 761 · 1987 Kışı". Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Resmin üstünde ana menü durur (§2E). İkon aynı burnun piksel çizimidir.
 
-**Tablolar ve afişler:** Trende, gar cephelerinde ve gar salonlarında devletin afişleri, manzara tabloları ve genelgeler asılıdır. Hepsi bizim çizimimizdir (`tools/afisler.py`), gerçek afiş ya da amblem kopyalanmaz.
+**Tablolar ve afişler:** Trende, gar cephelerinde ve gar salonlarında devletin afişleri, manzara tabloları ve genelgeler asılıdır. Hepsi bizim çizimimizdir (`tools/afisler.py`), gerçek afiş ya da amblem kopyalanmaz. 22 afiş ve 5 tablo var; trende aynı afiş iki kez asılmaz.
 
 ### C. Kamera
-Bakış açısı 80° (ayarlardan 65–100 arası değişir). Birinci şahıs. Shift basılıyken koşulur (4,2 m/s, yürüme 1,9 m/s), yorulma yoktur. Peronda kamera hafif titrer ve omuzlar kalkık durur. Kapı kapanınca kamera gevşer (FOV +2) ve titreme durur. Bu, sığınak hissinin bedensel karşılığı.
+Bakış açısı 80° (ayarlardan 65–100 arası değişir). Birinci şahıs. Shift basılıyken koşulur (4,2 m/s, yürüme 1,9 m/s), yorulma yoktur. Trene dışarıdan bakış (V) yalnızca oyuncu trenin içindeyken açılır. Peronda kamera hafif titrer ve omuzlar kalkık durur. Kapı kapanınca kamera gevşer (FOV +2) ve titreme durur. Bu, sığınak hissinin bedensel karşılığı.
 
 ### D. Garlar ve Peron Hayatı
 Her gar kendi görünümü ve kalabalığıyla kurulur (`data/station_life.json`). Askerler nöbet tutar ve devriye gezer, yakından geçerken başlarıyla seni izler. Satıcılar tezgâhından seslenir, yolcular bekler, oturur, gezinir. Bakıp tıklayınca tek cümle söylerler. Peronda kimse açılmaz, bu sözler ipucu taşımaz.
@@ -95,10 +95,12 @@ Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 **Sesler:** Peronda ve salonda insan sesi yoktur: rüzgâr, uzak ayak sesleri, saat ve salonun yankısı duyulur.
 
 ### E. Oyunun Girişi
-1. **Ana menü:** Devam et (kayıt sistemi gelene kadar kapalı), Yeni oyun, Ayarlar, Emeği geçenler, Çıkış. Ayarlar: ses, müzik, fare hızı, bakış açısı, tam ekran, dil (Türkçe, İngilizce, Almanca). Menünün kendi müziği var: ağır, marş gibi, özgün.
+1. **Ana menü:** Devam et (en son kayıt), Yeni oyun, Kayıtlı oyunlar, Ayarlar, Emeği geçenler, Çıkış. Ayarlar: ses, müzik, fare hızı, bakış açısı, tam ekran, dil (Türkçe, İngilizce, Almanca). Menünün kendi müziği var: ağır, marş gibi, özgün.
 2. **Haber filmi:** Yeni oyun, *Kuzeyin Sesi* haber filmiyle başlar (72 sn, Boşluk geçer). Devlet kendini över, düşmanın "kâğıt taşıdığını" söyler, Sefer 761'in tek memurunu tanıtır ve işini iyi yapmanın erdemini anlatır. Söylediği her şey resmî görüştür: gerçekle arasındaki fark oyunun konusudur. Metin: `data/newsreel.json`.
 3. **Yanaşma:** Oyun Gün 1 gecesi, 21:42'de, kabinde otururken başlar. Tren Korvan'a yanaşmaktadır. Oyuncu fren yapmasa da ilk garda tren kendiliğinden durur.
 4. **Öğretici:** 15 kısa adım: kabin, fren, kapı, masa, belgeler, kitapçık, soru, damga, geri verme, kalkış, harita. Adım yapılınca geçer, T gizler. Metin: `data/tutorial.json`.
+
+**Kayıt:** Bir otomatik, üç elle kayıt yuvası var. Tren farklı bir gara girince oyun kendiliğinden kaydeder. Bunun dışında oyuncu kabinin arkasındaki **yatağına** gidip bir yuva seçer; dolu yuvanın üstüne yazmak ikinci tık ister. Tren yoldayken de kaydedilir. Yükleme ana menüden ya da Esc menüsünden. Yeni oyun otomatik kaydın üstüne yazar ve önce sorar.
 
 Diller: menüler, ekran yazıları, öğretici ve film çevrilidir. Belgeler, tabelalar ve insanların sözleri şimdilik Türkçedir.
 
@@ -211,7 +213,7 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 
 | Bölüm | Biyom | Yolcu/gün | Hata | Belgeler | Kapsam |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 (1–12) | Bozkır | 4–5 (Gün 1–3 daha az) | %40 (Gün 1–2: %0, Gün 3: %25) | Fiş, Karne, Gün 4+ Bakanlık Kartı, Gün 9+ Yabancı İzni | A |
+| 1 (1–12) | Bozkır | 4–5 | %40 (Gün 1–2: %0, Gün 3: %25) | Fiş, Karne, Gün 4+ Bakanlık Kartı, Gün 9+ Yabancı İzni | A |
 | 2 (13–19) | Tayga | 5–6 | %50 | + Görev Sevk Kâğıdı, Gün 17+ kırmızı cüzdan | A |
 | 3 (20–27) | Dağ geçitleri | 5–6 | %55 | Gün 23+ yeni Yol Fişi (Y-9) | B |
 | 4 (28–35) | Kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 14) | B |
@@ -276,6 +278,8 @@ Kaynak: `data/documents.json`. Bir yolcu en fazla 4 belge taşır.
 
 ### D. Vagonda Yolcular
 Binen yolcular oturur, kitap okur, yatar ya da pencereden bakar; durdukları yerde zaman zaman değiştirirler. Aynı kompartımanda duruşlar çakışmaz.
+
+**Görünüş:** Herkes konsept görseldeki yolcular gibidir: gerçek insan oranları, ince uzun yüz, elle boyanmış kumaş dokusu, kalın palto, kasket ya da başörtüsü, valiz. Kadın ve erkek yolcular var; her garda binenlerin yarıya yakını kadındır. Belgedeki fotoğraf yolcunun kendi yüzüdür, sahte belgede başka biridir.
 
 ---
 
@@ -363,6 +367,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 | 5 | Km 64 Donmuş Makas #12 onarımı ve ilk örtbas maddesi. | Yuri Demski |
 | 6 | Kırık makas işareti ve ilk rüşvet teklifi. | Mila Orska |
 
+- **Gün 1 yolcuları:** Toplam 5 kişi: Korvan'da 4 (Oleg Brodek ve üç kişi), Temra-2'de 1. En az biri kadındır.
 - **Gün 1 kuralları:** Yol Fişi + İkamet Karnesi zorunlu; tarih, isim veya güzergâh uyuşmayan alınmaz; yolcular inmeden önce uyandırılır. Bakanlık Muafiyet Kartı kuralı Gün 4 genelgesinde gelir.
 - **Gün 5 örtbas maddesi:** Km 64 kulübesindeki ışıklar deftere işlenmeyecek.
 - **Tarife (Bölüm 1):** Korvan 22:00 (km 0) → Km 38 Mavi Lamba (~22:32, isteğe bağlı) → Temra-2 22:42 / 22:57 (km 50) → Km 64 (~23:09; Gün 5'te Donmuş Makas #12, zorunlu, ~20 dk onarım) → Sevrak-6 00:10 (km 108; tarife payı dahil).

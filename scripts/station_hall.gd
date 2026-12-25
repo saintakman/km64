@@ -52,7 +52,8 @@ func _init(root: Node3D, config: Dictionary, front: float, depth: float, door_z:
 
 
 func contains(at: Vector3) -> bool:
-	return space.grow(0.3).has_point(at)
+	# Oturanların kök noktası zeminin altında kalabilir
+	return space.grow(0.3).has_point(at) or space.has_point(at + Vector3(0, 0.6, 0))
 
 
 func _paint(color: Color) -> StandardMaterial3D:

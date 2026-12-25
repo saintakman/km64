@@ -258,8 +258,28 @@ func _use_ashtray() -> void:
 		return
 	hands.drop_cigarette()
 	butts += 1
+	_show_butts()
+
+
+func _show_butts() -> void:
 	for i in _butt_nodes.size():
 		_butt_nodes[i].visible = i < butts
+
+
+## Kayda giren hâl. Eldeki kupa bardaklığa bırakılmış, yanan sigara bitmiş sayılır.
+func state() -> Dictionary:
+	return {"need": need, "cigarettes": cigarettes, "butts": butts, "drink": hands.drink, "fill": hands.fill}
+
+
+func restore(saved: Dictionary) -> void:
+	need = saved["need"]
+	cigarettes = saved["cigarettes"]
+	butts = saved["butts"]
+	_show_butts()
+	_show_pack()
+	hands.drink = saved["drink"]
+	hands.set_fill(saved["fill"])
+	DKHandItems.set_liquid(_mug, hands.drink, hands.fill)
 
 
 ## Sigarayı ya da izmariti yere atar. İçerideki izmaritler durur, peronda ve karda kalanlar tren kalkınca geride kalır.
@@ -316,9 +336,13 @@ func _use_pack() -> void:
 		return
 	cigarettes -= 1
 	hands.take_cigarette()
+	_show_pack()
+	notice.emit("Çakmakla yak.")
+
+
+func _show_pack() -> void:
 	for i in _pack_sticks.size():
 		_pack_sticks[i].visible = i < cigarettes
-	notice.emit("Çakmakla yak.")
 
 
 func _use_lighter() -> void:

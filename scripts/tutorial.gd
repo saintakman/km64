@@ -23,7 +23,7 @@ var _last_yaw := 0.0
 var _flags := {}               ## bir kez olmuş olaylar
 
 
-func start(scene: Node3D) -> void:
+func start(scene: Node3D, step := 0) -> void:
 	_scene = scene
 	layer = 6
 	steps = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial.json"))["steps"]
@@ -38,7 +38,7 @@ func start(scene: Node3D) -> void:
 	_scene.questions.asked.connect(func(_id: String) -> void: _flags["question"] = true)
 	_scene.desk.stamped.connect(func(_document: DKDeskDocument, _decision: String) -> void: _flags["stamp"] = true)
 	_last_yaw = _scene.player.rotation.y
-	_go(0)
+	_go(step)
 
 
 func stop() -> void:

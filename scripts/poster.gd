@@ -4,7 +4,8 @@ extends RefCounted
 ##   DKPoster.hang(root, "tarife", Vector3(...), PI * 0.5, 0.36, katman)
 
 const FOLDER := "res://assets/posters/"
-const POSTERS := ["tarife", "kagit", "goz", "baraj", "komur", "rapor", "harita", "kuzey", "cay", "memur"]
+const POSTERS := ["tarife", "kagit", "goz", "baraj", "komur", "rapor", "harita", "kuzey", "cay", "memur",
+	"omuz", "fisilti", "sicak", "makas", "cocuk", "yildiz", "ekmek", "bavul", "telsiz", "kar", "ihbar", "maden"]
 const PAINTINGS := ["huslar", "gol", "viyaduk", "semaver", "baskan"]
 
 static var _materials := {}
@@ -25,6 +26,8 @@ static func hang(root: Node3D, id: String, at: Vector3, yaw: float, width: float
 	sheet.mesh = quad
 	sheet.material_override = _material(id, texture)
 	sheet.layers = layers
+	sheet.visibility_range_end = 26.0 if layers == DKTrainCar.INSIDE else 80.0
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sheet.position.z = 0.012
 	holder.add_child(sheet)
 	var box := DKGreybox.new(holder, layers)
@@ -47,7 +50,7 @@ static func _material(id: String, texture: Texture2D) -> StandardMaterial3D:
 	if not _materials.has(id):
 		var material := StandardMaterial3D.new()
 		material.albedo_texture = texture
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 		material.emission_enabled = true
 		material.emission_texture = texture
 		material.emission_energy_multiplier = 0.1

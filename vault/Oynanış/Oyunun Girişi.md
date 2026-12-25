@@ -4,9 +4,14 @@ tags: [km64, oynanis, giris]
 # Oyunun Girişi
 
 ## Ana menü
-Devam et (kayıt sistemi gelene kadar kapalı), Yeni oyun, Ayarlar, Emeği geçenler, Çıkış. Ayarlar: ses, müzik, fare hızı, bakış açısı, tam ekran, dil (Türkçe, İngilizce, Almanca).
+Devam et (en son kayıt), Yeni oyun, Kayıtlı oyunlar, Ayarlar, Emeği geçenler, Çıkış. Ayarlar: ses, müzik, fare hızı, bakış açısı, tam ekran, dil (Türkçe, İngilizce, Almanca).
 
 Menüler, ekran yazıları, öğretici ve film çevrilidir. Belgeler, tabelalar ve insanların sözleri şimdilik Türkçedir.
+
+## Kayıt
+Bir otomatik, üç elle kayıt yuvası var. Tren farklı bir gara girince oyun kendiliğinden kaydeder. Bunun dışında oyuncu kabinin arkasındaki **yatağına** gidip bir yuva seçer; dolu yuvanın üstüne yazmak ikinci tık ister. Tren yoldayken de kaydedilir. Yükleme ana menüden ya da Esc menüsünden. Yeni oyun otomatik kaydın üstüne yazar ve önce sorar.
+
+Kaydedilenler: gün, saat, trenin yeri ve hızı, sıradaki ve trendeki yolcular, seyir defteri, harita işaretleri, eşyalar, radyo, öğretici adımı. Kod: `scripts/save_slots.gd`, `scripts/save_card.gd`. Dosyalar: `user://kayitlar`. Test: `tests/save_test.gd`.
 
 ## Haber filmi
 Yeni oyun *Kuzeyin Sesi* haber filmiyle başlar: siyah beyaz, 72 saniye, Boşluk geçer. Söylediği her şey resmî görüştür; gerçekle arasındaki fark oyunun konusudur. Kaynak: `data/newsreel.json`.

@@ -83,7 +83,7 @@
       "scope_tier": "B_reduced"
     }
   ],
-  "day_overrides_notes": "Buradaki alanlar o günlerde bölüm ayarının üzerine yazılır (DataLoader.get_week_for_day). passengers_per_day hikâye yolcularını da sayar.",
+  "day_overrides_notes": "Buradaki alanlar o günlerde bölüm ayarının üzerine yazılır (DataLoader.get_week_for_day). passengers_per_day hikâye yolcularını da sayar. boarding_split: ilk ve ikinci biniş garında binen yolcu sayısı.",
   "day_overrides": [
     {
       "days": [
@@ -92,8 +92,12 @@
       ],
       "title": "Öğrenme: kapı, ranza, sürüş",
       "passengers_per_day": [
-        2,
-        3
+        4,
+        5
+      ],
+      "boarding_split": [
+        4,
+        1
       ],
       "error_rate": 0.0,
       "archetype_weights": {
@@ -113,8 +117,8 @@
       ],
       "title": "Öğrenme: ilk hatalı belge, çay, sohbet",
       "passengers_per_day": [
-        2,
-        3
+        4,
+        5
       ],
       "error_rate": 0.0,
       "archetype_weights": {
@@ -134,8 +138,8 @@
       ],
       "title": "Öğrenme: arıza, seyir defteri, ilk yükseltme",
       "passengers_per_day": [
-        3,
-        4
+        4,
+        5
       ],
       "error_rate": 0.25,
       "archetype_weights": {

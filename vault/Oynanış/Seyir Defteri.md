@@ -25,7 +25,7 @@ Km 14–41 arası köyler (Varnitsa, Lomka) yalnızca Bölüm 1'de sefer güzerg
 - Tren duvarı görüşü keser, cam kesmez. Aynı şey bir seferde bir kez not olur.
 - Kabinde deftere tıkla, alttaki not kâğıdına tıkla: satır yazılır. Sayfa yırtılabilir.
 - Yazılan karanlık köy, Gün 8'den itibaren yolcunun yalanında geçebilir. Işığı yanan köyden gelen dürüst yolcular da vardır.
-- Yok: sorgu kartları, müfettiş, örtbas bedeli, telsiz notları, öteki gözlemler. Kayıtlar oyun kapanınca silinir.
+- Yok: sorgu kartları, müfettiş, örtbas bedeli, telsiz notları, öteki gözlemler. Defter oyunla birlikte kaydedilir → [[Oyunun Girişi]].
 - Kod: `scripts/log_book.gd`, `scripts/log_menu.gd`. Test: `tests/log_test.gd`.
 
 ## Nöbet Devri

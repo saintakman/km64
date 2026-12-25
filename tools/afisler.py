@@ -163,6 +163,164 @@ def memur():
     return im
 
 
+def person(d, x, y, s, coat, skin, hair, scarf=None):
+    """Geniş omuzlu, düz çizilmiş büst. x orta, y omuz altı."""
+    d.polygon([(x - 17 * s, y), (x - 14 * s, y - 20 * s), (x - 6 * s, y - 25 * s), (x + 6 * s, y - 25 * s), (x + 14 * s, y - 20 * s), (x + 17 * s, y)], fill=coat)
+    d.polygon([(x - 7 * s, y - 42 * s), (x + 7 * s, y - 42 * s), (x + 6 * s, y - 30 * s), (x, y - 24 * s), (x - 6 * s, y - 30 * s)], fill=skin)
+    if scarf:
+        d.polygon([(x - 9 * s, y - 27 * s), (x - 10 * s, y - 40 * s), (x, y - 50 * s), (x + 10 * s, y - 40 * s), (x + 9 * s, y - 27 * s), (x + 6 * s, y - 38 * s), (x, y - 43 * s), (x - 6 * s, y - 38 * s)], fill=scarf)
+    else:
+        d.polygon([(x - 8 * s, y - 36 * s), (x - 8 * s, y - 45 * s), (x, y - 49 * s), (x + 8 * s, y - 45 * s), (x + 8 * s, y - 36 * s), (x + 5 * s, y - 42 * s), (x - 5 * s, y - 42 * s)], fill=hair)
+    for side in (-1, 1):
+        d.rectangle([x + side * 3 * s - s, y - 37 * s, x + side * 3 * s + s, y - 36 * s], fill=INK)
+    d.rectangle([x - 2 * s, y - 30 * s, x + 2 * s, y - 29 * s], fill=(142, 82, 66))
+
+
+def omuz():
+    im = Image.new("RGB", (W, H), CREAM); d = ImageDraw.Draw(im)
+    rays(d, 48, 100, (CREAM, (222, 196, 150)), 26)
+    person(d, 24, 104, 1.05, TEAL, (204, 156, 120), INK, OCHRE); person(d, 72, 104, 1.05, NAVY, (190, 140, 106), (84, 58, 40))
+    person(d, 48, 104, 1.35, RED, (214, 168, 134), INK)
+    d.rectangle([0, 104, W, H], fill=NAVY); text(d, 104, "OMUZ OMUZA\nAYNI RAYDA", CREAM)
+    return im
+
+
+def fisilti():
+    im = Image.new("RGB", (W, H), (58, 40, 52)); d = ImageDraw.Draw(im)
+    skin, dark = (206, 160, 126), (160, 112, 86)
+    d.polygon([(0, 18), (26, 14), (34, 30), (32, 40), (42, 50), (34, 56), (36, 64), (32, 74), (16, 80), (14, 98), (0, 98)], fill=skin)
+    d.polygon([(0, 6), (24, 8), (30, 20), (12, 26), (8, 50), (0, 52)], fill=INK); d.rectangle([22, 38, 29, 40], fill=INK)
+    d.polygon([(34, 62), (40, 56), (40, 72)], fill=(150, 60, 50))
+    d.ellipse([62, 32, 96, 84], fill=dark); d.ellipse([68, 40, 96, 76], fill=skin); d.ellipse([76, 48, 94, 66], fill=dark)
+    for i in range(3):
+        d.arc([38 + i * 8, 52 - i * 3, 50 + i * 8, 70 + i * 3], 300, 60, fill=OCHRE, width=2)
+    d.rectangle([0, 98, W, H], fill=OCHRE); text(d, 101, "FISILTI", INK); text(d, 116, "DONDURUR", RED)
+    return im
+
+
+def sicak():
+    im = Image.new("RGB", (W, H), (104, 132, 150)); d = ImageDraw.Draw(im); rng = random.Random(8)
+    for _ in range(46):
+        x, y = rng.randrange(W), rng.randrange(100); d.rectangle([x, y, x + 1, y + 1], fill=CREAM)
+    d.polygon([(14, 62), (48, 30), (82, 62)], fill=CREAM); d.rectangle([20, 60, 76, 104], fill=(116, 74, 48))
+    for y in range(66, 104, 8):
+        d.line([20, y, 76, y], fill=(92, 56, 38))
+    d.rectangle([28, 68, 48, 88], fill=OCHRE); d.line([38, 68, 38, 88], fill=INK, width=2); d.line([28, 78, 48, 78], fill=INK, width=2)
+    d.rectangle([54, 72, 68, 104], fill=RED); d.rectangle([62, 34, 70, 48], fill=INK)
+    for i in range(4):
+        d.ellipse([62 + i * 5, 24 - i * 6, 72 + i * 6, 32 - i * 5], fill=GREY)
+    d.rectangle([0, 104, W, H], fill=INK); text(d, 104, "BİR ODUN AZ\nBİR EV ÇOK", OCHRE)
+    return im
+
+
+def makas():
+    im = Image.new("RGB", (W, H), OCHRE); d = ImageDraw.Draw(im)
+    for x0, x1 in ((40, 20), (56, 36)):
+        d.line([x0 + 16, 106, x1 + 28, 10], fill=INK, width=3)
+    for i in range(11):
+        y = 104 - i * 9; d.line([50 - i * 0.6, y, 78 - i * 0.6, y], fill=(130, 82, 40), width=3)
+    d.line([56, 106, 48, 10], fill=INK, width=3); d.line([72, 106, 64, 10], fill=INK, width=3)
+    d.rectangle([12, 60, 22, 104], fill=GREY); d.line([17, 62, 34, 26], fill=INK, width=4); d.ellipse([28, 16, 42, 30], fill=RED)
+    d.rectangle([4, 96, 30, 104], fill=INK)
+    d.rectangle([0, 106, W, H], fill=TEAL); text(d, 105, "TEK HAT\nTEK YÖN", CREAM)
+    return im
+
+
+def cocuk():
+    im = Image.new("RGB", (W, H), (124, 158, 164)); d = ImageDraw.Draw(im)
+    rays(d, 48, 96, ((124, 158, 164), (146, 178, 178)), 24)
+    person(d, 34, 104, 1.5, RED, (218, 174, 142), (120, 78, 44))
+    d.polygon([(44, 80), (66, 48), (72, 52), (56, 92)], fill=RED); d.ellipse([64, 40, 74, 52], fill=(218, 174, 142))
+    d.rectangle([58, 30, 88, 42], fill=TEAL); d.rectangle([76, 20, 88, 32], fill=TEAL); d.rectangle([62, 22, 67, 31], fill=INK); d.rectangle([79, 23, 85, 28], fill=CREAM)
+    for x in (60, 70, 80):
+        d.ellipse([x, 38, x + 8, 46], fill=INK)
+    d.rectangle([0, 104, W, H], fill=CREAM); text(d, 104, "BÜYÜYÜNCE\nMAKİNİST", RED)
+    return im
+
+
+def yildiz():
+    im = Image.new("RGB", (W, H), NAVY); d = ImageDraw.Draw(im); rng = random.Random(21)
+    for _ in range(50):
+        x, y = rng.randrange(W), rng.randrange(80); d.point((x, y), fill=CREAM)
+    d.ellipse([62, 12, 80, 30], fill=CREAM); d.ellipse([57, 9, 74, 26], fill=NAVY)
+    d.polygon([(0, 104), (0, 82), (30, 70), (62, 80), (96, 66), (96, 104)], fill=(196, 204, 212))
+    d.polygon([(34, 104), (44, 72), (48, 72), (62, 104)], fill=INK)
+    for i in range(5):
+        d.line([42 - i, 78 + i * 6, 50 + i * 2, 78 + i * 6], fill=GREY)
+    d.rectangle([18, 40, 21, 92], fill=INK); d.rectangle([13, 34, 26, 58], fill=INK); d.ellipse([15, 36, 24, 45], fill=(92, 30, 28)); d.ellipse([15, 47, 24, 56], fill=(108, 214, 128))
+    d.rectangle([0, 104, W, H], fill=TEAL); text(d, 104, "GECE DE\nYOL AÇIK", CREAM)
+    return im
+
+
+def ekmek():
+    im = Image.new("RGB", (W, H), (186, 74, 44)); d = ImageDraw.Draw(im)
+    rays(d, 48, 60, ((186, 74, 44), (202, 98, 54)), 20)
+    for side in (-1, 1):
+        for i in range(8):
+            x, y = 48 + side * (36 - i * 0.6), 94 - i * 10; d.ellipse([x - 4, y - 5, x + 4, y + 5], fill=OCHRE)
+        d.line([48 + side * 36, 102, 48 + side * 32, 16], fill=(150, 100, 34), width=2)
+    d.ellipse([20, 36, 76, 84], fill=(150, 92, 42)); d.ellipse([24, 38, 72, 76], fill=(196, 136, 70))
+    for i in range(3):
+        d.line([36 + i * 12, 46, 30 + i * 12, 66], fill=CREAM, width=3)
+    d.rectangle([0, 104, W, H], fill=CREAM); text(d, 106, "EKMEĞİN YOLU\nTRENDEN GEÇER", INK, SMALL)
+    return im
+
+
+def bavul():
+    im = Image.new("RGB", (W, H), (222, 206, 168)); d = ImageDraw.Draw(im)
+    d.rectangle([14, 42, 82, 92], fill=(128, 78, 46)); d.rectangle([14, 42, 82, 92], outline=INK, width=2); d.arc([36, 26, 60, 54], 180, 360, fill=INK, width=4)
+    for x in (26, 66):
+        d.rectangle([x, 42, x + 5, 92], fill=(92, 54, 34)); d.rectangle([x - 1, 58, x + 6, 64], fill=OCHRE)
+    d.ellipse([30, 46, 70, 86], outline=INK, width=4); d.ellipse([34, 50, 66, 82], fill=(196, 214, 210)); d.line([66, 82, 84, 100], fill=INK, width=6)
+    d.rectangle([44, 58, 56, 76], fill=RED); d.rectangle([46, 62, 54, 64], fill=CREAM); d.rectangle([46, 67, 54, 69], fill=CREAM)
+    text(d, 8, "NE TAŞIYOR?", RED); d.rectangle([0, 104, W, H], fill=NAVY); text(d, 104, "SOR.\nAÇTIR. YAZ.", CREAM)
+    return im
+
+
+def telsiz():
+    im = Image.new("RGB", (W, H), TEAL); d = ImageDraw.Draw(im)
+    d.polygon([(44, 100), (47, 26), (50, 26), (53, 100)], fill=INK)
+    for i in range(7):
+        y = 36 + i * 10; w = 2 + i * 0.9; d.line([48 - w, y, 48 + w, y + 8], fill=CREAM); d.line([48 + w, y, 48 - w, y + 8], fill=CREAM)
+    for i in range(4):
+        r = 10 + i * 10
+        d.arc([48 - r, 24 - r, 48 + r, 24 + r], 300, 60, fill=OCHRE, width=3); d.arc([48 - r, 24 - r, 48 + r, 24 + r], 120, 240, fill=OCHRE, width=3)
+    d.ellipse([44, 20, 52, 28], fill=RED); d.polygon([(0, 104), (30, 92), (66, 92), (96, 104)], fill=(34, 62, 60))
+    d.rectangle([0, 104, W, H], fill=RED); text(d, 104, "BAŞKENTİ\nDİNLE", CREAM)
+    return im
+
+
+def kar():
+    im = Image.new("RGB", (W, H), (72, 96, 126)); d = ImageDraw.Draw(im); rng = random.Random(3)
+    train_front(d, 48, 92, 1.1, RED, CREAM, INK)
+    d.polygon([(10, 104), (48, 66), (86, 104)], fill=GREY); d.polygon([(48, 66), (48, 104), (86, 104)], fill=(88, 88, 88))
+    for side in (-1, 1):
+        for i in range(9):
+            x, y = 48 + side * (22 + i * 4), 88 - abs(4 - i) * -3 - rng.randint(4, 20); d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=CREAM)
+    d.polygon([(0, 104), (0, 88), (18, 104)], fill=CREAM); d.polygon([(96, 104), (96, 88), (78, 104)], fill=CREAM)
+    d.rectangle([0, 104, W, H], fill=INK); text(d, 106, "KIŞ BEKLER\nTREN BEKLEMEZ", CREAM, SMALL)
+    return im
+
+
+def ihbar():
+    im = Image.new("RGB", (W, H), CREAM); d = ImageDraw.Draw(im)
+    d.rectangle([10, 10, 60, 92], fill=(70, 52, 44)); d.rectangle([14, 14, 56, 92], fill=OCHRE)
+    d.polygon([(24, 92), (24, 56), (30, 46), (40, 46), (46, 56), (46, 92)], fill=INK); d.ellipse([28, 28, 42, 46], fill=INK); d.rectangle([24, 30, 46, 34], fill=INK)
+    d.polygon([(56, 14), (74, 6), (74, 100), (56, 92)], fill=(104, 72, 52)); d.ellipse([66, 52, 71, 58], fill=OCHRE)
+    d.polygon([(24, 92), (46, 92), (72, 104), (30, 104)], fill=(120, 104, 74))
+    d.rectangle([0, 104, W, H], fill=RED); text(d, 106, "KOMŞUNU TANI\nBİZE DE TANIT", CREAM, SMALL)
+    return im
+
+
+def maden():
+    im = Image.new("RGB", (W, H), INK); d = ImageDraw.Draw(im)
+    d.polygon([(48, 34), (0, 104), (96, 104)], fill=(120, 96, 52)); d.polygon([(48, 34), (22, 104), (74, 104)], fill=(178, 142, 70))
+    person(d, 48, 104, 1.6, (72, 78, 84), (190, 142, 108), INK)
+    d.pieslice([32, 20, 64, 56], 180, 360, fill=OCHRE); d.rectangle([28, 37, 68, 41], fill=OCHRE); d.ellipse([43, 24, 53, 34], fill=CREAM)
+    d.rectangle([0, 104, W, H], fill=OCHRE); text(d, 104, "YERİN ALTI\nYURDUN SIRTI", INK)
+    return im
+
+
 # --- Tablolar ---
 
 def sky(size, top, bottom):
@@ -264,6 +422,8 @@ def icon(name):
 if __name__ == "__main__":
     for index, make in enumerate([tarife, kagit, goz, baraj, komur, rapor, harita, kuzey, cay, memur]):
         aged(make(), index).save("assets/posters/%s.png" % make.__name__)
+    for index, make in enumerate([omuz, fisilti, sicak, makas, cocuk, yildiz, ekmek, bavul, telsiz, kar, ihbar, maden]):
+        aged(make(), 10 + index).save("assets/posters/%s.png" % make.__name__)
     for index, make in enumerate([huslar, gol, viyaduk, semaver, baskan]):
         aged(make(), 50 + index, 5).save("assets/posters/%s.png" % make.__name__)
     strip = Image.new("RGBA", (24 * len(ITEMS), 24), (0, 0, 0, 0))

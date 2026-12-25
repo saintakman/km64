@@ -1,5 +1,14 @@
 # Değişiklik Günlüğü
 
+## v0.04
+- **Kayıt:** bir otomatik, üç elle yuva. Otomatik kayıt her farklı garda, elle kayıt yatakta. Yükleme ana menü ve Esc menüsünden (`scripts/save_slots.gd`, `scripts/save_card.gd`).
+- **Karakterler** konsept görseldeki yolculara benzer, belgedeki fotoğraf yolcunun yüzüdür (`scripts/figure_mesh.gd`, `tools/insanlar.py`).
+- **Kadın yolcular** var. İlk gün 5 kişi biner: Korvan'da 4, Temra-2'de 1.
+- **Afişler:** 12 yeni, toplam 22.
+- **Dışarıdan bakış (V)** oyuncu trenin dışındayken çalışmaz.
+- **Başarım:** duvar arkası gizleme, dört LOD, mesafe sınırları, uzak gar modeli, tek materyalde birleştirme, ağaçlarda örnekleme. Peronda çizim çağrısı 1188'den 396'ya indi.
+- **Testler:** `save_test`, `look_test`.
+
 ## v0.03
 - **Ana menü:** yeni oyun, ayarlar, emeği geçenler, çıkış. Dil: Türkçe, İngilizce, Almanca (`data/translations.json`). "Devam et" kayıt sistemi gelene kadar kapalı.
 - **Müzik:** menü ve haber filmi için iki özgün parça.

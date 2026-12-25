@@ -183,41 +183,78 @@ func _draw_zone_permit() -> void:
 	_text(Vector2(10, size.y - 12), "Tek gecelik", FADED)
 
 
-## Vesikalık. portrait_matches false ise şapka yolcununkinden farklıdır.
+## Vesikalık: yolcunun kendi yüzü. portrait_matches false ise hem yüz hem şapka başkasınındır.
 func _draw_portrait(rect: Rect2) -> void:
-	draw_rect(rect, Color8(150, 146, 136))
-	var hat := str(visuals.get("hat", ""))
+	var look := DKFigure.passenger_look(visuals)
+	var head: int = look["head"]
+	var hat: String = look["hat"]
 	if not bool(fields.get("portrait_matches", true)):
-		hat = "fedora_dark" if not hat.contains("fedora") else "ushanka_grey"
-	var skin := Color8(196, 188, 172)
-	var dark := Color8(66, 64, 66)
-	var c := rect.position + Vector2(rect.size.x * 0.5, 42)
-	var half: float = {"head_broad": 16.0, "head_gaunt": 11.0, "head_angular": 13.0}.get(str(visuals.get("head_type", "")), 14.0)
-	draw_rect(Rect2(rect.position.x + 6, rect.end.y - 20, rect.size.x - 12, 20), dark)
-	draw_rect(Rect2(c.x - 6, c.y + 10, 12, 14), skin.darkened(0.2))
-	draw_rect(Rect2(c.x - half, c.y - 16, half * 2, 32), skin)
-	draw_rect(Rect2(c.x - 7, c.y - 3, 3, 3), dark)
-	draw_rect(Rect2(c.x + 4, c.y - 3, 3, 3), dark)
-	draw_rect(Rect2(c.x - 1, c.y + 1, 2, 5), skin.darkened(0.25))
-	draw_rect(Rect2(c.x - 5, c.y + 10, 10, 1), dark)
-	if str(visuals.get("accessory", "")).contains("glasses"):
-		draw_rect(Rect2(c.x - 10, c.y - 5, 8, 7), dark, false, 1.0)
-		draw_rect(Rect2(c.x + 2, c.y - 5, 8, 7), dark, false, 1.0)
-	if hat.contains("ushanka"):
-		draw_rect(Rect2(c.x - half - 4, c.y - 28, half * 2 + 8, 16), dark)
-		draw_rect(Rect2(c.x - half - 4, c.y - 14, 6, 22), dark)
-		draw_rect(Rect2(c.x + half - 2, c.y - 14, 6, 22), dark)
-	elif hat.contains("scarf"):
-		draw_rect(Rect2(c.x - half - 3, c.y - 22, half * 2 + 6, 11), dark)
-		draw_rect(Rect2(c.x - half - 3, c.y - 14, 5, 32), dark)
-		draw_rect(Rect2(c.x + half - 2, c.y - 14, 5, 32), dark)
-	elif hat.contains("fedora"):
-		draw_rect(Rect2(c.x - half, c.y - 30, half * 2, 14), dark)
-		draw_rect(Rect2(c.x - half - 8, c.y - 17, half * 2 + 16, 4), dark)
-	elif hat.begins_with("hair") or hat == "":
-		draw_rect(Rect2(c.x - half, c.y - 20, half * 2, 7), dark)
-	else:
-		draw_rect(Rect2(c.x - half - 2, c.y - 23, half * 2 + 6, 9), dark)
+		head = DKFigure.another_face(head)
+		hat = "cap" if hat != "cap" and not look["woman"] else ("shawl" if hat != "shawl" and look["woman"] else "bob" if look["woman"] else "fedora")
+	var c := rect.position + Vector2(rect.size.x * 0.5, 40)
+	var half := roundi(17.0 * float(look["head_half"]) / 0.092)
+	var hat_color: Color = look["hat_color"]
+	var hair: Color = DKFigureMesh.HEADS[head][1]
+	draw_rect(rect, Color8(168, 166, 156))
+	if hat == "shawl":
+		_oval(c + Vector2(0, 1), Vector2(half + 7, 34), hat_color)
+	elif hat in ["bob", "beret", "beanie"]:
+		_oval(c + Vector2(0, -1), Vector2(half + 5, 29), hair)
+	draw_colored_polygon([Vector2(rect.position.x + 3, rect.end.y), Vector2(rect.position.x + 8, rect.end.y - 14), Vector2(c.x - 9, rect.end.y - 22),
+		Vector2(c.x + 9, rect.end.y - 22), Vector2(rect.end.x - 8, rect.end.y - 14), Vector2(rect.end.x - 3, rect.end.y)], (look["coat"] as Color).lightened(0.1))
+	draw_rect(Rect2(c.x - 7, c.y + 16, 14, 10), (DKFigureMesh.HEADS[head][0] as Color).darkened(0.25))
+	# Yüz dokusu silindire sarılıdır; dilim dilim açılınca önden görünüşü çıkar
+	var map := DKFigureMesh.head_region(head)
+	for x in range(-half, half + 1):
+		var t := float(x) / (half + 0.5)
+		var u := 0.5 + asin(t) / PI * 0.7
+		var bend := sqrt(1.0 - t * t)
+		var top := 1.0 - lerpf(0.55, 1.0, bend)
+		var bottom := lerpf(0.62, 0.93, bend)
+		draw_texture_rect_region(DKFigureMesh.PAINT, Rect2(c.x + x, c.y - 28 + top * 56, 1, (bottom - top) * 56),
+			Rect2(map.position.x + u * map.size.x, map.position.y + top * map.size.y, 1, (bottom - top) * map.size.y))
+	match hat:
+		"shawl":
+			_arch(c, half + 4, 27, 8.0, hat_color)
+			draw_colored_polygon([c + Vector2(-12, 24), c + Vector2(12, 24), c + Vector2(0, 38)], hat_color.darkened(0.15))
+		"ushanka":
+			draw_rect(Rect2(c.x - half - 4, c.y - 34, half * 2 + 8, 17), hat_color)
+			for side in [-1, 1]:
+				draw_rect(Rect2(c.x + side * (half + 1) - 3, c.y - 18, 6, 26), hat_color.darkened(0.15))
+		"fedora":
+			draw_rect(Rect2(c.x - half + 1, c.y - 36, half * 2 - 2, 18), hat_color)
+			draw_rect(Rect2(c.x - half - 8, c.y - 20, half * 2 + 16, 4), hat_color.darkened(0.2))
+		"cap", "peaked":
+			draw_rect(Rect2(c.x - half - 3, c.y - 32, half * 2 + 6, 11), hat_color)
+			draw_rect(Rect2(c.x - half + 1, c.y - 21, half * 2 - 2, 4), hat_color.darkened(0.4))
+		"beret":
+			_oval(c + Vector2(3, -25), Vector2(half + 7, 9), hat_color)
+		"beanie":
+			_oval(c + Vector2(0, -21), Vector2(half + 3, 13), hat_color)
+			draw_rect(Rect2(c.x - half - 3, c.y - 20, half * 2 + 6, 5), hat_color.darkened(0.2))
+		"bob":
+			_arch(c, half + 3, 26, 7.0, hair)
+	if look["glasses"]:
+		for side in [-1, 1]:
+			draw_rect(Rect2(c.x + side * 7 - 5, c.y - 8, 10, 8), INK, false, 1.0)
+	# Solmuş baskı
+	draw_rect(rect, Color(0.62, 0.55, 0.42, 0.3))
+	draw_rect(rect, Color8(96, 90, 82), false, 1.0)
+
+
+func _oval(center: Vector2, radii: Vector2, color: Color) -> void:
+	draw_set_transform(center, 0.0, Vector2(radii.x / radii.y, 1.0))
+	draw_circle(Vector2.ZERO, radii.y, color)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Yüzü çerçeveleyen örtü ya da saç.
+func _arch(center: Vector2, half: float, tall: float, width: float, color: Color) -> void:
+	var points := PackedVector2Array()
+	for i in 17:
+		var a := lerpf(-0.25 * PI, 1.25 * PI, i / 16.0)
+		points.append(center + Vector2(cos(a) * half, -sin(a) * tall))
+	draw_polyline(points, color, width)
 
 
 ## Oyuncunun bastığı kaşe: çift çerçeve, üstte sefer satırı, altta iri karar, yer yer tutmamış mürekkep.

@@ -36,6 +36,8 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	code = station_code
 	config = station_config
 	_box = DKGreybox.new(root)
+	_box.occludes = true
+	_box.far_model = true
 	_platform(_door_z())
 	_building()
 	for feature in config.get("features", []):

@@ -11,6 +11,7 @@ var comforts: DKComforts
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_comforts"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 

@@ -10,6 +10,7 @@ var player: DKPlayerController
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_cab"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 

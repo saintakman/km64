@@ -6,7 +6,7 @@ tags: [km64, roadmap]
 Depo: https://github.com/saintakman/km64
 
 ## Sürüm
-Şu anki sürüm **v0.03**. Yalnızca saintakman söyleyince 0.01 artar: v0.02, v0.03... Numara `project.godot` içinde (`config/version`) ve Esc menüsünde görünür. Sürümlerin içeriği: [[Sürümler]].
+Şu anki sürüm **v0.04**. Yalnızca saintakman söyleyince 0.01 artar: v0.02, v0.03... Numara `project.godot` içinde (`config/version`) ve Esc menüsünde görünür. Sürümlerin içeriği: [[Sürümler]].
 
 ## Fazlar
 - [ ] **Faz 0 — Greybox.** Çekirdeğin keyifli olup olmadığını test eder.
@@ -14,7 +14,7 @@ Depo: https://github.com/saintakman/km64
   - [ ] Kapı kapanınca "ilk nefes" geçişi (ses filtresi, müzik, kamera gevşemesi) → [[Sığınak ve Ses]]
   - [ ] Sabit hız kolu + uyanıklık zili → [[Sürüş]] (kol ve yürünebilen tren hazır, zil yok)
   - [ ] Canlı garlar ve gri gündüz → [[Garlar]] (ilk taslak hazır)
-  - [ ] Üç vagon, makinistin eşyaları ve harita → [[MV-761]], [[Sığınak ve Ses]], [[Hat Haritası]] (ilk taslak hazır, işaretler kaydedilmiyor)
+  - [ ] Üç vagon, makinistin eşyaları ve harita → [[MV-761]], [[Sığınak ve Ses]], [[Hat Haritası]] (ilk taslak hazır)
   - [ ] Seyir defteri ile tek bir karanlık köy ve `ERR_ORIGIN_CLAIM` → [[Seyir Defteri]] (ilk hali hazır, sorgu kartları yok)
 - [ ] **Faz 1 — Görsel ve ses kimliği.** → [[Görsel Dil]]
 - [ ] **Faz 2 — Gün 1 Vertical Slice.** → [[İlk 6 Gün Yolcuları]]

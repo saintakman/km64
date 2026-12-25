@@ -9,6 +9,7 @@ var scene: Node3D
 
 
 func _initialize() -> void:
+	DKSaveSlots.folder = "user://deneme_newgame"      # oyuncunun kayıtlarına dokunma
 	_run()
 
 
