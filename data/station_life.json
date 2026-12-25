@@ -1,11 +1,12 @@
 {
   "meta": {
     "schema_version": "1.0",
-    "notes": "Garların görünümü ve peron hayatı. DKStation bu dosyadan kurar. people: perondaki kişi sayısı. features: station_builder.gd içindeki _feature_* parçaları. night_crowd: gece seferinde sivil ve satıcıların bu oranı perondadır, askerler azalmaz. Peronda kimse açılmaz, lines içindeki sözler hikâye ipucu taşımaz."
+    "notes": "Garların görünümü ve peron hayatı. DKStation bu dosyadan kurar. people: perondaki kişi sayısı. features: station_builder.gd içindeki _feature_* parçaları. night_crowd: gece seferinde sivil ve satıcıların bu oranı perondadır, askerler azalmaz. Peronda kimse açılmaz, lines içindeki sözler hikâye ipucu taşımaz. kit: Blender parçalarıyla kurulur (tools/gar). front: binanın yüzü (duvar dokuları, pencere, çatı). clutter: perondaki eşya. lamp, glow, ground, snow: lambanın, ufkun, peronun rengi ve kar tanesi sayısı."
   },
   "night_crowd": 0.6,
   "stations": {
     "KORVAN": {
+      "kit": true,
       "look": "Başkent bağlantısı: saat kuleli büyük gar, sundurma, gazete kulübesi, arkada apartman blokları.",
       "building": {
         "size": [
@@ -33,24 +34,55 @@
         "officer": 1,
         "railwayman": 1,
         "sweeper": 1,
-        "citizen": 9,
-        "walker": 5,
+        "citizen": 13,
+        "walker": 6,
         "sitting": 4,
         "child": 1
       },
       "slogan": "TARİFE DİSİPLİNDİR",
-      "hall": {"z": [-8, 12], "height": 4.6, "wall": "#a89a78", "ticket_sign": "GİŞE · BİLET", "timetable": ["761  SEKTOR-9   22:00  TAM", "759  TAIGA-9    23:10  KAR", "763  KRASNA-7   01:40  İPTAL", "118  BASKENT    05:55  TAM"], "pictures": ["tarife", "viyaduk", "omuz", "bavul", "telsiz", "ekmek", "baskan", "ihbar"], "people": {"sitting": 7, "queue": 4, "walker": 3, "soldier": 1}},
+      "hall": {
+        "z": [
+          -8,
+          12
+        ],
+        "height": 4.6,
+        "wall": "#a89a78",
+        "ticket_sign": "GİŞE · BİLET",
+        "timetable": [
+          "761  SEKTOR-9   22:00  TAM",
+          "759  TAIGA-9    23:10  KAR",
+          "763  KRASNA-7   01:40  İPTAL",
+          "118  BASKENT    05:55  TAM"
+        ],
+        "pictures": [
+          "tarife",
+          "viyaduk",
+          "omuz",
+          "bavul",
+          "telsiz",
+          "ekmek",
+          "baskan",
+          "ihbar"
+        ],
+        "people": {
+          "sitting": 7,
+          "queue": 4,
+          "walker": 3,
+          "soldier": 1
+        }
+      },
       "announcements": [
         "Sefer 761, birinci perondan kuzey yönüne kalkacaktır.",
         "Belgelerinizi kapıda hazır bulundurunuz."
       ]
     },
     "TEMRA-2": {
+      "kit": true,
       "look": "Hidroelektrik kasabası: küçük ahşap gar, pazar tezgâhları, atlı kızak, su kulesi, ufukta baraj ve elektrik direkleri.",
       "building": {
         "size": [
           6,
-          3.6,
+          4.3,
           15
         ],
         "wall": "#4c6660",
@@ -61,7 +93,8 @@
         "dam",
         "sledge",
         "benches",
-        "trees"
+        "trees",
+        "village"
       ],
       "stalls": [
         "bread",
@@ -79,18 +112,60 @@
         "worker": 2
       },
       "slogan": "BARAJ IŞIKTIR",
-      "hall": {"z": [3, 17], "height": 3.0, "wall": "#7d8c78", "ticket_sign": "GİŞE", "timetable": ["761  SEVRAK-6   22:50  TAM", "402  VARNITSA   06:15  KAR", "118  KORVAN     07:30  TAM"], "pictures": ["sicak", "gol", "maden", "huslar", "kar", "semaver", "komur", "harita"], "people": {"sitting": 4, "queue": 2, "walker": 2, "soldier": 1}},
+      "hall": {
+        "z": [
+          3,
+          17
+        ],
+        "height": 3.0,
+        "wall": "#7d8c78",
+        "ticket_sign": "GİŞE",
+        "timetable": [
+          "761  SEVRAK-6   22:50  TAM",
+          "402  VARNITSA   06:15  KAR",
+          "118  KORVAN     07:30  TAM"
+        ],
+        "pictures": [
+          "sicak",
+          "gol",
+          "maden",
+          "huslar",
+          "kar",
+          "semaver",
+          "komur",
+          "harita"
+        ],
+        "people": {
+          "sitting": 4,
+          "queue": 2,
+          "walker": 2,
+          "soldier": 1
+        }
+      },
       "announcements": [
         "Sefer 761 perona girmiştir. Durma süresi on beş dakikadır.",
         "Peronda ateş yakmak yasaktır."
-      ]
+      ],
+      "front": {
+        "low": "tas",
+        "wall": "boyali_tahta",
+        "tint": "#ffffff",
+        "window": "pencere_ahsap",
+        "pier": "paye_ahsap",
+        "roof": "gable"
+      },
+      "clutter": "village",
+      "houses": 7,
+      "glow": "#7a7f8c",
+      "glow_strength": 0.12
     },
     "SEVRAK-6": {
+      "kit": true,
       "look": "Kapalı şehir: dikenli tel, kontrol kapısı, gözetleme kulesi, askerî kamyon, vardiya kuyruğu, tüten izabe bacaları.",
       "building": {
         "size": [
           7,
-          4.6,
+          5.0,
           18
         ],
         "wall": "#5a5c5e",
@@ -118,14 +193,28 @@
       "announcements": [
         "Sevrak-6 kapalı şehirdir. İzinsiz inen yolcu tutulur.",
         "İkinci vardiya, kontrol kapısında sıraya giriniz."
-      ]
+      ],
+      "front": {
+        "low": "beton",
+        "wall": "beton",
+        "tint": "#d8d8dc",
+        "window": "pencere_beton",
+        "pier": "paye_beton",
+        "roof": "flat"
+      },
+      "clutter": "work",
+      "lamp": "#c8e2ff",
+      "glow": "#a84a22",
+      "glow_strength": 0.3,
+      "snow": 2200
     },
     "TAIGA-9": {
+      "kit": true,
       "look": "Tomruk istasyonu: kütük yığınları, çam ormanı.",
       "building": {
         "size": [
           5,
-          3.2,
+          4.2,
           11
         ],
         "wall": "#4d3a2a",
@@ -134,7 +223,8 @@
       "features": [
         "logs",
         "trees",
-        "benches"
+        "benches",
+        "village"
       ],
       "stalls": [
         "tea"
@@ -149,14 +239,28 @@
       "slogan": "ORMAN DEVLETİNDİR",
       "announcements": [
         "Sefer 761 perona girmiştir."
-      ]
+      ],
+      "front": {
+        "low": "tas",
+        "wall": "kutuk",
+        "tint": "#ffffff",
+        "window": "pencere_ahsap",
+        "pier": "paye_ahsap",
+        "roof": "gable"
+      },
+      "clutter": "work",
+      "houses": 2,
+      "glow": "#4a5a70",
+      "glow_strength": 0.08,
+      "snow": 3800
     },
     "KRASNA-7": {
+      "kit": true,
       "look": "Kömür ocağı: kömür yığınları, yük vagonları, tel örgü.",
       "building": {
         "size": [
           6,
-          3.8,
+          4.5,
           14
         ],
         "wall": "#5b4a44",
@@ -178,14 +282,28 @@
       "slogan": "KÖMÜR NÖBET TUTAR",
       "announcements": [
         "Krasna-7 kapalı bölgedir."
-      ]
+      ],
+      "front": {
+        "low": "beton",
+        "wall": "tugla",
+        "tint": "#d8ccc6",
+        "window": "pencere",
+        "pier": "paye",
+        "roof": "gable"
+      },
+      "clutter": "work",
+      "ground": "#a5a3a5",
+      "glow": "#7a4a30",
+      "glow_strength": 0.16,
+      "snow": 1800
     },
     "GORNY-3": {
+      "kit": true,
       "look": "Taşocağı: moloz yığınları, tel örgü, kule.",
       "building": {
         "size": [
           6,
-          3.6,
+          4.4,
           12
         ],
         "wall": "#66625c",
@@ -206,14 +324,27 @@
       "slogan": "TAŞ SUSAR",
       "announcements": [
         "Gorny-3 kapalı bölgedir."
-      ]
+      ],
+      "front": {
+        "low": "beton",
+        "wall": "tas",
+        "tint": "#e6e4e0",
+        "window": "pencere_beton",
+        "pier": "paye_beton",
+        "roof": "gable"
+      },
+      "clutter": "work",
+      "ground": "#d8d4cc",
+      "glow": "#5c6470",
+      "glow_strength": 0.1
     },
     "SEKTOR-9": {
+      "kit": true,
       "look": "Hattın sonu: sivil yok, yalnızca asker, kule ve kamyonlar.",
       "building": {
         "size": [
           8,
-          5.5,
+          6.0,
           22
         ],
         "wall": "#4a4c4e",
@@ -235,7 +366,20 @@
       "slogan": "BURADAN ÖTESİ YOKTUR",
       "announcements": [
         "Hattın sonu. Bütün yolcular kontrol kapısına."
-      ]
+      ],
+      "front": {
+        "low": "beton",
+        "wall": "beton",
+        "tint": "#a9abb0",
+        "window": "pencere_beton",
+        "pier": "paye_beton",
+        "roof": "flat"
+      },
+      "clutter": "army",
+      "lamp": "#bcdcff",
+      "glow": "#a03c1e",
+      "glow_strength": 0.26,
+      "snow": 3200
     }
   },
   "stalls": {
@@ -298,9 +442,23 @@
       "Hat açık. Rötar yazdırma bana.",
       "Makaslar buz tutmuş, yavaş git."
     ],
-    "clerk": ["Bir kişi, bir fiş. İtme.", "763 iptal. Nedenini kâğıt söylemiyor.", "Fişi kestim, gerisi sizin kapınızda."],
-    "buffet": ["Çay sıcak, çörek dünün.", "Şeker haftaya gelir. Geçen hafta da öyle dediler.", "Memura veresiye yok."],
-    "hall": ["Trenler geç kalmaz, biz erken geliriz.", "İçerisi sıcak diye oturuyorum, trenim yarın.", "Panoya bakma, bakınca değişiyor.", "Kitap izinli kitap, damgası var.", "Üç saattir ayakta uyuyorum."],
+    "clerk": [
+      "Bir kişi, bir fiş. İtme.",
+      "763 iptal. Nedenini kâğıt söylemiyor.",
+      "Fişi kestim, gerisi sizin kapınızda."
+    ],
+    "buffet": [
+      "Çay sıcak, çörek dünün.",
+      "Şeker haftaya gelir. Geçen hafta da öyle dediler.",
+      "Memura veresiye yok."
+    ],
+    "hall": [
+      "Trenler geç kalmaz, biz erken geliriz.",
+      "İçerisi sıcak diye oturuyorum, trenim yarın.",
+      "Panoya bakma, bakınca değişiyor.",
+      "Kitap izinli kitap, damgası var.",
+      "Üç saattir ayakta uyuyorum."
+    ],
     "sweeper": [
       "Ben süpürüyorum, o yağıyor."
     ],

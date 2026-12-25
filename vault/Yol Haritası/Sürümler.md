@@ -3,7 +3,15 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.05**.
+Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.06**.
+
+## v0.05 (25.12.2026)
+Windows dosyası: depoda `surumler/Km64-v0.05.exe`.
+
+**Yeni:**
+- [[Garlar]]: yedi garın hepsi yeniden kuruldu, her birinin kendi yapısı, ışığı ve çevresi var
+- [[Görsel Dil]]: 21 yeni yolcu modeli, yeni yüzler, kaymayan yürüyüş, sis, kar, lamba ışığı
+- [[Teknik Mimari]]: gar ve yolcu parçaları kodla üretilir
 
 ## v0.04 (25.12.2026)
 Windows dosyası: depoda `surumler/Km64-v0.04.exe`.

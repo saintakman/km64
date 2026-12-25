@@ -13,6 +13,8 @@ Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma
 Tren ER9 banliyö trenine benzer: yeşil yivli gövde, turuncu kuşaklar, yuvarlak burun → [[MV-761]].
 Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabelalar, siyah-beyaz km direkleri.
 
+**Garların havası:** Sis lambaların çevresinde parlar, kar ışığın içinde görünür, ufukta garın kendi ışığı durur: kapalı şehirlerde kızıl, ormanda neredeyse yok. Kapalı şehirlerin lambası sodyum değil, soğuk beyazdır → [[Garlar]].
+
 **Gündüz seferleri:** Güneşsiz, düz gri gök, yoğun sis, sönük lambalar, soluk renkler. Tek sıcak renk yine vagonun içidir. Günler: [[Kampanya Haftaları]].
 
 ## Açılış ekranı ve ikon
@@ -23,7 +25,8 @@ Trende, gar cephelerinde ve salonlarda devlet afişleri, manzara tabloları, gen
 
 ## İnsanlar
 Herkes konsept görseldeki yolcular gibidir: gerçek insan oranları, ince uzun yüz, elle boyanmış kumaş dokusu, kalın palto, kasket ya da başörtüsü, valiz. Kadın ve erkek yolcular var; her garda binenlerin yarıya yakını kadındır. Belgedeki fotoğraf yolcunun kendi yüzüdür, sahte belgede başka biridir.
-Yüzler ve kumaşlar: `tools/insanlar.py`, gövde: `scripts/figure_mesh.gd`.
+İnsanlar modüler parçalardan kodla üretilir: gövde, palto, şapka, saç ve 21 farklı yüz (çocuk ve asker dahil). Yeni kişi yeni birleşimle eklenir, dışarıdan karakter alınmaz. Yalnızca kafanın temel ağı MakeHuman'dandır (CC0). Yürürken ayakları kaymaz, ateşin başında ellerini ısıtırlar.
+Kod: `tools/yolcular/`, oyunda `scripts/figure_model.gd` ve `scripts/figure.gd`.
 
 ## Belgeler
 Her belgenin kendi kâğıdı var. Mühürler **mor anilin mürekkebiyle** basılı. Kuzey Hattı'nın işareti **kırık makas**. Bkz. [[Belgeler ve Hatalar]].

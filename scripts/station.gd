@@ -19,6 +19,7 @@ var people: Array[DKFigure] = []
 var _builder: DKStationBuilder
 var _life: Dictionary
 var _rng := RandomNumberGenerator.new()
+var _time := 0.0
 
 
 func setup(data: DKDataLoader, station_code: String) -> void:
@@ -69,11 +70,24 @@ func announcements() -> Array:
 	return _life["stations"][code].get("announcements", [])
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_time += delta
+	_builder.flicker(_time)
+	if _builder.has_kit():
+		_settle_haze()
 	var minutes := clock_seconds / 60.0
 	for i in _builder.clock_hands.size():
 		var turn := fmod(minutes / 60.0, 12.0) / 12.0 if i % 2 == 0 else fmod(minutes, 60.0) / 60.0
 		_builder.clock_hands[i].rotation.x = TAU * turn
+
+
+## Oyuncu gara yaklaştıkça sis yoğunlaşır, uzaklaştıkça hattın havasına döner.
+func _settle_haze() -> void:
+	var camera := get_viewport().get_camera_3d()
+	var environment := get_world_3d().environment
+	if camera != null and environment != null:
+		var away := absf(to_local(camera.global_position).z)
+		DKDaylight.haze(environment, 1.0 - smoothstep(60.0, 170.0, away))
 
 
 func _place(role: String, index: int) -> void:
@@ -123,8 +137,11 @@ func _stand(role: String, index: int) -> void:
 	var group := (index - _builder.stall_spots.size()) / 2
 	var center := Vector3(5.7 + 0.4 * (group % 2), y, 3.5 + group * 6.5)
 	var angle := index * PI + _rng.randf_range(-0.5, 0.5)
-	var offset := Vector3(sin(angle), 0, cos(angle)) * 0.5
-	_person(role, center + offset, angle + PI, "idle")
+	var warm := _builder.fires.any(func(fire: Vector3) -> bool: return fire.distance_to(center) < 1.5)
+	if warm:
+		center.x = 5.7
+	var offset := Vector3(sin(angle), 0, cos(angle)) * (0.85 if warm else 0.5)
+	_person(role, center + offset, angle + PI, "warm" if warm else "idle")
 
 
 func _walk(figure: DKFigure, points: Array, pace: float) -> void:

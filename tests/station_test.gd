@@ -41,7 +41,7 @@ func _run() -> void:
 	scene.stop_at("KORVAN")
 	var by_day: int = scene.world.station("KORVAN").people.size()
 	scene.set_daylight(false)
-	_check(scene.world.station("KORVAN").people.size() < by_day and not scene.get_node("Sun").visible, "gece peron daha tenha")
+	_check(scene.world.station("KORVAN").people.size() < by_day and scene.get_node("Sun").light_energy < 0.2, "gece peron daha tenha")
 	scene.set_daylight(true)
 
 	# Kapı ve masa: aynı sahnede, gerçek fareyle
