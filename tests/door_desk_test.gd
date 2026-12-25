@@ -145,7 +145,7 @@ func _drag(from: Vector2, to: Vector2) -> void:
 	for i in range(1, 6):
 		var motion := InputEventMouseMotion.new()
 		motion.position = from.lerp(to, i / 5.0)
-		root.push_input(motion)
+		root.push_input(motion, true)
 		desk._process(0.016)
 	_button(to, MOUSE_BUTTON_LEFT, false)
 
@@ -155,14 +155,14 @@ func _button(at: Vector2, button: MouseButton, pressed: bool) -> void:
 	event.position = at
 	event.button_index = button
 	event.pressed = pressed
-	root.push_input(event)
+	root.push_input(event, true)
 
 
 func _key(keycode: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = keycode
 	event.pressed = true
-	root.push_input(event)
+	root.push_input(event, true)
 
 
 func _check(ok: bool, label: String) -> void:

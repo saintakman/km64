@@ -26,7 +26,7 @@ const REFUSALS := {
 	"not_stamped": "Önce Yol Fişini damgala.",
 }
 const HELP := {
-	View.WALK: "WASD, Shift: koş · Tık: kullan · M: harita · V: dışarı · N: gar · G: gece · Esc",
+	View.WALK: "WASD, Shift: koş · Tık: kullan · H: korna · M: harita · V: dışarı · N: gar · G: gece · Esc",
 	View.DESK: "Tık: eline al · Sağ tık: çevir · K: kurallar · Boşluk: geri ver · E: kalk",
 	View.MAP: "",
 	View.LOG: "",

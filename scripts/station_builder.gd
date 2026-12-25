@@ -8,6 +8,7 @@ const PLATFORM := -0.25                    ## peronun üst yüzü
 const EDGE := 1.8
 const BACK := 8.8
 const HALF_LENGTH := 45.0
+const STALL_SIGN := Vector3(-1.08, 1.92, 0)  ## tezgâh tabelasının yeri: saçağın ve buzların önü
 const WIRE_GAP := 1.75                     ## kapının iki yanında telin durduğu uzaklık
 const LAMPS := [-34.0, -20.0, 1.0, 16.0, 32.0]
 const SODIUM := Color(1.0, 0.56, 0.2)
@@ -58,10 +59,10 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	_building()
 	for feature in config.get("features", []):
 		call("_feature_" + str(feature))
-	var z := -13.0
-	for id in config.get("stalls", []):
-		_stall(str(id), stalls[id], z)
-		z += 5.2 if z < -8.0 else 7.0
+	var rows := _stall_rows()
+	for i in rows.size():
+		var id := str(config["stalls"][i])
+		_stall(id, stalls[id], rows[i])
 	if not town_config.is_empty():
 		_town(town_config, stalls)
 	if _kit != null:
@@ -69,6 +70,16 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 		_air()
 		_kit.finish()
 	_box.finish()
+
+
+## Tezgâhların z'leri. Sundurmalı garda ilk ikisi direğin önünde kalmasın diye geri çekilir.
+func _stall_rows() -> Array:
+	var rows: Array = []
+	var z := -15.5 if _canopy else -13.0
+	for i in config.get("stalls", []).size():
+		rows.append(z)
+		z += 5.2 if z < -8.0 and i == 0 else 7.0
+	return rows
 
 
 func _town(town_config: Dictionary, stalls: Dictionary) -> void:
@@ -80,8 +91,8 @@ func _town(town_config: Dictionary, stalls: Dictionary) -> void:
 		# Tezgâhın üstü perondakiyle aynıdır, yalnızca sokağın yüksekliğinde durur
 		var id := str(stall["id"])
 		var foot: Vector3 = stall["at"]
-		_box.box("townsign" + id, _paint(Color(str(stalls[id]["color"])).darkened(0.2)), foot + Vector3(-0.95, 1.94, 0), Vector3(0.05, 0.3, 1.5), false)
-		_text(str(stalls[id]["sign"]), foot + Vector3(-0.99, 1.94, 0), DKType.fit(str(stalls[id]["sign"]), 0.018, 1.3), Color(0.93, 0.9, 0.8))
+		_box.box("townsign" + id, _paint(Color(str(stalls[id]["color"])).darkened(0.2)), foot + STALL_SIGN, Vector3(0.05, 0.3, 1.5), false)
+		_text(str(stalls[id]["sign"]), foot + STALL_SIGN - Vector3(0.03, 0, 0), DKType.fit(str(stalls[id]["sign"]), 0.018, 1.3), Color(0.93, 0.9, 0.8))
 		_goods(id, foot.x, foot.z, GROUND)
 		_light(foot + Vector3(-0.2, 1.9, 0), Color(1.0, 0.76, 0.46), 1.7, 4.6)
 
@@ -127,7 +138,7 @@ func _platform(door_z: float) -> void:
 		_lamp(Vector3(6.9, 0, z))
 	for z in [-26.0, 9.0, 27.0]:
 		_sign(Vector3(7.7, PLATFORM + 2.5, z if not open or absf(z - door_z) > 3.5 else door_z + 6.4))
-	_loudspeaker(Vector3(7.4, 0, -9.0))
+	_loudspeaker(Vector3(7.4, 0, -12.9 if _canopy else -10.4))
 	_loudspeaker(Vector3(7.4, 0, 22.0))
 	# Peronun arka çiti ve görünmez sınırları
 	for z in range(-44, 45, 4):
@@ -192,7 +203,7 @@ func _sign(at: Vector3) -> void:
 	_box.box("sign", _paint(Color(0.72, 0.71, 0.64)), at + Vector3(0.01, 0, 0), Vector3(0.09, 0.84, 3.5), false)
 	for z in [-1.4, 1.4]:
 		_box.box("sign", _paint(DARK), Vector3(at.x + 0.06, PLATFORM + 1.1, at.z + z), Vector3(0.08, 2.2, 0.08), false)
-	_text(code, at + Vector3(-0.06, 0, 0), 0.034, Color(0.92, 0.91, 0.84))
+	_text(code, at + Vector3(-0.06, 0, 0), DKType.fit(code, 0.034, 3.1), Color(0.92, 0.91, 0.84))
 
 
 ## yaw: -PI/2 raya (batıya) bakar.
@@ -274,15 +285,36 @@ func _building() -> void:
 	if _kit == null or _canopy:
 		_box.box("door", trim, Vector3(face - 0.3, base + 2.85, door_z), Vector3(0.9, 0.1, 2.3), false)
 	if _kit == null or _canopy or size.y > 5.0:
-		_text(code, Vector3(face - 0.12, base + size.y - (0.55 if size.y > 5.0 else 0.36), door_z), 0.05 if size.y > 5.0 else 0.034, Color(0.85, 0.83, 0.74))
+		_name_board(Vector3(face, base + size.y - (0.62 if size.y > 5.0 else 0.36), door_z), 0.046 if size.y > 5.0 else 0.03)
 	# Pencere aralarında afişler
 	for i in range(1, columns):
 		var z := z0 - size.z * 0.5 + size.z * i / columns
-		if i % 2 == 1 and absf(z - door_z) > 1.2:
+		if i % 2 == 1 and absf(z - door_z) > 1.2 and not _stall_rows().any(func(row: float) -> bool: return absf(row - z) < 2.0):
 			DKPoster.hang(root, DKPoster.POSTERS[(hash(code) + i) % DKPoster.POSTERS.size()], Vector3(face - 0.1, PLATFORM + 1.55, z), -PI * 0.5, 0.78, 1)
 	if config.has("slogan"):
-		_box.box("slogan", _paint(Color(0.48, 0.13, 0.11)), Vector3(BACK - 0.05, PLATFORM + 1.75, z0 - size.z * 0.5 - 4.5), Vector3(0.08, 0.7, 6.4), false)
-		_text(str(config["slogan"]), Vector3(BACK - 0.11, PLATFORM + 1.75, z0 - size.z * 0.5 - 4.5), 0.026, Color(0.9, 0.86, 0.74))
+		_slogan(str(config["slogan"]), float(config.get("slogan_z", z0 - size.z * 0.5 - 4.5)))
+
+
+## Garın adı, yarım sütunların önüne asılı kendi levhasında.
+func _name_board(at: Vector3, unit: float) -> void:
+	var length := DKType.width(DKType.SIGN, code, 100) / 100.0 * unit * 16.0 + 0.5
+	var tall := unit * 15.0
+	_box.box("nameboard", _paint(Color(0.17, 0.22, 0.28)), at - Vector3(0.3, 0, 0), Vector3(0.06, tall, length), false)
+	for side in [-1, 1]:
+		_box.box("nameboard", _paint(DARK), at + Vector3(-0.14, 0, side * length * 0.42), Vector3(0.28, 0.06, 0.06), false)
+		_box.box("nameboard", _paint(Color(0.72, 0.71, 0.64)), at + Vector3(-0.3, side * tall * 0.5, 0), Vector3(0.08, 0.04, length), false)
+	_text(code, at - Vector3(0.345, 0, 0), unit, Color(0.92, 0.91, 0.84))
+
+
+## Slogan levhası. Çitin direklerine tutunur; dikenli tel olan garda telin raya bakan yüzüne asılır.
+func _slogan(words: String, z: float) -> void:
+	var unit := DKType.fit(words, 0.026, 6.0)
+	var length := DKType.width(DKType.SIGN, words, 100) / 100.0 * unit * 16.0 + 0.8
+	var x := BACK - (0.72 if "checkpoint" in config.get("features", []) else 0.1)
+	_box.box("slogan", _paint(Color(0.48, 0.13, 0.11)), Vector3(x, PLATFORM + 1.75, z), Vector3(0.06, 0.7, length), false)
+	for side in [-1, 1]:
+		_box.box("slogan", _paint(DARK), Vector3(x + 0.07, PLATFORM + 1.05, z + side * length * 0.4), Vector3(0.07, 2.1, 0.07), false)
+	_text(words, Vector3(x - 0.045, PLATFORM + 1.75, z), unit, Color(0.9, 0.86, 0.74))
 
 
 ## Salonun önü: dış duvar ince bir kabuktur, pencereleri ve kapısı gerçek boşluktur. Tavanın üstü yine doludur.
@@ -328,7 +360,8 @@ func _stall(id: String, stall: Dictionary, z: float) -> void:
 		_kit_stall(id, color, x, z)
 	else:
 		_box_stall(id, color, x, z)
-	_text(str(stall["sign"]), Vector3(x - 0.6 if _kit == null else x - 0.99, PLATFORM + (2.12 if _kit == null else 1.94), z), 0.018, Color(0.93, 0.9, 0.8))
+	var plate := Vector3(-0.6, 2.12, 0) if _kit == null else STALL_SIGN - Vector3(0.03, 0, 0)
+	_text(str(stall["sign"]), Vector3(x, PLATFORM, z) + plate, DKType.fit(str(stall["sign"]), 0.018, 1.3), Color(0.93, 0.9, 0.8))
 	_goods(id, x, z)
 	if stall.get("steam", false):
 		_smoke(Vector3(x, PLATFORM + 1.46, z - 0.4), 0.12, 8)
@@ -337,11 +370,11 @@ func _stall(id: String, stall: Dictionary, z: float) -> void:
 	stall_spots.append({"id": id, "at": Vector3(x + 0.72, PLATFORM, z + 0.2)})
 
 
-## Blender tezgâhı: çarpışma kutusu ortaktır, tabela saçağın altındadır.
+## Blender tezgâhı: çarpışma kutusu ortaktır, tabela saçağın önüne asılıdır.
 func _kit_stall(id: String, color: Color, x: float, z: float) -> void:
 	_barrier(Vector3(x, PLATFORM + 0.45, z), Vector3(0.95, 0.9, 2.5))
 	_kit.place("tezgah", Vector3(x, PLATFORM, z))
-	_box.box("sign" + id, _paint(color.darkened(0.2)), Vector3(x - 0.95, PLATFORM + 1.94, z), Vector3(0.05, 0.3, 1.5), false)
+	_box.box("sign" + id, _paint(color.darkened(0.2)), Vector3(x, PLATFORM, z) + STALL_SIGN, Vector3(0.05, 0.3, 1.5), false)
 	_kit.halo(Vector3(x + 0.1, PLATFORM + 2.05, z), Color(1.0, 0.76, 0.46), 1.0, 0.5)
 	if id == "tea":
 		_kit.place("soba", Vector3(x + 1.0, PLATFORM, z - 1.75), -PI * 0.5)

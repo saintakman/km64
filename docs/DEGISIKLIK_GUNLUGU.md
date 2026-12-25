@@ -1,5 +1,17 @@
 # Değişiklik Günlüğü
 
+## Yayımlanmamış
+- **Gar içleri:** yedi garın hepsine girilir, her salonun yalnızca kendinde olan eşyaları var (`scripts/station_hall.gd`, `scripts/hall_pieces.gd`).
+- **Kasaba:** Korvan salonunun arka kapısından Gar Meydanı'na yürünür (`scripts/town.gd`, `data/towns.json`). Yeni kasaba veriyle eklenir.
+- **İnsanlar:** 23 çeşit, mesleklerine göre eşya taşırlar.
+- **Yol:** viyadük, tünel, bölgeye göre köyler, dokuz isteğe bağlı durak, sinyal kulübesi, 17 çeşit yol kenarı (`scripts/line_scenery.gd`).
+- **Konsol ve korna:** on iki tuşun hepsi iş görür, korna **H** (`scripts/train_systems.gd`, `data/train_systems.json`).
+- **Memurun köşesi:** gardırop, komodin, gece lambası, üç kişilik aile fotoğrafı (`scripts/train_home.gd`).
+- **Kompartıman kapıları** duvarın içine girmez, rayda görünür kalır.
+- **Yazılar:** ince ve okunur fontlar (`assets/fonts/README.md`), küçük kural kitapçığı, okunan kupa.
+- **Tabela ve tablolar:** duvara, saçağa ve direğe girenler taşındı; `clipping_test` hepsini ölçer.
+- **Testler:** `route_test`, `clipping_test`.
+
 ## v0.05
 - **Garlar:** yedi garın hepsi Blender'da kodla üretilen parçalarla yeniden kuruldu (`tools/gar/`, `scripts/station_kit.gd`). Temra-2 ahşap ve köylü, Sevrak-6 ve Sektör-9 beton, Tayga-9 kütük ve ormanlık, Krasna-7 tuğla ve kömürlü, Gorny-3 taş. Ayar: `data/station_life.json` içinde `front`, `clutter`, `lamp`, `glow`, `ground`, `snow`.
 - **Hava:** sis, ışığın içinde yağan kar, lamba ışıltıları, ateş varilleri, ufuk ışığı.

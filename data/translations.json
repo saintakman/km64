@@ -43,6 +43,14 @@
   "en": "%s · Left click: tune · Right click: off",
   "de": "%s · Linksklick: Sender suchen · Rechtsklick: aus"
  },
+ "%s: bak": {
+  "en": "%s: look",
+  "de": "%s: ansehen"
+ },
+ "%s: bas": {
+  "en": "%s: press",
+  "de": "%s: drücken"
+ },
  "%s: konuş": {
   "en": "%s: talk",
   "de": "%s: ansprechen"
@@ -54,6 +62,18 @@
  "%s: ŞİMDİ FREN": {
   "en": "%s: BRAKE NOW",
   "de": "%s: JETZT BREMSEN"
+ },
+ "1 numaralı türbin": {
+  "en": "Turbine no. 1",
+  "de": "Turbine Nr. 1"
+ },
+ "3 numaralı oda": {
+  "en": "Room no. 3",
+  "de": "Zimmer Nr. 3"
+ },
+ "4 numaralı tramvay": {
+  "en": "Tram no. 4",
+  "de": "Straßenbahn Nr. 4"
  },
  "9 Şubat 1987 · Korvan · kalkış 22:00": {
   "en": "9 February 1987 · Korvan · departure 22:00",
@@ -67,9 +87,17 @@
   "en": "Family photo",
   "de": "Familienfoto"
  },
+ "Aile fotoğrafı: bak": {
+  "en": "Family photo: look",
+  "de": "Familienfoto: ansehen"
+ },
  "Ama düşman uyumaz. Düşman silah değil, kâğıt taşır: yanlış bir harf, eski bir tarih, fazla ağır bir bavul.": {
   "en": "But the enemy never sleeps. He carries no gun, he carries paper: a wrong letter, an old date, a suitcase too heavy.",
   "de": "Doch der Feind schläft nicht. Er trägt keine Waffe, er trägt Papier: ein falscher Buchstabe, ein altes Datum, ein zu schwerer Koffer."
+ },
+ "Ampul panosu": {
+  "en": "Bulb board",
+  "de": "Glühbirnentafel"
  },
  "Ana menüye dön": {
   "en": "Back to main menu",
@@ -79,9 +107,17 @@
   "en": "Set of wrenches",
   "de": "Schraubenschlüssel"
  },
+ "Anne": {
+  "en": "Mother",
+  "de": "Mutter"
+ },
  "Asker": {
   "en": "Soldier",
   "de": "Soldat"
+ },
+ "Avcı": {
+  "en": "Hunter",
+  "de": "Jäger"
  },
  "Ayarlar": {
   "en": "Settings",
@@ -123,6 +159,14 @@
   "en": "Field of view",
   "de": "Sichtfeld"
  },
+ "Balıkçı": {
+  "en": "Fisherman",
+  "de": "Fischer"
+ },
+ "Baraj balıkları": {
+  "en": "Reservoir fish",
+  "de": "Fische aus dem Stausee"
+ },
  "Bardaklık: kupayı bırak": {
   "en": "Holder: put the mug down",
   "de": "Halter: Becher abstellen"
@@ -135,6 +179,10 @@
   "en": "Printed leaflets",
   "de": "Gedruckte Flugblätter"
  },
+ "Basınç yok, korna öksürüyor. Kompresörü aç.": {
+  "en": "No pressure, the horn just coughs. Switch on the compressor.",
+  "de": "Kein Druck, das Horn hustet nur. Schalte den Kompressor ein."
+ },
  "Bavulu açın.": {
   "en": "Open your bag.",
   "de": "Öffnen Sie den Koffer."
@@ -146,6 +194,10 @@
  "Bavulunuz var mı?": {
   "en": "Any luggage?",
   "de": "Haben Sie Gepäck?"
+ },
+ "Başkanın büstü": {
+  "en": "Bust of the President",
+  "de": "Büste des Präsidenten"
  },
  "Bekleyen": {
   "en": "Waiting passenger",
@@ -163,6 +215,10 @@
   "en": "Boarding door",
   "de": "Einstiegstür"
  },
+ "Biniş kapısı kilitli: kabindeki konsoldan aç": {
+  "en": "Boarding door locked: unlock it at the cab console",
+  "de": "Einstiegstür verriegelt: am Pult im Führerstand öffnen"
+ },
  "Biniş kapısı tren dururken açılır": {
   "en": "The boarding door opens only when the train has stopped",
   "de": "Die Einstiegstür öffnet nur im Stand"
@@ -178,6 +234,10 @@
  "Biniş kapısı: aç, aşağı in": {
   "en": "Boarding door: open, climb down",
   "de": "Einstiegstür: öffnen, absteigen"
+ },
+ "Bozkır Çıkıntısı 86": {
+  "en": "Steppe Lookout 86",
+  "de": "Steppenblick 86"
  },
  "Boş": {
   "en": "Empty",
@@ -219,6 +279,10 @@
   "en": "Window heating",
   "de": "Scheibenheizung"
  },
+ "Camını kolunla siliyorsun. Sefer uzun, resim yerinde duruyor.": {
+  "en": "You wipe the glass with your sleeve. The run is long, the picture stays put.",
+  "de": "Du wischst das Glas mit dem Ärmel ab. Die Fahrt ist lang, das Bild bleibt stehen."
+ },
  "Cevabı kâğıtla karşılaştır. Doğum yılını şaşıran, fotoğraftaki kişi olmayabilir.": {
   "en": "Compare the answer with the paper. Someone unsure of the birth year may not be the person in the photo.",
   "de": "Vergleiche die Antwort mit dem Papier. Wer sein Geburtsjahr verwechselt, ist vielleicht nicht die Person auf dem Foto."
@@ -255,6 +319,10 @@
   "en": "The stamp goes on the front of the slip.",
   "de": "Der Stempel kommt auf die Vorderseite."
  },
+ "Demirci": {
+  "en": "Smith",
+  "de": "Schmied"
+ },
  "Devam et": {
   "en": "Continue",
   "de": "Fortsetzen"
@@ -262,6 +330,14 @@
  "Dil": {
   "en": "Language",
   "de": "Sprache"
+ },
+ "Doktor": {
+  "en": "Doctor",
+  "de": "Arzt"
+ },
+ "Donmuş Bekleme Odası 330": {
+  "en": "Frozen Waiting Room 330",
+  "de": "Gefrorener Wartesaal 330"
  },
  "Doğru karar": {
   "en": "Right call",
@@ -286,6 +362,10 @@
  "El telsizi": {
   "en": "Hand radio",
   "de": "Handfunkgerät"
+ },
+ "Emanet kafesi": {
+  "en": "Left-luggage cage",
+  "de": "Gepäckkäfig"
  },
  "Emeği geçenler": {
   "en": "Credits",
@@ -351,6 +431,22 @@
   "en": "VOID: %s",
   "de": "UNGÜLTIG: %s"
  },
+ "Gardırop: aç": {
+  "en": "Wardrobe: open",
+  "de": "Kleiderschrank: öffnen"
+ },
+ "Gardırop: kapat": {
+  "en": "Wardrobe: close",
+  "de": "Kleiderschrank: schließen"
+ },
+ "Gece lambası: söndür": {
+  "en": "Bedside lamp: turn off",
+  "de": "Nachttischlampe: ausschalten"
+ },
+ "Gece lambası: yak": {
+  "en": "Bedside lamp: turn on",
+  "de": "Nachttischlampe: einschalten"
+ },
  "Gece.": {
   "en": "Night.",
   "de": "Nacht."
@@ -382,6 +478,10 @@
  "Göreve giden işçiler Görev Sevk Kâğıdı gösterecektir.": {
   "en": "Workers travelling to duty shall show a Duty Transfer Paper.",
   "de": "Arbeiter auf dem Weg zum Dienst zeigen einen Dienstmarschbefehl vor."
+ },
+ "Gözlem Kulübesi 160": {
+  "en": "Watch Cabin 160",
+  "de": "Beobachtungshütte 160"
  },
  "Gün %d": {
   "en": "Day %d",
@@ -426,6 +526,22 @@
  "Hat haritası: aç, işaretle": {
   "en": "Line map: open, mark",
   "de": "Streckenkarte: öffnen, markieren"
+ },
+ "Hat panosu": {
+  "en": "Line board",
+  "de": "Streckentafel"
+ },
+ "Hat İşçisi Anıtı": {
+  "en": "Line Worker Monument",
+  "de": "Denkmal des Streckenarbeiters"
+ },
+ "Hava saatleri": {
+  "en": "Air gauges",
+  "de": "Luftmesser"
+ },
+ "Hemşire": {
+  "en": "Nurse",
+  "de": "Krankenschwester"
  },
  "Herkes": {
   "en": "Everyone",
@@ -483,6 +599,10 @@
   "en": "Departure is at 22:00. Return to the cab and push the lever forward. 70 is a good speed.",
   "de": "Abfahrt 22:00. Geh in den Führerstand und schiebe den Hebel vor. 70 ist ein gutes Tempo."
  },
+ "Kanarya": {
+  "en": "Canary",
+  "de": "Kanarienvogel"
+ },
  "Kapı kabinin hemen arkasında, sağda. Kapıya bak ve tıkla. Masa yalnızca garda açılır.": {
   "en": "The door is right behind the cab, on the right. Look at it and click. The desk opens only at stations.",
   "de": "Die Tür ist gleich hinter dem Führerstand, rechts. Ansehen und klicken. Der Tisch geht nur im Bahnhof auf."
@@ -515,6 +635,14 @@
   "en": "The decision stamp goes only on the Travel Slip.",
   "de": "Der Entscheidungsstempel kommt nur auf den Reiseschein."
  },
+ "Kardan adam": {
+  "en": "Snowman",
+  "de": "Schneemann"
+ },
+ "Kart saati": {
+  "en": "Punch clock",
+  "de": "Stechuhr"
+ },
  "Kayıt yazılamadı": {
   "en": "Could not write the save",
   "de": "Speichern fehlgeschlagen"
@@ -535,6 +663,10 @@
   "en": "Progress since the save is lost. Click again.",
   "de": "Neuerer Fortschritt geht verloren. Nochmal klicken."
  },
+ "Kesilmiş gövde": {
+  "en": "Cut trunk",
+  "de": "Baumscheibe"
+ },
  "Kitap": {
   "en": "Book",
   "de": "Buch"
@@ -551,6 +683,10 @@
   "en": "Compressor",
   "de": "Kompressor"
  },
+ "Kompresör durdu. Hava basıncı düşerse fren zayıflar.": {
+  "en": "Compressor off. If air pressure drops, the brakes weaken.",
+  "de": "Kompressor aus. Sinkt der Luftdruck, wird die Bremse schwächer."
+ },
  "Konserve": {
   "en": "Tinned food",
   "de": "Konserve"
@@ -558,6 +694,10 @@
  "Konsolda yer seç. Sol tık: koy · Sağ tık: vazgeç": {
   "en": "Pick a spot on the console. Left click: place · Right click: cancel",
   "de": "Platz auf der Konsole wählen. Linksklick: abstellen · Rechtsklick: abbrechen"
+ },
+ "Korna ipi: çek (H)": {
+  "en": "Horn cord: pull (H)",
+  "de": "Hornleine: ziehen (H)"
  },
  "Korvan'a yanaşıyoruz. Hız koluna bak, tekerlek ya da sol / sağ tıkla kademesini değiştir. Ekranda ŞİMDİ FREN yazınca kolu FREN'e al.": {
   "en": "We are coming into Korvan. Look at the speed lever, change notches with the wheel or left / right click. When the screen says BRAKE NOW, set it to BRAKE.",
@@ -607,6 +747,14 @@
   "en": "Ashtray: put out the cigarette",
   "de": "Aschenbecher: Zigarette ausdrücken"
  },
+ "Kürsü": {
+  "en": "Lectern",
+  "de": "Rednerpult"
+ },
+ "Küçüğün beresi o gün yeniydi. Çıkarmak istememişti.": {
+  "en": "The little one's beret was new that day and would not come off.",
+  "de": "Die Mütze der Kleinen war an dem Tag neu. Sie wollte sie nicht abnehmen."
+ },
  "Kırmızı sigara paketi": {
   "en": "Red cigarette packet",
   "de": "Rote Zigarettenschachtel"
@@ -622,6 +770,10 @@
  "Lamba sınaması": {
   "en": "Lamp test",
   "de": "Lampentest"
+ },
+ "Lambahane": {
+  "en": "Lamp room",
+  "de": "Lampenstube"
  },
  "Lavabo: elini yıka": {
   "en": "Sink: wash your hands",
@@ -639,6 +791,14 @@
   "en": "PAUSED · SERVICE 761 WAITS",
   "de": "PAUSE · ZUG 761 WARTET"
  },
+ "Madenci": {
+  "en": "Miner",
+  "de": "Bergmann"
+ },
+ "Makas Odası 190": {
+  "en": "Switch Room 190",
+  "de": "Weichenstube 190"
+ },
  "Makas bölgesinde sınırı aşıyorsun.": {
   "en": "You are over the limit in the points area.",
   "de": "Du bist im Weichenbereich zu schnell."
@@ -654,6 +814,18 @@
  "Masa vagonun içinden açılır.": {
   "en": "The desk opens from inside the carriage.",
   "de": "Der Tisch lässt sich nur von innen öffnen."
+ },
+ "Maske dolapları": {
+  "en": "Mask lockers",
+  "de": "Maskenschränke"
+ },
+ "Mavi Lamba 38": {
+  "en": "Blue Lamp 38",
+  "de": "Blaue Lampe 38"
+ },
+ "Memur": {
+  "en": "Clerk",
+  "de": "Beamter"
  },
  "Menü ve sinematik müziği": {
   "en": "Menu and film music",
@@ -699,6 +871,10 @@
   "en": "SAVE GAME",
   "de": "SPIEL SPEICHERN"
  },
+ "Oduncu": {
+  "en": "Logger",
+  "de": "Holzfäller"
+ },
  "Otomatik kayıt": {
   "en": "Autosave",
   "de": "Automatisch"
@@ -723,6 +899,10 @@
   "en": "Look at something striking through the window and a note writes itself.",
   "de": "Sieh draußen etwas Auffälliges an, dann entsteht eine Notiz."
  },
+ "Posta Kutusu 22": {
+  "en": "Postbox 22",
+  "de": "Briefkasten 22"
+ },
  "Radyo": {
   "en": "Radio",
   "de": "Radio"
@@ -743,6 +923,14 @@
   "en": "That's better. Walk to get up, and don't forget to flush.",
   "de": "Erleichtert. Zum Aufstehen losgehen, Spülen nicht vergessen."
  },
+ "Ray Kulübesi 341": {
+  "en": "Track Hut 341",
+  "de": "Gleishütte 341"
+ },
+ "Raya kum dökülüyor: fren kısa süre daha iyi tutar.": {
+  "en": "Sand on the rails: the brakes grip better for a short while.",
+  "de": "Sand auf der Schiene: Die Bremse greift kurz besser."
+ },
  "SIRA SENDE": {
   "en": "YOUR TURN",
   "de": "DU BIST DRAN"
@@ -754,6 +942,10 @@
  "SORULAR": {
   "en": "QUESTIONS",
   "de": "FRAGEN"
+ },
+ "Saat": {
+  "en": "Clock",
+  "de": "Uhr"
  },
  "Sabun": {
   "en": "Soap",
@@ -843,6 +1035,10 @@
   "en": "The cigarette is not lit.",
   "de": "Die Zigarette brennt nicht."
  },
+ "Sinyal kulübesi": {
+  "en": "Signal box",
+  "de": "Stellwerk"
+ },
  "Sol tık: ateş et · E: kullan. Tabancada %d kurşun var.": {
   "en": "Left click: fire · E: use. %d rounds in the pistol.",
   "de": "Linksklick: schießen · E: benutzen. %d Patronen in der Pistole."
@@ -919,6 +1115,10 @@
   "en": "Full screen",
   "de": "Vollbild"
  },
+ "Tarife Dairesi": {
+  "en": "Timetable Office",
+  "de": "Fahrplanamt"
+ },
  "Tarife disiplindir. Belge namustur.": {
   "en": "The timetable is discipline. The document is honour.",
   "de": "Der Fahrplan ist Disziplin. Das Dokument ist Ehre."
@@ -927,6 +1127,30 @@
   "en": "Passengers whose date, name and route do not match shall not board.",
   "de": "Fahrgäste, bei denen Datum, Name und Strecke nicht stimmen, steigen nicht ein."
  },
+ "Taş kantarı": {
+  "en": "Stone scale",
+  "de": "Steinwaage"
+ },
+ "Taş ocak": {
+  "en": "Stone hearth",
+  "de": "Steinkamin"
+ },
+ "Taş örnekleri": {
+  "en": "Stone samples",
+  "de": "Gesteinsproben"
+ },
+ "Taşçı": {
+  "en": "Stonemason",
+  "de": "Steinmetz"
+ },
+ "Telefon Kulübesi 268": {
+  "en": "Phone Booth 268",
+  "de": "Telefonzelle 268"
+ },
+ "Telefon kulübesi": {
+  "en": "Phone booth",
+  "de": "Telefonzelle"
+ },
  "Temra barajı geceyi yendi. Işık devletindir, faturası milletindir.": {
   "en": "The Temra dam has defeated the night. The light belongs to the state, the bill to the people.",
   "de": "Der Temra-Damm hat die Nacht besiegt. Das Licht gehört dem Staat, die Rechnung dem Volk."
@@ -934,6 +1158,10 @@
  "Termos": {
   "en": "Flask",
   "de": "Thermosflasche"
+ },
+ "Terzi": {
+  "en": "Tailor",
+  "de": "Schneider"
  },
  "Tren gardayken koltuktan kalkabilirsin. W, A, S, D: yürü. Shift: koş.": {
   "en": "While the train is at a station you can leave the chair. W, A, S, D: walk. Shift: run.",
@@ -959,6 +1187,10 @@
   "en": "Every passenger's Travel Slip and Residence Card shall be checked in full.",
   "de": "Reiseschein und Meldekarte aller Fahrgäste sind vollständig zu prüfen."
  },
+ "Tünelde inilmez": {
+  "en": "You can't get off in the tunnel",
+  "de": "Im Tunnel kann man nicht aussteigen"
+ },
  "Tık: eline al · Sağ tık: çevir · K: kurallar · Boşluk: geri ver · E: kalk": {
   "en": "Click: pick up · Right click: flip · K: rules · Space: hand back · E: leave",
   "de": "Klick: nehmen · Rechtsklick: wenden · K: Regeln · Leertaste: zurückgeben · E: gehen"
@@ -967,17 +1199,29 @@
   "en": "Carriage lights",
   "de": "Wagenlicht"
  },
+ "Vagonet": {
+  "en": "Mine cart",
+  "de": "Lore"
+ },
  "Vida kutusu": {
   "en": "Box of screws",
   "de": "Schachtel Schrauben"
  },
+ "Viyadük Başı 286": {
+  "en": "Viaduct Head 286",
+  "de": "Viaduktkopf 286"
+ },
+ "Viyadükte inilmez": {
+  "en": "You can't get off on the viaduct",
+  "de": "Auf dem Viadukt kann man nicht aussteigen"
+ },
+ "WASD, Shift: koş · Tık: kullan · H: korna · M: harita · V: dışarı · N: gar · G: gece · Esc": {
+  "en": "WASD, Shift: run · Click: use · H: horn · M: map · V: outside · N: station · G: night · Esc",
+  "de": "WASD, Shift: rennen · Klick: benutzen · H: Horn · M: Karte · V: außen · N: Bahnhof · G: Nacht · Esc"
+ },
  "WASD, Shift: koş · Tık: kullan · M: harita · N: gar · G: gece · Esc": {
   "en": "WASD, Shift: run · Click: use · M: map · N: station · G: night · Esc",
   "de": "WASD, Shift: rennen · Klick: benutzen · M: Karte · N: Bahnhof · G: Nacht · Esc"
- },
- "WASD, Shift: koş · Tık: kullan · M: harita · V: dışarı · N: gar · G: gece · Esc": {
-  "en": "WASD, Shift: run · Click: use · M: map · V: outside · N: station · G: night · Esc",
-  "de": "WASD, Shift: rennen · Klick: benutzen · M: Karte · V: außen · N: Bahnhof · G: Nacht · Esc"
  },
  "YASAK EŞYA": {
   "en": "FORBIDDEN ITEMS",
@@ -1014,6 +1258,10 @@
  "Yanlış karar": {
   "en": "Wrong call",
   "de": "Falsch entschieden"
+ },
+ "Yarım baş": {
+  "en": "Half a head",
+  "de": "Halber Kopf"
  },
  "Yatak: oyunu kaydet": {
   "en": "Bed: save the game",
@@ -1078,6 +1326,10 @@
  "Yürüyerek kalkarsın.": {
   "en": "Walk to get up.",
   "de": "Zum Aufstehen einfach losgehen."
+ },
+ "Yıldız Sineması": {
+  "en": "Star Cinema",
+  "de": "Kino Stern"
  },
  "Zil sınaması": {
   "en": "Bell test",
@@ -1227,6 +1479,14 @@
   "en": "Leave the desk first.",
   "de": "Verlasse erst den Tisch."
  },
+ "Öğrenci": {
+  "en": "Student",
+  "de": "Student"
+ },
+ "Öğretmen": {
+  "en": "Teacher",
+  "de": "Lehrer"
+ },
  "Ünlem": {
   "en": "Exclamation",
   "de": "Ausrufezeichen"
@@ -1235,13 +1495,25 @@
   "en": "Click again to overwrite.",
   "de": "Zum Überschreiben nochmal klicken."
  },
+ "Üçümüz, Korvan'da bir fotoğrafçı dükkânında. Arkasında tarih var: Mayıs 1984.": {
+  "en": "The three of us, at a photographer's in Korvan. Dated on the back: May 1984.",
+  "de": "Wir drei, bei einem Fotografen in Korvan. Auf der Rückseite: Mai 1984."
+ },
  "çay": {
   "en": "tea",
   "de": "Tee"
  },
+ "İhtiyar": {
+  "en": "Old-timer",
+  "de": "Alter"
+ },
  "İkamet Karnesi": {
   "en": "Residence Card",
   "de": "Meldekarte"
+ },
+ "İlan tahtası": {
+  "en": "Notice board",
+  "de": "Anschlagbrett"
  },
  "İyi memur merak etmez, kontrol eder. İşini iyi yapan insan iyi insandır. Gerisi ayrıntıdır.": {
   "en": "A good clerk does not wonder, he checks. Whoever does the job well is a good person. The rest is detail.",
@@ -1266,6 +1538,10 @@
  "Şimdilik gerek yok.": {
   "en": "No need right now.",
   "de": "Gerade nicht nötig."
+ },
+ "Şoför": {
+  "en": "Driver",
+  "de": "Fahrer"
  },
  "Şüphe yorgunluk değildir. Görevdir.": {
   "en": "Suspicion is not fatigue. It is duty.",

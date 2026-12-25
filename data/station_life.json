@@ -12,7 +12,7 @@
       "features": ["clock_tower", "canopy", "banners", "freight", "benches"],
       "stalls": ["newspaper", "tea"],
       "people": {"soldier": 4, "officer": 1, "railwayman": 1, "sweeper": 1, "citizen": 4, "office": 4, "student": 2, "mother": 2, "child": 3, "elder": 2, "teacher": 1, "doctor": 1, "walker": 7, "sitting": 4},
-      "slogan": "TARİFE DİSİPLİNDİR",
+      "slogan": "TARİFE DİSİPLİNDİR", "slogan_z": -20.8,
       "hall": {
         "z": [-8, 12],
         "height": 4.6,
@@ -52,7 +52,7 @@
       "features": ["water_tower", "dam", "sledge", "benches", "trees", "village"],
       "stalls": ["bread", "fish", "knitwear", "tea"],
       "people": {"soldier": 2, "railwayman": 1, "fisher": 3, "elder": 2, "mother": 2, "child": 3, "citizen": 2, "nurse": 1, "worker": 2, "walker": 5, "sitting": 3},
-      "slogan": "BARAJ IŞIKTIR",
+      "slogan": "BARAJ IŞIKTIR", "slogan_z": 23.4,
       "hall": {
         "z": [3, 17],
         "height": 3.0,

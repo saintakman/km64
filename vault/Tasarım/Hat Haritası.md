@@ -25,6 +25,9 @@ Varnitsa 14 · Lomka 41 · Sedovo 57 · Kedrovka 131 · Ust-Belo 152 · Zarechye
 ## İsteğe bağlı duraklar (camdan fark edilir, haritada yok)
 Posta Kutusu 22 · Mavi Lamba 38 · Bozkır Çıkıntısı 86 · Gözlem Kulübesi 160 · Makas Odası 190 · Telefon Kulübesi 268 · Viyadük Başı 286 · Donmuş Bekleme Odası 330 · Ray Kulübesi 341
 
+## Yol boyu
+Garların arası da kuruludur (`scripts/line_scenery.gd`). Köyler bölgeye göre değişir: bozkırda ve taygada kütük evler, sanayi bölgesinde barakalar. Aralarda 17 çeşit küçük yer: kar siperi, hemzemin geçit, donmuş göl ve balıkçı, terk edilmiş vagon, korkuluk, yol kenarı ikonu, çığ siperi, boru hattı. Km 277,5–284,5 kemerli taş viyadük, Km 298–301 tünel; ikisinde de trenden inilmez. Dokuz isteğe bağlı durakta ve Km 276'daki sinyal kulübesinde inip bakılacak bir şey var.
+
 ## Yavaşlama bölgeleri
 Km 64 makası (62–65, 30 km/s) ve viyadük (274–288, 40 km/s). Bkz. [[Sürüş]].
 

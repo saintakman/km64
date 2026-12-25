@@ -587,7 +587,7 @@ func _thing_tram_rails(o: Dictionary) -> void:
 
 func _thing_tram_stop(o: Dictionary) -> void:
 	var foot := _at(o["at"][0], 0, o["at"][1])
-	_box.box("tramstop", _paint(DARK), foot + Vector3(0, 1.4, 0), Vector3(0.08, 2.8, 0.08), false)
+	_box.box("tramstop", _paint(DARK), foot + Vector3(0, 1.1, 0), Vector3(0.08, 2.2, 0.08), false)
 	_box.box("tramstop", _paint(Color(0.8, 0.66, 0.24)), foot + Vector3(0, 2.5, 0), Vector3(0.05, 0.6, 1.1), false)
 	for side in [-1, 1]:
 		_text("DURAK\n4", foot + Vector3(side * 0.03, 2.5, 0), side * PI * 0.5, 0.0125, Color(0.1, 0.08, 0.06), 0.9)

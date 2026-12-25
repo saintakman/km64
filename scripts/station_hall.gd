@@ -247,11 +247,12 @@ func _door_frame(x: float, way: float, z: float, trim: Material) -> void:
 func _pictures() -> void:
 	var ids: Array = config.get("pictures", [])
 	var walls := ["back", "left", "right", "front"]
+	var rail := float((config["surface"] as Dictionary).get("dado_height", 1.2)) + 0.1      # lambri pervazının üstü
 	for i in ids.size():
 		var id := str(ids[i])
 		var width := 1.0 if DKPoster.PAINTINGS.has(id) and id != "baskan" else 0.72
 		var size := DKPoster.size_of(id, width)
-		var y := maxf(1.75, size.y * 0.5 + 1.0)
+		var y := maxf(1.75, size.y * 0.5 + rail)
 		for step in walls.size():
 			var wall: String = walls[(i + step) % walls.size()]
 			var along := _free_spot(wall, y, size)

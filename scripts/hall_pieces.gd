@@ -103,6 +103,9 @@ func _part_ticket(o: Dictionary) -> void:
 	box.box("office", _paint(CREAM), hall.at(x + 0.1, 1.16, z - 0.3), Vector3(0.22, 0.05, 0.3), false)
 	hall.text(str(o["sign"]), hall.at(x - 0.08, 2.42, z), 0.018, DKStationHall.GOLD, -PI * 0.5, wide - 0.2)
 	hall.claim("back", z, 1.35, Vector2(wide + 0.3, 2.7))
+	for corner in [["left", z - half - hall.space.position.z], ["right", hall.space.end.z - z - half]]:
+		if corner[1] < 1.3:      # gişenin yan kanadı köşedeki duvarı örter
+			hall.claim(corner[0], hall.deep() - 1.0, 1.35, Vector2(2.4, 2.7))
 	hall.clerk = hall.at(x + 0.7, 0, z)
 	for i in int((x - 1.6) / 0.75):
 		hall.queue.append(hall.at(x - 0.75 - i * 0.75, 0, z + 0.1 * (i % 2)))
@@ -696,6 +699,8 @@ func _part_canary(o: Dictionary) -> void:
 ## Yarım bırakılmış taş baş: yüzünün yarısı yontulmuş.
 func _part_stone_head(o: Dictionary) -> void:
 	var foot := hall.at(float(o["x"]), 0, float(o["z"]))
+	_wall_claims(foot, 0.85, 2.1)
+	hall.claim("back", foot.z, 1.05, Vector2(1.7, 2.1))      # heykel arka duvarı kapıdan girenden saklar
 	_stone_block(foot + Vector3(0, 0.2, 0), Vector3(1.7, 0.4, 1.7), Color(0.8, 0.8, 0.8))
 	_stone_block(foot + Vector3(0.24, 1.25, 0), Vector3(1.0, 1.7, 1.3))
 	var pale := Color(0.6, 0.58, 0.54)

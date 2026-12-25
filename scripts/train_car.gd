@@ -617,6 +617,7 @@ func _needle(gauge: Node3D, length: float, width: float) -> Node3D:
 	var needle := Node3D.new()
 	needle.position.z = 0.008
 	gauge.add_child(needle)
+	needle.name = "Needle"
 	var box := DKGreybox.new(needle, INSIDE)
 	box.box("needle", DKGreybox.glow(Color(0.1, 0.07, 0.07)), Vector3(0, length * 0.42, 0), Vector3(width, length, 0.004), false)
 	box.finish()
