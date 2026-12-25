@@ -17,12 +17,37 @@ Her gar kendi görünümü ve kalabalığıyla kurulur (`data/station_life.json`
 
 Bütün garlar aynı parça takımıyla kurulur: Blender'da kodla üretilen modeller ve kendi dokularımız (`tools/gar/`). Kar tutan çatı ve saçaklar, buzlar, ışığı görünen lambalar, ateş yanan variller, sis, yağan kar, ufukta her garın kendi ışığı.
 
+**İnsanlar:** 23 çeşit: madenci, oduncu, avcı, taşçı, demirci, balıkçı, hemşire, öğrenci, öğretmen, şoför, terzi, doktor, memur, ihtiyar, anne ve çocuk da var. Meslekler gara göre dağılır; kazma, balta, olta, baston, kitap, sepet ya da lamba taşırlar. Bazıları ikili, üçlü durur.
+
 Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
 ## Gar salonları
-Korvan ve Temra-2'nin içine kapıdan yürünür, sahne değişmez. Gişe, bekleme sıraları, büfe, saat, tarife, afişler; gişe memuru, büfeci, oturan, okuyan ve gezinen insanlar. Öteki garların salonu kapalı. Ayar: `station_life.json` içinde `hall`. Kod: `scripts/station_hall.gd`.
+Yedi garın hepsine kapıdan yürünür, sahne değişmez. Gişe, bekleme sıraları, büfe, saat, tarife, afişler; gişe memuru, büfeci, oturan, okuyan ve gezinen insanlar.
+
+| Gar | İçeride yalnızca orada olan |
+| :-- | :-- |
+| Korvan | Avizeli büyük salon, kırmızı halı, Başkanın büstü, bütün hattı gösteren pano, kasabaya açılan arka kapı |
+| Temra-2 | Ahşap salon, 1 numaralı türbin, ampullerden "BARAJ IŞIKTIR" yazısı, baraj balıklarının akvaryumu |
+| Sevrak-6 | Turnikeler, kart saati, gaz maskesi dolapları, içerinin ve dışarının hava saatleri |
+| Tayga-9 | Kütük salon, yanan taş ocak, geyik boynuzları, testereler, uzun ortak masa, kesilmiş gövde |
+| Krasna-7 | Lambahane, tavana çekilmiş işçi giysileri, kömürlü vagonet, kafeste kanarya |
+| Gorny-3 | Yarım kalmış dev taş baş, tarih ve numara yazılı taş örnekleri, taş kantarı |
+| Sektör-9 | Numaralı kapalı odalar, emanet kafesi, sıra sandalyeler ve kürsü, durmuş saat |
+
+Ayar: `station_life.json` içinde `hall` (`parts`, `pictures`, `exhibits`). Kod: `scripts/station_hall.gd`, eşyalar `scripts/hall_pieces.gd`.
+
+## Korvan kasabası
+Korvan salonunun arka kapısından **Gar Meydanı**'na çıkılır, sahne değişmez. Ortada feneri yanan Hat İşçisi Anıtı, çevresinde Tarife Dairesi, Yıldız Sineması, dükkânlar, tramvay ve durağı, tezgâhlar, ilan tahtası, telefon kulübesi, arkada iki avlu. Yaklaşık 40 kişi yaşar. Bakılan yerler tek cümle söyler, ipucu taşımaz.
+
+**Uzun vadeli plan:** Her garın arkasında kendi karakterine göre bir yerleşke olacak. Şimdilik yalnızca Korvan'ınki var.
 
 Peronda ve salonda insan uğultusu yok: rüzgâr, uzak ayak sesi, saat, yankı (`tools/gar_sesleri.py`).
+
+## Yeni kasaba eklemek
+1. `data/towns.json` içine garın koduyla yeni bir bölüm yaz: meydan, sokaklar, binalar, eşyalar, insanlar, sözler. KORVAN örnektir.
+2. `station_life.json` içinde garın `hall` bölümüne `town_door` (arka kapının yeri) ekle.
+3. Yeni bir eşya gerekiyorsa `scripts/town.gd` içine `_thing_<ad>` yaz.
+4. Adları `translations.json` içine ekle, `route_test`, `clipping_test` ve `language_test` koş.
 
 ## Yeni gar parçası eklemek
 `data/station_life.json` içinde garın `features`, `stalls` ve `people` alanları değiştirilir. Binanın yüzü `front` (duvar, pencere, çatı), perondaki eşya `clutter` (`village`, `work`, `army`), lamba rengi `lamp`, ufuk ışığı `glow`, kar tanesi `snow`. Modeller `tools/gar/parcalar.py`, dokular `tools/gar/dokular.py`, yerleşim `scripts/station_builder.gd` ve `station_kit.gd`, insanların davranışı `scripts/station.gd` içindedir.

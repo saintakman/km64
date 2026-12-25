@@ -1,9 +1,9 @@
 class_name DKDocumentFace
 extends Control
-## Bir belgenin tek yüzünü piksel fontla çizer. DKDeskDocument bunu dokuya çevirir.
+## Bir belgenin tek yüzünü daktilo yazısıyla çizer. DKDeskDocument bunu dokuya çevirir.
 
-const FONT := preload("res://assets/fonts/unifont-latin.otf")
-const FONT_SIZE := 16
+const FONT := DKType.TYPED
+const FONT_SIZE := 13
 const INK := Color8(44, 40, 46)
 const FADED := Color8(112, 104, 96)
 const STAMP := Color8(104, 58, 132)
@@ -179,7 +179,7 @@ func _draw_zone_permit() -> void:
 	draw_rect(Rect2(10, 26, size.x - 20, 2), INK)
 	_field(48, "Bölge", fields["zone_code"])
 	draw_rect(Rect2(14, 64, size.x - 28, 58), STAMP, false, 3.0)
-	draw_string(FONT, Vector2(14, 106), str(fields["date"]), HORIZONTAL_ALIGNMENT_CENTER, size.x - 28, FONT_SIZE * 2, STAMP)
+	draw_string(FONT, Vector2(14, 106), str(fields["date"]), HORIZONTAL_ALIGNMENT_CENTER, size.x - 28, 28, STAMP)
 	_text(Vector2(10, size.y - 12), "Tek gecelik", FADED)
 
 
@@ -275,7 +275,7 @@ func _draw_decision() -> void:
 	draw_rect(Rect2(-half + Vector2(4.5, 4.5), full - Vector2(9, 9)), ink, false, 1.0)
 	draw_string(FONT, Vector2(-half.x, -7), "SEFER 761", HORIZONTAL_ALIGNMENT_CENTER, full.x, FONT_SIZE, ink)
 	draw_rect(Rect2(-half.x + 8, -4, full.x - 16, 1), ink)
-	draw_string(FONT, Vector2(-half.x, 19), str(DECISIONS[_decision]["text"]), HORIZONTAL_ALIGNMENT_CENTER, full.x, FONT_SIZE * 2, ink)
+	draw_string(FONT, Vector2(-half.x, 19), str(DECISIONS[_decision]["text"]), HORIZONTAL_ALIGNMENT_CENTER, full.x, 28, ink)
 	var noise := RandomNumberGenerator.new()
 	noise.seed = hash(_decision_center)
 	for _i in 60:

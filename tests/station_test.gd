@@ -153,7 +153,7 @@ func _click(at: Vector2) -> void:
 		event.position = at
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
-		root.push_input(event)
+		root.push_input(event, true)
 
 
 func _key(keycode: Key) -> void:
@@ -161,7 +161,7 @@ func _key(keycode: Key) -> void:
 	event.keycode = keycode
 	event.physical_keycode = keycode
 	event.pressed = true
-	root.push_input(event)
+	root.push_input(event, true)
 
 
 func _hold(keycode: Key, pressed: bool) -> void:

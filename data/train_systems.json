@@ -1,0 +1,17 @@
+{
+  "_comment": "Konsol tuşlarının işlevleri: DKTrainSystems okur. Basınç bar, süreler gerçek saniye.",
+  "air": {"full": 8.0, "fill_per_second": 0.45, "leak_per_second": 0.02, "brake_use_per_second": 0.16, "horn_use": 0.35, "weak_below": 4.5, "weakest_brake": 0.45},
+  "sand": {"seconds": 6.0, "brake_bonus": 1.5},
+  "frost": {"grow_seconds": 90.0, "melt_seconds": 14.0},
+  "snow": {"cover_seconds": 45.0, "plough_factor": 2.5, "wipe_seconds": 2.5},
+  "headquarters": {
+    "station": ["Merkez dinliyor. Yolcu alırken hattı meşgul etmeyin 761.", "Peronda oyalanmayın 761. Tarife sizi beklemez.", "Sayıyı not ettik. Fazlası da eksiği de sorulur."],
+    "moving": ["Yeriniz işaretlendi 761. Devam edin.", "Hat açık. Hat her zaman açıktır.", "Merkez burada. Soru sormadıysanız cevap da yok.", "Duyuldunuz 761. Kapatıyorum."],
+    "speeding": ["761, sınırın üstündesiniz. Yavaşlayın, bu kaydediliyor."],
+    "dark": ["761, vagonlarınız karanlık görünüyormuş. Kim söylüyor, sormayın. Işıkları yakın."]
+  },
+  "horn_replies": {
+    "KORVAN": [["Hareket memuru", "Duyduk 761, duyduk. Bütün Korvan duydu."], ["Bir yolcu", "Kalkıyor mu? Kalkıyor mu bu?"], ["Bir çocuk", "Bir daha çalsana!"], ["Nöbetçi", "Korna, tehlike içindir memur."]],
+    "elsewhere": [["Hareket memuru", "Duyduk 761, duyduk. Sağır değiliz."], ["Bir yolcu", "Kalkıyor mu? Kalkıyor mu bu?"], ["Bir çocuk", "Bir daha çalsana!"], ["Nöbetçi", "Korna, tehlike içindir memur."]]
+  }
+}

@@ -2,19 +2,19 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://climeqyytbn86"
-path="res://.godot/imported/cozette.ttf-c9747c61e2f758452bd4bfe969c3a6d0.fontdata"
+uid="uid://bipqlh3rvjfwv"
+path="res://.godot/imported/IBMPlexMono-Regular.ttf-9776dfbf2ebf317ab969c1c02b95a7b0.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/cozette.ttf"
-dest_files=["res://.godot/imported/cozette.ttf-c9747c61e2f758452bd4bfe969c3a6d0.fontdata"]
+source_file="res://assets/fonts/IBMPlexMono-Regular.ttf"
+dest_files=["res://.godot/imported/IBMPlexMono-Regular.ttf-9776dfbf2ebf317ab969c1c02b95a7b0.fontdata"]
 
 [params]
 
 Rendering=null
 antialiasing=1
-generate_mipmaps=false
+generate_mipmaps=true
 disable_embedded_bitmaps=true
 multichannel_signed_distance_field=false
 msdf_pixel_range=8

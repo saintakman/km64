@@ -26,7 +26,7 @@ const REFUSALS := {
 	"not_stamped": "Önce Yol Fişini damgala.",
 }
 const HELP := {
-	View.WALK: "WASD, Shift: koş · Tık: kullan · M: harita · V: dışarı · N: gar · G: gece · Esc",
+	View.WALK: "WASD, Shift: koş · Tık: kullan · H: korna · M: harita · V: dışarı · N: gar · G: gece · Esc",
 	View.DESK: "Tık: eline al · Sağ tık: çevir · K: kurallar · Boşluk: geri ver · E: kalk",
 	View.MAP: "",
 	View.LOG: "",
@@ -46,6 +46,7 @@ var map := DKMapMenu.new()
 var menu := DKPauseMenu.new()
 var radio := DKCabRadio.new()
 var panel := DKCabPanel.new()
+var systems := DKTrainSystems.new()
 var log_book := DKLogBook.new()
 var log_menu := DKLogMenu.new()
 var sidearm := DKSidearm.new()
@@ -65,6 +66,8 @@ var _desk_view: Transform3D
 var _desk_fov := 60.0
 var _lean := 0.0
 var _last_station := ""
+var _in_town := false
+var _in_tunnel := false
 var _autosaved := ""             ## son otomatik kaydın günü ve garı
 var _saved_note: Label
 var _saved_time := 0.0
@@ -101,7 +104,8 @@ func _ready() -> void:
 	car.setup(drive)
 	car.door_opened.connect(_on_door_opened)
 	car.desk_requested.connect(open_desk)
-	car.bed_used.connect(open_saves)
+	car.home.bed_used.connect(open_saves)
+	car.home.notice.connect(notify)
 	comforts.setup(data, player, marks)
 	comforts.notice.connect(notify)
 	comforts.map_requested.connect(open_map)
@@ -110,6 +114,11 @@ func _ready() -> void:
 	radio.notice.connect(notify)
 	add_child(panel)
 	panel.setup(DKCabPanel.PLACE)
+	add_child(systems)
+	systems.setup(car, panel, drive)
+	systems.notice.connect(notify)
+	systems.spoke.connect(say)
+	_notice_time = 0.0
 	add_child(sidearm)
 	sidearm.setup(player, comforts.hands)
 	sidearm.notice.connect(notify)
@@ -286,6 +295,11 @@ func station_here() -> String:
 func _step_down_block() -> String:
 	if drive.lever != DKTrainDrive.BRAKE:
 		return "Önce kolu frene al"
+	match world.no_footing():
+		"viaduct":
+			return "Viyadükte inilmez"
+		"tunnel":
+			return "Tünelde inilmez"
 	for station in data.route_map["stations"]:
 		if absf(float(station["km"]) - drive.km) * drive.meters_per_km() < PLATFORM_CLEAR:
 			return "Kapı peronun ucuna denk geliyor"
@@ -340,7 +354,7 @@ func _keep_near_train() -> void:
 
 
 func _brake_distance() -> float:
-	return drive.speed_ms() * drive.speed_ms() / (2.0 * DKTrainDrive.BRAKING)
+	return drive.speed_ms() * drive.speed_ms() / (2.0 * drive.braking())
 
 
 func _track_station() -> void:
@@ -421,7 +435,7 @@ func state() -> Dictionary:
 		"player": INSIDE_SPOT if is_afoot() else player.position, "yaw": player.rotation.y, "pitch": player.camera.rotation.x,
 		"in_chair": player.seated and not comforts.on_toilet,
 		"boarding": boarding.state(), "comforts": comforts.state(), "log": log_book.state(), "marks": marks.items,
-		"rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index}
+		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index}
 
 
 func restore(saved: Dictionary) -> void:
@@ -439,6 +453,8 @@ func restore(saved: Dictionary) -> void:
 	log_book.restore(saved["log"])
 	marks.items = saved["marks"]
 	marks.changed.emit()
+	if saved.has("systems"):
+		systems.restore(saved["systems"])
 	sidearm.rounds = saved["rounds"]
 	if saved["radio"] >= 0:
 		radio.tune(saved["radio"])
@@ -623,6 +639,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				menu.open()
 			KEY_E:
 				close_desk()
+			KEY_H:
+				if view in [View.WALK, View.OUTSIDE] and not is_afoot():
+					systems.sound_horn()
 			KEY_M:
 				open_map()
 			KEY_K:
@@ -735,6 +754,12 @@ func _update_snow() -> void:
 	for flakes in $Snow.get_children():
 		flakes.speed_scale = pace
 	var station := world.station(_last_station) if _last_station != "" else null
+	var bored := world.in_tunnel()
+	if bored != _in_tunnel:
+		_in_tunnel = bored
+		$Snow.visible = not bored
+		var look: Dictionary = DKDaylight.LOOKS["day" if DKDaylight.is_day else "night"]
+		get_world_3d().environment.ambient_light_energy = look["energy"] * (0.35 if bored else 1.0)
 	$Snow/East.visible = station == null or not station.is_in_hall(player.global_position)
 
 
@@ -744,6 +769,8 @@ func _update_outside_camera() -> void:
 	if _last_station != "":
 		# Garda kamera binaya ve yandaki vagonlara girmesin
 		offset.x = clampf(offset.x, -5.2, 7.6)
+	if world.in_tunnel():
+		offset = Vector3(clampf(offset.x, -2.4, 2.4), clampf(offset.y, 0.0, 3.6), offset.z)
 	_outside_camera.position = center + offset
 	_outside_camera.position.y = maxf(_outside_camera.position.y, DKWorldScroller.GROUND_Y + (2.4 if _last_station != "" and offset.x > 0.0 else 0.5))
 	_outside_camera.look_at(center)
@@ -752,15 +779,19 @@ func _update_outside_camera() -> void:
 func _update_sound(delta: float) -> void:
 	var ratio := clampf(drive.speed_kmh / 80.0, 0.0, 1.0)
 	_hum.pitch_scale = 0.7 + ratio * 0.7
-	_hum.volume_db = lerpf(-24.0, -13.0, ratio)
+	_hum.volume_db = lerpf(-24.0, -13.0, ratio) + (5.0 if _in_tunnel else 0.0)
 	# Gar uğultusu kapı kapalıyken boğuk, açıkken ve peronda gürdür
 	var loud := -60.0
 	if _last_station != "":
 		loud = -11.0 if car.is_door_open() or view == View.OUTSIDE else -25.0
 	var station := world.station(_last_station) if _last_station != "" else null
 	var in_hall := station != null and station.is_in_hall(player.global_position)
-	if in_hall:
-		loud = -30.0
+	var in_town := station != null and view != View.OUTSIDE and station.is_in_town(player.global_position)
+	if in_hall or in_town:
+		loud = -30.0 if in_hall else -17.0
+	if in_town and not _in_town:
+		notify(station.town_name())
+	_in_town = in_town
 	_crowd.volume_db = move_toward(_crowd.volume_db, loud, delta * 45.0)
 	_hall.volume_db = move_toward(_hall.volume_db, -14.0 if in_hall else -60.0, delta * 45.0)
 	_joint += drive.speed_ms() * delta

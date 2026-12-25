@@ -17,6 +17,11 @@ tags: [km64, oynanis, mekanik]
 | Viyadük | 274–288 | 40 km/s |
 | Tipi | — | 50 km/s |
 
+Viyadükte ve tünelde (Km 298–301) trenden inilmez.
+
+## Fren, hava ve korna
+Fren hava ister: kompresör kapalı kalır, basınç düşerse fren zayıflar. Kum püskürtme freni kısa süre güçlendirir. Korna **H**. Tuşların tamamı → [[MV-761]].
+
 ## Temel ekipman (Gün 1)
 - **Sabit Hız Kolu:** Hızı korur, kırmızı sinyalde ve makas yaklaşımında kendiliğinden bırakır.
 - **Uyanıklık Zili:** Kabin boşken 90 sn'de bir çalar. 30 sn içinde susturulmazsa acil fren ve rötar.

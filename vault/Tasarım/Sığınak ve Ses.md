@@ -28,11 +28,14 @@ Bu an her gece tekrarlanır ve oyunun küçük ödülüdür. Faz 0'da ilk test e
 Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer, kabin hatıraları (Gün 33'te tehdit altında), yolcu sohbetleri (Gün 29'dan sonra fısıltı). Bkz. [[Aşınma Takvimi]].
 
 ## Makinistin eşyaları
-- **Kupa:** emaye, "Uyanık vatandaş uyumaz" ve hiç kapanmayan göz. Çay ya da kahve demliğinden dolar, altı yudum.
+- **Kupa:** emaye, "Uyanık vatandaş uyumaz" ve hiç kapanmayan göz; yazısı uzaktan da okunur. Çay ya da kahve demliğinden dolar, altı yudum.
 - **Sigara:** paketten al, çakmakla yak, sağ tıkla çek, küllükte söndür ya da Q ile yere at. Kendi kendine de yanar.
 - **Yer değiştirme:** küllük, paket ve çakmak sağ tıkla konsolda başka yere konur, yerleri bilgisayarda saklanır.
 - **Tuvalet:** içtikçe ihtiyaç artar, oyun yalnızca hatırlatır. Cezası yok.
 - Hiçbiri puan ya da güç vermez. Ayar: `days_config.train.comforts`. Kod: `scripts/comforts.gd`, `scripts/hand_items.gd`.
+
+## Memurun ailesi
+Komodinin üstünde üç kişilik aile fotoğrafı durur, bakınca bir cümle düşünülür. Kabini eve benzeten köşe budur → [[MV-761]].
 
 ## Kabin radyosu
 | kHz | İstasyon | Parça |
@@ -47,6 +50,9 @@ Arada bir yayın kısa süre zayıflar. Gün 25'ten itibaren müzik yok, yalnız
 
 ## Menü ve film müziği
 İki özgün parça: `menu.ogg` (ağır, marş gibi) ve `sinematik.ogg` (haber filmi). ElevenLabs Music ile üretildi, var olan bir parça örnek verilmedi.
+
+## Korna
+Üç sesli bir akor, kodla üretilir. Açık arazide yankısı döner.
 
 ## Geçici sesler
 Kodla üretilir (`scripts/placeholder_sounds.gd`). Sıvı sesleri düz gürültüden değil, perdesi yükselen baloncuklardan kurulur. Faz 1'de gerçek kayıtlarla değişir.

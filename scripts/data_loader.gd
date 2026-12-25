@@ -15,6 +15,7 @@ var world_arc: Dictionary = {}
 var route_map: Dictionary = {}
 var documents: Dictionary = {}
 var station_life: Dictionary = {}
+var towns: Dictionary = {}
 
 
 func _ready() -> void:
@@ -32,6 +33,7 @@ func load_all() -> void:
 	route_map = _load_json("route_map.json")
 	documents = _load_json("documents.json")
 	station_life = _load_json("station_life.json")
+	towns = _load_json("towns.json")
 
 
 ## "economy_defaults.suspicion_thresholds.arrest" gibi noktalı yolları upgrades_and_events içinde çözer.

@@ -26,6 +26,8 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 | :-- | :-- |
 | `names_pool.json` | İsimler |
 | `station_life.json` | Garların görünümü, peron kalabalığı, tezgâhlar, sözler |
+| `towns.json` | Gar arkasındaki yerleşkeler (şimdilik KORVAN) |
+| `train_systems.json` | Konsol tuşları, hava basıncı, korna, merkez sözleri |
 | `error_excuses.json` | 12 hata türü ve bahaneler |
 | `passengers_story_intro.json` | İlk 6 günün genelgeleri ve hikâye yolcuları |
 | `documents.json` | Belge türleri, formları ve belge takvimi |
@@ -44,6 +46,11 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 - `DKPassengerGenerator`: `generate_passenger()`, `allocate_berth()`, `build_newspaper_issue()`
 - `DKCampaignState`: `apply_outcome()`, `end_day()`, `is_arrested()`, `resolve_ending()`
 - `DKCampaignCalendar`: `date_for_day()`
+
+- `DKStationHall`, `DKHallPieces`: gar salonları · `DKTown`: kasabalar · `DKLineScenery`: garların arası · `DKTrainSystems`: konsol ve korna · `DKTrainHome`: memurun köşesi · `DKType`: fontlar
+
+## Testler
+`tests/` içindeki her dosya ayrı çalışır. `route_test` salonları, kasabaya yürüyüşü, yolu ve konsolu; `clipping_test` tabela ve tabloların duvara girmediğini denetler.
 
 ## Başarım
 - **Görüş dışı ve duvar arkası:** Godot'nun kendi gizlemesi açık; büyük kutular kendiliğinden engel yüzeyi olur (`DKGreybox`). Kapı ve camlar engel değildir.

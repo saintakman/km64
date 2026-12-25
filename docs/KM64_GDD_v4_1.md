@@ -54,8 +54,9 @@
   - *761-1, idare vagonu:* tek kişilik kabin, biniş girişi, tuvalet, çay kahve köşesi, idare odası (masa, dolap, duvarda hat haritası).
   - *761-2 ve 761-3, yatak vagonları:* 1–4 ve 5–8. kompartımanlar. Her kompartımanda 2 ranza var.
 - **Sekiz kompartıman da yolcular için: 16 ranza.**
-- **Boş bölme yoktur:** bölmeler vagonları uçtan uca doldurur. Kabin, girişin yanından tuvalete kadar uzanır; orada makinistin yatağı, sobası ve askısı vardır. Tek boş yer trenin en sonundaki sahanlıktır.
+- **Boş bölme yoktur:** bölmeler vagonları uçtan uca doldurur. Kabin, girişin yanından tuvalete kadar uzanır; orada makinistin yatağı, gardırobu, komodini, aile fotoğrafı, sobası ve askısı vardır. Tek boş yer trenin en sonundaki sahanlıktır.
 - **Dış görünüş:** Sovyet **ER9** banliyö trenine benzer: yuvarlak burun, iki büyük ön cam ve köşe camları, çatıda tek büyük far, yeşil yivli gövde, turuncu kuşaklar, gri kar önlüğü, kubbeli gri çatı. Motoru dizeldir, pantografı yoktur. Gerçek trenin armaları ve seri yazıları kullanılmaz; üstünde yalnızca 761 yazar.
+- **Kompartıman kapıları** koridor yüzündeki pirinç rayda asılıdır; açılınca duvarın önünde, görünür kalır.
 - **Biniş kapısı** yalnızca idare vagonundadır. Katlanır masa kapalıyken içeride, kapının yanındaki duvarda asılı durur; kapı ağzına yalnızca masa açılınca gelir.
 - **4. Kompartıman:** Kilidi yok, baştan beri sıradan bir yolcu kompartımanı. Gün 15'ten itibaren devlet bazı geceler ona el koyar ve muhafız eşliğinde birini taşır. O gece kapı yine kilitli değildir, ama sana yaklaşmaman söylenir ve ranza 14'e düşer. Gördüğün tek şey koridor aynasındaki görüntüdür.
 - **Temel ekipman (Gün 1):**
@@ -68,12 +69,32 @@
 - **İç mekân:** Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma lambaları, laminat kaplama.
 - **Dış mekân:** Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabelalar, siyah-beyaz km direkleri.
 - **Gündüz seferleri:** Güneşsiz, düz gri gök, yoğun sis, sönük lambalar, soluk renkler. Gündüz de iç ısıtmaz: tek sıcak renk yine vagonun içidir.
-- **Tuşlu konsol:** Hız kolunun solunda, sol panelin ortasında altı şalter ve altı düğme. Basılır, lambaları yanar; oyuna etkileri henüz yoktur. Gri çelik ve pirinçtir (koyu yeşil konsol ve kırmızı acil düğme yasağı sürer).
+- **Tuşlu konsol:** Hız kolunun solunda, sol panelin ortasında altı şalter ve altı düğme. Her birinin gerçek bir işi vardır (`data/train_systems.json`). Gri çelik ve pirinçtir (koyu yeşil konsol ve kırmızı acil düğme yasağı sürer).
 - **Belgeler:** Her belgenin kendi kâğıdı var (§6B). Mühürler mor anilin mürekkebiyle basılı. Kuzey Hattı'nın işareti kırık makas.
+
+| Tuş | Ne yapar |
+| :-- | :-- |
+| Ön far | Farı açar, kapatır |
+| Vagon ışıkları | Bütün vagonları karartır; merkez fark eder |
+| Cam ısıtma | Kapalıysa ön cam buz tutar |
+| Kabin havalandırması | Vantilatör döner |
+| Kompresör | Havayı doldurur. Basınç düşerse fren zayıflar, korna çalmaz |
+| Kar küreyici | Trenin önündeki kar kanadı iner |
+| Silecek | Ön camdaki karı siler |
+| Kum püskürtme | Fren kısa süre daha iyi tutar |
+| Kapı kilidi | Biniş kapısını kilitler |
+| Zil ve lamba sınaması | Zil çalar, bütün lambalar yanar |
+| Merkez çağrısı | Telsizden merkez cevap verir |
+
+**Korna:** Kabindeki ipten ya da **H** ile çalınır, hava harcar. Garda biri karşılık verir, açık arazide yankısı döner.
+
+**Yazılar:** Piksel fontlar kalktı. Menü, tabela ve kitapçık ince IBM Plex Sans Condensed, belgeler daktilo gibi IBM Plex Mono, el yazıları Caveat. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
 
 **Açılış ekranı ve ikon:** Gece, karlı çamlar arasında trenin burnu; solda büyük piksel harflerle **KM 64**, altında turuncu "Sefer 761 · 1987 Kışı". Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Resmin üstünde ana menü durur (§2E). İkon aynı burnun piksel çizimidir.
 
 **Tablolar ve afişler:** Trende, gar cephelerinde ve gar salonlarında devletin afişleri, manzara tabloları ve genelgeler asılıdır. Hepsi bizim çizimimizdir (`tools/afisler.py`), gerçek afiş ya da amblem kopyalanmaz. 22 afiş ve 5 tablo var; trende aynı afiş iki kez asılmaz.
+
+**Asma kuralı:** Hiçbir tablo ya da tabela duvara, pervaza, direğe girmez, önünü sabit bir şey kapatmaz. `tests/clipping_test.gd` bütün garlarda ve trende hepsini tek tek ölçer.
 
 ### C. Kamera
 Bakış açısı 80° (ayarlardan 65–100 arası değişir). Birinci şahıs. Shift basılıyken koşulur (4,2 m/s, yürüme 1,9 m/s), yorulma yoktur. Trene dışarıdan bakış (V) yalnızca oyuncu trenin içindeyken açılır. Peronda kamera hafif titrer ve omuzlar kalkık durur. Kapı kapanınca kamera gevşer (FOV +2) ve titreme durur. Bu, sığınak hissinin bedensel karşılığı.
@@ -95,7 +116,23 @@ Bütün garlar aynı parça takımıyla kurulur: Blender'da kodla üretilen mode
 
 Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
-**Gar salonları:** Korvan ve Temra-2'nin içine kapıdan yürüyerek girilir, sahne değişmez. İçeride gişe, bekleme sıraları, büfe, saat, tarife ve afişler var. Gişe memuru, büfeci, oturan, okuyan ve gezinen insanlar yaşar, bakıp tıklayınca tek cümle söylerler. Öteki garların salonu kapalıdır.
+**İnsanlar:** 23 çeşit: madenci, oduncu, avcı, taşçı, demirci, balıkçı, hemşire, öğrenci, öğretmen, şoför, terzi, doktor, memur, ihtiyar, anne ve çocuk da var. Meslekler gara göre dağılır; kazma, balta, olta, baston, kitap, sepet ya da lamba taşırlar. Bazıları ikili, üçlü durur.
+
+**Gar salonları:** Yedi garın hepsine kapıdan yürüyerek girilir, sahne değişmez. İçeride gişe, bekleme sıraları, büfe, saat, tarife ve afişler var. Gişe memuru, büfeci, oturan, okuyan ve gezinen insanlar yaşar, bakıp tıklayınca tek cümle söylerler.
+
+| Gar | İçeride yalnızca orada olan |
+| :-- | :-- |
+| Korvan | Avizeli büyük salon, kırmızı halı, Başkanın büstü, bütün hattı gösteren pano, kasabaya açılan arka kapı |
+| Temra-2 | Ahşap salon, 1 numaralı türbin, ampullerden "BARAJ IŞIKTIR" yazısı, baraj balıklarının akvaryumu |
+| Sevrak-6 | Turnikeler, kart saati, gaz maskesi dolapları, içerinin ve dışarının hava saatleri |
+| Tayga-9 | Kütük salon, yanan taş ocak, geyik boynuzları, testereler, uzun ortak masa, kesilmiş gövde |
+| Krasna-7 | Lambahane, tavana çekilmiş işçi giysileri, kömürlü vagonet, kafeste kanarya |
+| Gorny-3 | Yarım kalmış dev taş baş, tarih ve numara yazılı taş örnekleri, taş kantarı |
+| Sektör-9 | Numaralı kapalı odalar, emanet kafesi, sıra sandalyeler ve kürsü, durmuş saat |
+
+**Kasaba:** Korvan salonunun arka kapısından **Gar Meydanı**'na çıkılır, sahne değişmez. Ortada feneri yanan Hat İşçisi Anıtı, çevresinde Tarife Dairesi, Yıldız Sineması, dükkânlar, tramvay ve durağı, tezgâhlar, ilan tahtası, telefon kulübesi, arkada iki avlu. Yaklaşık 40 kişi yaşar. Bakılan yerler tek cümle söyler, ipucu taşımaz.
+
+**Uzun vadeli plan:** Her garın arkasında kendi karakterine göre bir yerleşke olacak. Şimdilik yalnızca Korvan'ınki var.
 
 **Sesler:** Peronda ve salonda insan sesi yoktur: rüzgâr, uzak ayak sesleri, saat ve salonun yankısı duyulur.
 
@@ -391,7 +428,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 
 ## 13. Godot 4 Teknik Mimarisi
 
-- `data/`: `station_life` (garların görünümü, peron kalabalığı, tezgâhlar, sözler), `names_pool`, `error_excuses`, `passengers_story_intro` (ilk 6 gün), `newspapers`, `upgrades_and_events`, `documents` (belge takvimi), `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
+- `data/`: `towns` (gar arkasındaki yerleşkeler), `train_systems` (konsol tuşları ve korna), `station_life` (garların görünümü, peron kalabalığı, tezgâhlar, sözler), `names_pool`, `error_excuses`, `passengers_story_intro` (ilk 6 gün), `newspapers`, `upgrades_and_events`, `documents` (belge takvimi), `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
 - `scripts/`: `DKDataLoader` (Autoload `DataLoader`), `DKPassengerGenerator` (yeni: `blocked_compartments`), `DKCampaignState` (yeni stat: `yuri_trust`), `DKCampaignCalendar`.
 
 **Sahne ağacı:** `Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus` (`Wind`, `RailLoop`, `Diesel`, `Heating`, `RadioMusic`, `Foley`). Kapı açılıp kapanınca `Wind` low-pass filtresi ve `RadioMusic` seviyesi birlikte değişir (ilk nefes).
@@ -422,6 +459,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 
 - **Hat kenarı köyler** (durulmaz, deftere yazılabilir; `ERR_ORIGIN_CLAIM` kaynağı): Varnitsa 14, Lomka 41, Sedovo 57, Kedrovka 131, Ust-Belo 152, Zarechye 198, Kamenets 252, Vysoka 296, Baraka-3 322, Kolonya 11 349.
 - **İsteğe bağlı duraklar:** Posta Kutusu 22, Mavi Lamba 38, Bozkır Çıkıntısı 86, Gözlem Kulübesi 160, Makas Odası 190, Telefon Kulübesi 268, Viyadük Başı 286, Donmuş Bekleme Odası 330, Ray Kulübesi 341.
+- **Yol boyu:** Garların arası da kuruludur (`scripts/line_scenery.gd`). Köyler bölgeye göre değişir: bozkırda ve taygada kütük evler, sanayi bölgesinde barakalar. Aralarda 17 çeşit küçük yer: kar siperi, hemzemin geçit, donmuş göl ve balıkçı, terk edilmiş vagon, korkuluk, yol kenarı ikonu, çığ siperi, boru hattı. Km 277,5–284,5 kemerli taş viyadük, Km 298–301 tünel; ikisinde de trenden inilmez. Dokuz isteğe bağlı durakta ve Km 276'daki sinyal kulübesinde inip bakılacak bir şey var.
 - **Bölümlere göre sefer düzeni** (her gece Temra-2 ve Km 64'ten geçer; hat kuzeye uzadıkça geceler uzar):
 
 | Bölüm | Duraklar | Km | Saat |

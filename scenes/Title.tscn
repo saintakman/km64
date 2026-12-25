@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/title_screen.gd" id="1_title"]
 [ext_resource type="Texture2D" path="res://assets/title/tren.png" id="2_train"]
-[ext_resource type="FontFile" path="res://assets/fonts/unifont-latin.otf" id="3_font"]
-[ext_resource type="FontFile" path="res://assets/fonts/cozette.ttf" id="4_small"]
+[ext_resource type="FontFile" path="res://assets/fonts/IBMPlexSansCondensed-Regular.ttf" id="3_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/IBMPlexSansCondensed-Regular.ttf" id="4_small"]
 
 [node name="Title" type="Control"]
 layout_mode = 3

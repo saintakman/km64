@@ -21,15 +21,18 @@ static var _ids := {}
 static var _material: ShaderMaterial
 static var _contact_material: ShaderMaterial
 
+var cell := CELL                      ## bu kadar yakındaki parçalar tek ağda toplanır
 var _root: Node3D
+var _layers := 1                      ## görünürlük katmanı; salonun parçaları salon lambalarıyla aydınlanır
 var _tools := {}
 var _glow := SurfaceTool.new()
 var _glows := 0
 var _contact := SurfaceTool.new()
 
 
-func _init(root: Node3D) -> void:
+func _init(root: Node3D, visual_layers := 1) -> void:
 	_root = root
+	_layers = visual_layers
 	_glow.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_contact.begin(Mesh.PRIMITIVE_TRIANGLES)
 
@@ -79,8 +82,8 @@ func _shade(at: Transform3D, box: AABB) -> void:
 
 
 func _tool(at: Vector3, big: bool, flat := false) -> SurfaceTool:
-	var cell := CELL if at.x > -3.0 and at.x < 16.0 else FAR_CELL
-	var key := [(at / cell).round() * Vector3(1, 0, 1), big, flat, cell]
+	var side := cell if cell != CELL or at.x > -3.0 and at.x < 16.0 else FAR_CELL
+	var key := [(at / side).round() * Vector3(1, 0, 1), big, flat, side]
 	if not _tools.has(key):
 		_tools[key] = SurfaceTool.new()
 		_tools[key].begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -167,13 +170,15 @@ func finish() -> void:
 		var instance := MeshInstance3D.new()
 		instance.mesh = (_tools[key] as SurfaceTool).commit()
 		instance.material_override = material()
-		if not key[1]:
+		instance.layers = _layers
+		if not key[1] or _layers != 1:
 			instance.visibility_range_end = NEAR
 		_root.add_child(instance)
 	_tools.clear()
 	var contact := MeshInstance3D.new()
 	contact.mesh = _contact.commit()
 	contact.material_override = contact_material()
+	contact.layers = _layers
 	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_root.add_child(contact)
 	if _glows > 0:
@@ -189,7 +194,8 @@ func finish() -> void:
 
 
 ## Kar yağışı: tek ağ, tek çizim, işlemciye yük yok. lamps: ışığın altından geçen tanelerin parladığı z'ler.
-static func snowfall(root: Node3D, count: int, lamps: Array, roof: Vector4) -> void:
+## street: binanın arkasındaki kasabanın başladığı x; kasaba yoksa INF.
+static func snowfall(root: Node3D, count: int, lamps: Array, roof: Vector4, street := INF) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 64
 	var tool := SurfaceTool.new()
@@ -202,7 +208,7 @@ static func snowfall(root: Node3D, count: int, lamps: Array, roof: Vector4) -> v
 			tool.add_vertex(Vector3.ZERO)
 	var snow := MeshInstance3D.new()
 	snow.mesh = tool.commit()
-	snow.custom_aabb = AABB(Vector3(-20, -5, -60), Vector3(40, 20, 120))
+	snow.custom_aabb = AABB(Vector3(-20, -5, -60), Vector3(40 if street == INF else 90, 20, 120))
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/kar.gdshader")
 	var seats: Array = lamps.slice(0, LAMP_SEATS)
@@ -210,6 +216,7 @@ static func snowfall(root: Node3D, count: int, lamps: Array, roof: Vector4) -> v
 		seats.append(1000.0)
 	material.set_shader_parameter("lamps", PackedFloat32Array(seats))
 	material.set_shader_parameter("roof", roof)
+	material.set_shader_parameter("street", minf(street, 1000.0))
 	material.set_shader_parameter("night", not DKDaylight.is_day)
 	snow.material_override = material
 	snow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

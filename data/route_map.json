@@ -124,62 +124,21 @@
     }
   ],
   "optional_stops": [
-    {
-      "id": "STOP_KM38_BLUE_LAMP",
-      "km": 38
-    },
-    {
-      "id": "STOP_OLD_POSTBOX",
-      "km": 22
-    },
-    {
-      "id": "STOP_STEPPE_SCENIC",
-      "km": 86
-    },
-    {
-      "id": "STOP_LOG_CABIN_1977",
-      "km": 160
-    },
-    {
-      "id": "STOP_WOODEN_TOY",
-      "km": 190
-    },
-    {
-      "id": "STOP_PHONE_BOOTH",
-      "km": 268
-    },
-    {
-      "id": "STOP_VIADUCT_VIEW",
-      "km": 286
-    },
-    {
-      "id": "STOP_FROZEN_WAITROOM",
-      "km": 330
-    },
-    {
-      "id": "STOP_SIGNAL_BOOTH",
-      "km": 341
-    }
+    {"id": "STOP_KM38_BLUE_LAMP", "km": 38, "sign": "Mavi Lamba 38", "line": "Cam mavi boyanmış. Elini yaklaştırınca ısısı yok."},
+    {"id": "STOP_OLD_POSTBOX", "km": 22, "sign": "Posta Kutusu 22", "line": "Kapağı donmuş. Aralıktan bakınca içeride tek bir zarf görünüyor, pulu yok."},
+    {"id": "STOP_STEPPE_SCENIC", "km": 86, "sign": "Bozkır Çıkıntısı 86", "line": "Tabela: \"Buradan güzel bir manzara görülür.\" Kar ve direkler görülüyor."},
+    {"id": "STOP_LOG_CABIN_1977", "km": 160, "sign": "Gözlem Kulübesi 160", "line": "Kapı içeriden sürgülü. Bacada kuş yuvası var, eski."},
+    {"id": "STOP_WOODEN_TOY", "km": 190, "sign": "Makas Odası 190", "line": "Pencerenin önünde tahtadan bir tren duruyor. Tekerleğinin biri yeni takılmış."},
+    {"id": "STOP_PHONE_BOOTH", "km": 268, "sign": "Telefon Kulübesi 268", "line": "Hat sesi geliyor. Numara çevirecek kadran sökülmüş."},
+    {"id": "STOP_VIADUCT_VIEW", "km": 286, "sign": "Viyadük Başı 286", "line": "Uçurumun dibinde donmuş nehir. Korkuluğa birileri çentik atmış, sayması uzun sürer."},
+    {"id": "STOP_FROZEN_WAITROOM", "km": 330, "sign": "Donmuş Bekleme Odası 330", "line": "Sıralar hâlâ dizili. Sobanın önünde üç bardak, içleri buz."},
+    {"id": "STOP_SIGNAL_BOOTH", "km": 341, "sign": "Ray Kulübesi 341", "line": "Kol \"GEÇ\" konumunda paslanmış."}
   ],
   "landmarks": [
-    {
-      "id": "LM_SEVRAK_SMELTER",
-      "km": 104,
-      "notes": "İzabe tesisinin bacası; Km 64'ten kuzeyde turuncu bir parıltı olarak görünür."
-    },
-    {
-      "id": "LM_SIGNAL_BOX_1977",
-      "km": 276,
-      "notes": "Takvimi Şubat 1977'de kalmış sinyal kulübesi (CLUE_SIGNAL_BOX_CLOCK)."
-    },
-    {
-      "id": "LM_TUNNEL",
-      "km_range": [
-        298,
-        301
-      ],
-      "notes": "Gorny-3 öncesi tünel."
-    }
+    {"id": "LM_SEVRAK_SMELTER", "km": 104, "notes": "İzabe tesisinin bacası; Km 64'ten kuzeyde turuncu bir parıltı olarak görünür."},
+    {"id": "LM_SIGNAL_BOX_1977", "km": 276, "notes": "Takvimi Şubat 1977'de kalmış sinyal kulübesi (CLUE_SIGNAL_BOX_CLOCK).", "sign": "Sinyal kulübesi", "line": "Camın arkasında bir duvar takvimi: Şubat 1977. Yaprağı kimse koparmamış."},
+    {"id": "LM_VIADUCT", "km_range": [277.5, 284.5], "notes": "Kemerli taş viyadük: altında donmuş nehir vadisi. Yavaş bölge (SZ_VIADUCT) yaklaşımı da kapsar. Üstünde inilmez."},
+    {"id": "LM_TUNNEL", "km_range": [298, 301], "notes": "Gorny-3 öncesi tünel."}
   ],
   "slow_zones": [
     {

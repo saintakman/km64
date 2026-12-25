@@ -11,6 +11,12 @@ const PAINTINGS := ["huslar", "gol", "viyaduk", "semaver", "baskan"]
 static var _materials := {}
 
 
+static func size_of(id: String, width: float) -> Vector2:
+	var texture: Texture2D = load(FOLDER + id + ".png")
+	var size := Vector2(width, width * texture.get_height() / texture.get_width())
+	return size * (1.14 if PAINTINGS.has(id) else 1.0)      # çerçeveyle
+
+
 ## at: resmin ortası, duvarın yüzünde. yaw 0 iken +Z'ye bakar. width metre, boy resmin oranından çıkar.
 static func hang(root: Node3D, id: String, at: Vector3, yaw: float, width: float, layers: int) -> Node3D:
 	var texture: Texture2D = load(FOLDER + id + ".png")
@@ -50,7 +56,7 @@ static func _material(id: String, texture: Texture2D) -> StandardMaterial3D:
 	if not _materials.has(id):
 		var material := StandardMaterial3D.new()
 		material.albedo_texture = texture
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		material.emission_enabled = true
 		material.emission_texture = texture
 		material.emission_energy_multiplier = 0.1

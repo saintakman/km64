@@ -166,11 +166,11 @@ func _build_mug(mug_print: Texture2D) -> void:
 	var posts := DKGreybox.new(self, LAYER)
 	for i in 3:
 		var angle := TAU * i / 3.0 + 0.5
-		posts.box("holder", brass, HOLDER + Vector3(cos(angle) * 0.046, 0.018, sin(angle) * 0.046), Vector3(0.007, 0.036, 0.007), false)
+		posts.box("holder", brass, HOLDER + Vector3(cos(angle) * 0.05, 0.018, sin(angle) * 0.05), Vector3(0.007, 0.036, 0.007), false)
 	posts.finish()
 	_mug = DKHandItems.make_mug(mug_print, LAYER)
 	_mug.position = HOLDER + Vector3(0, 0.013 + DKHandItems.MUG_HEIGHT * 0.5, 0)
-	_mug.rotation.y = 0.5
+	_mug.rotation.y = PI * 1.25 - 0.18        # yazı makinist koltuğuna bakar
 	add_child(_mug)
 	var spot := DKInteractable.create(self, HOLDER + Vector3(0, 0.07, 0), Vector3(0.14, 0.14, 0.14), func() -> String:
 		return "Kupa: al" if mug_home else "Bardaklık: kupayı bırak")
@@ -218,7 +218,7 @@ func _build_smoking() -> void:
 	# Kırmızı paket: açık ağzından sarı filtreler görünür
 	var label := StandardMaterial3D.new()
 	label.albedo_texture = DKPrintFace.texture(self, "pack", _config["cigarette_brand"])
-	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var pack := _movable("pack", PACK)
 	pack.rotation = Vector3(0, 0.25, 0)
 	var body := DKGreybox.new(pack, LAYER)
@@ -580,9 +580,8 @@ func use_toilet() -> void:
 # --- Duvardaki harita ---
 
 func _build_wall_map(data: DKDataLoader, marks: DKRouteMarks) -> void:
-	_wall_viewport = SubViewport.new()
-	_wall_viewport.size = DKRouteChart.CHART_SIZE
-	_wall_viewport.disable_3d = true
+	_wall_viewport = DKType.print_viewport(DKRouteChart.CHART_SIZE, 2)
+	_wall_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	chart = DKRouteChart.new()
 	chart.data = data
 	chart.marks = marks

@@ -1,23 +1,60 @@
 """Afişleri, tabloları (assets/posters/*.png) ve bavul eşyalarının ikonlarını (assets/items/esyalar.png) çizer.
-Çalıştırma (proje kökünden): python3 tools/afisler.py, ardından godot --headless --import. Gereken: python3, Pillow.
+Çalıştırma (proje kökünden): python3 tools/afisler.py, ardından godot --headless --import. Gereken: python3, Pillow, numpy.
+Çizimler 96x136 birimlik kâğıtta düşünülür, kalem() hepsini K kat büyük ve yumuşak kenarlı basar.
 Bütün çizimler bu oyun içindir. Resmî afişlerde kırık makas (Kuzey Hattı işareti) ve üçgen amblem kullanılmaz."""
 import math
 import random
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-FONT = ImageFont.truetype("assets/fonts/unifont-latin.otf", 16)
-SMALL = ImageFont.truetype("assets/fonts/cozette.ttf", 13)
+K = 4
+FACE = "assets/fonts/IBMPlexSansCondensed-Medium.ttf"
+FONT = ImageFont.truetype(FACE, 14 * K)
+SMALL = ImageFont.truetype(FACE, 12 * K)
 CREAM, RED, INK = (232, 220, 190), (172, 34, 28), (34, 32, 34)
 NAVY, OCHRE, TEAL, GREY = (32, 46, 74), (204, 148, 52), (54, 96, 92), (120, 118, 112)
 W, H = 96, 136
 
 
+class Pen:
+    """ImageDraw ile aynı çağrılar; birimler K katına çıkar, dikdörtgenin son birimi dahildir."""
+    def __init__(self, image):
+        self.d = ImageDraw.Draw(image)
+
+    def _at(self, points):
+        flat = [c for p in points for c in p] if isinstance(points[0], (tuple, list)) else points
+        return [c * K for c in flat]
+
+    def _box(self, points):
+        x0, y0, x1, y1 = self._at(points)
+        return [min(x0, x1), min(y0, y1), max(x0, x1) + K - 1, max(y0, y1) + K - 1]
+
+    def rectangle(self, box, fill=None, outline=None, width=1): self.d.rectangle(self._box(box), fill, outline, width * K)
+    def ellipse(self, box, fill=None, outline=None, width=1): self.d.ellipse(self._box(box), fill, outline, width * K)
+    def arc(self, box, a, b, fill=None, width=1): self.d.arc(self._box(box), a, b, fill, int(width * K))
+    def pieslice(self, box, a, b, fill=None): self.d.pieslice(self._box(box), a, b, fill)
+    def polygon(self, points, fill=None): self.d.polygon([c + K / 2 for c in self._at(points)], fill)
+    def line(self, points, fill=None, width=1): self.d.line([c + K / 2 for c in self._at(points)], fill, int(width * K), "curve")
+
+    def point(self, points, fill=None):
+        for x, y in [points] if isinstance(points, tuple) else points:
+            self.rectangle([x, y, x, y], fill)
+
+    def text(self, at, words, fill, font): self.d.text((at[0] * K, at[1] * K), words, fill, font)
+
+
+def sheet(size, color, mode="RGB"):
+    im = Image.new(mode, (size[0] * K, size[1] * K), color)
+    return im, Pen(im)
+
+
 def text(d, y, words, color, font=FONT, width=W):
-    d.fontmode = "1"
     for i, line in enumerate(words.split("\n")):
-        length = d.textlength(line, font=font)
-        d.text(((width - length) // 2, y + i * 14), line, fill=color, font=font)
+        fit = font
+        while fit.getlength(line) > (width - 6) * K:
+            fit = fit.font_variant(size=fit.size - 1)
+        d.d.text((width * K / 2, (y + 8 + i * 14) * K), line, color, fit, "mm")
 
 
 def rays(d, cx, cy, colors, count=24, reach=200):
@@ -27,18 +64,17 @@ def rays(d, cx, cy, colors, count=24, reach=200):
 
 
 def aged(image, seed, strength=9):
-    """Basılı kâğıt: hafif lekeler, solmuş kenar, köşelerde yıpranma."""
-    rng = random.Random(seed)
-    px = image.load()
+    """Basılı kâğıt: hafif lekeler, solmuş kenar, kat izi."""
+    rng = np.random.default_rng(seed)
     w, h = image.size
-    folds = [rng.randrange(h // 3, 2 * h // 3)]
-    for y in range(h):
-        for x in range(w):
-            shade = rng.randint(-strength, strength) - (6 if y in folds else 0)
-            edge = min(x, y, w - 1 - x, h - 1 - y)
-            shade -= 14 if edge == 0 else 0
-            px[x, y] = tuple(max(0, min(255, c + shade)) for c in px[x, y][:3])
-    return image
+    px = np.asarray(image, np.float32).copy()
+    blot = Image.fromarray(rng.integers(0, 255, (h // 16, w // 16), np.uint8)).resize((w, h), Image.BICUBIC)
+    shade = rng.normal(0, strength * 0.35, (h, w)) + (np.asarray(blot, np.float32) / 255 - 0.5) * strength * 1.6
+    fold = int(rng.integers(h // 3, 2 * h // 3))
+    shade[fold:fold + K // 2] -= 9
+    y, x = np.mgrid[0:h, 0:w]
+    shade -= 14 * np.clip(1 - np.minimum.reduce([x, y, w - 1 - x, h - 1 - y]) / (1.5 * K), 0, 1)
+    return Image.fromarray(np.clip(px + shade[..., None], 0, 255).astype(np.uint8))
 
 
 def train_front(d, cx, y, s, body, stripe, dark):
@@ -50,7 +86,7 @@ def train_front(d, cx, y, s, body, stripe, dark):
 
 
 def tarife():
-    im = Image.new("RGB", (W, H), RED); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), RED)
     d.ellipse([14, 12, 82, 80], fill=CREAM); d.ellipse([18, 16, 78, 76], outline=INK, width=2)
     for i in range(12):
         a = math.pi * i / 6
@@ -61,12 +97,12 @@ def tarife():
     for i in range(5):
         y = 86 + i * 5
         d.line([42 - i * 2.4, y, 54 + i * 2.4, y], fill=OCHRE, width=2)
-    d.rectangle([0, 108, W, H], fill=INK); text(d, 105, "TARİFE\nDİSİPLİNDİR", CREAM)
+    d.rectangle([0, 108, W, H], fill=INK); text(d, 107, "TARİFE\nDİSİPLİNDİR", CREAM)
     return im
 
 
 def kagit():
-    im = Image.new("RGB", (W, H), TEAL); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), TEAL)
     d.polygon([(30, 14), (74, 22), (66, 84), (22, 76)], fill=CREAM)
     for i in range(6):
         d.line([34 - i, 26 + i * 7, 64 - i, 31 + i * 7], fill=GREY, width=2)
@@ -80,7 +116,7 @@ def kagit():
 
 
 def goz():
-    im = Image.new("RGB", (W, H), INK); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), INK)
     rays(d, 48, 50, (INK, (62, 28, 28)), 28)
     d.polygon([(6, 50), (28, 30), (48, 24), (68, 30), (90, 50), (68, 70), (48, 76), (28, 70)], fill=CREAM)
     d.ellipse([28, 30, 68, 70], fill=OCHRE); d.ellipse([37, 39, 59, 61], fill=INK); d.rectangle([52, 41, 56, 45], fill=CREAM)
@@ -89,7 +125,7 @@ def goz():
 
 
 def baraj():
-    im = Image.new("RGB", (W, H), OCHRE); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), OCHRE)
     rays(d, 48, 34, (OCHRE, (224, 178, 88)), 26)
     d.ellipse([34, 14, 62, 42], fill=CREAM); d.rectangle([42, 42, 54, 50], fill=INK)
     d.line([42, 30, 46, 24, 50, 30, 54, 24], fill=RED, width=2)
@@ -103,7 +139,7 @@ def baraj():
 
 
 def komur():
-    im = Image.new("RGB", (W, H), CREAM); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), CREAM)
     d.polygon([(0, 106), (24, 70), (52, 84), (78, 60), (96, 80), (96, 106)], fill=INK)
     d.line([24, 84, 66, 22], fill=(120, 74, 40), width=5)
     d.polygon([(44, 14), (62, 16), (84, 36), (80, 40), (60, 26), (46, 20)], fill=GREY)
@@ -113,7 +149,7 @@ def komur():
 
 
 def rapor():
-    im = Image.new("RGB", (W, H), (206, 196, 168)); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), (206, 196, 168))
     d.polygon([(20, 96), (20, 44), (34, 22), (60, 20), (74, 40), (76, 58), (70, 62), (72, 72), (62, 80), (60, 96)], fill=NAVY)
     d.polygon([(16, 34), (30, 12), (64, 12), (80, 34), (80, 38), (16, 40)], fill=INK); d.rectangle([42, 18, 50, 26], fill=OCHRE)
     d.rectangle([68, 52, 76, 92], fill=(210, 164, 128)); d.rectangle([66, 78, 86, 104], fill=(196, 148, 112))
@@ -122,7 +158,7 @@ def rapor():
 
 
 def harita():
-    im = Image.new("RGB", (W, H), CREAM); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), CREAM)
     d.rectangle([10, 10, 86, 84], fill=(196, 206, 178)); d.rectangle([10, 10, 86, 84], outline=INK, width=2)
     d.line([16, 24, 74, 24, 80, 36, 74, 44, 22, 44, 16, 56, 22, 66, 80, 66], fill=RED, width=3)
     for x, y in ((16, 24), (52, 24), (74, 44), (30, 44), (22, 66), (58, 66)):
@@ -132,7 +168,7 @@ def harita():
 
 
 def kuzey():
-    im = Image.new("RGB", (W, H), RED); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), RED)
     rays(d, 48, 78, (RED, (198, 62, 40)), 30)
     d.polygon([(0, 104), (0, 80), (20, 66), (40, 82), (60, 62), (80, 80), (96, 70), (96, 104)], fill=CREAM)
     train_front(d, 48, 104, 1.25, TEAL, OCHRE, INK)
@@ -141,7 +177,7 @@ def kuzey():
 
 
 def cay():
-    im = Image.new("RGB", (W, H), NAVY); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), NAVY)
     for i in range(3):
         for y in range(8, 34):
             x = 38 + i * 10 + 3 * math.sin(y / 4 + i)
@@ -153,7 +189,7 @@ def cay():
 
 
 def memur():
-    im = Image.new("RGB", (W, H), (214, 170, 84)); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), (214, 170, 84))
     rays(d, 48, 44, ((214, 170, 84), (226, 192, 118)), 22)
     d.polygon([(10, 104), (16, 76), (36, 66), (60, 66), (80, 76), (86, 104)], fill=NAVY)
     d.polygon([(40, 66), (56, 66), (48, 84)], fill=CREAM); d.line([48, 72, 48, 104], fill=INK, width=2)
@@ -177,7 +213,7 @@ def person(d, x, y, s, coat, skin, hair, scarf=None):
 
 
 def omuz():
-    im = Image.new("RGB", (W, H), CREAM); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), CREAM)
     rays(d, 48, 100, (CREAM, (222, 196, 150)), 26)
     person(d, 24, 104, 1.05, TEAL, (204, 156, 120), INK, OCHRE); person(d, 72, 104, 1.05, NAVY, (190, 140, 106), (84, 58, 40))
     person(d, 48, 104, 1.35, RED, (214, 168, 134), INK)
@@ -186,7 +222,7 @@ def omuz():
 
 
 def fisilti():
-    im = Image.new("RGB", (W, H), (58, 40, 52)); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), (58, 40, 52))
     skin, dark = (206, 160, 126), (160, 112, 86)
     d.polygon([(0, 18), (26, 14), (34, 30), (32, 40), (42, 50), (34, 56), (36, 64), (32, 74), (16, 80), (14, 98), (0, 98)], fill=skin)
     d.polygon([(0, 6), (24, 8), (30, 20), (12, 26), (8, 50), (0, 52)], fill=INK); d.rectangle([22, 38, 29, 40], fill=INK)
@@ -199,7 +235,7 @@ def fisilti():
 
 
 def sicak():
-    im = Image.new("RGB", (W, H), (104, 132, 150)); d = ImageDraw.Draw(im); rng = random.Random(8)
+    im, d = sheet((W, H), (104, 132, 150)); rng = random.Random(8)
     for _ in range(46):
         x, y = rng.randrange(W), rng.randrange(100); d.rectangle([x, y, x + 1, y + 1], fill=CREAM)
     d.polygon([(14, 62), (48, 30), (82, 62)], fill=CREAM); d.rectangle([20, 60, 76, 104], fill=(116, 74, 48))
@@ -214,7 +250,7 @@ def sicak():
 
 
 def makas():
-    im = Image.new("RGB", (W, H), OCHRE); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), OCHRE)
     for x0, x1 in ((40, 20), (56, 36)):
         d.line([x0 + 16, 106, x1 + 28, 10], fill=INK, width=3)
     for i in range(11):
@@ -227,7 +263,7 @@ def makas():
 
 
 def cocuk():
-    im = Image.new("RGB", (W, H), (124, 158, 164)); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), (124, 158, 164))
     rays(d, 48, 96, ((124, 158, 164), (146, 178, 178)), 24)
     person(d, 34, 104, 1.5, RED, (218, 174, 142), (120, 78, 44))
     d.polygon([(44, 80), (66, 48), (72, 52), (56, 92)], fill=RED); d.ellipse([64, 40, 74, 52], fill=(218, 174, 142))
@@ -239,7 +275,7 @@ def cocuk():
 
 
 def yildiz():
-    im = Image.new("RGB", (W, H), NAVY); d = ImageDraw.Draw(im); rng = random.Random(21)
+    im, d = sheet((W, H), NAVY); rng = random.Random(21)
     for _ in range(50):
         x, y = rng.randrange(W), rng.randrange(80); d.point((x, y), fill=CREAM)
     d.ellipse([62, 12, 80, 30], fill=CREAM); d.ellipse([57, 9, 74, 26], fill=NAVY)
@@ -253,7 +289,7 @@ def yildiz():
 
 
 def ekmek():
-    im = Image.new("RGB", (W, H), (186, 74, 44)); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), (186, 74, 44))
     rays(d, 48, 60, ((186, 74, 44), (202, 98, 54)), 20)
     for side in (-1, 1):
         for i in range(8):
@@ -267,7 +303,7 @@ def ekmek():
 
 
 def bavul():
-    im = Image.new("RGB", (W, H), (222, 206, 168)); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), (222, 206, 168))
     d.rectangle([14, 42, 82, 92], fill=(128, 78, 46)); d.rectangle([14, 42, 82, 92], outline=INK, width=2); d.arc([36, 26, 60, 54], 180, 360, fill=INK, width=4)
     for x in (26, 66):
         d.rectangle([x, 42, x + 5, 92], fill=(92, 54, 34)); d.rectangle([x - 1, 58, x + 6, 64], fill=OCHRE)
@@ -278,7 +314,7 @@ def bavul():
 
 
 def telsiz():
-    im = Image.new("RGB", (W, H), TEAL); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), TEAL)
     d.polygon([(44, 100), (47, 26), (50, 26), (53, 100)], fill=INK)
     for i in range(7):
         y = 36 + i * 10; w = 2 + i * 0.9; d.line([48 - w, y, 48 + w, y + 8], fill=CREAM); d.line([48 + w, y, 48 - w, y + 8], fill=CREAM)
@@ -291,7 +327,7 @@ def telsiz():
 
 
 def kar():
-    im = Image.new("RGB", (W, H), (72, 96, 126)); d = ImageDraw.Draw(im); rng = random.Random(3)
+    im, d = sheet((W, H), (72, 96, 126)); rng = random.Random(3)
     train_front(d, 48, 92, 1.1, RED, CREAM, INK)
     d.polygon([(10, 104), (48, 66), (86, 104)], fill=GREY); d.polygon([(48, 66), (48, 104), (86, 104)], fill=(88, 88, 88))
     for side in (-1, 1):
@@ -303,7 +339,7 @@ def kar():
 
 
 def ihbar():
-    im = Image.new("RGB", (W, H), CREAM); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), CREAM)
     d.rectangle([10, 10, 60, 92], fill=(70, 52, 44)); d.rectangle([14, 14, 56, 92], fill=OCHRE)
     d.polygon([(24, 92), (24, 56), (30, 46), (40, 46), (46, 56), (46, 92)], fill=INK); d.ellipse([28, 28, 42, 46], fill=INK); d.rectangle([24, 30, 46, 34], fill=INK)
     d.polygon([(56, 14), (74, 6), (74, 100), (56, 92)], fill=(104, 72, 52)); d.ellipse([66, 52, 71, 58], fill=OCHRE)
@@ -313,7 +349,7 @@ def ihbar():
 
 
 def maden():
-    im = Image.new("RGB", (W, H), INK); d = ImageDraw.Draw(im)
+    im, d = sheet((W, H), INK)
     d.polygon([(48, 34), (0, 104), (96, 104)], fill=(120, 96, 52)); d.polygon([(48, 34), (22, 104), (74, 104)], fill=(178, 142, 70))
     person(d, 48, 104, 1.6, (72, 78, 84), (190, 142, 108), INK)
     d.pieslice([32, 20, 64, 56], 180, 360, fill=OCHRE); d.rectangle([28, 37, 68, 41], fill=OCHRE); d.ellipse([43, 24, 53, 34], fill=CREAM)
@@ -324,7 +360,7 @@ def maden():
 # --- Tablolar ---
 
 def sky(size, top, bottom):
-    im = Image.new("RGB", size); d = ImageDraw.Draw(im)
+    im, d = sheet(size, INK)
     for y in range(size[1]):
         t = y / size[1]
         d.line([0, y, size[0], y], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bottom)))
@@ -386,14 +422,40 @@ def baskan():
     return im
 
 
-# --- Bavul eşyaları: 24x24 ikonlar, tek sıra ---
+def cocuk_cizimi():
+    """Memurun çocuğundan: tren, ev, güneş ve el ele üç kişi. Boya kalemi."""
+    im, d = sheet((144, 108), (226, 220, 202)); rng = random.Random(12)
+    def scrawl(x0, y0, x1, y1, color, step=2.2):
+        y = y0
+        while y < y1:
+            d.line([x0 + rng.uniform(-1, 1), y, x1 + rng.uniform(-1, 1), y + rng.uniform(-1.4, 1.4)], fill=color, width=1.3); y += step
+    red, green, blue, brown, yellow = (186, 52, 44), (62, 116, 74), (58, 86, 150), (122, 80, 46), (214, 164, 44)
+    d.arc([112, 6, 134, 28], 0, 360, fill=yellow, width=2)
+    for i in range(9):
+        a = 2 * math.pi * i / 9; d.line([123 + 14 * math.cos(a), 17 + 14 * math.sin(a), 123 + 20 * math.cos(a), 17 + 20 * math.sin(a)], fill=yellow, width=1.4)
+    scrawl(8, 74, 78, 88, green); scrawl(14, 66, 26, 73, green)
+    for x in (32, 46, 60):
+        d.rectangle([x, 75, x + 7, 80], fill=(238, 204, 96))
+    for x in (14, 32, 52, 68):
+        d.arc([x, 85, x + 9, 94], 0, 360, fill=INK, width=1.6)
+    d.line([4, 95, 140, 94], fill=INK, width=1.2)
+    for i in range(3):
+        d.arc([16 + i * 9, 52 - i * 9, 26 + i * 11, 62 - i * 8], 0, 360, fill=GREY, width=1.2)
+    for x, tall, color in ((92, 34, blue), (106, 22, red), (120, 32, brown)):
+        top = 93 - tall
+        d.arc([x - 4, top - 8, x + 4, top], 0, 360, fill=INK, width=1.3); d.line([x, top, x, 82], fill=color, width=3); d.line([x, 82, x - 3, 93], fill=color, width=1.6); d.line([x, 82, x + 3, 93], fill=color, width=1.6)
+    d.line([92, 72, 106, 78, 120, 72], fill=INK, width=1.2)
+    return im
+
+
+# --- Bavul eşyaları: 24x24 birimlik ikonlar, tek sıra ---
 
 ITEMS = ["kazak", "corap", "ekmek", "konserve", "kitap", "termos", "fotograf", "sabun", "oyuncak", "alet", "cay", "iplik", "dosya", "vida",
          "gazete", "telsiz", "doviz", "muhur", "harita", "bildiri", "fisek", "ilac"]
 
 
 def icon(name):
-    im = Image.new("RGBA", (24, 24), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r, e, p = d.rectangle, d.ellipse, d.polygon
+    im, d = sheet((24, 24), (0, 0, 0, 0), "RGBA"); r, e, p = d.rectangle, d.ellipse, d.polygon
     if name == "kazak": p([(6, 4), (18, 4), (23, 9), (20, 13), (18, 11), (18, 21), (6, 21), (6, 11), (4, 13), (1, 9)], fill=(110, 58, 62)); r([6, 13, 18, 15], fill=CREAM)
     elif name == "corap": p([(5, 3), (12, 3), (12, 14), (20, 17), (20, 21), (5, 21)], fill=GREY); r([5, 3, 12, 6], fill=RED)
     elif name == "ekmek": e([2, 7, 22, 20], fill=(176, 116, 56)); [d.line([7 + i * 4, 9, 9 + i * 4, 13], fill=(222, 178, 112), width=2) for i in range(3)]
@@ -401,10 +463,10 @@ def icon(name):
     elif name == "kitap": r([4, 4, 20, 21], fill=TEAL); r([6, 18, 20, 20], fill=CREAM); r([8, 8, 16, 10], fill=OCHRE)
     elif name == "termos": r([8, 6, 16, 22], fill=(70, 88, 70)); r([9, 2, 15, 6], fill=GREY); r([8, 10, 16, 11], fill=CREAM)
     elif name == "fotograf": r([3, 4, 21, 20], fill=CREAM); r([5, 6, 19, 17], fill=(120, 104, 84)); e([7, 8, 11, 12], fill=CREAM); e([13, 9, 17, 13], fill=CREAM); r([7, 13, 17, 17], fill=(70, 60, 52))
-    elif name == "sabun": r([4, 9, 20, 18], fill=(206, 214, 190)); d.text((6, 7), "TS", fill=TEAL, font=SMALL)
+    elif name == "sabun": r([4, 9, 20, 18], fill=(206, 214, 190)); d.text((6, 5), "TS", fill=TEAL, font=SMALL.font_variant(size=9 * K))
     elif name == "oyuncak": r([4, 10, 18, 17], fill=RED); r([13, 5, 18, 10], fill=RED); r([6, 6, 9, 10], fill=INK); [e([4 + i * 6, 15, 8 + i * 6, 20], fill=OCHRE) for i in range(3)]
     elif name == "alet": d.line([5, 19, 16, 8], fill=GREY, width=4); e([13, 2, 22, 11], fill=GREY); e([16, 3, 22, 8], fill=(0, 0, 0, 0))
-    elif name == "cay": r([4, 6, 20, 20], fill=(140, 70, 40)); r([6, 10, 18, 16], fill=CREAM); d.text((7, 7), "Ç", fill=INK, font=SMALL)
+    elif name == "cay": r([4, 6, 20, 20], fill=(140, 70, 40)); r([6, 10, 18, 16], fill=CREAM); d.text((9, 5), "Ç", fill=INK, font=SMALL.font_variant(size=9 * K))
     elif name == "iplik": e([3, 6, 15, 18], fill=(170, 74, 66)); d.arc([5, 8, 13, 16], 0, 300, fill=CREAM); d.line([14, 14, 22, 20], fill=(170, 74, 66)); d.line([10, 2, 20, 12], fill=GREY, width=2)
     elif name == "dosya": r([4, 3, 19, 21], fill=(196, 168, 112)); r([6, 5, 17, 19], fill=CREAM); [d.line([8, 8 + i * 3, 15, 8 + i * 3], fill=GREY) for i in range(4)]
     elif name == "vida": [(e([3 + (i % 3) * 7, 4 + i // 3 * 9, 8 + (i % 3) * 7, 9 + i // 3 * 9], fill=GREY), d.line([5 + (i % 3) * 7, 8 + i // 3 * 9, 5 + (i % 3) * 7, 12 + i // 3 * 9], fill=GREY, width=2)) for i in range(6)]
@@ -424,9 +486,9 @@ if __name__ == "__main__":
         aged(make(), index).save("assets/posters/%s.png" % make.__name__)
     for index, make in enumerate([omuz, fisilti, sicak, makas, cocuk, yildiz, ekmek, bavul, telsiz, kar, ihbar, maden]):
         aged(make(), 10 + index).save("assets/posters/%s.png" % make.__name__)
-    for index, make in enumerate([huslar, gol, viyaduk, semaver, baskan]):
+    for index, make in enumerate([huslar, gol, viyaduk, semaver, baskan, cocuk_cizimi]):
         aged(make(), 50 + index, 5).save("assets/posters/%s.png" % make.__name__)
-    strip = Image.new("RGBA", (24 * len(ITEMS), 24), (0, 0, 0, 0))
+    strip = Image.new("RGBA", (24 * K * len(ITEMS), 24 * K), (0, 0, 0, 0))
     for index, name in enumerate(ITEMS):
-        strip.paste(icon(name), (24 * index, 0))
+        strip.paste(icon(name), (24 * K * index, 0))
     strip.save("assets/items/esyalar.png")

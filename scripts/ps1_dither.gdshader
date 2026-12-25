@@ -1,6 +1,7 @@
 shader_type canvas_item;
 // 15-bit renk ve 4x4 Bayer. Ekranın tamamına uygulanır.
 
+uniform float block = 1.0;        // bir görüntü pikselinin ekrandaki boyu (DKRetroScreen verir)
 uniform sampler2D screen : hint_screen_texture, filter_nearest, repeat_disable;
 
 const float BAYER[16] = {
@@ -11,7 +12,7 @@ const float BAYER[16] = {
 };
 
 void fragment() {
-	ivec2 p = ivec2(FRAGCOORD.xy) % 4;
+	ivec2 p = ivec2(FRAGCOORD.xy / block) % 4;
 	float threshold = (BAYER[p.y * 4 + p.x] + 0.5) / 16.0;
-	COLOR = vec4(floor(texture(screen, SCREEN_UV).rgb * 31.0 + threshold) / 31.0, 1.0);
+	COLOR = vec4(floor(texelFetch(screen, ivec2((floor(FRAGCOORD.xy / block) + 0.5) * block), 0).rgb * 31.0 + threshold) / 31.0, 1.0);
 }

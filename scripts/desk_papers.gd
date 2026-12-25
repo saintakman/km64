@@ -5,12 +5,16 @@ extends CanvasLayer
 
 signal closed
 
-const BOOK := Rect2(90, 34, 460, 292)
+const BOOK := Rect2(134, 58, 372, 232)      ## cep boyu
+const BOOK_TEXT := 11
+const BOOK_TITLE := 14
+const BOOK_LEADING := 4.0
+const BOOK_MARGIN := 18.0
 const BAG := Rect2(160, 70, 320, 216)
 const LEATHER := Color8(104, 66, 40)
 const LINING := Color8(150, 132, 104)
 const ICONS := preload("res://assets/items/esyalar.png")
-const ICON := 24
+const ICON := 96
 ## assets/items/esyalar.png içindeki sıra (tools/afisler.py)
 const ICON_ORDER := ["kazak", "corap", "ekmek", "konserve", "kitap", "termos", "fotograf", "sabun", "oyuncak", "alet", "cay", "iplik", "dosya", "vida", "gazete",
 	"telsiz", "doviz", "muhur", "harita", "bildiri", "fisek", "ilac"]
@@ -96,14 +100,37 @@ func _write_pages() -> Array:
 	var rules: Dictionary = _config["rulebook"]
 	var checks: Array = rules["checks"].filter(func(c: Dictionary) -> bool: return _day >= int(c["from_day"])).map(func(c: Dictionary) -> String: return tr(c["text"]))
 	var banned: Array = _config["banned"].map(func(id: String) -> String: return tr(_config["items"][id]))
-	return [
+	return _fit_pages([
 		{"title": tr("GÜNÜN EMRİ"), "lines": order.map(func(line: String) -> String: return tr(line))},
 		{"title": tr("GEÇERLİ BELGELER"), "lines": valid},
 		{"title": tr("NEYE BAKILIR"), "lines": checks},
 		{"title": tr("SORU VE BAVUL"), "lines": rules["asking"].map(func(line: String) -> String: return tr(line))},
 		{"title": tr("YASAK EŞYA"), "lines": banned},
 		{"title": tr("MEMURUN SÖZÜ"), "lines": [tr(rules["motto"])]},
-	]
+	])
+
+
+## Bir sayfaya sığmayan başlık ardından gelen sayfada sürer.
+func _fit_pages(chapters: Array) -> Array:
+	var out: Array = []
+	var room := BOOK.size.y - 74.0
+	for chapter in chapters:
+		var lines: Array = []
+		var used := 0.0
+		for line in chapter["lines"]:
+			var tall := _line_height(line)
+			if used + tall > room and not lines.is_empty():
+				out.append({"title": chapter["title"], "lines": lines})
+				lines = []
+				used = 0.0
+			lines.append(line)
+			used += tall
+		out.append({"title": chapter["title"], "lines": lines})
+	return out
+
+
+func _line_height(line: String) -> float:
+	return DKMenuStyle.SMALL.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, BOOK.size.x * 0.5 - BOOK_MARGIN * 2.0 - 9.0, BOOK_TEXT).y + BOOK_LEADING
 
 
 func _input(event: InputEvent) -> void:
@@ -147,7 +174,7 @@ func _draw_canvas() -> void:
 
 
 func _draw_book() -> void:
-	_canvas.draw_rect(BOOK.grow(6), Color8(92, 28, 26))
+	_canvas.draw_rect(BOOK.grow(4), Color8(92, 28, 26))
 	_canvas.draw_rect(BOOK, DKMenuStyle.PAPER)
 	var middle := BOOK.get_center().x
 	for i in 6:
@@ -157,17 +184,17 @@ func _draw_book() -> void:
 		var index := spread * 2 + side
 		if index >= _pages.size():
 			break
-		var x := BOOK.position.x + 14 + side * BOOK.size.x * 0.5
-		var width := BOOK.size.x * 0.5 - 28
-		_canvas.draw_string(DKMenuStyle.BIG, Vector2(x, BOOK.position.y + 26), _pages[index]["title"], HORIZONTAL_ALIGNMENT_LEFT, width, 16, DKMenuStyle.RED)
-		_canvas.draw_rect(Rect2(x, BOOK.position.y + 32, width, 1), DKMenuStyle.INK)
-		var y := BOOK.position.y + 50
+		var x := BOOK.position.x + BOOK_MARGIN + side * BOOK.size.x * 0.5
+		var width := BOOK.size.x * 0.5 - BOOK_MARGIN * 2.0
+		_canvas.draw_string(DKMenuStyle.BIG, Vector2(x, BOOK.position.y + 27), _pages[index]["title"], HORIZONTAL_ALIGNMENT_LEFT, width, BOOK_TITLE, DKMenuStyle.RED)
+		_canvas.draw_rect(Rect2(x, BOOK.position.y + 33, width, 0.5), DKMenuStyle.FADED)
+		var y := BOOK.position.y + 49
 		for line in _pages[index]["lines"]:
-			_canvas.draw_rect(Rect2(x, y - 6, 4, 4), DKMenuStyle.RED)
-			_canvas.draw_multiline_string(DKMenuStyle.SMALL, Vector2(x + 10, y), line, HORIZONTAL_ALIGNMENT_LEFT, width - 10, 13, -1, DKMenuStyle.INK)
-			y += DKMenuStyle.SMALL.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, width - 10, 13).y + 6
-		_canvas.draw_string(DKMenuStyle.SMALL, Vector2(x, BOOK.end.y - 10), str(index + 1), HORIZONTAL_ALIGNMENT_RIGHT if side == 1 else HORIZONTAL_ALIGNMENT_LEFT, width, 13, DKMenuStyle.FADED)
-	_footer(tr("Sayfaya tıkla: çevir · K: kapat"), BOOK.end.y + 20)
+			_canvas.draw_circle(Vector2(x + 2, y - 4), 1.4, DKMenuStyle.RED)
+			_canvas.draw_multiline_string(DKMenuStyle.SMALL, Vector2(x + 9, y), line, HORIZONTAL_ALIGNMENT_LEFT, width - 9, BOOK_TEXT, -1, DKMenuStyle.INK)
+			y += _line_height(line)
+		_canvas.draw_string(DKMenuStyle.SMALL, Vector2(x, BOOK.end.y - 11), str(index + 1), HORIZONTAL_ALIGNMENT_RIGHT if side == 1 else HORIZONTAL_ALIGNMENT_LEFT, width, 10, DKMenuStyle.FADED)
+	_footer(tr("Sayfaya tıkla: çevir · K: kapat"), BOOK.end.y + 22)
 
 
 func _draw_bag() -> void:

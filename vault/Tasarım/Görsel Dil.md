@@ -6,6 +6,9 @@ tags: [km64, tasarim, gorsel]
 ## Teknik görünüm
 PS1 low-poly, nearest-neighbor dokular, düşük iç çözünürlük (`SubViewport`), Bayer dithering. Genel teknik referans: doku çözünürlüğü, sis, vertex jitter, tek bir oyuna yaslanmadan.
 
+## Yazılar
+Piksel fontlar kalktı. Menü, tabela ve kitapçık ince IBM Plex Sans Condensed, belgeler daktilo gibi IBM Plex Mono, el yazıları Caveat. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
+
 ## İç mekân
 Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma lambaları, laminat kaplama.
 
@@ -22,6 +25,8 @@ Gece, karlı çamlar arasında trenin burnu; solda büyük piksel harflerle **KM
 
 ## Tablolar ve afişler
 Trende, gar cephelerinde ve salonlarda devlet afişleri, manzara tabloları, genelgeler. Hepsi bizim çizimimiz (`tools/afisler.py`, `scripts/poster.gd`). Gerçek afiş ya da amblem kopyalanmaz. 22 afiş, 5 tablo; trende aynı afiş iki kez asılmaz.
+
+**Asma kuralı:** Hiçbir tablo ya da tabela duvara, pervaza, direğe girmez, önünü sabit bir şey kapatmaz. `tests/clipping_test.gd` bütün garlarda ve trende hepsini tek tek ölçer.
 
 ## İnsanlar
 Herkes konsept görseldeki yolcular gibidir: gerçek insan oranları, ince uzun yüz, elle boyanmış kumaş dokusu, kalın palto, kasket ya da başörtüsü, valiz. Kadın ve erkek yolcular var; her garda binenlerin yarıya yakını kadındır. Belgedeki fotoğraf yolcunun kendi yüzüdür, sahte belgede başka biridir.

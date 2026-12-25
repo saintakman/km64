@@ -28,6 +28,10 @@ var _places: Array = []            ## {"m", "build", "node"}
 var _trees: Array[ArrayMesh] = []
 var _sleepers: MultiMeshInstance3D
 var _ground_material: ShaderMaterial
+var _ground: MeshInstance3D
+var _valley_material: ShaderMaterial
+var _viaduct := Vector2.ZERO       ## [başladığı, bittiği metre]
+var _tunnel := Vector2.ZERO
 var _walkable: StaticBody3D         ## yalnızca gar dışında inilince kurulan zemin ve ağaç gövdeleri
 
 
@@ -45,6 +49,17 @@ func setup(data: DKDataLoader, meters_per_km: float) -> void:
 	_add_place(float(data.route_map["km64"]["km"]), _build_km64,
 		{"id": "OBS_KM64_HUT_LIGHT", "place": "", "box": AABB(Vector3(6, -1.5, 4), Vector3(6, 4.5, 8))})
 	_add_place(104.0, _build_smelter)
+	for stop in data.route_map["optional_stops"]:
+		if stop["id"] != "STOP_KM38_BLUE_LAMP":
+			_add_place(float(stop["km"]), _build_stop.bind(stop))
+	for mark in data.route_map["landmarks"]:
+		match mark["id"]:
+			"LM_SIGNAL_BOX_1977":
+				_add_place(float(mark["km"]), _build_stop.bind(mark))
+			"LM_VIADUCT":
+				_viaduct = Vector2(mark["km_range"][0], mark["km_range"][1]) * meters_per_km
+			"LM_TUNNEL":
+				_tunnel = Vector2(mark["km_range"][0], mark["km_range"][1]) * meters_per_km
 
 
 ## metre cinsinden trenin yolu. Sıçramalar da güvenlidir.
@@ -65,6 +80,9 @@ func set_travelled(meters: float) -> void:
 		if not _chunks.has(index):
 			_chunks[index] = _build_chunk(index)
 		_chunks[index].position.z = meters - index * CHUNK
+	# Vadi görünürken düz zemin kalkar, kara parçalarını DKLineScenery.land kurar
+	_ground.visible = meters + AHEAD + CHUNK < _viaduct.x or meters - BEHIND - CHUNK > _viaduct.y
+	_valley_material.set_shader_parameter("travel", fposmod(meters, 4000.0))
 	for place in _places:
 		var ahead: float = place["m"] - meters
 		var near := ahead < AHEAD and ahead > -BEHIND
@@ -77,6 +95,20 @@ func set_travelled(meters: float) -> void:
 			place["node"] = null
 		if place["node"] != null:
 			place["node"].position.z = -ahead
+
+
+## Trenin tam boyu tünelde mi?
+func in_tunnel() -> bool:
+	return travelled > _tunnel.x + 8.0 and travelled < _tunnel.y - 8.0
+
+
+## Burada trenden inilemez: "viaduct", "tunnel" ya da "".
+func no_footing() -> String:
+	if travelled > _viaduct.x - 70.0 and travelled < _viaduct.y + 80.0:
+		return "viaduct"
+	if travelled > _tunnel.x - 60.0 and travelled < _tunnel.y + 45.0:
+		return "tunnel"
+	return ""
 
 
 ## Tren gar dışında dururken çevresinde yürünecek zemini kurar ya da kaldırır.
@@ -144,6 +176,7 @@ func _biome_at(meters: float) -> String:
 
 func _build_track() -> void:
 	var ground := MeshInstance3D.new()
+	_ground = ground
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(500, 640)
 	ground.mesh = plane
@@ -151,6 +184,8 @@ func _build_track() -> void:
 	_ground_material = ShaderMaterial.new()
 	_ground_material.shader = preload("res://scripts/snow_ground.gdshader")
 	ground.material_override = _ground_material
+	_valley_material = _ground_material.duplicate()
+	_valley_material.set_shader_parameter("ballast", Color(0.5, 0.56, 0.66))      # vadide ray yatağı yok
 	add_child(ground)
 	var box := DKGreybox.new(self)
 	for x in [-0.76, 0.76]:
@@ -187,6 +222,14 @@ func _build_chunk(index: int) -> Node3D:
 		var turn := rng.randf() * TAU
 		if (side > 0.0 or x > -14.0) and _near_place(start + z):
 			continue
+		if start >= _tunnel.x and start < _tunnel.y:
+			continue
+		if start >= _viaduct.x and start < _viaduct.y:
+			if absf(x) < 9.0:
+				continue
+			height *= 1.3
+			spots.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(1, height, 1)), Vector3(x, GROUND_Y - DKLineScenery.VALLEY - 0.1, -z)))
+			continue
 		spots.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(1, height, 1) * rng.randf_range(0.85, 1.2)), Vector3(x, GROUND_Y - 0.1, -z)))
 	chunk.set_meta("trees", spots)
 	if not spots.is_empty():
@@ -206,6 +249,22 @@ func _build_chunk(index: int) -> Node3D:
 			if TREE_LEVELS[level][1] > 0.0:
 				trees.visibility_range_end = float(TREE_LEVELS[level][1]) + reach
 			chunk.add_child(trees)
+	var bridge := start >= _viaduct.x and start < _viaduct.y
+	var bored := start >= _tunnel.x and start < _tunnel.y
+	var scenery := DKLineScenery.new(chunk)
+	if bridge:
+		scenery.viaduct(_valley_material, is_equal_approx(start, _viaduct.x), is_equal_approx(start + CHUNK, _viaduct.y), absf(start + CHUNK * 0.5 - (_viaduct.x + _viaduct.y) * 0.5) < CHUNK * 0.75)
+	elif bored:
+		scenery.tunnel(is_equal_approx(start, _tunnel.x), is_equal_approx(start + CHUNK, _tunnel.y))
+	else:
+		if start + CHUNK > _viaduct.x - AHEAD - BEHIND - CHUNK * 4.0 and start < _viaduct.y + AHEAD + BEHIND + CHUNK * 4.0:
+			DKLineScenery.land(chunk, _ground_material)
+		scenery.ridge(biome, rng)
+		if not _near_place(start + CHUNK * 0.5) and not _near_place(start) and not _near_place(start + CHUNK) and rng.randf() < 0.55:
+			scenery.roadside(biome, rng)
+	scenery.finish()
+	if bridge or bored:
+		return chunk
 	var box := DKGreybox.new(chunk)
 	var wood := DKGreybox.paint(Color(0.17, 0.14, 0.12))
 	# Telgraf direği ve teli
@@ -239,18 +298,7 @@ func _build_km_post(chunk: Node3D, box: DKGreybox, km: int) -> void:
 
 
 func _label(parent: Node3D, text: String, at: Vector3, yaw: float, pixel: float, color: Color) -> void:
-	var label := Label3D.new()
-	label.text = text
-	label.font = preload("res://assets/fonts/unifont-latin.otf")
-	label.font_size = 16
-	label.outline_size = 0
-	label.pixel_size = pixel
-	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	label.modulate = color
-	label.position = at
-	label.visibility_range_end = 90.0
-	label.rotation.y = yaw
-	parent.add_child(label)
+	DKType.sign_label(parent, text, at, yaw, pixel, color).visibility_range_end = 90.0
 
 
 func _house(box: DKGreybox, at: Vector2, size: Vector3, lit: bool, wall: Color) -> void:
@@ -267,25 +315,24 @@ func _house(box: DKGreybox, at: Vector2, size: Vector3, lit: bool, wall: Color) 
 		box.box("window", glass, base + Vector3(-size.x * 0.5, 0.1, z), Vector3(0.08, 0.9, 0.8), false)
 
 
-## Dokuz evin duvarı, çatısı ve bacası renk ayırmadan tek ağdır (HLOD); uzaktan da tek çizimdir.
+## Köyün evleri bölgeye göre değişir; ışığı yanmayan köyün bacası da tütmez.
 func _build_settlement(root: Node3D, settlement: String) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(settlement)
 	var lit := not dark_settlements.has(settlement)
-	var box := DKGreybox.new(root)
-	for i in 9:
-		var at := Vector2(rng.randf_range(13, 42), -30.0 + i * 7.5 + rng.randf_range(-2, 2))
-		var size := Vector3(rng.randf_range(4, 6), rng.randf_range(2.4, 3.2), rng.randf_range(4.5, 6.5))
-		var home := lit and rng.randf() < 0.85
-		if home:
-			_chimney_smoke(root, Vector3(at.x + size.x * 0.2, GROUND_Y + size.y * 1.85, at.y + size.z * 0.2))
-		_house(box, at, size, home, Color(0.3, 0.25, 0.21).darkened(rng.randf() * 0.3))
-	box.box("village", DKGreybox.paint(Color(0.2, 0.19, 0.18)), Vector3(6.0, GROUND_Y + 1.0, 32), Vector3(0.12, 2.0, 0.12), false)
-	box.box("village", DKGreybox.paint(Color(0.7, 0.7, 0.68)), Vector3(6.0, GROUND_Y + 2.1, 32), Vector3(1.9, 0.5, 0.08), false)
-	_label(root, settlement.to_upper(), Vector3(6.0, GROUND_Y + 2.1, 32.05), 0.0, 0.022, Color(0.06, 0.06, 0.07))
-	if lit:
-		_lamp(root, box, Vector3(10, 0, -4), Color(1.0, 0.7, 0.35), 3.2, 1.2)
-	box.finish()
+	var biome := "steppe"
+	for s in _data.route_map["trackside_settlements"]:
+		if str(s["name"]) == settlement:
+			biome = str(s["biome"])
+	var scenery := DKLineScenery.new(root)
+	for chimney in scenery.settlement(settlement, biome, lit):
+		_chimney_smoke(root, chimney)
+	scenery.finish()
+
+
+func _build_stop(root: Node3D, stop: Dictionary) -> void:
+	var scenery := DKLineScenery.new(root)
+	scenery.said = func(title: String, line: String) -> void: someone_spoke.emit(title, line)
+	scenery.stop(str(stop["id"]), str(stop["sign"]), str(stop["line"]))
+	scenery.finish()
 
 
 ## Gündüz köyün boş mu dolu mu olduğu bacalardan anlaşılır: oturulan evin bacası tüter.
@@ -357,6 +404,12 @@ func _build_blue_lamp(root: Node3D) -> void:
 	box.box("blue", DKDaylight.lamp(Color(0.35, 0.6, 1.0), Color(0.2, 0.3, 0.45)), Vector3(10.2, GROUND_Y + 1.35, 0.9), Vector3(0.12, 0.7, 0.6), false)
 	_lamp(root, box, Vector3(9.6, 0, 0.9), Color(0.35, 0.6, 1.0), 1.5, 1.6)
 	box.finish()
+	for stop in _data.route_map["optional_stops"]:
+		if stop["id"] == "STOP_KM38_BLUE_LAMP":
+			var scenery := DKLineScenery.new(root)
+			scenery.said = func(title: String, line: String) -> void: someone_spoke.emit(title, line)
+			scenery.look_at(Vector3(10.0, GROUND_Y + 1.3, 0.9), Vector3(1.0, 1.4, 1.0), str(stop["sign"]), str(stop["line"]))
+			scenery.finish()
 
 
 ## Donmuş Makas #12: kulübe ve doğuya ayrılan paslı hat.

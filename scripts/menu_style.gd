@@ -1,9 +1,9 @@
 class_name DKMenuStyle
 extends RefCounted
-## Menülerin ortak görünümü: kâğıt zemin, ince çerçeve, piksel font.
+## Menülerin ortak görünümü: kâğıt zemin, ince çerçeve, ince yazı.
 
-const BIG := preload("res://assets/fonts/unifont-latin.otf")      ## 16 px ve katları
-const SMALL := preload("res://assets/fonts/cozette.ttf")          ## 13 px
+const BIG := DKType.TEXT      ## başlıklar, 16 ve katları
+const SMALL := DKType.TEXT    ## 13
 const SMALL_SIZE := 13
 const PAPER := Color8(238, 231, 214)
 const INK := Color8(42, 41, 38)

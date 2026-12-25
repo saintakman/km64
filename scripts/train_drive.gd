@@ -17,6 +17,7 @@ var speed_kmh := 0.0
 var lever := COAST
 var clock_seconds := 0.0    ## gece 22:00'den beri değil, gün başından beri saniye
 var end_km := INF           ## burada zorunlu durulur
+var brake_force := 1.0      ## hava basıncı ve kum: 1 tam fren
 var notches: Array = []     ## kolun tuttuğu hızlar, [0] fren ve [1] boş dahil
 var zones: Array = []       ## route_map.slow_zones
 
@@ -77,6 +78,11 @@ func is_speeding() -> bool:
 	return not zone.is_empty() and speed_kmh > float(zone["limit_kmh"]) + 3.0
 
 
+## Kolun şu an verebildiği yavaşlama (m/s²).
+func braking() -> float:
+	return BRAKING * brake_force
+
+
 func update(delta: float) -> void:
 	clock_seconds += delta * _time_scale
 	if km >= end_km:
@@ -84,12 +90,12 @@ func update(delta: float) -> void:
 	var speed := speed_ms()
 	match lever:
 		BRAKE:
-			speed = move_toward(speed, 0.0, BRAKING * delta)
+			speed = move_toward(speed, 0.0, braking() * delta)
 		COAST:
 			speed = move_toward(speed, 0.0, COASTING * delta)
 		_:
 			var goal := float(notches[lever]) / 3.6
-			speed = move_toward(speed, goal, (ACCELERATION if goal > speed else BRAKING) * delta)
+			speed = move_toward(speed, goal, (ACCELERATION if goal > speed else braking()) * delta)
 	speed_kmh = speed * 3.6
 	km += speed * delta / meters_per_km()
 	_release_for_zones()

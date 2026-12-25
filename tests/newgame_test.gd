@@ -45,7 +45,7 @@ func _check_film() -> void:
 	var key := InputEventKey.new()
 	key.keycode = KEY_SPACE
 	key.pressed = true
-	root.push_input(key)
+	root.push_input(key, true)
 	await process_frame
 	_check(scene.view == scene.View.WALK and scene.day == 1 and not DKDaylight.is_day, "Boşluk filmi geçiyor, Gün 1 gecesi başlıyor")
 	_check(scene.drive.km < -4.0 and scene.drive.speed_kmh > 45.0 and scene.player.seated, "oyuncu kabinde oturuyor, tren yanaşıyor")
@@ -134,10 +134,6 @@ func _check_hall() -> void:
 		_check(scene._hall.volume_db > -20.0 and scene._crowd.volume_db < -25.0, "salonun kendi sesi var")
 		var inside: Array = station.people.filter(func(f: DKFigure) -> bool: return station.is_in_hall(f.global_position))
 		_check(inside.size() >= 8 and inside.any(func(f: DKFigure) -> bool: return f.mode == "read"), "%s salonunda %d kişi var" % [code, inside.size()])
-	for code in ["SEVRAK-6", "GORNY-3"]:
-		scene.stop_at(code)
-		await process_frame
-		_check(scene.world.station(code)._builder.hall == null, "%s salonu kapalı" % code)
 
 
 func _check_poses() -> void:

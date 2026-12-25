@@ -1,6 +1,6 @@
 class_name DKDeskDocument
 extends Node3D
-## Kapı masasındaki tek bir kâğıt. İki yüzü pikselle çizilir, damga mürekkebi basıldığı piksele işler.
+## Kapı masasındaki tek bir kâğıt. Damga mürekkebi basıldığı piksele işler.
 ## Yerel düzlem XY'dir, ön yüz +Z'ye bakar. Piksel koordinatları her zaman ön yüzün sol üstünden sayılır.
 
 const PIXEL_SIZE := 0.0005  ## metre / piksel
@@ -110,11 +110,8 @@ func set_brightness(value: float) -> void:
 
 
 func _add_face(back: bool, paper: Dictionary, fields: Dictionary, visuals: Dictionary) -> void:
-	var viewport := SubViewport.new()
-	viewport.size = size_px
+	var viewport := DKType.print_viewport(size_px)
 	viewport.transparent_bg = true
-	viewport.disable_3d = true
-	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var face := DKDocumentFace.new()
 	face.size = size_px
 	face.doc_key = doc_key

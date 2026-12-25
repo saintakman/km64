@@ -9,6 +9,7 @@ uniform vec3 lamp_color = vec3(1.0, 0.62, 0.3);
 uniform vec3 base = vec3(0.5, 0.56, 0.68);
 uniform float lamps[8];
 uniform bool night = true;
+uniform float street = 1000.0;                       // binanın arkasında kasaba varsa sokağın başladığı x
 
 varying vec3 glow;
 varying vec2 at;
@@ -20,7 +21,8 @@ void vertex() {
 	p = mod(p - eye, room) - room * 0.5 + eye;
 	float size = mix(0.011, 0.026, COLOR.a);
 	bool under = p.x > roof.x && p.x < roof.y && p.z > roof.z && p.z < roof.w && p.y < 3.4;
-	bool inside = p.x > 9.4 || (abs(p.x) < 1.75 && p.y < 4.2) || p.y < -0.25;
+	bool out_back = p.x > street;
+	bool inside = (p.x > 9.4 && !out_back) || (abs(p.x) < 1.75 && p.y < 4.2) || p.y < (out_back ? -1.15 : -0.25);
 	if (under || inside || distance(p, eye) < 1.5) {
 		size = 0.0;
 	}

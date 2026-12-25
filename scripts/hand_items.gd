@@ -12,8 +12,8 @@ const RIGHT_MOUTH := Vector3(0.03, -0.1, -0.2)
 const LEFT_REST := Vector3(-0.21, -0.15, -0.34)
 const LEFT_MOUTH := Vector3(-0.015, -0.085, -0.19)
 const LIGHTER_SPOT := Vector3(0.06, -0.12, -0.27)
-const MUG_RADIUS := 0.037
-const MUG_HEIGHT := 0.086
+const MUG_RADIUS := 0.041
+const MUG_HEIGHT := 0.095
 const PAPER_LENGTH := 0.06
 const BURN_SECONDS := 150.0
 const DRAG_BURN := 0.07
@@ -55,7 +55,7 @@ func setup(mug: Node3D) -> void:
 	_mug = mug
 	_right.add_child(mug)
 	mug.position = Vector3(-0.012, -0.02, -0.02)
-	mug.rotation.y = 0.35
+	mug.rotation.y = PI + 0.12         # yazı oyuncuya bakar
 	_build_cigarette()
 	_smoke = _build_smoke(14, 0.0045, 2.4)
 	_exhale = _build_smoke(26, 0.008, 1.6)
@@ -325,10 +325,10 @@ static func make_mug(print_texture: Texture2D, layers: int) -> Node3D:
 	var mug := Node3D.new()
 	var paint := StandardMaterial3D.new()
 	paint.albedo_texture = print_texture
-	paint.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	paint.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	paint.uv1_scale = Vector3(1, 2, 1)     # silindirin yanı dokunun üst yarısını kullanır
 	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var side := cylinder(MUG_RADIUS, MUG_RADIUS * 0.94, MUG_HEIGHT, paint, layers, 16)
+	var side := cylinder(MUG_RADIUS, MUG_RADIUS * 0.94, MUG_HEIGHT, paint, layers, 32)
 	(side.mesh as CylinderMesh).cap_top = false
 	(side.mesh as CylinderMesh).cap_bottom = false
 	mug.add_child(side)
@@ -337,14 +337,14 @@ static func make_mug(print_texture: Texture2D, layers: int) -> Node3D:
 	var ring := TorusMesh.new()
 	ring.inner_radius = MUG_RADIUS - 0.002
 	ring.outer_radius = MUG_RADIUS + 0.002
-	ring.rings = 16
+	ring.rings = 32
 	ring.ring_segments = 4
 	rim.mesh = ring
 	rim.material_override = navy
 	rim.layers = layers
 	rim.position.y = MUG_HEIGHT * 0.5
 	mug.add_child(rim)
-	var inner := cylinder(MUG_RADIUS * 0.93, MUG_RADIUS * 0.9, 0.004, DKGreybox.paint(Color(0.72, 0.7, 0.64), 0.03, 0.01), layers, 16)
+	var inner := cylinder(MUG_RADIUS * 0.93, MUG_RADIUS * 0.9, 0.004, DKGreybox.paint(Color(0.72, 0.7, 0.64), 0.03, 0.01), layers, 32)
 	inner.position.y = -MUG_HEIGHT * 0.5 + 0.003
 	mug.add_child(inner)
 	var handle := DKGreybox.new(mug, layers)
@@ -352,7 +352,7 @@ static func make_mug(print_texture: Texture2D, layers: int) -> Node3D:
 			[Vector3(MUG_RADIUS + 0.021, 0.002, 0), Vector3(0.008, 0.052, 0.01)]]:
 		handle.box("handle", navy, part[0], part[1], false)
 	handle.finish()
-	var liquid := cylinder(MUG_RADIUS * 0.95, MUG_RADIUS * 0.95, 0.002, StandardMaterial3D.new(), layers, 16)
+	var liquid := cylinder(MUG_RADIUS * 0.95, MUG_RADIUS * 0.95, 0.002, StandardMaterial3D.new(), layers, 32)
 	liquid.name = "Liquid"
 	liquid.visible = false
 	mug.add_child(liquid)

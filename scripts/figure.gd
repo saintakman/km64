@@ -23,6 +23,9 @@ const GLANCES := {"read": 0.12, "lie": 0.5, "window": 0.6}   ## bu duruşlarda b
 const DARK := Color(0.2, 0.19, 0.2)
 const ARMY := Color(0.5, 0.48, 0.36)
 const LUGGAGE := [Color(0.62, 0.38, 0.22), Color(0.45, 0.31, 0.22), Color(0.4, 0.42, 0.36), Color(0.34, 0.33, 0.35)]
+## Mesleğin eşyası. Sırtta: kazma, balta, kürek, olta. Sol elde: baston, kitaplar, sepet, madenci lambası.
+const TOOLS := {"miner": ["pickaxe", "lamp", "lamp", "shovel"], "logger": ["axe"], "hunter": ["rod", ""], "mason": ["pickaxe", "shovel", ""], "smith": ["", "shovel"], "fisher": ["rod", "basket"],
+	"student": ["books"], "teacher": ["books"], "elder": ["cane"], "mother": ["basket", ""], "seamstress": ["basket"]}
 const CALM := 22.0             ## bundan uzaktaki insan seyrek oynatılır
 const STILL := 60.0            ## bundan uzaktaki yalnızca yürürken oynatılır
 const STANCE := 0.6            ## adımın bu kadarında ayak yerdedir
@@ -185,6 +188,8 @@ static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
 	out["model"] = DKFigureModel.for_role(role, out.get("woman", false), rng)
 	out["dye"] = DKFigureModel.DYES[rng.randi() % DKFigureModel.DYES.size()]
 	out["hat_dye"] = DKFigureModel.HAT_DYES[rng.randi() % DKFigureModel.HAT_DYES.size()]
+	if TOOLS.has(role):
+		out["tool"] = TOOLS[role][rng.randi() % TOOLS[role].size()]
 	if role in ["soldier", "officer", "railwayman", "clerk", "sweeper"]:
 		out["hat_dye"] = Color.WHITE
 		out["dye"] = {"officer": Color(0.8, 0.82, 0.8), "railwayman": Color(0.6, 0.7, 1.3), "sweeper": Color(1.5, 0.95, 0.5)}.get(role, Color.WHITE)
@@ -460,7 +465,7 @@ func _dress() -> void:
 func _add_level(lod: int, mesh: Mesh, material: Material, skin: Skin) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
-	instance.material_override = material
+	instance.material_override = look.get("metal", material)      # heykel: insan ağı, tunç malzeme
 	instance.layers = _layers
 	instance.skin = skin
 	instance.skeleton = NodePath("..")
@@ -488,6 +493,8 @@ func _wear() -> void:
 		_sling_rifle()
 	if look.get("broom", false):
 		_hand_broom()
+	if str(look.get("tool", "")) != "" and not mode in ["read", "lie", "sit"]:
+		_carry(look["tool"])
 	if mode in ["read", "lie"]:
 		_add_props()
 	if not mode in ["sit", "read", "lie"] and _layers == 1:
@@ -535,6 +542,52 @@ func _hand_broom() -> void:
 	var box := DKGreybox.new(broom, _layers)
 	box.box("broom", DKGreybox.paint(Color(0.5, 0.36, 0.22)), Vector3(0, -0.05, 0), Vector3(0.028, 1.2, 0.028), false)
 	box.box("broom", DKGreybox.paint(Color(0.56, 0.42, 0.22)), Vector3(0, -0.72, 0), Vector3(0.22, 0.22, 0.08), false)
+	box.finish()
+
+
+func _carry(tool: String) -> void:
+	var on_back := tool in ["pickaxe", "axe", "shovel", "rod"]
+	var bone := BoneAttachment3D.new()
+	bone.bone_idx = DKFigureMesh.CHEST if on_back else DKFigureMesh.FORE_L
+	_bones.add_child(bone)
+	var held := Node3D.new()
+	held.position = Vector3(0.05, 0.16, -0.2) if on_back else Vector3(-0.02, -0.27, 0.03)
+	held.rotation.z = 0.42 if on_back else 0.0
+	bone.add_child(held)
+	var box := DKGreybox.new(held, _layers)
+	var wood := DKGreybox.paint(Color(0.45, 0.32, 0.19))
+	var iron := DKGreybox.paint(Color(0.27, 0.28, 0.3))
+	match tool:
+		"pickaxe":
+			box.box("tool", wood, Vector3.ZERO, Vector3(0.035, 0.95, 0.035), false)
+			for side in [-1, 1]:
+				box.box("tool", iron, Vector3(side * 0.14, 0.42, 0), Vector3(0.3, 0.045, 0.04), false, Vector3(0, 0, -side * 0.28))
+		"axe":
+			box.box("tool", wood, Vector3.ZERO, Vector3(0.035, 0.85, 0.035), false)
+			box.box("tool", iron, Vector3(0.08, 0.36, 0), Vector3(0.17, 0.14, 0.03), false)
+		"shovel":
+			box.box("tool", wood, Vector3(0, -0.08, 0), Vector3(0.032, 1.0, 0.032), false)
+			box.box("tool", iron, Vector3(0, 0.52, 0), Vector3(0.22, 0.28, 0.025), false)
+		"rod":
+			box.box("tool", wood, Vector3(0, 0.25, 0), Vector3(0.022, 1.5, 0.022), false)
+			box.box("tool", iron, Vector3(0.04, -0.3, 0), Vector3(0.07, 0.07, 0.04), false)
+		"cane":
+			box.box("tool", wood, Vector3(0, -0.36, 0.02), Vector3(0.026, 0.76, 0.026), false)
+			box.box("tool", wood, Vector3(0, 0.02, 0.05), Vector3(0.03, 0.03, 0.13), false)
+		"books":
+			for i in 3:
+				box.box("tool", DKGreybox.paint([Color(0.5, 0.2, 0.17), Color(0.24, 0.34, 0.42), Color(0.62, 0.52, 0.3)][i]), Vector3(-0.03 + 0.035 * i, -0.06, 0.02), Vector3(0.03, 0.22, 0.16), false)
+		"basket":
+			box.box("tool", DKGreybox.paint(Color(0.55, 0.42, 0.25)), Vector3(0, -0.28, 0.02), Vector3(0.2, 0.16, 0.32), false)
+			for side in [-1, 1]:
+				box.box("tool", wood, Vector3(0, -0.1, 0.02 + side * 0.1), Vector3(0.02, 0.24, 0.02), false, Vector3(side * 0.45, 0, 0))
+			for i in 3:
+				box.box("tool", DKGreybox.paint([Color(0.72, 0.5, 0.26), Color(0.5, 0.56, 0.6), Color(0.6, 0.24, 0.18)][i]), Vector3(0, -0.19, -0.08 + i * 0.1), Vector3(0.14, 0.08, 0.08), false, Vector3(0, 0.3 * i, 0))
+		"lamp":
+			box.box("tool", iron, Vector3(0, -0.06, 0.02), Vector3(0.015, 0.1, 0.015), false)
+			box.box("tool", DKGreybox.paint(Color(0.6, 0.46, 0.2)), Vector3(0, -0.24, 0.02), Vector3(0.09, 0.05, 0.09), false)
+			box.box("tool", DKGreybox.paint(Color(0.6, 0.46, 0.2)), Vector3(0, -0.12, 0.02), Vector3(0.08, 0.04, 0.08), false)
+			box.box("flame", DKGreybox.glow(Color(1.0, 0.74, 0.36)), Vector3(0, -0.18, 0.02), Vector3(0.055, 0.08, 0.055), false)
 	box.finish()
 
 

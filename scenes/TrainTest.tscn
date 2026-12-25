@@ -5,7 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/WorldScroller.tscn" id="3_world"]
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="4_player"]
 [ext_resource type="Shader" path="res://scripts/ps1_dither.gdshader" id="5_dither"]
-[ext_resource type="FontFile" path="res://assets/fonts/cozette.ttf" id="6_font"]
+[ext_resource type="Script" path="res://scripts/retro_screen.gd" id="10_retro"]
+[ext_resource type="FontFile" path="res://assets/fonts/IBMPlexSansCondensed-Regular.ttf" id="6_font"]
 
 [ext_resource type="PackedScene" path="res://scenes/DoorDesk.tscn" id="7_desk"]
 [ext_resource type="Script" path="res://scripts/boarding.gd" id="8_boarding"]
@@ -121,6 +122,7 @@ initial_velocity_max = 8.0
 layer = 5
 
 [node name="Rect" type="ColorRect" parent="Dither"]
+script = ExtResource("10_retro")
 material = SubResource("mat_dither")
 anchors_preset = 15
 anchor_right = 1.0

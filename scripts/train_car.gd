@@ -5,7 +5,6 @@ extends Node3D
 ## Tren dünyada sabittir, ileri yönü -Z, doğu (koridor ve kapı) +X.
 ## Şimdilik kutulardan kurulur. Göstergeler, kol ve tekerlekler `drive` değerlerini izler.
 
-signal bed_used
 signal door_opened
 signal desk_requested
 
@@ -31,7 +30,7 @@ const CORRIDOR_POSTERS := ["omuz", "ihbar", "ekmek", "yildiz"]
 const ROOM_POSTERS := ["fisilti", "makas", "cocuk", "telsiz"]
 const GAUGE_Y := 1.045         ## kadranların orta yüksekliği; panonun içinde kalır
 const GAUGE_SIZE := 0.22
-const FONT := preload("res://assets/fonts/unifont-latin.otf")
+const DOOR_TRAVEL := 0.77      ## kompartıman kapısının rayda aldığı yol
 
 const CREAM := Color(0.66, 0.6, 0.47)
 const LAMINATE := Color(0.58, 0.55, 0.47)
@@ -56,6 +55,8 @@ const NOSE_COLORS := {
 var drive: DKTrainDrive
 var station_here := Callable()   ## tren bir garda duruyorsa garın kodunu, yoksa "" döndürür
 
+var home: DKTrainHome             ## yatak köşesi
+
 var _speed_needle: Node3D
 var _hour_hand: Node3D
 var _minute_hand: Node3D
@@ -65,6 +66,13 @@ var _wheels: Array[Node3D] = []
 var _surfaces: Array = [[], [], []]   ## vagon -> gövde yüzeylerinin dizileri
 var _door: Node3D
 var _door_open := false
+var _door_locked := false
+var _beam: SpotLight3D
+var _lens: Node3D
+var _wagon_lights: Array[OmniLight3D] = []
+var _lit_bulbs: Node3D
+var _dead_bulbs: Node3D
+var _pressure_needle: Node3D
 var step_down_block := Callable()  ## gar dışında inilemiyorsa nedenini, inilebiliyorsa "" döndürür
 var field := false                 ## gar dışında durulmuş, kapıdan kara iniliyor
 
@@ -102,6 +110,29 @@ func _process(delta: float) -> void:
 	if drive.speed_kmh > 0.5:
 		_door_open = false
 	_door.position.z = move_toward(_door.position.z, 0.92 if _door_open else 0.0, delta * 1.4)
+
+
+func set_headlight(on: bool) -> void:
+	_beam.light_energy = 9.0 if on else 0.0
+	_lens.visible = on
+
+
+## Kabin ve yatak köşesi kendi lambasıyla aydınlanır, bu şalter geri kalanını söndürür.
+func set_wagon_lights(on: bool) -> void:
+	for light in _wagon_lights:
+		light.visible = on
+	_lit_bulbs.visible = on
+	_dead_bulbs.visible = not on
+
+
+func set_door_locked(locked: bool) -> void:
+	_door_locked = locked
+	if locked:
+		_door_open = false
+
+
+func show_pressure(bar: float) -> void:
+	_pressure_needle.rotation.z = deg_to_rad(135.0 - bar * 27.0)
 
 
 func compartment_z(index: int) -> float:
@@ -411,8 +442,13 @@ func _build_nose(wall_z: float, forward: float) -> void:
 	# Çatıdaki büyük far ve iki yanındaki küçük lambalar
 	box.add_mesh("nose", dark, _cylinder(0.25, 0.25, 0.5), Transform3D(facing, Vector3(0, 2.46, wall_z + forward * 0.2)))
 	box.add_mesh("nose", DKGreybox.paint(ROOF_GREY), _cylinder(0.27, 0.27, 0.06), Transform3D(facing, Vector3(0, 2.46, wall_z + forward * 0.43)))
-	var lens := DKGreybox.glow(Color(1.0, 0.96, 0.78)) if is_front else DKGreybox.paint(Color(0.34, 0.36, 0.38))
-	box.add_mesh("lens", lens, _cylinder(0.19, 0.19, 0.02), Transform3D(facing, Vector3(0, 2.46, wall_z + forward * 0.47)))
+	box.add_mesh("lens", DKGreybox.paint(Color(0.34, 0.36, 0.38)), _cylinder(0.19, 0.19, 0.02), Transform3D(facing, Vector3(0, 2.46, wall_z + forward * 0.465)))
+	if is_front:
+		_lens = Node3D.new()
+		add_child(_lens)
+		var lens := DKGreybox.new(_lens)
+		lens.add_mesh("lens", DKGreybox.glow(Color(1.0, 0.96, 0.78)), _cylinder(0.19, 0.19, 0.02), Transform3D(facing, Vector3(0, 2.46, wall_z + forward * 0.472)))
+		lens.finish()
 	var small := DKGreybox.glow(Color(1.0, 0.93, 0.7) if is_front else Color(0.85, 0.08, 0.05))
 	for x in [-1.2, 1.2]:
 		# Yandaki lambalar çıkık yuvaların içindedir: önde beyaz, arkada kırmızı yanar
@@ -529,13 +565,14 @@ func _build_cab() -> void:
 	box.box("console", DKGreybox.paint(DARK), Vector3(0.35, 0.92, -8.02), Vector3(0.16, 0.04, 0.26), false)
 	box.box("console", DKGreybox.paint(BRASS, 0.03), Vector3(0.62, 0.97, -8.36), Vector3(0.12, 0.13, 0.12), false)
 	box.finish()
-	_build_rest_corner()
+	home = DKTrainHome.new()
+	add_child(home)
 
 	_speed_needle = _gauge(Vector3(-1.2, GAUGE_Y, -8.335), 11, 270.0, "KM/S")
 	var clock := _gauge(Vector3(-0.92, GAUGE_Y, -8.335), 12, 330.0, "")
 	_minute_hand = clock
 	_hour_hand = _needle(clock.get_parent(), 0.05, 0.012)
-	_gauge(Vector3(-0.64, GAUGE_Y, -8.335), 9, 270.0, "BAR").rotation.z = -0.6
+	_pressure_needle = _gauge(Vector3(-0.64, GAUGE_Y, -8.335), 9, 270.0, "BAR")
 	var counter := DKGreybox.new(self, INSIDE)
 	counter.box("counter", DKGreybox.paint(DARK), Vector3(-0.17, GAUGE_Y, -8.335), Vector3(0.46, 0.13, 0.02), false)
 	counter.finish()
@@ -553,33 +590,6 @@ func _build_cab() -> void:
 	handle.used.connect(func(steps: int) -> void: drive.move_lever(steps))
 
 
-## Kabinin arka batı köşesi: makinistin yatağı, sobası ve askısı.
-func _build_rest_corner() -> void:
-	var box := DKGreybox.new(self, INSIDE)
-	var wood := DKGreybox.paint(Color(0.3, 0.2, 0.13))
-	var dark := DKGreybox.paint(DARK)
-	var sheet := DKGreybox.paint(Color(0.62, 0.62, 0.6))
-	box.box("rest", wood, Vector3(-1.08, 0.36, -5.5), Vector3(0.68, 0.1, 1.72))
-	for z in [-6.3, -4.7]:
-		box.box("rest", wood, Vector3(-1.08, 0.3, z), Vector3(0.68, 0.6, 0.05), false)
-	box.box("rest", sheet, Vector3(-1.08, 0.45, -5.5), Vector3(0.62, 0.1, 1.6), false)
-	box.box("rest", DKGreybox.paint(Color(0.24, 0.27, 0.33)), Vector3(-1.07, 0.51, -5.75), Vector3(0.66, 0.05, 1.05), false)
-	box.box("rest", sheet, Vector3(-1.08, 0.55, -4.92), Vector3(0.46, 0.1, 0.3), false)
-	var bed := DKInteractable.create(self, BED + Vector3(0, 0.05, 0), Vector3(0.68, 0.4, 1.72), func() -> String: return "Yatak: oyunu kaydet")
-	bed.used.connect(func(_steps: int) -> void: bed_used.emit())
-	# Soba ve borusu
-	box.box("stove", dark, Vector3(0.12, 0.42, -4.9), Vector3(0.4, 0.84, 0.4))
-	box.box("stove", dark, Vector3(0.12, 1.5, -4.86), Vector3(0.11, 1.4, 0.11), false)
-	box.box("stove", DKGreybox.glow(Color(0.95, 0.42, 0.12)), Vector3(0.12, 0.3, -5.103), Vector3(0.18, 0.05, 0.008), false)
-	box.box("stove", DKGreybox.paint(BRASS, 0.03), Vector3(0.12, 0.44, -5.11), Vector3(0.24, 0.02, 0.02), false)
-	# Askı, palto ve kasket
-	box.box("coat", wood, Vector3(0.41, 1.72, -5.75), Vector3(0.03, 0.07, 0.8), false)
-	box.box("coat", DKGreybox.paint(Color(0.13, 0.16, 0.22)), Vector3(0.34, 1.2, -5.9), Vector3(0.12, 0.95, 0.36), false)
-	box.box("coat", DKGreybox.paint(Color(0.13, 0.16, 0.22)), Vector3(0.34, 1.76, -5.5), Vector3(0.15, 0.07, 0.2), false)
-	box.box("coat", dark, Vector3(0.27, 1.735, -5.5), Vector3(0.08, 0.02, 0.18), false)
-	box.finish()
-
-
 ## Yuvarlak gösterge. İbresini döndürür.
 func _gauge(at: Vector3, ticks: int, sweep: float, caption: String) -> Node3D:
 	var gauge := Node3D.new()
@@ -593,7 +603,7 @@ func _gauge(at: Vector3, ticks: int, sweep: float, caption: String) -> Node3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = _dial_texture(ticks, sweep)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	material.emission_enabled = true
 	material.emission = Color(0.25, 0.2, 0.12)
 	dial.material_override = material
@@ -607,6 +617,7 @@ func _needle(gauge: Node3D, length: float, width: float) -> Node3D:
 	var needle := Node3D.new()
 	needle.position.z = 0.008
 	gauge.add_child(needle)
+	needle.name = "Needle"
 	var box := DKGreybox.new(needle, INSIDE)
 	box.box("needle", DKGreybox.glow(Color(0.1, 0.07, 0.07)), Vector3(0, length * 0.42, 0), Vector3(width, length, 0.004), false)
 	box.finish()
@@ -614,18 +625,23 @@ func _needle(gauge: Node3D, length: float, width: float) -> Node3D:
 
 
 func _dial_texture(ticks: int, sweep: float) -> ImageTexture:
-	var image := Image.create(48, 48, false, Image.FORMAT_RGBA8)
-	var center := Vector2(23.5, 23.5)
-	for y in 48:
-		for x in 48:
+	var size := 192
+	var image := Image.create(size, size, true, Image.FORMAT_RGBA8)
+	var center := Vector2.ONE * (size - 1) * 0.5
+	var rim := size * 0.49
+	for y in size:
+		for x in size:
 			var r := Vector2(x, y).distance_to(center)
-			if r < 23.5:
-				image.set_pixel(x, y, Color(0.1, 0.09, 0.09) if r > 20.5 else Color(0.86, 0.82, 0.7))
+			if r < rim:
+				image.set_pixel(x, y, Color(0.86, 0.82, 0.7).lerp(Color(0.1, 0.09, 0.09), clampf(r - rim * 0.88, 0.0, 1.0)))
 	for i in ticks:
 		var angle := deg_to_rad(-sweep * 0.5 + sweep * i / (ticks - 1)) if sweep < 300.0 else TAU * i / ticks
-		for r in range(15, 20):
-			var p := center + Vector2(sin(angle), -cos(angle)) * r
-			image.set_pixel(roundi(p.x), roundi(p.y), Color(0.12, 0.1, 0.1))
+		var along := Vector2(sin(angle), -cos(angle))
+		for r in range(int(rim * 0.68), int(rim * 0.84)):
+			for w in range(-2, 3):
+				var p := center + along * r + along.orthogonal() * w
+				image.set_pixel(roundi(p.x), roundi(p.y), Color(0.12, 0.1, 0.1))
+	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
 
 
@@ -654,35 +670,47 @@ func _build_compartment(index: int) -> void:
 	for x in [-1.1, -0.8, -0.5]:
 		box.box(section, DKGreybox.paint(BRASS, 0.03), Vector3(x, 1.7, z + 2.44), Vector3(0.03, 0.08, 0.06), false)
 	box.finish()
-	_text(str(index + 1), Vector3(PARTITION_X + 0.031, 1.62, z + 1.2), PI * 0.5, 0.009, Color(0.95, 0.8, 0.42), INSIDE)
-
-	_sliding_door(z + 1.4, tr("%d. kompartıman") % (index + 1))
+	_sliding_door(z + 1.4, tr("%d. kompartıman") % (index + 1), str(index + 1))
 
 
-## Koridora açılan sürgülü kapı. from: boşluğun başladığı z, genişliği 0.75. Kapı -Z yönüne kayar.
-func _sliding_door(from: float, title: String) -> void:
+## Koridora açılan sürgülü kapı. from: boşluğun başladığı z, genişliği 0.75. Kapı duvarın önündeki raya asılıdır,
+## açılınca duvarın koridor yüzünde durur; yolunda afiş, lamba ya da tabela olmaz.
+func _sliding_door(from: float, title: String, sign_text: String) -> void:
 	var center := from + 0.375
+	var hang := PARTITION_X + 0.07
 	var casing := DKGreybox.new(self, INSIDE)
 	var trim := DKGreybox.paint(Color(0.27, 0.19, 0.13))
-	for edge in [from - 0.03, from + 0.78]:
-		casing.box("casing", trim, Vector3(PARTITION_X + 0.03, 1.0, edge), Vector3(0.09, 2.0, 0.05), false)
-	casing.box("casing", trim, Vector3(PARTITION_X + 0.03, 2.03, center), Vector3(0.09, 0.06, 0.86), false)
+	var brass := DKGreybox.paint(BRASS, 0.03, 0.01)
+	for edge in [from - 0.02, from + 0.77]:
+		casing.box("casing", trim, Vector3(PARTITION_X, 1.0, edge), Vector3(0.066, 2.0, 0.04), false)
+	casing.box("casing", trim, Vector3(PARTITION_X, 2.02, center), Vector3(0.066, 0.04, 0.83), false)
+	# Ray, tutucuları ve iki ucundaki durdurucular
+	casing.box("rail", brass, Vector3(hang, 2.09, from - 0.02), Vector3(0.016, 0.034, 1.62), false)
+	for z in [from - 0.8, from - 0.02, from + 0.76]:
+		casing.box("rail", brass, Vector3(PARTITION_X + 0.045, 2.09, z), Vector3(0.05, 0.05, 0.03), false)
 	casing.finish()
 	var door := Node3D.new()
 	add_child(door)
 	var leaf := DKGreybox.new(door, INSIDE)
 	var paint := DKGreybox.paint(Color(0.46, 0.37, 0.25))
-	leaf.box("leaf", paint, Vector3(PARTITION_X + 0.045, 1.0, center), Vector3(0.03, 1.98, 0.76), false)
-	for x in [PARTITION_X + 0.02, PARTITION_X + 0.07]:
-		leaf.box("leaf", DKGreybox.paint(BRASS, 0.03), Vector3(x, 1.0, from + 0.68), Vector3(0.03, 0.16, 0.03), false)
+	var panel := DKGreybox.paint(Color(0.38, 0.29, 0.19))
+	leaf.box("leaf", paint, Vector3(hang, 1.0, center), Vector3(0.034, 1.97, 0.8), false)
+	for part in [[0.36, 0.5], [0.95, 0.5], [1.46, 0.34]]:
+		leaf.box("leaf", panel, Vector3(hang + 0.018, part[0], center), Vector3(0.006, part[1], 0.6), false)
+	for z in [-0.26, 0.26]:   # rayda yürüyen makaralar
+		leaf.box("leaf", brass, Vector3(hang + 0.012, 2.05, center + z), Vector3(0.012, 0.13, 0.04), false)
+		leaf.box("leaf", brass, Vector3(hang + 0.014, 2.115, center + z), Vector3(0.014, 0.05, 0.05), false)
+	leaf.box("leaf", brass, Vector3(hang + 0.03, 1.02, from + 0.69), Vector3(0.028, 0.2, 0.022), false)
+	leaf.box("leaf", brass, Vector3(hang - 0.018, 1.02, from + 0.66), Vector3(0.004, 0.12, 0.04), false)
 	leaf.finish()
+	_text(sign_text, Vector3(hang + 0.023, 1.8, center), PI * 0.5, 0.0085, Color(0.95, 0.8, 0.42), INSIDE).reparent(door)
 	var state := {"open": false}
-	var handle := DKInteractable.create(door, Vector3(PARTITION_X + 0.045, 1.0, center), Vector3(0.05, 1.98, 0.8), func() -> String:
+	var handle := DKInteractable.create(door, Vector3(hang, 1.0, center), Vector3(0.05, 1.98, 0.8), func() -> String:
 		return "%s: %s" % [title, "kapat" if state["open"] else tr("aç")])
 	handle.used.connect(func(_steps: int) -> void:
 		state["open"] = not state["open"]
 		var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-		tween.tween_property(door, "position:z", -0.76 if state["open"] else 0.0, 0.35).set_trans(Tween.TRANS_SINE))
+		tween.tween_property(door, "position:z", -DOOR_TRAVEL if state["open"] else 0.0, 0.45).set_trans(Tween.TRANS_SINE))
 
 
 # --- İdare vagonu ---
@@ -705,8 +733,7 @@ func _build_office_wagon() -> void:
 	box.box("tile", tile, Vector3(-0.5, 0.6, WC.x + 0.03), Vector3(1.86, 1.2, 0.012), false)
 	box.box("tile", tile, Vector3(-0.5, 0.6, WC.y - 0.03), Vector3(1.86, 1.2, 0.012), false)
 	box.box("tile", tile, Vector3(-HALF + 0.03, 0.6, -3.8), Vector3(0.012, 1.2, 1.54), false)
-	_sliding_door(-3.82, "Tuvalet")
-	_text("WC", Vector3(PARTITION_X + 0.031, 1.62, -4.2), PI * 0.5, 0.009, Color(0.95, 0.8, 0.42), INSIDE)
+	_sliding_door(-3.82, "Tuvalet", "WC")
 	# Çay kahve köşesi: koridora açık tezgâh, dolap, ocak
 	box.box("counter", wood, Vector3(-1.12, 0.43, -2.0), Vector3(0.6, 0.86, 1.9))
 	box.box("counter", steel, Vector3(-1.1, 0.88, -2.0), Vector3(0.66, 0.04, 1.94), false)
@@ -821,6 +848,8 @@ func _at_station() -> bool:
 func _door_block() -> String:
 	if drive.speed_kmh > 0.5:
 		return "Biniş kapısı tren dururken açılır"
+	if _door_locked:
+		return "Biniş kapısı kilitli: kabindeki konsoldan aç"
 	if _at_station():
 		return ""
 	return step_down_block.call() if step_down_block.is_valid() else "Biniş kapısı yalnızca garda açılır"
@@ -859,7 +888,7 @@ func _hang_pictures() -> void:
 	for i in COMPARTMENTS:
 		var z := compartment_z(i)
 		if i % 2 == 0:
-			DKPoster.hang(self, CORRIDOR_POSTERS[i / 2 % CORRIDOR_POSTERS.size()], Vector3(PARTITION_X + 0.025, 1.32, z + 0.55), PI * 0.5, 0.36, INSIDE)
+			DKPoster.hang(self, CORRIDOR_POSTERS[i / 2 % CORRIDOR_POSTERS.size()], Vector3(PARTITION_X + 0.025, 1.36, z + 0.31), PI * 0.5, 0.34, INSIDE)
 		if i % ROOMS_PER_WAGON < ROOMS_PER_WAGON - 1:
 			var id: String = DKPoster.PAINTINGS[i % 3] if i % 2 == 1 else ROOM_POSTERS[i / 2 % ROOM_POSTERS.size()]
 			DKPoster.hang(self, id, Vector3(east, 1.42, z + COMPARTMENT_LENGTH), -PI * 0.5, 0.5 if i % 2 == 1 else 0.38, INSIDE)
@@ -871,22 +900,33 @@ func _build_lights() -> void:
 	var bulb := DKGreybox.glow(Color(1.0, 0.74, 0.4))
 	box.box("bulb", bulb, Vector3(0, 2.05, -8.5), Vector3(0.3, 0.12, 0.06), false)
 	_light(Vector3(0, 1.95, -7.9), 2.9, 0.75)
-	box.box("bulb", bulb, Vector3(0.95, HEIGHT - 0.03, -5.55), Vector3(0.3, 0.05, 0.16), false)
-	_light(Vector3(0.95, 1.95, -5.55), 2.4, 0.6)
-	for light in [[Vector3(-0.5, 2.1, -3.8), 2.0, 0.55], [Vector3(-0.4, 2.1, -2.0), 2.5, 0.6], [Vector3(-0.4, 2.1, 0.5), 2.8, 0.65], [Vector3(0.9, 2.1, 1.9), 2.0, 0.35],
-			[Vector3(-0.6, 2.1, -5.3), 2.0, 0.42]]:
-		var at: Vector3 = light[0]
-		box.box("bulb%d" % int(at.z), bulb, Vector3(at.x, minf(at.y + 0.07, HEIGHT - 0.03), at.z), Vector3(0.16, 0.05, 0.3), false)
-		_light(at - Vector3(0, 0.2, 0), light[1], light[2])
+	box.box("bulb", bulb, Vector3(-0.6, 2.17, -5.3), Vector3(0.16, 0.05, 0.3), false)
+	_light(Vector3(-0.6, 1.9, -5.3), 2.0, 0.42)
+	box.finish()
+	# Vagon lambaları konsoldaki şalterle birlikte söner: [ampulün yeri, boyu, ışığın yeri, erimi, gücü]
+	var lamps := [[Vector3(0.95, HEIGHT - 0.03, -5.55), Vector3(0.3, 0.05, 0.16), Vector3(0.95, 1.95, -5.55), 2.4, 0.6]]
+	for light in [[Vector3(-0.5, 2.17, -3.8), 2.0, 0.55], [Vector3(-0.4, 2.17, -2.0), 2.5, 0.6], [Vector3(-0.4, 2.17, 0.5), 2.8, 0.65], [Vector3(0.9, 2.17, 1.9), 2.0, 0.35]]:
+		lamps.append([light[0], Vector3(0.16, 0.05, 0.3), light[0] - Vector3(0, 0.27, 0), light[1], light[2]])
 	for i in COMPARTMENTS:
 		var z := compartment_z(i)
-		box.box("bulb", bulb, Vector3(PARTITION_X + 0.06, 1.88, z + 0.6), Vector3(0.07, 0.18, 0.14), false)
-		_light(Vector3(PARTITION_X + 0.4, 1.8, z + 0.6), 2.1, 0.5)
-		box.box("bulb", bulb, Vector3(-HALF + 0.07, 1.9, z + 1.65), Vector3(0.06, 0.1, 0.24), false)
-		_light(Vector3(-0.9, 1.8, z + 1.65), 2.0, 0.5)
-	_light(Vector3(0.2, 1.9, 25.1), 2.2, 0.35)
-	box.finish()
-	var beam := SpotLight3D.new()
+		lamps.append([Vector3(PARTITION_X + 0.06, 1.86, z + 2.34), Vector3(0.07, 0.18, 0.12), Vector3(PARTITION_X + 0.4, 1.8, z + 1.9), 2.1, 0.5])
+		lamps.append([Vector3(-HALF + 0.07, 1.9, z + 1.65), Vector3(0.06, 0.1, 0.24), Vector3(-0.9, 1.8, z + 1.65), 2.0, 0.5])
+	_lit_bulbs = Node3D.new()
+	_dead_bulbs = Node3D.new()
+	add_child(_lit_bulbs)
+	add_child(_dead_bulbs)
+	var lit := DKGreybox.new(_lit_bulbs, INSIDE)
+	var dead := DKGreybox.new(_dead_bulbs, INSIDE)
+	for lamp in lamps:
+		lit.box("bulb", bulb, lamp[0], lamp[1], false)
+		dead.box("bulb", DKGreybox.paint(Color(0.4, 0.38, 0.34)), lamp[0], lamp[1], false)
+		_wagon_lights.append(_light(lamp[2], lamp[3], lamp[4]))
+	lit.finish()
+	dead.finish()
+	_dead_bulbs.visible = false
+	_wagon_lights.append(_light(Vector3(0.2, 1.9, 25.1), 2.2, 0.35))
+	_beam = SpotLight3D.new()
+	var beam := _beam
 	beam.position = Vector3(0, 2.46, -9.2)
 	beam.rotation_degrees.x = -6.5
 	beam.light_color = Color(1.0, 0.93, 0.74)
@@ -900,7 +940,7 @@ func _build_lights() -> void:
 	DKDaylight.night_only(beam)
 
 
-func _light(at: Vector3, reach: float, energy: float) -> void:
+func _light(at: Vector3, reach: float, energy: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	light.position = at
 	light.light_color = LAMP
@@ -908,20 +948,11 @@ func _light(at: Vector3, reach: float, energy: float) -> void:
 	light.omni_range = reach
 	light.light_cull_mask = INSIDE
 	add_child(light)
+	return light
 
 
 func _text(text: String, at: Vector3, yaw: float, pixel: float, color: Color, layer: int) -> Label3D:
-	var label := Label3D.new()
-	label.text = text
-	label.font = FONT
-	label.font_size = 16
-	label.outline_size = 0
-	label.pixel_size = pixel
-	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	label.modulate = color
-	label.position = at
-	label.rotation.y = yaw
+	var label := DKType.sign_label(self, text, at, yaw, pixel, color)
 	label.layers = layer
 	label.visibility_range_end = 45.0 if layer == 1 else 18.0
-	add_child(label)
 	return label

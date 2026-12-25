@@ -12,7 +12,7 @@ const CREDITS := [
 	["KM 64", "tantotasto · saintakman"],
 	["Menü ve sinematik müziği", "Bu oyun için ElevenLabs Music ile üretildi"],
 	["Radyo", "E. Satie (1888), J. S. Bach (1722), üç özgün parça"],
-	["Yazı tipleri", "GNU Unifont (SIL OFL 1.1), Cozette (MIT)"],
+	["Yazı tipleri", "IBM Plex, Caveat (SIL OFL 1.1)"],
 	["Motor", "Godot Engine (MIT)"],
 ]
 

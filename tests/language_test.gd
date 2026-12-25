@@ -4,8 +4,8 @@ extends SceneTree
 ## Çalıştırma: godot --headless --script res://tests/language_test.gd
 
 const SCREENS := ["train_test_scene", "comforts", "hand_items", "train_car", "cab_radio", "cab_panel", "sidearm", "pause_menu", "settings", "settings_card",
-	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel"]
-const IN_WORLD := ["%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe"]
+	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel", "train_home", "train_systems", "line_scenery"]
+const IN_WORLD := ["%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe", "TÜNEL · 300 m", "GÜZEL MANZARA\\n→", "ŞUBAT\\n1977"]
 
 var _failures: int = 0
 
@@ -38,6 +38,14 @@ func _initialize() -> void:
 	for step in _json("tutorial")["steps"]:
 		needed[step["title"]] = "tutorial.json"
 		needed[step["text"]] = "tutorial.json"
+	# Bakılan şeylerin adı istemde çevrilir, okunan cümle Türkçe kalır
+	var halls: Array = _json("station_life")["stations"].values().map(func(s: Dictionary) -> Dictionary: return s["hall"])
+	for place in halls + [_json("towns")["KORVAN"]]:
+		for exhibit in place.get("exhibits", {}).values():
+			needed[exhibit[0]] = "bakılan"
+	for place in _json("route_map")["optional_stops"] + _json("route_map")["landmarks"]:
+		if place.has("sign"):
+			needed[place["sign"]] = "durak"
 	var inspection := _json("inspection")
 	for text in inspection["questions"].map(func(q: Dictionary) -> String: return q["text"]) + inspection["items"].values() \
 			+ inspection["rulebook"]["asking"] + inspection["rulebook"]["checks"].map(func(c: Dictionary) -> String: return c["text"]):

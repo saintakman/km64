@@ -1,6 +1,8 @@
 class_name DKCabPanel
 extends Node3D
-## Tuşlu konsol: batı duvarı ile hız kolu arasındaki boşluğun tam ortasında durur. Düğmeler basılır, şalterler iner kalkar, lambaları yanar; oyuna etkileri henüz yoktur.
+## Tuşlu konsol: batı duvarı ile hız kolu arasındaki boşluğun tam ortasında durur. Düğmeler basılır, şalterler iner kalkar, lambaları yanar; trende ne yaptıklarını DKTrainSystems yürütür.
+
+signal changed(id: String, on: bool)
 
 const LAYER := DKTrainCar.INSIDE
 const PLACE := Vector3(-0.58, 0.9, -8.03)
@@ -14,6 +16,8 @@ const SWITCHES := [
 const BUTTONS := [
 	["Silecek", "white"], ["Kum püskürtme", "amber"], ["Kapı kilidi", "blue"],
 	["Zil sınaması", "amber"], ["Lamba sınaması", "white"], ["Merkez çağrısı", "blue"]]
+
+const MOMENTARY := ["Kum püskürtme", "Zil sınaması", "Lamba sınaması", "Merkez çağrısı"]   ## işi bitince kendiliğinden söner
 
 var states := {}               ## ad -> açık mı
 
@@ -53,10 +57,34 @@ func setup(at: Vector3) -> void:
 
 
 func press(id: String) -> void:
-	states[id] = not states[id]
 	_voice.pitch_scale = randf_range(0.94, 1.08)
 	_voice.play()
+	if MOMENTARY.has(id) and states[id]:
+		return
+	set_state(id, not states[id])
+
+
+func set_state(id: String, on: bool) -> void:
+	states[id] = on
 	_show(id, true)
+	changed.emit(id, on)
+
+
+## Anlık tuş: işi bitince lambası söner.
+func release(id: String, seconds: float) -> void:
+	if seconds > 0.0:
+		await get_tree().create_timer(seconds, false).timeout
+	if states[id]:
+		set_state(id, false)
+
+
+## Bütün lambalar kısa süre yanar; yanmayan varsa ampulü ölmüştür.
+func test_lamps(seconds: float) -> void:
+	for id in _lamps:
+		_lamps[id].visible = true
+	await get_tree().create_timer(seconds, false).timeout
+	for id in _lamps:
+		_lamps[id].visible = states[id]
 
 
 func _control(body: Node3D, id: String, color: String, at: Vector3, is_switch: bool, on: bool) -> void:
@@ -82,6 +110,8 @@ func _control(body: Node3D, id: String, color: String, at: Vector3, is_switch: b
 	_moving[id] = {"node": part, "switch": is_switch}
 	_show(id, false)
 	var spot := DKInteractable.create(body, at + Vector3(0, 0.02, -0.01), Vector3(COLUMN - 0.01, 0.06, 0.12), func() -> String:
+		if MOMENTARY.has(id):
+			return tr("%s: bas") % tr(id)
 		return "%s: %s" % [tr(id), tr("açık") if states[id] else tr("kapalı")])
 	spot.used.connect(func(_steps: int) -> void: press(id))
 

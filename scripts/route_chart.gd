@@ -3,10 +3,9 @@ extends Control
 ## Kuzey Hattı'nın resmî şeması (docs/KM64_hat_semasi.svg düzeni): dört sıralı kıvrımlı hat, trenin yeri ve oyuncunun işaretleri.
 ## Resmî haritadır: paslı yan hattı, Km 64 Yerleşkesi'ni ve isteğe bağlı durakları göstermez.
 
-const FONT := preload("res://assets/fonts/cozette.ttf")
+const FONT := DKType.TEXT
 const FONT_SIZE := 13
-const LETTER := 6.0            ## bu boyda bir harfin genişliği
-const TITLE_FONT := preload("res://assets/fonts/unifont-latin.otf")
+const TITLE_FONT := DKType.TEXT
 const CHART_SIZE := Vector2i(640, 360)
 const LEFT := 62.0
 const RIGHT := 578.0
@@ -110,7 +109,7 @@ func _draw_slow_zones() -> void:
 		var to := maxf(a.x, b.x)
 		draw_line(Vector2(from, a.y), Vector2(to, a.y), SLOW, 5.0)
 		var limit := str(int(zone["limit_kmh"]))
-		_text(limit, Vector2((from + to) * 0.5 - limit.length() * LETTER * 0.5, a.y - 7), SLOW.darkened(0.15))
+		_text(limit, Vector2((from + to) * 0.5 - _width(limit) * 0.5, a.y - 7), SLOW.darkened(0.15))
 
 
 func _draw_station(station: Dictionary) -> void:
@@ -120,10 +119,10 @@ func _draw_station(station: Dictionary) -> void:
 	draw_circle(at, 4.0, INK if stops else PAPER)
 	var color := INK if stops or calls.is_empty() else FADED
 	var title := str(station["code"])
-	var x := clampf(at.x - title.length() * LETTER * 0.5, 22.0, size.x - 22.0 - title.length() * LETTER)
+	var x := clampf(at.x - _width(title) * 0.5, 22.0, size.x - 22.0 - _width(title))
 	_text(title, Vector2(x, at.y - 23), color)
 	var km_text := "Km %d" % int(station["km"])
-	_text(km_text, Vector2(x + (title.length() - km_text.length()) * LETTER * 0.5, at.y - 11), FADED)
+	_text(km_text, Vector2(x + (_width(title) - _width(km_text)) * 0.5, at.y - 11), FADED)
 
 
 func _draw_train() -> void:
@@ -155,5 +154,9 @@ func _text(text: String, at: Vector2, color: Color) -> void:
 	draw_string(FONT, at.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
 
 
+static func _width(text: String) -> float:
+	return DKType.width(FONT, text, FONT_SIZE)
+
+
 func _centered(text: String, at: Vector2, color: Color) -> void:
-	_text(text, at - Vector2(text.length() * LETTER * 0.5, 0), color)
+	_text(text, at - Vector2(_width(text) * 0.5, 0), color)
