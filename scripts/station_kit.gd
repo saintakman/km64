@@ -7,11 +7,14 @@ const PARTS := preload("res://assets/gar/parcalar.res")
 const LAYERS := preload("res://assets/gar/dokular.res")
 const CELL := 12.0
 const NEAR := 75.0                    ## küçük eşyanın göründüğü uzaklık
-const BIG := ["sundurma_diregi", "sundurma_cati", "lamba_diregi", "paye", "pencere"]
-enum {TAHTA, BOYALI, DEMIR, SIVA, TUGLA, DERI, YESIL, KARELI, CUVAL, KAR, PAS, EMAYE, PERON, SANDIK, KAGIT, CINKO}
-const SPAN := {SIVA: 3.0, TUGLA: 1.6, PERON: 3.6, KAR: 1.6, KAGIT: 0.5}      ## dokunun bir döşemesi kaç metre
+const FAR_CELL := 40.0                ## peronun dışındaki manzara daha büyük ağlarda toplanır
+const BIG := ["sundurma_diregi", "sundurma_cati", "lamba_diregi", "paye", "pencere", "pencere_ahsap", "pencere_beton", "paye_ahsap", "paye_beton", "sacak", "kapi", "kar_sacagi", "cam", "hus",
+	"tomruk_yigini", "ev", "su_kulesi", "tel_diregi", "kulube", "gozetleme", "kamyon", "vagon", "at", "kizak", "komur_yigini", "tas_yigini", "baca", "fabrika", "pilon", "baraj", "kuyu_kulesi", "elek"]
+enum {TAHTA, BOYALI, DEMIR, SIVA, TUGLA, DERI, YESIL, KARELI, CUVAL, KAR, PAS, EMAYE, PERON, SANDIK, KAGIT, CINKO, KUTUK, BETON, KOMUR, TAS, IGNE, HUSKABUGU}
+const SPAN := {SIVA: 3.0, TUGLA: 1.6, PERON: 3.6, KAR: 1.6, KAGIT: 0.5, KUTUK: 2.4, BETON: 3.0, TAS: 2.4, TAHTA: 1.2, BOYALI: 1.1}
+const WALLS := {"siva": SIVA, "tugla": TUGLA, "boyali_tahta": BOYALI, "kutuk": KUTUK, "beton": BETON, "tas": TAS}      ## station_life.json, "front"      ## dokunun bir döşemesi kaç metre
 const LAMP_SEATS := 8
-const FLOATING := ["sundurma_cati", "sarkit_lamba", "paye", "pencere", "kar_yigini"]      ## altına gölge konmayanlar
+const FLOATING := ["sundurma_cati", "sarkit_lamba", "paye", "pencere", "kar_yigini", "pencere_ahsap", "pencere_beton", "paye_ahsap", "paye_beton", "sacak", "kapi", "kar_sacagi"]      ## altına gölge konmayanlar
 const FLOOR := -0.25
 
 static var _ids := {}
@@ -76,7 +79,8 @@ func _shade(at: Transform3D, box: AABB) -> void:
 
 
 func _tool(at: Vector3, big: bool, flat := false) -> SurfaceTool:
-	var key := [(at / CELL).round() * Vector3(1, 0, 1), big, flat]
+	var cell := CELL if at.x > -3.0 and at.x < 16.0 else FAR_CELL
+	var key := [(at / cell).round() * Vector3(1, 0, 1), big, flat, cell]
 	if not _tools.has(key):
 		_tools[key] = SurfaceTool.new()
 		_tools[key].begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -98,6 +102,18 @@ func panel(layer: int, corner: Vector3, right: Vector3, up: Vector3, tint := Col
 		tool.set_color(Color(tint.r * shade, tint.g * shade, tint.b * shade, layer / 255.0))
 		tool.set_normal(normal)
 		tool.set_uv(Vector2(p.dot(along), -p.dot(over)) / span)
+		tool.add_vertex(p)
+
+
+## Üçgen alınlık; köşeler dışarıdan bakınca saat yönünde.
+func gable(layer: int, a: Vector3, b: Vector3, c: Vector3, tint := Color(1, 1, 1)) -> void:
+	var tool := _tool((a + b + c) / 3.0, true, true)
+	var normal := (c - a).cross(b - a).normalized()
+	var along := (normal.cross(Vector3.UP)).normalized()
+	for p in [a, b, c]:
+		tool.set_color(Color(tint.r * 0.5, tint.g * 0.5, tint.b * 0.5, layer / 255.0))
+		tool.set_normal(normal)
+		tool.set_uv(Vector2(p.dot(along), -p.y) / float(SPAN.get(layer, 1.0)))
 		tool.add_vertex(p)
 
 

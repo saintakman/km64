@@ -35,6 +35,9 @@ var fires: Array[Vector3] = []             ## yanan varillerin yeri; çevresinde
 var _box: DKGreybox
 var _kit: DKStationKit                     ## Blender parçaları; yalnızca "kit": true olan garda
 var _flames: Array = []                    ## [ışık, gücü]
+var _front := {}                           ## binanın yüzü: low, wall (DKStationKit.WALLS), tint, window, pier, roof
+var _lamp_color := SODIUM
+var _canopy := false
 
 func _init(station_root: Node3D, station_code: String, station_config: Dictionary, stalls: Dictionary) -> void:
 	root = station_root
@@ -45,6 +48,10 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	_box.far_model = true
 	if config.get("kit", false):
 		_kit = DKStationKit.new(root)
+		_front = {"low": "tugla", "wall": "siva", "tint": "#ebe6db", "window": "pencere", "pier": "paye", "roof": "flat"}
+		_front.merge(config.get("front", {}), true)
+		_lamp_color = Color(str(config.get("lamp", "#ff8f33")))
+		_canopy = "canopy" in config.get("features", [])
 	_platform(_door_z())
 	_building()
 	for feature in config.get("features", []):
@@ -87,7 +94,7 @@ func _platform(door_z: float) -> void:
 	_box.box("edge", _paint(Color(0.72, 0.64, 0.36)), Vector3(EDGE + 0.32, PLATFORM + 0.005, 0), Vector3(0.14, 0.02, HALF_LENGTH * 2), false)
 	if _kit != null:
 		for i in 9:
-			_kit.panel(DKStationKit.PERON, Vector3(EDGE, PLATFORM + 0.008, -HALF_LENGTH + 10.0 * (i + 1)), Vector3(BACK - EDGE, 0, 0), Vector3(0, 0, -10))
+			_kit.panel(DKStationKit.PERON, Vector3(EDGE, PLATFORM + 0.008, -HALF_LENGTH + 10.0 * (i + 1)), Vector3(BACK - EDGE, 0, 0), Vector3(0, 0, -10), Color(str(config.get("ground", "#ffffff"))))
 	for z in LAMPS:
 		_lamp(Vector3(6.9, 0, z))
 	for z in [-26.0, 9.0, 27.0]:
@@ -125,13 +132,13 @@ func _barrier(at: Vector3, size: Vector3) -> void:
 func _lamp(at: Vector3) -> void:
 	if _kit != null:
 		var head := Vector3(at.x - 1.15, PLATFORM + 4.08, at.z)
-		if at.z > -8.0 and at.z < 16.5:
+		if _canopy and at.z > -8.0 and at.z < 16.5:
 			return      # sundurmanın altını sarkıtlar aydınlatır
 		_kit.place("lamba_diregi", Vector3(at.x, PLATFORM, at.z))
-		_box.box("bulb", DKDaylight.lamp(Color(1.0, 0.8, 0.5)), head, Vector3(0.3, 0.05, 0.3), false)
-		_kit.halo(head, SODIUM, 2.6, 0.75)
-		_kit.cone(head, SODIUM, 4.0, 2.6, 0.24)
-		_light(head - Vector3(0, 0.2, 0), SODIUM, 3.6, 13.0)
+		_box.box("bulb", DKDaylight.lamp(_lamp_color.lerp(Color.WHITE, 0.45)), head, Vector3(0.3, 0.05, 0.3), false)
+		_kit.halo(head, _lamp_color, 2.6, 0.75)
+		_kit.cone(head, _lamp_color, 4.0, 2.6, 0.24)
+		_light(head - Vector3(0, 0.2, 0), _lamp_color, 3.6, 13.0)
 		return
 	var section := "lamp%d" % int(at.z)
 	_box.box(section, _paint(DARK), Vector3(at.x, PLATFORM + 2.2, at.z), Vector3(0.13, 4.4, 0.13), false)
@@ -207,12 +214,18 @@ func _building() -> void:
 			_box.box("wall%d" % int(z), _paint(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, z), Vector3(0.1, 1.2, length), false)
 	var trim := _paint(wall.lightened(0.18))
 	_box.box("cornice", trim, Vector3(face + size.x * 0.5, base + size.y, z0), Vector3(size.x + 0.6, 0.24, size.z + 0.6), false)
+	var rise := 0.0
 	if _kit != null:
 		_facade(face, base, size, z0, solid, inside)
-	_box.box("roof", _paint(SNOW), Vector3(face + size.x * 0.5, base + size.y + 0.22, z0), Vector3(size.x + 0.4, 0.24, size.z + 0.4), false)
+		rise = _roof(face, base + size.y, size, z0)
+	if rise == 0.0:
+		_box.box("roof", _paint(SNOW), Vector3(face + size.x * 0.5, base + size.y + 0.22, z0), Vector3(size.x + 0.4, 0.24, size.z + 0.4), false)
 	for z in [z0 - size.z * 0.3, z0 + size.z * 0.34]:
-		_box.box("chimney", _paint(wall.darkened(0.4)), Vector3(face + size.x * 0.6, base + size.y + 0.8, z), Vector3(0.7, 1.6, 0.7), false)
-	_smoke(Vector3(face + size.x * 0.6, base + size.y + 1.7, z0 - size.z * 0.3), 0.5, 10)
+		var top := base + size.y + rise * 0.75
+		_box.box("chimney", _paint(wall.darkened(0.4)), Vector3(face + size.x * 0.6, top + 0.8, z), Vector3(0.7, 1.6, 0.7), false)
+		if _kit != null:
+			_kit_box(DKStationKit.TUGLA, Vector3(face + size.x * 0.6, top + 0.8, z), Vector3(0.74, 1.64, 0.74), Color(0.85, 0.82, 0.8))
+	_smoke(Vector3(face + size.x * 0.6, base + size.y + rise * 0.75 + 1.7, z0 - size.z * 0.3), 0.5, 10)
 	var rows := maxi(1, floori(size.y / 3.2))
 	var columns := floori(size.z / 2.6)
 	for row in rows:
@@ -223,7 +236,7 @@ func _building() -> void:
 			var y := base + 2.05 + row * 3.1
 			var lit := hash([code, row, i]) % 10 < 6
 			if _kit != null:
-				_kit.place("pencere", Vector3(face, y, z))
+				_kit.place(str(_front["window"]), Vector3(face, y, z))
 			if row == 0 and z > inside.x + 0.7 and z < inside.y - 0.7:
 				_hall_window(Vector3(face, y, z), trim)
 				continue
@@ -233,11 +246,17 @@ func _building() -> void:
 			_box.box("bars", trim, Vector3(face - 0.1, y, z), Vector3(0.06, 1.46, 0.07), false)
 	# Kapı, basamak ve üstündeki yazı
 	var door_z := _door_z()
-	if not config.has("hall"):
+	if _kit != null and not _canopy:
+		_entrance(face, door_z)
+		if not config.has("hall"):
+			_kit.place("kapi", Vector3(face, PLATFORM, door_z))
+	elif not config.has("hall"):
 		_box.box("door", _paint(WOOD), Vector3(face - 0.05, base + 1.45, door_z), Vector3(0.12, 2.5, 1.7), false)
 		_box.box("door", _paint(DARK), Vector3(face - 0.12, base + 1.4, door_z), Vector3(0.05, 2.4, 0.05), false)
-	_box.box("door", trim, Vector3(face - 0.3, base + 2.85, door_z), Vector3(0.9, 0.1, 2.3), false)
-	_text(code, Vector3(face - 0.12, base + size.y - (0.55 if size.y > 5.0 else 0.36), door_z), 0.05 if size.y > 5.0 else 0.034, Color(0.85, 0.83, 0.74))
+	if _kit == null or _canopy:
+		_box.box("door", trim, Vector3(face - 0.3, base + 2.85, door_z), Vector3(0.9, 0.1, 2.3), false)
+	if _kit == null or _canopy or size.y > 5.0:
+		_text(code, Vector3(face - 0.12, base + size.y - (0.55 if size.y > 5.0 else 0.36), door_z), 0.05 if size.y > 5.0 else 0.034, Color(0.85, 0.83, 0.74))
 	# Pencere aralarında afişler
 	for i in range(1, columns):
 		var z := z0 - size.z * 0.5 + size.z * i / columns
@@ -419,6 +438,9 @@ func _facade(face: float, base: float, size: Vector3, z0: float, solid: Array, i
 	if hall != null:
 		spans.append([inside + Vector2(-0.14, 0.14), hall_openings])
 	var low := base + 1.2
+	var low_layer: int = DKStationKit.WALLS[_front["low"]]
+	var wall_layer: int = DKStationKit.WALLS[_front["wall"]]
+	var tint := Color(str(_front["tint"]))
 	for entry in spans:
 		for band in [Vector2(base, low), Vector2(low, base + size.y)]:
 			var holes: Array = []
@@ -428,23 +450,109 @@ func _facade(face: float, base: float, size: Vector3, z0: float, solid: Array, i
 			for part in _box._wall_parts(entry[0], band, holes):
 				var rect: Rect2 = part
 				var brick: bool = band.x < low
-				_kit.panel(DKStationKit.TUGLA if brick else DKStationKit.SIVA, Vector3(x - (0.085 if brick else 0.0), rect.position.y, rect.position.x),
-					Vector3(0, 0, rect.size.x), Vector3(0, rect.size.y, 0), Color(0.9, 0.9, 0.92) if brick else Color(0.92, 0.9, 0.86), 0.5 if brick and rect.position.y < base + 0.1 else 1.0)
+				_kit.panel(low_layer if brick else wall_layer, Vector3(x - (0.085 if brick else 0.0), rect.position.y, rect.position.x),
+					Vector3(0, 0, rect.size.x), Vector3(0, rect.size.y, 0), Color(0.9, 0.9, 0.92) if brick else tint, 0.5 if brick and rect.position.y < base + 0.1 else 1.0)
 	for side in [-1, 1]:      # binanın iki ucu
 		var end: float = z0 + side * (size.z * 0.5 + 0.016)
 		var start: float = face if side == 1 else face + size.x
-		for band in [[DKStationKit.TUGLA, base, 1.2, 0.5], [DKStationKit.SIVA, low, size.y - 1.2, 1.0]]:
-			_kit.panel(band[0], Vector3(start, band[1], end), Vector3(size.x * side, 0, 0), Vector3(0, band[2], 0), Color(0.85, 0.84, 0.82), band[3])
+		for band in [[low_layer, base, 1.2, 0.5], [wall_layer, low, size.y - 1.2, 1.0]]:
+			_kit.panel(band[0], Vector3(start, band[1], end), Vector3(size.x * side, 0, 0), Vector3(0, band[2], 0), tint.darkened(0.08), band[3])
 	var columns := floori(size.z / 2.6)
 	for i in columns + 1:
 		var z := z0 - size.z * 0.5 + size.z * i / columns
 		if i % 2 == 0:
-			_kit.place("paye", Vector3(face, base, z), 0.0, Vector3(1, (size.y - 0.15) / 6.68, 1))
+			_kit.place(str(_front["pier"]), Vector3(face, base, z), 0.0, Vector3(1, (size.y - 0.15) / 6.68, 1))
+
+
+## Beşik ya da düz çatı, saçakta kar ve buz. Döndürdüğü: sırtın saçaktan yüksekliği.
+func _roof(face: float, top: float, size: Vector3, z0: float) -> float:
+	if _canopy:
+		return 0.0
+	var half := size.z * 0.5
+	var steep: bool = _front["roof"] == "gable"
+	for i in int(size.z / 2.0):
+		_kit.place("kar_sacagi", Vector3(face - (0.52 if steep else 0.2), top + (0.12 if steep else 0.24), z0 - half + 1.0 + i * size.z / int(size.z / 2.0)))
+	if not steep:
+		return 0.0
+	var rise := size.x * 0.34
+	var over := 0.55
+	var drop := rise / (size.x * 0.5) * over
+	var x0 := face - over
+	var x1 := face + size.x + over
+	var ridge := face + size.x * 0.5
+	var slope := Vector3(ridge - x0, rise + drop, 0)
+	var low := top + 0.2 - drop
+	var long := size.z + 1.1
+	_kit.panel(DKStationKit.KAR, Vector3(x0, low, z0 - long * 0.5), Vector3(0, 0, long), slope)
+	_kit.panel(DKStationKit.KAR, Vector3(x1, low, z0 + long * 0.5), Vector3(0, 0, -long), slope * Vector3(-1, 1, 1))
+	# Aşağıdan görünen çatı tahtası
+	_kit.panel(DKStationKit.TAHTA, Vector3(x0, low - 0.06, z0 + long * 0.5), Vector3(0, 0, -long), slope, Color(0.55, 0.53, 0.52))
+	_kit.panel(DKStationKit.TAHTA, Vector3(x1, low - 0.06, z0 - long * 0.5), Vector3(0, 0, long), slope * Vector3(-1, 1, 1), Color(0.55, 0.53, 0.52))
+	# Saçak altı ve kar örtüsünün kalınlığı
+	_kit.panel(DKStationKit.TAHTA, Vector3(face, top - 0.02, z0 - long * 0.5), Vector3(0, 0, long), Vector3(-over, -drop, 0), Color(0.6, 0.58, 0.56))
+	for x in [x0, x1]:
+		var way := 1.0 if x == x0 else -1.0
+		_kit.panel(DKStationKit.KAR, Vector3(x, low - 0.14, z0 - long * 0.5 * way), Vector3(0, 0, long * way), Vector3(0, 0.14, 0))
+	var wall: int = DKStationKit.WALLS["boyali_tahta" if _front["wall"] in ["kutuk", "boyali_tahta"] else _front["wall"]]
+	for side in [-1, 1]:
+		var z: float = z0 + side * (half + 0.02)
+		var near := Vector3(face, top, z)
+		var far := Vector3(face + size.x, top, z)
+		var peak := Vector3(ridge, top + rise, z)
+		if side == 1:
+			_kit.gable(wall, near, peak, far, Color(str(_front["tint"])))
+		else:
+			_kit.gable(wall, far, peak, near, Color(str(_front["tint"])))
+		for edge in [x0, x1]:      # kalkan tahtası
+			var from := Vector3(edge, low - 0.1, z0 + side * long * 0.5)
+			var to := Vector3(ridge, top + rise + 0.1, z0 + side * long * 0.5)
+			var right := (to - from) if (edge == x0) == (side == 1) else (from - to)
+			_kit.panel(DKStationKit.EMAYE, from if (edge == x0) == (side == 1) else to, right, Vector3(0, 0.24, 0), Color(0.75, 0.82, 0.86))
+	return rise
+
+
+## Girişin üstündeki küçük sundurma, garın adı ve lambası.
+func _entrance(face: float, z: float) -> void:
+	_kit.place("sacak", Vector3(face, PLATFORM, z))
+	_box.box("nameboard", _paint(Color(0.17, 0.22, 0.28)), Vector3(face - 0.95, PLATFORM + 2.72, z), Vector3(0.05, 0.34, 1.9), false)
+	_text(code, Vector3(face - 0.99, PLATFORM + 2.72, z), 0.018, Color(0.92, 0.91, 0.84))
+	var bulb := Vector3(face - 0.45, PLATFORM + 2.62, z)
+	_box.box("bulb", DKDaylight.lamp(Color(1.0, 0.84, 0.56)), bulb, Vector3(0.14, 0.1, 0.14), false)
+	_kit.halo(bulb, Color(1.0, 0.7, 0.36), 1.6, 0.6)
+	_light(bulb - Vector3(0.25, 0.2, 0), Color(1.0, 0.7, 0.4), 1.7, 5.5)
+
+
+## Kit dokusuyla kaplı kutu.
+func _kit_box(layer: int, center: Vector3, size: Vector3, tint := Color.WHITE) -> void:
+	var h := size * 0.5
+	_kit.panel(layer, center + Vector3(-h.x, -h.y, -h.z), Vector3(0, 0, size.z), Vector3(0, size.y, 0), tint)
+	_kit.panel(layer, center + Vector3(h.x, -h.y, h.z), Vector3(0, 0, -size.z), Vector3(0, size.y, 0), tint)
+	_kit.panel(layer, center + Vector3(-h.x, -h.y, h.z), Vector3(size.x, 0, 0), Vector3(0, size.y, 0), tint)
+	_kit.panel(layer, center + Vector3(h.x, -h.y, -h.z), Vector3(-size.x, 0, 0), Vector3(0, size.y, 0), tint)
+
+
+## Peronda duran eşya. [parça, x, yükseklik, z, dönüş]
+const CLUTTER := {
+	"village": [["el_arabasi", 7.5, 0.0, 27.0, -0.2], ["sandik", 7.5, 0.52, 26.6, 1.5], ["cuval", 7.5, 0.52, 27.4, 0.0], ["fici", 8.15, 0.0, -10.5, 0.0], ["fici", 8.2, 0.0, -4.9, 1.0], ["fici", 7.75, 0.0, -4.7, 2.0],
+		["odun", 8.3, 0.0, 22.5, 0.0], ["odun", 8.3, 0.0, 24.2, 0.05], ["denk", 7.6, 0.0, 14.2, 0.6], ["denk", 7.85, 0.0, 18.4, 2.0], ["bavul_kahve", 7.75, 0.0, -1.95, 1.7], ["cuval", 8.2, 0.0, -24.0, 0.3], ["cuval", 8.3, 0.0, -23.4, 1.4],
+		["cuval", 7.8, 0.0, -23.5, 2.2], ["cop_kovasi", 8.2, 0.0, 10.2, 0.0], ["kar_yigini", 8.0, 0.0, 36.0, 1.2], ["kar_yigini", 8.1, 0.0, -33.0, 0.4], ["sandik", 6.65, 0.0, 9.6, 0.3], ["denk", 6.6, 0.0, 3.2, 0.9]],
+	"work": [["el_arabasi", 7.4, 0.0, 26.5, 0.15], ["varil", 7.4, 0.52, 26.0, 0.0], ["varil", 7.4, 0.52, 26.8, 0.0], ["varil", 8.2, 0.0, 29.8, 0.0], ["varil", 8.25, 0.0, 30.5, 1.0], ["varil", 7.65, 0.0, 30.2, 2.0], ["sandik", 8.0, 0.0, -25.0, 0.2],
+		["sandik", 8.05, 0.52, -25.0, -0.3], ["sandik", 7.9, 0.0, -24.0, 1.4], ["odun", 8.3, 0.0, 21.5, 0.0], ["cuval", 8.2, 0.0, -1.2, 0.0], ["cuval", 8.25, 0.0, -0.6, 1.0], ["cuval", 7.75, 0.0, -0.9, 2.0], ["cop_kovasi", 8.2, 0.0, 1.0, 0.0],
+		["kar_yigini", 8.0, 0.0, 37.0, 1.2], ["kar_yigini", 8.1, 0.0, -32.5, 0.4], ["bavul_kucuk", 6.7, 0.0, 9.6, 0.5]],
+	"army": [["sandik", 8.0, 0.0, -25.0, 0.0], ["sandik", 8.0, 0.52, -25.0, 0.05], ["sandik", 8.0, 0.0, -24.3, 0.0], ["sandik", 8.0, 0.52, -24.3, -0.04], ["sandik", 8.0, 0.0, -23.6, 0.0], ["varil", 8.2, 0.0, 27.0, 0.0], ["varil", 8.2, 0.0, 27.7, 1.0],
+		["varil", 8.2, 0.0, 28.4, 2.0], ["varil", 7.55, 0.0, 27.35, 2.0], ["varil", 7.55, 0.0, 28.05, 0.5], ["sandik", 8.0, 0.0, -1.0, 0.0], ["sandik", 8.0, 0.0, -0.3, 0.0], ["sandik", 8.0, 0.52, -0.65, 0.0], ["kar_yigini", 8.0, 0.0, 36.0, 1.2], ["kar_yigini", 8.1, 0.0, -33.0, 0.4]],
+}
 
 
 ## Bekleyen bir garın bıraktıkları: bavullar, yük arabaları, çuvallar, ateş varili, kürenmiş kar.
 func _lived_in() -> void:
 	var y := PLATFORM
+	if config.has("clutter"):
+		for thing in CLUTTER[config["clutter"]]:
+			_kit.place(thing[0], Vector3(thing[1], y + thing[2], thing[3]), thing[4])
+		_fire(Vector3(5.7, y, 16.5))
+		_fire(Vector3(6.6, y, -29.0))
+		return
 	for spot in [["el_arabasi", 7.3, -23.5, 0.12], ["el_arabasi", 7.5, 27.0, -0.2], ["cop_kovasi", 8.2, -5.0, 0.0], ["cop_kovasi", 8.2, 18.4, 0.0],
 		["kar_yigini", 8.1, -28.5, 0.4], ["kar_yigini", 8.0, 38.0, 1.2], ["cuval", 7.0, -23.9, 0.3], ["denk", 7.9, 24.9, 0.6], ["cuval", 8.3, 25.4, 1.0], ["cuval", 8.35, 24.8, 2.0]]:
 		_kit.place(spot[0], Vector3(spot[1], y, spot[2]), spot[3])
@@ -502,8 +610,9 @@ func _fire(at: Vector3) -> void:
 
 ## Kar, alçak sis, trenin altından sızan buhar.
 func _air() -> void:
-	_kit.horizon(Color(0.62, 0.36, 0.2), 130.0, 46.0, 0.17)
-	DKStationKit.snowfall(root, 2600, LAMPS.filter(func(z: float) -> bool: return z < -8.0 or z > 16.5), Vector4(4.2, 9.4, -8.0, 16.0))
+	_kit.horizon(Color(str(config.get("glow", "#9e5c33"))), 130.0, 46.0, float(config.get("glow_strength", 0.17)))
+	DKStationKit.snowfall(root, int(config.get("snow", 2600)), LAMPS.filter(func(z: float) -> bool: return not _canopy or z < -8.0 or z > 16.5),
+		Vector4(4.2, 9.4, -8.0, 16.0) if _canopy else Vector4(BACK + 0.2, BACK + 8.0, -30.0, 30.0))
 	var mist := CPUParticles3D.new()
 	var bank := QuadMesh.new()
 	bank.size = Vector2(9.0, 2.6)
@@ -674,16 +783,25 @@ func _feature_freight() -> void:
 		var z := -34.0 + i * 13.0
 		var color: Color = [RUST, Color(0.3, 0.33, 0.28), Color(0.34, 0.26, 0.2)][i % 3]
 		var section := "wagon%d" % i
+		_text("KH %d" % (4100 + i * 37), Vector3(-6.44, GROUND + 1.85, z + 4.0), 0.02, Color(0.75, 0.74, 0.68), PI * 0.5)
+		if _kit != null:
+			_kit.place("vagon", Vector3(-8, GROUND + 0.2, z), PI * (i % 2))
+			continue
 		_box.box(section, _paint(DARK), Vector3(-8, GROUND + 0.75, z), Vector3(2.2, 0.5, 11.6), false)
 		_box.box(section, _paint(color), Vector3(-8, GROUND + 2.35, z), Vector3(2.8, 2.7, 11.4), false)
 		_box.box(section, _paint(color.darkened(0.25)), Vector3(-6.57, GROUND + 2.3, z), Vector3(0.08, 2.4, 2.6), false)
 		for dz in [-5.0, -3.0, 3.0, 5.0]:
 			_box.box(section, _paint(color.darkened(0.35)), Vector3(-6.57, GROUND + 2.35, z + dz), Vector3(0.06, 2.6, 0.12), false)
 		_box.box(section, _paint(SNOW), Vector3(-8, GROUND + 3.78, z), Vector3(2.7, 0.16, 11.3), false)
-		_text("KH %d" % (4100 + i * 37), Vector3(-6.5, GROUND + 1.5, z + 4.0), 0.02, Color(0.75, 0.74, 0.68), PI * 0.5)
 
 
 func _feature_water_tower() -> void:
+	if _kit != null:
+		var foot := Vector3(14.0, GROUND, -16.0)
+		_kit.place("su_kulesi", foot, 0.4)
+		_box.box("waterwindow", DKDaylight.lamp(WINDOW), foot + Vector3(-2.0, 3.2, 0), Vector3(0.12, 1.1, 0.7), false)
+		_kit.halo(foot + Vector3(-2.2, 3.2, 0), Color(1.0, 0.7, 0.36), 1.8, 0.4)
+		return
 	var at := Vector3(14.0, GROUND, -16.0)
 	var brick := _paint(Color(0.42, 0.27, 0.21))
 	_box.box("water", brick, at + Vector3(0, 4.0, 0), Vector3(3.4, 8.0, 3.4), false)
@@ -696,6 +814,17 @@ func _feature_water_tower() -> void:
 
 ## Ufukta baraj duvarı ve hattı kesen yüksek gerilim direkleri.
 func _feature_dam() -> void:
+	if _kit != null:
+		for i in 8:
+			var z := -112.0 + i * 16.0
+			_kit.place("baraj", Vector3(62, GROUND, z))
+			var lamp := Vector3(61.0, GROUND + 20.4, z)
+			_box.box("damlamp", DKDaylight.lamp(Color(1.0, 0.85, 0.6)), lamp, Vector3(0.6, 0.4, 0.6), false)
+			_kit.halo(lamp, Color(1.0, 0.8, 0.5), 7.0, 0.7)
+			_kit.halo(lamp - Vector3(5, 9, -4), Color(0.7, 0.85, 1.0), 12.0, 0.16)
+		for i in 3:
+			_kit.place("pilon", Vector3(24.0 + i * 13.0, GROUND, -34.0 - i * 5.0), 1.2)
+		return
 	for i in 7:
 		var z := -96.0 + i * 16.0
 		_box.box("dam%d" % i, _paint(Color(0.42, 0.44, 0.46)), Vector3(74, GROUND + 9, z), Vector3(8, 18, 16), false, Vector3(0, 0, -0.12))
@@ -711,6 +840,10 @@ func _feature_dam() -> void:
 
 
 func _feature_sledge() -> void:
+	if _kit != null:
+		_kit.place("at", Vector3(12.0, GROUND, -3.6), 0.1)
+		_kit.place("kizak", Vector3(12.0, GROUND, -0.6), 0.1)
+		return
 	var at := Vector3(12.2, GROUND, -3.0)
 	var hide := _paint(Color(0.3, 0.2, 0.14))
 	_box.box("horse", hide, at + Vector3(0, 1.35, 0), Vector3(0.55, 0.65, 1.5), false)
@@ -730,6 +863,19 @@ func _feature_sledge() -> void:
 
 
 func _feature_trees() -> void:
+	if _kit != null:
+		var pick := RandomNumberGenerator.new()
+		pick.seed = hash(code) + 1
+		var pines: bool = config.get("clutter", "") == "work"
+		for i in (54 if pines else 26):
+			var at := Vector3(pick.randf_range(18, 46), GROUND, pick.randf_range(-62, 62))
+			if absf(at.z - float(config["building"]["z"])) < 11.0 and at.x < 21.0:
+				continue
+			_kit.place("cam" if pines or i % 4 == 0 else "hus", at, pick.randf() * TAU, Vector3.ONE * pick.randf_range(0.7, 1.35))
+		if pines:      # hattın öbür yanı
+			for i in 26:
+				_kit.place("cam", Vector3(pick.randf_range(-30, -9), GROUND, pick.randf_range(-62, 62)), pick.randf() * TAU, Vector3.ONE * pick.randf_range(0.7, 1.3))
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(code) + 1
 	for i in 16:
@@ -741,6 +887,9 @@ func _feature_trees() -> void:
 
 ## Dikenli telli çit, kollu bariyer ve nöbetçi kulübesi. Vardiya kuyruğu buradan geçer.
 func _feature_checkpoint() -> void:
+	if _kit != null:
+		_kit_checkpoint()
+		return
 	var wire := _paint(Color(0.3, 0.3, 0.32))
 	for z in range(-44, 46, 3):
 		if absi(z + 14) < 3:
@@ -765,6 +914,14 @@ func _feature_checkpoint() -> void:
 
 
 func _feature_watchtower() -> void:
+	if _kit != null:
+		var foot := Vector3(13.0, GROUND, -27.0)
+		_kit.place("gozetleme", foot)
+		var lens := foot + Vector3(-2.15, 8.7, 0.5)
+		_box.box("beam", DKDaylight.lamp(Color(0.95, 0.97, 1.0)), lens, Vector3(0.05, 0.44, 0.44), false)
+		_kit.halo(lens - Vector3(0.1, 0, 0), Color(0.8, 0.9, 1.0), 3.4, 0.9)
+		_searchlight(lens - Vector3(0.1, 0, 0))
+		return
 	var at := Vector3(13.0, GROUND, -27.0)
 	for x in [-1.1, 1.1]:
 		for z in [-1.1, 1.1]:
@@ -775,9 +932,13 @@ func _feature_watchtower() -> void:
 	_box.box("watch", _paint(DARK), at + Vector3(0, 8.9, 0), Vector3(2.6, 0.9, 2.6), false)
 	_box.box("watch", _paint(SNOW), at + Vector3(0, 9.6, 0), Vector3(3.5, 0.3, 3.5), false)
 	_box.box("beam", DKDaylight.lamp(Color(0.95, 0.97, 1.0)), at + Vector3(-1.55, 8.7, 0.5), Vector3(0.2, 0.5, 0.5), false)
+	_searchlight(at + Vector3(-1.6, 8.7, 0.5))
+
+
+func _searchlight(at: Vector3) -> void:
 	var beam := SpotLight3D.new()
 	beam.name = "Searchlight"
-	beam.position = at + Vector3(-1.6, 8.7, 0.5)
+	beam.position = at
 	beam.light_color = Color(0.9, 0.95, 1.0)
 	beam.light_energy = 6.0
 	beam.spot_range = 45.0
@@ -790,6 +951,12 @@ func _feature_watchtower() -> void:
 
 
 func _feature_truck() -> void:
+	if _kit != null:
+		_kit.place("kamyon", Vector3(13.4, GROUND, -4.0), 0.06)
+		if config.get("clutter", "") == "army":
+			_kit.place("kamyon", Vector3(17.2, GROUND, -6.5), -0.05)
+			_kit.place("kamyon", Vector3(17.6, GROUND, -16.0), 0.12)
+		return
 	var at := Vector3(13.4, GROUND, -5.0)
 	var green := _paint(Color(0.26, 0.3, 0.22))
 	_box.box("truck", _paint(DARK), at + Vector3(0, 0.75, 0), Vector3(2.0, 0.3, 6.4), false)
@@ -810,6 +977,17 @@ func _feature_truck() -> void:
 
 
 func _feature_smelter() -> void:
+	if _kit != null:
+		for i in 3:
+			var at := Vector3(36.0 + i * 8.0, GROUND, -46.0 + i * 25.0)
+			_kit.place("fabrika", at + Vector3(5, 0, 0))
+			_kit.place("baca", at + Vector3(4, 0, 11.5))
+			for z in [-6.0, -2.0, 2.0, 6.0]:
+				_box.box("plantfire", DKDaylight.lamp(Color(1.0, 0.42, 0.12), Color(0.5, 0.28, 0.18)), at + Vector3(-1.05, 4.9, z), Vector3(0.16, 1.5, 2.2), false)
+			_kit.halo(at + Vector3(-1.6, 4.6, 0), Color(1.0, 0.4, 0.12), 17.0, 0.34)
+			_kit.halo(at + Vector3(4, 27, 11.5), Color(1.0, 0.36, 0.12), 9.0, 0.3)
+			_smoke(at + Vector3(4, 27, 11.5), 2.2, 14, 0.3)
+		return
 	var dark := _paint(Color(0.2, 0.19, 0.2))
 	for i in 3:
 		var at := Vector3(46.0 + i * 9.0, GROUND, -44.0 + i * 24.0)
@@ -820,6 +998,12 @@ func _feature_smelter() -> void:
 
 
 func _feature_logs() -> void:
+	if _kit != null:
+		for pile in 4:
+			_kit.place("tomruk_yigini", Vector3(13.2 + 0.5 * (pile % 2), GROUND, -36.0 + pile * 8.0), 0.05 - 0.1 * (pile % 2))
+		_kit.place("tomruk_yigini", Vector3(18.6, GROUND, -30.0), 0.2)
+		_kit.place("tomruk_yigini", Vector3(18.2, GROUND, -21.0), -0.1)
+		return
 	var log_mesh := CylinderMesh.new()
 	log_mesh.top_radius = 0.28
 	log_mesh.bottom_radius = 0.28
@@ -834,6 +1018,22 @@ func _feature_logs() -> void:
 
 
 func _feature_coal() -> void:
+	if _kit != null:
+		var pick := RandomNumberGenerator.new()
+		pick.seed = hash(code)
+		var mine := code == "KRASNA-7"
+		for i in 7:
+			_kit.place("komur_yigini" if mine else "tas_yigini", Vector3(pick.randf_range(19, 30), GROUND - 0.1, -46 + i * 13.0), pick.randf() * TAU, Vector3.ONE * pick.randf_range(0.8, 1.3))
+		if mine:
+			_kit.place("kuyu_kulesi", Vector3(27, GROUND, -13))
+			_kit.halo(Vector3(26, GROUND + 13.6, -13), Color(1.0, 0.5, 0.2), 4.0, 0.7)
+			_kit.halo(Vector3(24, GROUND + 3.0, -18), Color(1.0, 0.66, 0.34), 4.0, 0.5)
+			_light(Vector3(23, GROUND + 4.0, -14), Color(1.0, 0.62, 0.3), 3.0, 14.0)
+		else:
+			_kit.place("elek", Vector3(21, GROUND, -13), 0.25)
+			_kit.halo(Vector3(18.6, GROUND + 4.6, -13), Color(1.0, 0.8, 0.5), 3.4, 0.7)
+			_light(Vector3(18, GROUND + 4.2, -13), Color(1.0, 0.78, 0.5), 3.0, 14.0)
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(code)
 	for i in 6:
@@ -845,3 +1045,57 @@ func _feature_coal() -> void:
 		heap.rings = 1
 		_box.add_mesh("coal%d" % i, _paint(Color(0.11, 0.11, 0.12) if code == "KRASNA-7" else Color(0.4, 0.39, 0.38)), heap,
 			Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(rng.randf_range(20, 34), GROUND + heap.height * 0.5, -48 + i * 13.0)))
+
+
+## Kütük evler: pencereleri yanan, bacası tüten küçük bir köy.
+func _feature_village() -> void:
+	if _kit == null:
+		return
+	var spots := [[21.0, -40.0, 0.12, 1.0], [23.5, -29.0, -0.1, 0.95], [28.0, -6.0, 0.05, 1.05], [23.0, 26.0, -0.12, 1.0], [26.0, 37.0, 0.15, 0.92], [35.0, -20.0, 0.0, 1.0], [34.0, 12.0, 0.1, 1.1]]
+	for i in mini(spots.size(), int(config.get("houses", 7))):
+		var spot: Array = spots[i]
+		var at := Transform3D(Basis(Vector3.UP, spot[2]) * Basis.from_scale(Vector3.ONE * spot[3]), Vector3(spot[0], GROUND, spot[1]))
+		_kit.place_at("ev", at)
+		for z in [-1.9, 0.0, 1.9]:
+			var lit := hash([code, i, z]) % 10 < 7
+			var pane := BoxMesh.new()
+			pane.size = Vector3(0.06, 1.24, 0.94)
+			_box.add_mesh("housepane", DKDaylight.lamp(WINDOW if lit else Color(0.05, 0.06, 0.08), Color(0.24, 0.26, 0.28)), pane, at * Transform3D(Basis.IDENTITY, Vector3(0.09, 1.65, z)))
+			_box.add_mesh("housebar", _paint(Color(0.6, 0.62, 0.6)), _bar(Vector3(0.05, 1.24, 0.05)), at * Transform3D(Basis.IDENTITY, Vector3(0.05, 1.65, z)))
+			_box.add_mesh("housebar", _paint(Color(0.6, 0.62, 0.6)), _bar(Vector3(0.05, 0.05, 0.94)), at * Transform3D(Basis.IDENTITY, Vector3(0.05, 1.85, z)))
+		_kit.halo(at * Vector3(-0.3, 1.6, 0), Color(1.0, 0.66, 0.3), 6.0, 0.3)
+		if i % 2 == 0:
+			_smoke(at * Vector3(3.4, 6.6, 0.9), 0.5, 9)
+
+
+func _bar(size: Vector3) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return mesh
+
+
+func _kit_checkpoint() -> void:
+	var gate := -14.0
+	for z in range(-44, 46, 3):
+		if absi(z + 14) >= 3:
+			_kit.place("tel_diregi", Vector3(BACK - 0.2, PLATFORM, z))
+	var wire := _paint(Color(0.3, 0.3, 0.32))
+	for part in [Vector2(-44.5, -16.4), Vector2(-11.6, 44.5)]:
+		for i in 7:
+			_box.box("wire2", wire, Vector3(BACK - 0.29 - maxf(0.0, i - 5) * 0.17, PLATFORM + 0.45 + i * 0.38, (part.x + part.y) * 0.5), Vector3(0.022, 0.022, part.y - part.x), false)
+	_barrier(Vector3(7.7, PLATFORM + 1.15, gate + 3.2), Vector3(1.3, 2.3, 1.3))
+	_kit.place("kulube", Vector3(7.7, PLATFORM, gate + 3.2))
+	_box.box("boothwindow", DKDaylight.lamp(WINDOW), Vector3(7.02, PLATFORM + 1.5, gate + 3.2), Vector3(0.05, 0.66, 0.78), false)
+	_kit.halo(Vector3(6.9, PLATFORM + 1.5, gate + 3.2), Color(1.0, 0.7, 0.36), 1.6, 0.45)
+	_kit.place("bariyer", Vector3(BACK - 0.35, PLATFORM, gate - 2.1))
+	var lamp := Vector3(7.5, PLATFORM + 3.2, gate)
+	_box.box("booth", _paint(DARK), Vector3(BACK - 0.2, PLATFORM + 1.7, gate - 2.5), Vector3(0.1, 3.4, 0.1), false)
+	_box.box("booth", _paint(DARK), Vector3(8.05, PLATFORM + 3.36, gate - 1.25), Vector3(1.25, 0.06, 0.06), false, Vector3(0, 1.1, 0))
+	_box.box("bulb", DKDaylight.lamp(Color(0.85, 0.94, 1.0)), lamp, Vector3(0.3, 0.08, 0.3), false)
+	_kit.halo(lamp, Color(0.8, 0.92, 1.0), 2.4, 0.8)
+	_kit.cone(lamp, Color(0.8, 0.92, 1.0), 3.1, 2.2, 0.16)
+	_light(lamp - Vector3(0, 0.2, 0), Color(0.9, 0.95, 1.0), 2.6, 9.0)
+	guard_posts.append(Transform3D(Basis(Vector3.UP, PI), Vector3(7.5, PLATFORM, gate + 1.7)))
+	guard_posts.append(Transform3D(Basis(Vector3.UP, 0.0), Vector3(7.9, PLATFORM, gate - 2.3)))
+	for i in 9:
+		queue_line.append(Vector3(7.6 - minf(i, 2) * 0.75, PLATFORM, gate - 0.1 - maxf(0.0, i - 2) * 0.85))

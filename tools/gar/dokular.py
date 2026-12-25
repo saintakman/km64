@@ -7,7 +7,8 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 
 S = 512
-LAYERS = ["tahta", "boyali_tahta", "demir", "siva", "tugla", "deri", "bavul_yesil", "kareli", "cuval", "kar", "pas", "emaye", "peron", "sandik", "kagit", "cinko"]
+LAYERS = ["tahta", "boyali_tahta", "demir", "siva", "tugla", "deri", "bavul_yesil", "kareli", "cuval", "kar", "pas", "emaye", "peron", "sandik", "kagit", "cinko",
+	"kutuk", "beton", "komur", "tas", "igne", "huskabugu"]
 rng = np.random.default_rng(64)
 
 
@@ -193,12 +194,85 @@ def zinc():
 	return c * (0.82 + 0.25 * wave)[..., None]
 
 
+def logs():
+	"""Yatay kütükler, aralarında kıtık. Sekiz sıra."""
+	y, x = np.mgrid[0:S, 0:S]
+	h = S / 8
+	k = (y / h).astype(int)
+	at = (y % h) / h * 2 - 1
+	fibre = noise(1.1, stretch=(1, 30))
+	c = blend(full((104, 74, 50)), full((54, 38, 28)), 0.2 + 0.6 * fibre + 0.25 * (cloud(40) - 0.5))
+	c = blend(c, full((116, 112, 106)), np.clip((noise(6, stretch=(1, 9)) - 0.6) * 2, 0, 0.5))
+	c = c * rng.uniform(0.78, 1.12, 8)[k][..., None] * (0.35 + 0.75 * np.sqrt(np.clip(1 - at ** 2, 0, 1)) * (1.05 - 0.22 * at))[..., None]
+	crack = np.abs(noise(9, stretch=(1, 9)) - 0.5)
+	c = blend(c, full((30, 22, 18)), np.clip(1 - crack * 60, 0, 1) * (noise(30) > 0.55) * 0.7)
+	c = blend(c, full((86, 80, 66)), np.clip((np.abs(at) - 0.93) * 20, 0, 0.8))
+	return blend(c, full((206, 212, 224)), np.clip((noise(10, stretch=(1, 3)) - 0.74) * 5, 0, 0.8) * (at < -0.55))
+
+
+def concrete():
+	"""Kalıp izli dökme beton: ek yerleri, delikler, su akıntısı, pas."""
+	y, x = np.mgrid[0:S, 0:S]
+	c = full((120, 122, 122)) * (0.72 + 0.4 * cloud(50))[..., None] * (0.93 + 0.13 * noise(0.8))[..., None]
+	c = c * (0.94 + 0.08 * rng.uniform(0, 1, 8)[(y // 64) % 8])[..., None]
+	c = blend(c, full((66, 66, 68)), noise(6, stretch=(22, 1)) ** 3 * 0.75)
+	joint = np.minimum(np.minimum(x % 256, 256 - x % 256), np.minimum(y % 256, 256 - y % 256))
+	c = blend(c, full((44, 45, 48)), np.clip(2.6 - joint, 0, 1))
+	for i in (64, 192):
+		for j in (64, 192):
+			c = blend(c, full((40, 40, 42)), np.clip(4.5 - np.hypot(x % 256 - i, y % 256 - j), 0, 1))
+	c = blend(c, full((112, 68, 42)), np.clip((noise(8, stretch=(14, 1)) - 0.8) * 5, 0, 0.6))
+	crack = np.abs(noise(26) - 0.5)
+	return blend(c, full((48, 48, 50)), np.clip(1 - crack * 150, 0, 1) * (noise(50) > 0.6) * 0.8)
+
+
+def cells(count, seed):
+	"""Döşenen taş hücreleri: (kenara uzaklık, hücre sırası)."""
+	r = np.random.default_rng(seed)
+	from scipy.spatial import cKDTree
+	pts = r.uniform(0, S, (count, 2))
+	every = np.concatenate([pts + (i * S, j * S) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+	y, x = np.mgrid[0:S, 0:S]
+	d, k = cKDTree(every).query(np.stack([x.ravel() + 6 * (noise(8) - 0.5).ravel(), y.ravel()], 1), k=2)
+	return (d[:, 1] - d[:, 0]).reshape(S, S), (k[:, 0] % count).reshape(S, S)
+
+
+def stones():
+	edge, k = cells(70, 5)
+	tone = rng.uniform(0.62, 1.2, 70)[k]
+	c = blend(full((116, 114, 108)), full((112, 98, 82)), rng.uniform(0, 1, 70)[k]) * tone[..., None] * (0.72 + 0.5 * noise(4))[..., None]
+	c = c * np.clip(light(gaussian_filter(np.clip(edge, 0, 16), 2, mode="wrap"), 0.16), 0.6, 1.35)[..., None]
+	c = blend(c, full((58, 56, 54)), np.clip((5 - edge) / 4, 0, 1))
+	return blend(c, full((204, 210, 222)), np.clip((noise(9) - 0.74) * 5, 0, 0.7))
+
+
+def coal():
+	edge, k = cells(420, 6)
+	c = full((34, 34, 38)) * rng.uniform(0.5, 1.7, 420)[k][..., None] * np.clip(light(np.clip(edge, 0, 9), 0.3), 0.3, 2.2)[..., None]
+	c = blend(c, full((12, 12, 14)), np.clip((3 - edge) / 3, 0, 1))
+	return blend(c, full((186, 194, 208)), np.clip((cloud(20) - 0.8) * 7, 0, 0.75))
+
+
+def needles():
+	a, b = noise(1.4, stretch=(7, 1)), noise(1.4, stretch=(1, 5))
+	m = np.maximum(a, b * 0.8)
+	return blend(full((18, 30, 26)), full((62, 86, 62)), (m - 0.35) * 1.5) * (0.7 + 0.5 * cloud(30))[..., None]
+
+
+def birch():
+	c = full((198, 194, 184)) * (0.8 + 0.28 * cloud(40))[..., None]
+	dash = noise(2.4, stretch=(0.8, 7))
+	c = blend(c, full((38, 34, 34)), np.clip((dash - 0.76) * 14, 0, 1))
+	return blend(c, full((60, 54, 52)), np.clip((noise(16) - 0.82) * 10, 0, 1))
+
+
 MAKE = {
 	"tahta": lambda: planks(6, (112, 78, 50), (58, 38, 25)), "boyali_tahta": lambda: planks(5, (132, 104, 74), (72, 52, 36), paint=(62, 92, 80), wear=0.34),
 	"demir": lambda: metal((58, 72, 68), (104, 58, 34), 0.3), "siva": plaster, "tugla": bricks,
 	"deri": lambda: leather((122, 68, 36), (54, 30, 18)), "bavul_yesil": lambda: leather((78, 88, 70), (38, 42, 36)),
 	"kareli": lambda: cloth("kareli"), "cuval": lambda: cloth("cuval"), "kar": snow, "pas": lambda: metal((92, 58, 40), (138, 70, 32), 0.6, 0.25),
 	"emaye": lambda: metal((206, 204, 190), (92, 52, 32), 0.14, 0.05), "peron": platform, "sandik": crate, "kagit": paper, "cinko": zinc,
+	"kutuk": logs, "beton": concrete, "komur": coal, "tas": stones, "igne": needles, "huskabugu": birch,
 }
 
 if __name__ == "__main__":
