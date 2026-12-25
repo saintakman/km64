@@ -12,6 +12,8 @@ const NAMES := {
 	"miner": "Madenci", "logger": "Oduncu", "hunter": "Avcı", "mason": "Taşçı", "smith": "Demirci", "fisher": "Balıkçı", "nurse": "Hemşire", "student": "Öğrenci",
 	"teacher": "Öğretmen", "office": "Memur", "elder": "İhtiyar", "driver": "Şoför", "seamstress": "Terzi", "doctor": "Doktor", "mother": "Anne",
 }
+const GROUPS := [3.5, 10.0, 16.5, -28.7, 23.0, -20.5, 29.5, 36.0, -35.0]      ## ayakta bekleyen grupların z'si; ikisi ateşin başıdır
+const SHIFT := ["worker", "miner", "mason", "smith"]                          ## kontrol kapısında sıraya girenler
 const LANE := Vector2(2.4, 4.6)        ## kapı kuyruğuna ayrılan şerit; duran insanlar ve eşya buraya konmaz
 
 var code := ""
@@ -22,6 +24,8 @@ var _builder: DKStationBuilder
 var _life: Dictionary
 var _rng := RandomNumberGenerator.new()
 var _time := 0.0
+var _standing := 0             ## peronda ayakta duran kaçıncı kişi
+var _queued := 0
 var _recent: Array = []        ## son kurulan insanların modelleri
 
 
@@ -130,6 +134,11 @@ func _exhibit(exhibit: Dictionary, words: Dictionary) -> void:
 			spoke.emit(title, words[exhibit["id"]][1]))
 
 
+## Perondan geçen biri: garın kalabalığından.
+func _passer() -> String:
+	return _pick(_life["stations"][code]["hall"]["people"]["crowd"])
+
+
 func announcements() -> Array:
 	return _life["stations"][code].get("announcements", [])
 
@@ -184,18 +193,18 @@ func _place(role: String, index: int) -> void:
 		"sitting":
 			if index < _builder.seats.size():
 				var seat := _builder.seats[(index * 5) % _builder.seats.size()]
-				_person("citizen", seat.origin - Vector3(0, DKFigure.HIP - 0.1, 0), -PI * 0.5, "sit")
+				_person(_passer(), seat.origin - Vector3(0, DKFigure.HIP - 0.1, 0), -PI * 0.5, "sit")
 		"walker":
 			var z := _rng.randf_range(-34, 12)
 			var x := _rng.randf_range(4.7, 6.0)
-			_walk(_person("citizen", Vector3(x, y, z), 0.0, "idle"), [Vector3(x, y, z), Vector3(_rng.randf_range(4.8, 6.0), y, z + _rng.randf_range(12, 24))], _rng.randf_range(0.8, 1.3))
-		"worker":
-			if index < _builder.queue_line.size():
-				_person(role, _builder.queue_line[index], 0.0 if index > 2 else PI * 0.5, "idle")
-			else:
-				_stand(role, index)
+			_walk(_person(_passer(), Vector3(x, y, z), 0.0, "idle"), [Vector3(x, y, z), Vector3(_rng.randf_range(4.8, 6.0), y, z + _rng.randf_range(12, 24))], _rng.randf_range(0.8, 1.3))
 		_:
-			_stand(role, index)
+			if _queued < _builder.queue_line.size() and role in SHIFT:
+				_person(role, _builder.queue_line[_queued], 0.0 if _queued > 2 else PI * 0.5, "idle")
+				_queued += 1
+			else:
+				_stand(role, _standing)
+				_standing += 1
 
 
 ## Tezgâh önünde ya da ikişerli üçerli gruplar hâlinde bekleyenler.
@@ -206,11 +215,13 @@ func _stand(role: String, index: int) -> void:
 		_person(role, Vector3(stall.x - 1.75, y, stall.z + _rng.randf_range(-0.7, 0.5)), PI * 0.5, "idle")
 		return
 	var group := (index - _builder.stall_spots.size()) / 2
-	var center := Vector3(5.7 + 0.4 * (group % 2), y, 3.5 + group * 6.5)
+	var center := Vector3(5.7 + 0.4 * (group % 2), y, GROUPS[group % GROUPS.size()])
+	if group >= GROUPS.size():
+		center.z += 2.4
 	var angle := index * PI + _rng.randf_range(-0.5, 0.5)
 	var warm := _builder.fires.any(func(fire: Vector3) -> bool: return fire.distance_to(center) < 1.5)
 	if warm:
-		center.x = 5.7
+		center = Vector3(5.7 if center.z > 0.0 else 6.6, y, 16.5 if center.z > 0.0 else -29.0)
 	var offset := Vector3(sin(angle), 0, cos(angle)) * (0.85 if warm else 0.5)
 	_person(role, center + offset, angle + PI, "warm" if warm else "idle")
 
