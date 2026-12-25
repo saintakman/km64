@@ -1,6 +1,6 @@
 class_name DKPrintFace
 extends Control
-## Eşyaların üzerindeki baskılar: propaganda bardağı ve sigara paketi. Piksel fontla çizilir, dokuya çevrilir.
+## Eşyaların üzerindeki baskılar: kupa ve sigara paketi. Piksel fontla çizilir, dokuya çevrilir.
 
 const FONT := preload("res://assets/fonts/unifont-latin.otf")
 const SIZES := {"mug": Vector2i(192, 64), "pack": Vector2i(64, 96)}

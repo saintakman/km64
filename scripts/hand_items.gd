@@ -1,6 +1,6 @@
 class_name DKHandItems
 extends Node3D
-## Oyuncunun elindekiler: sağ elde bardak, sol elde sigara, yakarken çakmak. Kameranın altında durur.
+## Oyuncunun elindekiler: sağ elde kupa, sol elde sigara, yakarken çakmak. Kameranın altında durur.
 ## Sol tık yudum, sağ tık nefes. Eşyaların yerini DKComforts yönetir.
 
 signal sipped(drink: String)
@@ -23,6 +23,7 @@ var drink := ""                ## "", "çay" ya da "kahve"
 var fill := 0.0
 var sips_per_mug := 6
 var has_mug := false
+var right_taken := false       ## sağ elde tabanca var, kupa alınamaz
 var has_cigarette := false
 var lit := false
 var paper := 1.0               ## kalan tütün: 1 yeni, 0 izmarit
@@ -108,7 +109,7 @@ func sip() -> void:
 	if not has_mug or busy:
 		return
 	if fill <= 0.02:
-		notice.emit("Bardak boş. Çay kahve köşesinden doldur.")
+		notice.emit("Kupa boş. Çay kahve köşesinden doldur.")
 		return
 	busy = true
 	var tween := create_tween()
@@ -131,6 +132,10 @@ func take_cigarette() -> void:
 	lit = false
 	paper = 1.0
 	_refresh()
+
+
+func cigarette_position() -> Vector3:
+	return _paper.global_position
 
 
 func drop_cigarette() -> void:
@@ -169,14 +174,14 @@ func strike() -> void:
 		busy = false
 		if lights:
 			_exhale.restart()
-			notice.emit("Sağ tık: nefes çek. Bitince küllükte söndür."))
+			notice.emit("Sağ tık: nefes çek · Q: yere at"))
 
 
 func drag() -> void:
 	if not has_cigarette or busy:
 		return
 	if not lit:
-		notice.emit("Sigara yanmıyor." if paper > 0.0 else "Sigara bitti. İzmariti küllüğe bırak.")
+		notice.emit("Sigara yanmıyor." if paper > 0.0 else "Sigara bitti. Küllüğe bırak ya da Q ile yere at.")
 		return
 	busy = true
 	var tween := create_tween()
@@ -198,7 +203,7 @@ func _burn(amount: float) -> void:
 	paper = maxf(paper - amount, 0.0)
 	if paper <= 0.0 and lit:
 		lit = false
-		notice.emit("Sigara bitti. İzmariti küllüğe bırak.")
+		notice.emit("Sigara bitti. Küllüğe bırak ya da Q ile yere at.")
 	_refresh()
 
 
@@ -315,7 +320,7 @@ static func cylinder(top: float, bottom: float, height: float, material: Materia
 	return instance
 
 
-## Emaye propaganda bardağı. Tabanı kökün altında MUG_HEIGHT / 2 kadar aşağıdadır.
+## Üstünde propaganda baskısı olan emaye kupa. Tabanı kökün altında MUG_HEIGHT / 2 kadar aşağıdadır.
 static func make_mug(print_texture: Texture2D, layers: int) -> Node3D:
 	var mug := Node3D.new()
 	var paint := StandardMaterial3D.new()

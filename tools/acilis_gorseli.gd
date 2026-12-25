@@ -40,9 +40,9 @@ func _run() -> void:
 	await process_frame
 	var title: Control = load("res://scenes/Title.tscn").instantiate()
 	title.get_node("Train").texture = ImageTexture.create_from_image(Image.load_from_file(FOLDER + "tren.png"))
+	title.set_script(null)         # menü ve müzik olmadan, yalnızca resim ve ad
 	root.add_child(title)
-	title.set_process(false)
-	for part in ["Prompt", "Version", "Snow"]:
+	for part in ["Version", "Snow"]:
 		title.get_node(part).visible = false
 	await _save("acilis.png", 2)
 	quit()

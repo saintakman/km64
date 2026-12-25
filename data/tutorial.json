@@ -1,0 +1,20 @@
+{
+  "meta": { "schema_version": "1.0", "notes": "Yeni oyunun ilk garındaki öğretici. Adımların bitiş koşulu scripts/tutorial.gd içinde id ile tanımlıdır." },
+  "steps": [
+    { "id": "look", "title": "Kabin", "text": "Fareyle çevrene bak. Bu treni sen sürersin." },
+    { "id": "brake", "title": "Hız kolu", "text": "Korvan'a yanaşıyoruz. Hız koluna bak, tekerlek ya da sol / sağ tıkla kademesini değiştir. Ekranda ŞİMDİ FREN yazınca kolu FREN'e al." },
+    { "id": "stand", "title": "Ayağa kalk", "text": "Tren gardayken koltuktan kalkabilirsin. W, A, S, D: yürü. Shift: koş." },
+    { "id": "door", "title": "Biniş kapısı", "text": "Kapı kabinin hemen arkasında, sağda. Kapıya bak ve tıkla. Masa yalnızca garda açılır." },
+    { "id": "desk", "title": "Masa", "text": "Açık kapıya bak, sol tıkla masayı aç." },
+    { "id": "document", "title": "Belgeler", "text": "Yolcu belgelerini masaya bırakır. Belgeye tıkla, eline al. Sağ tık arkasını çevirir." },
+    { "id": "rules", "title": "Kural kitapçığı", "text": "K tuşu ya da masadaki kırmızı kitapçık. Neye bakacağın orada yazar." },
+    { "id": "question", "title": "Sorular", "text": "Soldaki SORULAR'ı aç ve bir şey sor. Şüphelenirsen bavulunu açtır." },
+    { "id": "stamp", "title": "Damga", "text": "Yol Fişini eline al. Sağdaki DAMGALAR'dan ONAY ya da RED seç, fişin ön yüzüne bas." },
+    { "id": "return", "title": "Karar", "text": "Boşluk: belgeleri geri ver. Karar o an kesinleşir." },
+    { "id": "queue", "title": "Sıra", "text": "Sıradaki yolculara da bak. Sıra bitince E ile masadan kalk." },
+    { "id": "close", "title": "Kapıyı kapat", "text": "Kapıya sağ tıkla." },
+    { "id": "depart", "title": "Kalkış", "text": "Kalkış 22:00. Kabine dön, kolu ileri al. 70 iyi bir hızdır." },
+    { "id": "map", "title": "Harita", "text": "M: hattı ve durakları gösterir. İşaret koyabilirsin." },
+    { "id": "end", "title": "Görev senin", "text": "Çay koridorda, sigara kabinde, defter konsolda. Gerisi tarifede yazıyor." }
+  ]
+}

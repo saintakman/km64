@@ -14,13 +14,14 @@ const COATS := {
 	"olive": "#4A5240", "navy": "#334155", "ochre": "#7A6034", "beige": "#8C7B60", "brown": "#5E4637",
 	"black": "#232528", "charcoal": "#3A3C40", "burgundy": "#5A2A2E", "rust": "#7A432A", "leather": "#4A3424",
 }
+const GLANCES := {"read": 0.12, "lie": 0.5, "window": 0.6}   ## bu duruşlarda baş daha az döner
 const DARK := Color(0.14, 0.13, 0.14)
 const ARMY := Color(0.36, 0.35, 0.27)
 
 static var watched: Node3D     ## muhafızların gözünün takıldığı kişi (oyuncu)
 static var _material: StandardMaterial3D
 
-var mode := "idle"             ## idle, guard, sit, vendor, sweep
+var mode := "idle"             ## idle, guard, sit, read, lie, window, vendor, sweep
 var speed := WALK_SPEED
 
 var _route: Array[Vector3] = []
@@ -76,9 +77,11 @@ static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
 			look.merge({"coat": ARMY, "long": true, "hat": "ushanka", "hat_color": Color(0.42, 0.4, 0.36), "badge": Color(0.7, 0.55, 0.22), "belt": Color(0.24, 0.15, 0.09), "rifle": true, "scale": rng.randf_range(1.0, 1.05)})
 		"officer":
 			look.merge({"coat": ARMY.darkened(0.12), "long": true, "hat": "peaked", "hat_color": ARMY.darkened(0.2), "badge": Color(0.75, 0.6, 0.25), "belt": Color(0.24, 0.15, 0.09), "board": true, "scale": 1.04})
+		"clerk":
+			look.merge({"coat": Color(0.24, 0.3, 0.38), "hat": "peaked", "hat_color": Color(0.16, 0.2, 0.27)})
 		"railwayman":
 			look.merge({"coat": Color(0.15, 0.19, 0.28), "long": true, "hat": "peaked", "hat_color": Color(0.42, 0.13, 0.11), "belt": Color(0.62, 0.48, 0.2)})
-		"vendor":
+		"vendor", "buffet":
 			look.merge({"coat": Color(COATS[["brown", "burgundy", "navy"][rng.randi() % 3]]), "long": true, "hat": "shawl", "hat_color": [Color(0.58, 0.32, 0.24), Color(0.6, 0.57, 0.5), Color(0.34, 0.4, 0.5)][rng.randi() % 3], "apron": Color(0.68, 0.67, 0.62), "scale": rng.randf_range(0.88, 0.95)})
 		"worker":
 			look.merge({"coat": [Color(0.33, 0.3, 0.24), Color(0.27, 0.28, 0.3), Color(0.38, 0.28, 0.2)][rng.randi() % 3], "hat": "helmet" if rng.randf() < 0.5 else "cap", "hat_color": Color(0.68, 0.42, 0.14) if rng.randf() < 0.6 else DARK, "bag": rng.randf() < 0.4})
@@ -181,6 +184,18 @@ func _animate(delta: float) -> void:
 		"sit":
 			left = -0.6
 			right = -0.6
+		"read":
+			# Ara sıra sayfa çevirir
+			left = -1.0
+			right = -1.0 - clampf(sin(_time * 0.45) * 8.0 - 7.0, 0.0, 1.0) * 0.35
+			_arms[0].rotation.z = 0.3
+			_arms[1].rotation.z = -0.3
+			_head.rotation.x = 0.38
+		"lie":
+			_body.position.y = 0.0
+			_body.rotation.z = 0.0
+		"window":
+			left = -0.25
 	if _hold != 0.0:
 		right = _hold
 	_arms[0].rotation.x = left
@@ -189,7 +204,7 @@ func _animate(delta: float) -> void:
 	if _next_glance <= 0.0:
 		_next_glance = randf_range(2.0, 6.0)
 		_glance = randf_range(-0.7, 0.7)
-	var look := _glance * (1.0 - _swing)
+	var look := _glance * (1.0 - _swing) * float(GLANCES.get(mode, 1.0))
 	if mode == "guard" and watched != null and is_inside_tree():
 		var at := to_local(watched.global_position)
 		if at.length() < 11.0 and at.z > -0.3:
@@ -209,7 +224,8 @@ func _build(look: Dictionary, layers: int) -> void:
 
 	var torso := _tool()
 	_block(torso, Vector3(0, HIP - 0.06, 0), Vector2(0.4, 0.27), Vector2(0.45, 0.25), 0.68, coat)
-	if long and mode != "sit":
+	var seated := mode in ["sit", "read"]
+	if long and not seated and mode != "lie":
 		_block(torso, Vector3(0, 0.34, 0), Vector2(0.48, 0.34), Vector2(0.4, 0.27), HIP - 0.38, coat.darkened(0.06))
 	_block(torso, Vector3(0, 1.38, 0.005), Vector2(0.24, 0.23), Vector2(0.17, 0.17), 0.06, look.get("scarf", coat.darkened(0.2)))
 	# İlik çizgisi ve düğmeler kabanı düz kutu olmaktan çıkarır
@@ -232,7 +248,7 @@ func _build(look: Dictionary, layers: int) -> void:
 	_block(head, Vector3(0, 0.05, 0.088), Vector2(0.05, 0.02), Vector2(0.05, 0.02), 0.012, skin.darkened(0.4))
 	for x in [-0.04, 0.04]:
 		_block(head, Vector3(x, 0.135, 0.092), Vector2(0.022, 0.01), Vector2(0.022, 0.01), 0.018, DARK)
-	_hat(head, str(look.get("hat", "")), look.get("hat_color", DARK), half, look)
+	_hat(head, "hair" if mode == "lie" else str(look.get("hat", "")), look.get("hat_color", DARK), half, look)
 	_commit(head, _head, layers)
 
 	for side in [-1, 1]:
@@ -241,7 +257,7 @@ func _build(look: Dictionary, layers: int) -> void:
 		_block(tool, Vector3(0, -0.52, 0.0), Vector2(0.1, 0.12), Vector2(0.12, 0.15), 0.56, sleeve)
 		_block(tool, Vector3(0, -0.61, 0.0), Vector2(0.07, 0.08), Vector2(0.085, 0.1), 0.09, DARK if look.get("coat") == ARMY else skin.darkened(0.08))
 		if side == 1:
-			if look.get("bag", false):
+			if look.get("bag", false) and not seated:
 				_block(tool, Vector3(0.02, -0.92, 0.02), Vector2(0.14, 0.42), Vector2(0.13, 0.4), 0.29, Color(0.33, 0.21, 0.13))
 				_hold = -0.02
 			elif look.get("board", false):
@@ -253,7 +269,16 @@ func _build(look: Dictionary, layers: int) -> void:
 		_commit(tool, arm, layers)
 		_arms.append(arm)
 
-	if mode == "sit":
+	if mode == "read":
+		var book := _tool()
+		_block(book, Vector3(0, 1.0, 0.5), Vector2(0.3, 0.03), Vector2(0.3, 0.03), 0.2, Color(0.8, 0.76, 0.66))
+		_block(book, Vector3(0, 0.99, 0.525), Vector2(0.33, 0.02), Vector2(0.33, 0.02), 0.22, [Color(0.45, 0.16, 0.14), Color(0.18, 0.28, 0.36), Color(0.3, 0.34, 0.2)][randi() % 3])
+		_commit(book, _body, layers)
+	if mode == "lie":
+		var cover := _tool()
+		_block(cover, Vector3(0, 0.0, 0.02), Vector2(0.5, 0.34), Vector2(0.62, 0.36), 1.16, [Color(0.35, 0.18, 0.16), Color(0.24, 0.3, 0.36), Color(0.36, 0.34, 0.24)][randi() % 3])
+		_commit(cover, _body, layers)
+	if seated:
 		var seat := _tool()
 		for x in [-0.1, 0.1]:
 			_block(seat, Vector3(x, HIP - 0.1, 0.2), Vector2(0.16, 0.5), Vector2(0.16, 0.5), 0.16, trousers)
@@ -291,6 +316,9 @@ func _hat(tool: SurfaceTool, kind: String, color: Color, half: float, look: Dict
 			_block(tool, Vector3(0, 0.17, -0.01), Vector2(width + 0.05, 0.23), Vector2(width - 0.02, 0.17), 0.1, color)
 			_block(tool, Vector3(0, -0.04, -0.05), Vector2(width + 0.12, 0.2), Vector2(width + 0.05, 0.15), 0.22, color)
 			_block(tool, Vector3(0, -0.04, 0.05), Vector2(width + 0.06, 0.13), Vector2(width * 0.9, 0.08), 0.05, color.darkened(0.12))
+		"hair":
+			_block(tool, Vector3(0, 0.17, -0.01), Vector2(width + 0.03, 0.2), Vector2(width - 0.02, 0.16), 0.08, DARK.lightened(0.12))
+			_block(tool, Vector3(0, 0.02, -0.085), Vector2(width + 0.02, 0.05), Vector2(width + 0.03, 0.06), 0.17, DARK.lightened(0.12))
 		"cap":
 			_block(tool, Vector3(0, 0.2, 0), Vector2(width + 0.02, 0.21), Vector2(width + 0.03, 0.2), 0.065, color)
 			_block(tool, Vector3(0, 0.2, 0.12), Vector2(width, 0.07), Vector2(width, 0.06), 0.015, color.darkened(0.2))

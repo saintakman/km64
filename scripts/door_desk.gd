@@ -10,6 +10,7 @@ extends Node3D
 signal documents_dropped(passenger: Dictionary)
 signal stamped(document: DKDeskDocument, decision: String)
 signal action_refused(reason: String)  ## "only_slip", "front_only", "already_stamped", "not_stamped"
+signal rule_book_requested             ## masadaki kitapçığa tıklandı
 signal decided(passenger: Dictionary, decision: String)  ## "approve" ya da "reject"
 
 const DOCUMENT_KEYS := ["residence_card", "foreign_permit", "ministry_pass", "duty_permit", "zone_permit", "travel_slip"]
@@ -25,6 +26,7 @@ const DESK_BRIGHTNESS := 0.82
 const LAMP_ENERGY := 0.45
 const OPEN_SPOT := Vector3(-0.31, 0, 0)
 const WALL_SPOT := Vector3(0.72, 0.1, 0.085)   ## kapının arkasındaki duvar, vagonun içi
+const RULE_BOOK := Rect2(0.215, -0.155, 0.08, 0.11)   ## kitapçığın masadaki yeri (x, z)
 const WALL_BASIS := Basis(Vector3(0, -1, 0), Vector3(0, 0, 1), Vector3(-1, 0, 0))
 
 @export var camera: Camera3D
@@ -69,6 +71,25 @@ func _ready() -> void:
 	_stamp_menu.stamp_chosen.connect(take_stamp)
 	for decision in _stamps:
 		_stamps[decision].hide()
+	_build_rule_book()
+
+
+## Kırmızı kapaklı kural kitapçığı: tablanın sağ arka köşesinde durur, tablayla birlikte katlanır.
+func _build_rule_book() -> void:
+	var middle := RULE_BOOK.get_center()
+	var root := Node3D.new()
+	root.name = "RuleBook"
+	root.position = Vector3(middle.x - OPEN_SPOT.x, 0.0, middle.y)
+	root.rotation.y = -0.12
+	$Leaf.add_child(root)
+	var box := DKGreybox.new(root, 3)
+	var size := Vector3(RULE_BOOK.size.x, 0.012, RULE_BOOK.size.y)
+	box.box("pages", DKGreybox.paint(Color(0.86, 0.82, 0.72), 0.03), Vector3(0, 0.006, 0), size - Vector3(0.004, 0.003, 0.004), false)
+	box.box("cover", DKGreybox.paint(Color(0.5, 0.12, 0.1), 0.05), Vector3(0, 0.0125, 0), Vector3(size.x, 0.002, size.z), false)
+	box.box("title", DKGreybox.paint(Color(0.82, 0.68, 0.36), 0.03), Vector3(0, 0.0138, -0.028), Vector3(0.056, 0.001, 0.007), false)
+	box.box("title", DKGreybox.paint(Color(0.82, 0.68, 0.36), 0.03), Vector3(0, 0.0138, -0.015), Vector3(0.04, 0.001, 0.005), false)
+	box.box("title", DKGreybox.paint(Color(0.82, 0.68, 0.36), 0.03), Vector3(0, 0.0138, 0.025), Vector3(0.018, 0.001, 0.018), false, Vector3(0, PI * 0.25, 0))
+	box.finish()
 
 
 ## Tabla duvardan kalkar, içeriden dolanıp kapı ağzına oturur. Kapı kapanırken yoluna çıkmaz.
@@ -256,6 +277,8 @@ func _press_left(hit: Dictionary) -> void:
 	if not hit.is_empty():
 		_pressed = hit["document"]
 		_press_position = _mouse
+	elif RULE_BOOK.has_point(_desk_position(_mouse)):
+		rule_book_requested.emit()
 	elif not held.is_empty():
 		held.clear()
 

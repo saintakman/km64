@@ -37,37 +37,6 @@ static func clack() -> AudioStreamWAV:
 	return _to_wav(samples, rate)
 
 
-## Rüzgâr ve kalabalık uğultusu, dört saniyelik döngü.
-static func crowd() -> AudioStreamWAV:
-	var rate := 11025
-	var length := rate * 4
-	var noise := RandomNumberGenerator.new()
-	noise.seed = 1977
-	var samples := PackedFloat32Array()
-	samples.resize(length)
-	var wind := 0.0
-	for i in length:
-		var t := float(i) / rate
-		wind += (noise.randf_range(-1.0, 1.0) - wind) * 0.05
-		samples[i] = wind * (0.9 + 0.35 * sin(TAU * t / 4.0))
-	# Mırıltı: hece hece açılıp kapanan alçak sesler, döngü sınırında susar
-	for voice in 9:
-		var pitch := noise.randf_range(95.0, 210.0)
-		var start := noise.randf_range(0.0, 2.6)
-		for syllable in noise.randi_range(3, 7):
-			var from := int((start + syllable * 0.19) * rate)
-			var tone := pitch * noise.randf_range(0.9, 1.12)
-			for k in int(rate * 0.15):
-				if from + k >= length:
-					break
-				var t := float(k) / rate
-				samples[from + k] += (sin(TAU * tone * t) + 0.6 * sin(TAU * tone * 3.0 * t) + 0.3 * sin(TAU * tone * 5.0 * t)) * sin(PI * t / 0.15) * 0.055
-	var stream := _to_wav(samples, rate)
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_end = length
-	return stream
-
-
 ## Gar hoparlörünün üç notalı uyarısı.
 static func chime() -> AudioStreamWAV:
 	var rate := 22050
@@ -144,6 +113,40 @@ static func button() -> AudioStreamWAV:
 	_drop(samples, rate, 0.0, 1150.0, 0.006, 0.6, 0.0)
 	_drop(samples, rate, 0.004, 310.0, 0.012, 0.7, -0.2)
 	_drop(samples, rate, 0.075, 860.0, 0.005, 0.35, 0.0)
+	return _to_wav(samples, rate)
+
+
+## Silah sesi: tok bir patlama ve kabinde sönen kısa yankısı. Hışırtı değil, boğuk bir vuruş ağırlıktadır.
+static func gunshot() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := _silence(1.1, rate)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 38
+	var smooth := 0.0
+	for hit in [[0.0, 1.0], [0.045, 0.35], [0.11, 0.2], [0.21, 0.1], [0.34, 0.05]]:
+		var start := int(hit[0] * rate)
+		var low: float = 0.55 if hit[1] == 1.0 else 0.14
+		smooth = 0.0
+		for i in int(rate * 0.5):
+			var t := float(i) / rate
+			smooth += (noise.randf_range(-1.0, 1.0) - smooth) * low
+			var boom := sin(TAU * (52.0 * t + 2.2 * (1.0 - exp(-t * 34.0)))) * exp(-t * 13.0)
+			samples[start + i] += (smooth * 1.5 * exp(-t * 42.0) + boom * 1.1) * float(hit[1])
+	for i in samples.size():
+		samples[i] = tanh(samples[i] * 1.2)
+	return _to_wav(samples, rate)
+
+
+## Tahta çekmece: raydaki kısa sürtünme ve sondaki tak.
+static func drawer() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := _silence(0.5, rate)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 14
+	for i in 34:
+		_drop(samples, rate, i * 0.008, noise.randf_range(240.0, 420.0), 0.006, 0.16, 0.0)
+	_drop(samples, rate, 0.29, 165.0, 0.025, 0.8, -0.3)
+	_drop(samples, rate, 0.295, 520.0, 0.008, 0.3, 0.0)
 	return _to_wav(samples, rate)
 
 

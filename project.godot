@@ -35,6 +35,10 @@ window/size/window_height_override=720
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
 
+[internationalization]
+
+locale/fallback="tr"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

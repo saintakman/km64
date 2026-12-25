@@ -26,6 +26,7 @@ var stall_spots: Array = []                ## {"id", "at"}: satıcının yeri
 var guard_posts: Array[Transform3D] = []   ## nöbet yerleri
 var queue_line: Array[Vector3] = []        ## kontrol kapısındaki kuyruk
 var clock_hands: Array[Node3D] = []        ## [akrep, yelkovan]
+var hall: DKStationHall                    ## binanın içi; içi kapalı garlarda null
 
 var _box: DKGreybox
 
@@ -35,7 +36,7 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	code = station_code
 	config = station_config
 	_box = DKGreybox.new(root)
-	_platform()
+	_platform(_door_z())
 	_building()
 	for feature in config.get("features", []):
 		call("_feature_" + str(feature))
@@ -50,26 +51,45 @@ func _paint(color: Color) -> StandardMaterial3D:
 	return DKGreybox.paint(color)
 
 
-func _platform() -> void:
+## Bina kapısının z'si.
+func _door_z() -> float:
+	var b: Dictionary = config["building"]
+	var columns := floori(float(b["size"][2]) / 2.6)
+	return float(b["z"]) - b["size"][2] * 0.5 + b["size"][2] * (floori(columns / 2.0) + 0.5) / columns
+
+
+## İçine girilen garda peronun arka çiti kapının önünde kesilir.
+func _platform(door_z: float) -> void:
+	var open := config.has("hall")
 	for i in 9:
 		var z := -HALF_LENGTH + 5.0 + i * 10.0
 		_box.box("platform%d" % i, _paint(CONCRETE), Vector3((EDGE + BACK) * 0.5, PLATFORM - 0.45, z), Vector3(BACK - EDGE, 0.9, 10.0))
 		# Süpürülmüş peron: kar yalnızca arkada ve kenarlarda birikmiş
+		if open and absf(z - door_z) < 6.5:
+			continue
 		_box.box("bank%d" % i, _paint(SNOW), Vector3(BACK - 0.45, PLATFORM + 0.05, z), Vector3(0.9, 0.12, 10.0), false)
 		_box.box("bank%d" % i, _paint(SNOW), Vector3(BACK - 0.25, PLATFORM + 0.14, z + 2.0), Vector3(0.5, 0.18, 5.0), false)
 	_box.box("edge", _paint(Color(0.72, 0.64, 0.36)), Vector3(EDGE + 0.32, PLATFORM + 0.005, 0), Vector3(0.14, 0.02, HALF_LENGTH * 2), false)
 	for z in [-34.0, -20.0, 1.0, 16.0, 32.0]:
 		_lamp(Vector3(6.9, 0, z))
 	for z in [-26.0, 9.0, 27.0]:
-		_sign(Vector3(7.7, PLATFORM + 2.5, z))
+		_sign(Vector3(7.7, PLATFORM + 2.5, z if not open or absf(z - door_z) > 3.5 else door_z + 6.4))
 	_loudspeaker(Vector3(7.4, 0, -9.0))
 	_loudspeaker(Vector3(7.4, 0, 22.0))
 	# Peronun arka çiti ve görünmez sınırları
 	for z in range(-44, 45, 4):
-		_box.box("fence", _paint(DARK), Vector3(BACK + 0.05, PLATFORM + 0.5, z), Vector3(0.08, 1.0, 0.08), false)
-	for y in [0.35, 0.85]:
-		_box.box("fence", _paint(DARK), Vector3(BACK + 0.05, PLATFORM + y, 0), Vector3(0.04, 0.06, HALF_LENGTH * 2), false)
-	_barrier(Vector3(BACK + 0.1, 0.8, 0), Vector3(0.2, 3.0, HALF_LENGTH * 2))
+		if not open or absf(z - door_z) > 1.5:
+			_box.box("fence", _paint(DARK), Vector3(BACK + 0.05, PLATFORM + 0.5, z), Vector3(0.08, 1.0, 0.08), false)
+	var spans: Array = [Vector2(-HALF_LENGTH, HALF_LENGTH)]
+	if open:
+		spans = [Vector2(-HALF_LENGTH, door_z - 1.4), Vector2(door_z + 1.4, HALF_LENGTH)]
+		for side in [-1, 1]:
+			_barrier(Vector3(BACK + 0.45, 0.8, door_z + side * 1.4), Vector3(0.9, 3.0, 0.1))
+	for span in spans:
+		var middle: float = (span.x + span.y) * 0.5
+		for y in [0.35, 0.85]:
+			_box.box("fence", _paint(DARK), Vector3(BACK + 0.05, PLATFORM + y, middle), Vector3(0.04, 0.06, span.y - span.x), false)
+		_barrier(Vector3(BACK + 0.1, 0.8, middle), Vector3(0.2, 3.0, span.y - span.x))
 	for side in [-1, 1]:
 		_barrier(Vector3(5.0, 0.8, side * (HALF_LENGTH - 0.3)), Vector3(8.0, 3.0, 0.2))
 
@@ -143,12 +163,20 @@ func _building() -> void:
 	var z0: float = b["z"]
 	var face := BACK + 0.7
 	var base := GROUND + 0.5
-	var parts := ceili(size.z / 8.0)
-	for i in parts:
-		var length := size.z / parts
-		var z := z0 - size.z * 0.5 + length * (i + 0.5)
-		_box.box("wall%d" % i, _paint(wall), Vector3(face + size.x * 0.5, base + size.y * 0.5, z), Vector3(size.x, size.y, length), false)
-		_box.box("wall%d" % i, _paint(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, z), Vector3(0.1, 1.2, length), false)
+	var inside := Vector2(INF, INF)
+	if config.has("hall"):
+		inside = Vector2(config["hall"]["z"][0], config["hall"]["z"][1])
+		_hall_front(face, base, size, wall, inside)
+	var solid: Array = [Vector2(z0 - size.z * 0.5, z0 + size.z * 0.5)]
+	if config.has("hall"):
+		solid = [Vector2(z0 - size.z * 0.5, inside.x - 0.14), Vector2(inside.y + 0.14, z0 + size.z * 0.5)]
+	for span in solid:
+		var pieces := ceili((span.y - span.x) / 8.0)
+		for i in pieces:
+			var length: float = (span.y - span.x) / pieces
+			var z: float = span.x + length * (i + 0.5)
+			_box.box("wall%d" % int(z), _paint(wall), Vector3(face + size.x * 0.5, base + size.y * 0.5, z), Vector3(size.x, size.y, length), false)
+			_box.box("wall%d" % int(z), _paint(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, z), Vector3(0.1, 1.2, length), false)
 	var trim := _paint(wall.lightened(0.18))
 	_box.box("cornice", trim, Vector3(face + size.x * 0.5, base + size.y, z0), Vector3(size.x + 0.6, 0.24, size.z + 0.6), false)
 	_box.box("roof", _paint(SNOW), Vector3(face + size.x * 0.5, base + size.y + 0.22, z0), Vector3(size.x + 0.4, 0.24, size.z + 0.4), false)
@@ -164,19 +192,63 @@ func _building() -> void:
 				continue
 			var y := base + 2.05 + row * 3.1
 			var lit := hash([code, row, i]) % 10 < 6
+			if row == 0 and z > inside.x + 0.7 and z < inside.y - 0.7:
+				_hall_window(Vector3(face, y, z), trim)
+				continue
 			_box.box("frames", trim, Vector3(face - 0.03, y, z), Vector3(0.1, 1.66, 1.2), false)
 			_box.box("panes", DKDaylight.lamp(WINDOW if lit else Color(0.05, 0.06, 0.08), Color(0.25, 0.28, 0.31)), Vector3(face - 0.07, y, z), Vector3(0.08, 1.46, 1.0), false)
 			_box.box("bars", trim, Vector3(face - 0.1, y + 0.2, z), Vector3(0.06, 0.07, 1.0), false)
 			_box.box("bars", trim, Vector3(face - 0.1, y, z), Vector3(0.06, 1.46, 0.07), false)
 	# Kapı, basamak ve üstündeki yazı
-	var door_z := z0 - size.z * 0.5 + size.z * (floori(columns / 2.0) + 0.5) / columns
-	_box.box("door", _paint(WOOD), Vector3(face - 0.05, base + 1.45, door_z), Vector3(0.12, 2.5, 1.7), false)
-	_box.box("door", _paint(DARK), Vector3(face - 0.12, base + 1.4, door_z), Vector3(0.05, 2.4, 0.05), false)
+	var door_z := _door_z()
+	if not config.has("hall"):
+		_box.box("door", _paint(WOOD), Vector3(face - 0.05, base + 1.45, door_z), Vector3(0.12, 2.5, 1.7), false)
+		_box.box("door", _paint(DARK), Vector3(face - 0.12, base + 1.4, door_z), Vector3(0.05, 2.4, 0.05), false)
 	_box.box("door", trim, Vector3(face - 0.3, base + 2.85, door_z), Vector3(0.9, 0.1, 2.3), false)
-	_text(code, Vector3(face - 0.12, base + size.y - 0.55, door_z), 0.05 if size.y > 5.0 else 0.034, Color(0.85, 0.83, 0.74))
+	_text(code, Vector3(face - 0.12, base + size.y - (0.55 if size.y > 5.0 else 0.36), door_z), 0.05 if size.y > 5.0 else 0.034, Color(0.85, 0.83, 0.74))
+	# Pencere aralarında afişler
+	for i in range(1, columns):
+		var z := z0 - size.z * 0.5 + size.z * i / columns
+		if i % 2 == 1 and absf(z - door_z) > 1.2:
+			DKPoster.hang(root, DKPoster.POSTERS[(hash(code) + i) % DKPoster.POSTERS.size()], Vector3(face - 0.1, PLATFORM + 1.55, z), -PI * 0.5, 0.78, 1)
 	if config.has("slogan"):
 		_box.box("slogan", _paint(Color(0.48, 0.13, 0.11)), Vector3(BACK - 0.05, PLATFORM + 1.75, z0 - size.z * 0.5 - 4.5), Vector3(0.08, 0.7, 6.4), false)
 		_text(str(config["slogan"]), Vector3(BACK - 0.11, PLATFORM + 1.75, z0 - size.z * 0.5 - 4.5), 0.026, Color(0.9, 0.86, 0.74))
+
+
+## Salonun önü: dış duvar ince bir kabuktur, pencereleri ve kapısı gerçek boşluktur. Tavanın üstü yine doludur.
+func _hall_front(face: float, base: float, size: Vector3, wall: Color, inside: Vector2) -> void:
+	var b: Dictionary = config["building"]
+	var columns := floori(size.z / 2.6)
+	var door_z := _door_z()
+	var windows: Array = []
+	for i in columns:
+		var z := float(b["z"]) - size.z * 0.5 + size.z * (i + 0.5) / columns
+		if i != columns / 2 and z > inside.x + 0.7 and z < inside.y - 0.7:
+			windows.append([z - 0.5, z + 0.5, base + 1.32, base + 2.78])
+	hall = DKStationHall.new(root, config["hall"], face, size.x, door_z, windows)
+	var openings := windows.duplicate()
+	openings.append([door_z - DKStationHall.DOOR.x * 0.5, door_z + DKStationHall.DOOR.x * 0.5, base, PLATFORM + DKStationHall.DOOR.y])
+	openings.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+	var top := base + size.y
+	var ceiling := hall.space.end.y + 0.1
+	_box.wall_along_z("hallfront", _paint(wall), face + 0.06, 0.12, inside + Vector2(-0.14, 0.14), Vector2(base, top), openings)
+	for span in [Vector2(inside.x, door_z - 1.0), Vector2(door_z + 1.0, inside.y)]:
+		_box.box("hallband", _paint(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, (span.x + span.y) * 0.5), Vector3(0.1, 1.2, span.y - span.x), false)
+	var middle := (inside.x + inside.y) * 0.5
+	_box.box("hallback", _paint(wall), Vector3(face + size.x - 0.05, (base + top) * 0.5, middle), Vector3(0.1, size.y, inside.y - inside.x + 0.28), false)
+	if top - ceiling > 0.1:
+		_box.box("halltop", _paint(wall), Vector3(face + size.x * 0.5 + 0.06, (ceiling + top) * 0.5, middle), Vector3(size.x - 0.2, top - ceiling, inside.y - inside.x), false)
+
+
+## İçi görünen pencere: saydam cam, ince çıtalar. Gece salonun ışığı buradan perona sızar.
+func _hall_window(at: Vector3, trim: Material) -> void:
+	for side in [-1, 1]:
+		_box.box("frames", trim, at + Vector3(-0.03, 0, side * 0.55), Vector3(0.1, 1.66, 0.1), false)
+		_box.box("frames", trim, at + Vector3(-0.03, side * 0.78, 0), Vector3(0.1, 0.1, 1.2), false)
+	_box.box("bars", trim, at + Vector3(0.05, 0.2, 0), Vector3(0.06, 0.07, 1.0), false)
+	_box.box("bars", trim, at + Vector3(0.05, 0, 0), Vector3(0.06, 1.46, 0.07), false)
+	_box.box("hallglass", DKGreybox.glow(Color(1.0, 0.82, 0.5, 0.1)), at + Vector3(0.06, 0, 0), Vector3(0.02, 1.46, 1.0), false)
 
 
 func _stall(id: String, stall: Dictionary, z: float) -> void:
@@ -264,7 +336,8 @@ func _feature_benches() -> void:
 func _feature_clock_tower() -> void:
 	var at := Vector3(BACK + 3.4, 0, 2.0)
 	var stone := _paint(Color(0.46, 0.43, 0.37))
-	_box.box("tower", stone, at + Vector3(0, 5.5, 0), Vector3(5.6, 13.0, 6.0), false)
+	# Kule salonun tavanından yukarıda başlar
+	_box.box("tower", stone, at + Vector3(0, 9.2, 0), Vector3(5.6, 5.4, 6.0), false)
 	_box.box("tower", _paint(Color(0.56, 0.53, 0.46)), at + Vector3(0, 12.0, 0), Vector3(6.2, 0.4, 6.6), false)
 	_box.box("tower", _paint(SNOW), at + Vector3(0, 12.35, 0), Vector3(5.6, 0.4, 6.0), false)
 	_box.box("tower", stone, at + Vector3(0, 13.4, 0), Vector3(2.6, 2.0, 2.8), false)

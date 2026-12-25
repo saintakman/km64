@@ -16,6 +16,7 @@ var target: DKInteractable
 var seated := false
 var look_scale := 1.0    ## menüdeki fare hızı
 
+var trigger := Callable()    ## elde silah varken sol tık bunu çağırır; E ile eşya yine kullanılır
 var carrying := Callable()   ## elde yer aranan bir eşya varsa tıkları o alır: steps
 
 var _time := 0.0
@@ -35,6 +36,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			return
+		if event.button_index == MOUSE_BUTTON_LEFT and trigger.is_valid() and not carrying.is_valid() \
+				and (target == null or not target.has_meta(DKSidearm.HOLD_META)):
+			trigger.call()
 			return
 		if target == null and not carrying.is_valid() and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			clicked_nothing.emit(1 if event.button_index == MOUSE_BUTTON_LEFT else -1)

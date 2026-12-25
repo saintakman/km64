@@ -1,8 +1,9 @@
 class_name DKCabPanel
 extends Node3D
-## Hız kolunun yanındaki tuşlu konsol. Düğmeler basılır, şalterler iner kalkar, lambaları yanar; oyuna etkileri henüz yoktur.
+## Tuşlu konsol: batı duvarı ile hız kolu arasındaki boşluğun tam ortasında durur. Düğmeler basılır, şalterler iner kalkar, lambaları yanar; oyuna etkileri henüz yoktur.
 
 const LAYER := DKTrainCar.INSIDE
+const PLACE := Vector3(-0.58, 0.9, -8.03)
 const TILT := 0.3
 const COLUMN := 0.115
 const LAMP_ON := {"amber": Color(1.0, 0.62, 0.18), "white": Color(0.95, 0.92, 0.75), "blue": Color(0.45, 0.68, 0.95)}

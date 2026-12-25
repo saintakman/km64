@@ -8,6 +8,7 @@ signal spoke(who: String, line: String)
 const NAMES := {
 	"soldier": "Asker", "officer": "Subay", "railwayman": "Hareket memuru", "sweeper": "Süpürücü", "vendor": "Satıcı",
 	"citizen": "Yolcu", "walker": "Yolcu", "sitting": "Yolcu", "worker": "İşçi", "child": "Çocuk",
+	"clerk": "Gişe memuru", "buffet": "Büfeci", "hall": "Bekleyen",
 }
 const LANE := Vector2(2.4, 4.6)        ## kapı kuyruğuna ayrılan şerit; duran insanlar ve eşya buraya konmaz
 
@@ -35,6 +36,33 @@ func setup(data: DKDataLoader, station_code: String) -> void:
 			count = ceili(count * float(_life["night_crowd"]))
 		for i in count:
 			_place(role, i)
+	if _builder.hall != null:
+		_fill_hall(_builder.hall, config["hall"]["people"])
+
+
+## Oyuncu garın salonunda mı? Konum dünya koordinatındadır.
+func is_in_hall(at: Vector3) -> bool:
+	return _builder.hall != null and _builder.hall.contains(to_local(at))
+
+
+## Salondakiler: gişe kuyruğu, büfe, sıralarda oturan, okuyan ve uyuyanlar, gezinenler.
+func _fill_hall(hall: DKStationHall, counts: Dictionary) -> void:
+	var layer := DKStationHall.LAYER
+	_person("clerk", hall.clerk, -PI * 0.5, "idle", [], layer)
+	_person("buffet", hall.buffet, -PI * 0.5, "vendor", [], layer)
+	_person("hall", hall.buffet_front, PI * 0.5, "idle", [], layer)
+	for i in int(counts["soldier"]):
+		_person("soldier", hall.guard.origin, hall.guard.basis.get_euler().y, "guard", [], layer)
+	for i in mini(int(counts["queue"]), hall.queue.size()):
+		_person("hall", hall.queue[i], PI * 0.5, "idle", [], layer)
+	var order := range(hall.seats.size())
+	for i in mini(int(counts["sitting"]), order.size()):
+		var index: int = order.pop_at(_rng.randi() % order.size())
+		var seat := hall.seats[index]
+		_person("hall", seat.origin - Vector3(0, DKFigure.HIP - 0.1, 0), seat.basis.get_euler().y, "read" if i % 3 == 1 else "sit", [], layer)
+	for i in mini(int(counts["walker"]), hall.paths.size()):
+		var path: Array = hall.paths[i]
+		_walk(_person("hall", path[0], 0.0, "idle", [], layer), path, _rng.randf_range(0.7, 1.1))
 
 
 func announcements() -> Array:
@@ -105,15 +133,15 @@ func _walk(figure: DKFigure, points: Array, pace: float) -> void:
 	(figure.get_node("Talk") as DKInteractable).collision_layer = DKInteractable.TALK_LAYER
 
 
-func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array = []) -> DKFigure:
-	var figure := DKFigure.create(DKFigure.role_look(role, _rng), mode)
+func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array = [], layers := 1) -> DKFigure:
+	var figure := DKFigure.create(DKFigure.role_look(role, _rng), mode, layers)
 	figure.position = at
 	figure.rotation.y = yaw
 	add_child(figure)
 	people.append(figure)
 	var words: Array = lines if not lines.is_empty() else _life["lines"].get(role, [])
 	var who: String = NAMES[role]
-	var talk := DKInteractable.create(figure, Vector3(0, 0.88, 0), Vector3(0.5, 1.75, 0.42), func() -> String: return "%s: konuş" % who)
+	var talk := DKInteractable.create(figure, Vector3(0, 0.88, 0), Vector3(0.5, 1.75, 0.42), func() -> String: return tr("%s: konuş") % tr(who))
 	talk.name = "Talk"
 	talk.collision_layer = DKInteractable.TALK_LAYER | 1
 	var next := [_rng.randi()]
