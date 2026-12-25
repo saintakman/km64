@@ -163,7 +163,7 @@ def bob_field(p):
 
 
 def bun_field(p):
-	return egg(p, (0, 0.122, 0.040), (0.036, 0.032, 0.034)) + _strands(p, 0.002)
+	return egg(p, (0, 0.112, 0.078), (0.038, 0.034, 0.034)) + _strands(p, 0.002)
 
 
 def hair_field(kind, under=False):
@@ -220,7 +220,7 @@ def hat_field(kind):
 			d = egg(np.stack([x, y, t], 1), (0, 0.012, 0.092), (0.112, 0.130, 0.048))
 			a = np.arctan2(q[:, 0], q[:, 1] - 0.012)
 			d = d - 0.0022 * np.abs(np.cos(a * 4)) * step(0.02, 0.06, np.hypot(x, y))
-			band = np.maximum(skull(q, 0.010), np.maximum(t - 0.085, 0.050 - t))
+			band = np.maximum(skull(q, 0.010), np.maximum(t - 0.085, 0.040 - t))
 			d = join(d, band, 0.008)
 			visor = np.maximum(np.abs(z - (0.052 - 0.55 * (-y - 0.095) - 1.8 * x * x)) - 0.0035, np.hypot(x / 0.074, (y + 0.082) / 0.066) * 0.066 - 0.066)
 			visor = np.maximum(visor, y + 0.070)

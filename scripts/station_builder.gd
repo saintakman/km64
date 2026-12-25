@@ -8,6 +8,7 @@ const PLATFORM := -0.25                    ## peronun üst yüzü
 const EDGE := 1.8
 const BACK := 8.8
 const HALF_LENGTH := 45.0
+const LAMPS := [-34.0, -20.0, 1.0, 16.0, 32.0]
 const SODIUM := Color(1.0, 0.56, 0.2)
 const WINDOW := Color(1.0, 0.68, 0.28)
 const FONT := preload("res://assets/fonts/unifont-latin.otf")
@@ -28,8 +29,12 @@ var queue_line: Array[Vector3] = []        ## kontrol kapısındaki kuyruk
 var clock_hands: Array[Node3D] = []        ## [akrep, yelkovan]
 var hall: DKStationHall                    ## binanın içi; içi kapalı garlarda null
 
-var _box: DKGreybox
+var hall_openings: Array = []              ## salonun önündeki boşluklar: [z0, z1, y0, y1]
+var fires: Array[Vector3] = []             ## yanan varillerin yeri; çevresinde ısınanlar durur
 
+var _box: DKGreybox
+var _kit: DKStationKit                     ## Blender parçaları; yalnızca "kit": true olan garda
+var _flames: Array = []                    ## [ışık, gücü]
 
 func _init(station_root: Node3D, station_code: String, station_config: Dictionary, stalls: Dictionary) -> void:
 	root = station_root
@@ -38,6 +43,8 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	_box = DKGreybox.new(root)
 	_box.occludes = true
 	_box.far_model = true
+	if config.get("kit", false):
+		_kit = DKStationKit.new(root)
 	_platform(_door_z())
 	_building()
 	for feature in config.get("features", []):
@@ -46,6 +53,10 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	for id in config.get("stalls", []):
 		_stall(str(id), stalls[id], z)
 		z += 5.2 if z < -8.0 else 7.0
+	if _kit != null:
+		_lived_in()
+		_air()
+		_kit.finish()
 	_box.finish()
 
 
@@ -69,10 +80,15 @@ func _platform(door_z: float) -> void:
 		# Süpürülmüş peron: kar yalnızca arkada ve kenarlarda birikmiş
 		if open and absf(z - door_z) < 6.5:
 			continue
+		if _kit != null:
+			_kit.place("kar_yigini", Vector3(BACK - 0.2, PLATFORM - 0.12, z + 3.0), i * 0.9, Vector3(0.7, 0.55, 1.5))
 		_box.box("bank%d" % i, _paint(SNOW), Vector3(BACK - 0.45, PLATFORM + 0.05, z), Vector3(0.9, 0.12, 10.0), false)
 		_box.box("bank%d" % i, _paint(SNOW), Vector3(BACK - 0.25, PLATFORM + 0.14, z + 2.0), Vector3(0.5, 0.18, 5.0), false)
 	_box.box("edge", _paint(Color(0.72, 0.64, 0.36)), Vector3(EDGE + 0.32, PLATFORM + 0.005, 0), Vector3(0.14, 0.02, HALF_LENGTH * 2), false)
-	for z in [-34.0, -20.0, 1.0, 16.0, 32.0]:
+	if _kit != null:
+		for i in 9:
+			_kit.panel(DKStationKit.PERON, Vector3(EDGE, PLATFORM + 0.008, -HALF_LENGTH + 10.0 * (i + 1)), Vector3(BACK - EDGE, 0, 0), Vector3(0, 0, -10))
+	for z in LAMPS:
 		_lamp(Vector3(6.9, 0, z))
 	for z in [-26.0, 9.0, 27.0]:
 		_sign(Vector3(7.7, PLATFORM + 2.5, z if not open or absf(z - door_z) > 3.5 else door_z + 6.4))
@@ -107,6 +123,16 @@ func _barrier(at: Vector3, size: Vector3) -> void:
 
 
 func _lamp(at: Vector3) -> void:
+	if _kit != null:
+		var head := Vector3(at.x - 1.15, PLATFORM + 4.08, at.z)
+		if at.z > -8.0 and at.z < 16.5:
+			return      # sundurmanın altını sarkıtlar aydınlatır
+		_kit.place("lamba_diregi", Vector3(at.x, PLATFORM, at.z))
+		_box.box("bulb", DKDaylight.lamp(Color(1.0, 0.8, 0.5)), head, Vector3(0.3, 0.05, 0.3), false)
+		_kit.halo(head, SODIUM, 2.6, 0.75)
+		_kit.cone(head, SODIUM, 4.0, 2.6, 0.24)
+		_light(head - Vector3(0, 0.2, 0), SODIUM, 3.6, 13.0)
+		return
 	var section := "lamp%d" % int(at.z)
 	_box.box(section, _paint(DARK), Vector3(at.x, PLATFORM + 2.2, at.z), Vector3(0.13, 4.4, 0.13), false)
 	_box.box(section, _paint(DARK), Vector3(at.x - 0.6, PLATFORM + 4.38, at.z), Vector3(1.3, 0.08, 0.08), false)
@@ -181,6 +207,8 @@ func _building() -> void:
 			_box.box("wall%d" % int(z), _paint(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, z), Vector3(0.1, 1.2, length), false)
 	var trim := _paint(wall.lightened(0.18))
 	_box.box("cornice", trim, Vector3(face + size.x * 0.5, base + size.y, z0), Vector3(size.x + 0.6, 0.24, size.z + 0.6), false)
+	if _kit != null:
+		_facade(face, base, size, z0, solid, inside)
 	_box.box("roof", _paint(SNOW), Vector3(face + size.x * 0.5, base + size.y + 0.22, z0), Vector3(size.x + 0.4, 0.24, size.z + 0.4), false)
 	for z in [z0 - size.z * 0.3, z0 + size.z * 0.34]:
 		_box.box("chimney", _paint(wall.darkened(0.4)), Vector3(face + size.x * 0.6, base + size.y + 0.8, z), Vector3(0.7, 1.6, 0.7), false)
@@ -194,6 +222,8 @@ func _building() -> void:
 				continue
 			var y := base + 2.05 + row * 3.1
 			var lit := hash([code, row, i]) % 10 < 6
+			if _kit != null:
+				_kit.place("pencere", Vector3(face, y, z))
 			if row == 0 and z > inside.x + 0.7 and z < inside.y - 0.7:
 				_hall_window(Vector3(face, y, z), trim)
 				continue
@@ -229,7 +259,8 @@ func _hall_front(face: float, base: float, size: Vector3, wall: Color, inside: V
 		if i != columns / 2 and z > inside.x + 0.7 and z < inside.y - 0.7:
 			windows.append([z - 0.5, z + 0.5, base + 1.32, base + 2.78])
 	hall = DKStationHall.new(root, config["hall"], face, size.x, door_z, windows)
-	var openings := windows.duplicate()
+	var openings := hall_openings
+	openings.append_array(windows)
 	openings.append([door_z - DKStationHall.DOOR.x * 0.5, door_z + DKStationHall.DOOR.x * 0.5, base, PLATFORM + DKStationHall.DOOR.y])
 	openings.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 	var top := base + size.y
@@ -256,6 +287,34 @@ func _hall_window(at: Vector3, trim: Material) -> void:
 func _stall(id: String, stall: Dictionary, z: float) -> void:
 	var color := Color(str(stall["color"]))
 	var x := 7.3
+	if _kit != null:
+		_kit_stall(id, color, x, z)
+	else:
+		_box_stall(id, color, x, z)
+	_text(str(stall["sign"]), Vector3(x - 0.6 if _kit == null else x - 0.99, PLATFORM + (2.12 if _kit == null else 1.94), z), 0.018, Color(0.93, 0.9, 0.8))
+	_goods(id, x, z)
+	if stall.get("steam", false):
+		_smoke(Vector3(x, PLATFORM + 1.46, z - 0.4), 0.12, 8)
+	_box.box("bulb", DKDaylight.lamp(Color(1.0, 0.8, 0.5)), Vector3(x + 0.1, PLATFORM + 2.05, z), Vector3(0.1, 0.12, 0.1), false)
+	_light(Vector3(x - 0.2, PLATFORM + 1.9, z), Color(1.0, 0.76, 0.46), 0.9 if _kit == null else 1.9, 3.4 if _kit == null else 4.6)
+	stall_spots.append({"id": id, "at": Vector3(x + 0.72, PLATFORM, z + 0.2)})
+
+
+## Blender tezgâhı: çarpışma kutusu ortaktır, tabela saçağın altındadır.
+func _kit_stall(id: String, color: Color, x: float, z: float) -> void:
+	_barrier(Vector3(x, PLATFORM + 0.45, z), Vector3(0.95, 0.9, 2.5))
+	_kit.place("tezgah", Vector3(x, PLATFORM, z))
+	_box.box("sign" + id, _paint(color.darkened(0.2)), Vector3(x - 0.95, PLATFORM + 1.94, z), Vector3(0.05, 0.3, 1.5), false)
+	_kit.halo(Vector3(x + 0.1, PLATFORM + 2.05, z), Color(1.0, 0.76, 0.46), 1.0, 0.5)
+	if id == "tea":
+		_kit.place("soba", Vector3(x + 1.0, PLATFORM, z - 1.75), -PI * 0.5)
+		_smoke(Vector3(x + 1.0, PLATFORM + 3.0, z - 1.7), 0.2, 9)
+	else:
+		_kit.place("sandik", Vector3(x + 0.35, PLATFORM, z + 1.75), 0.2)
+		_kit.place("sandik", Vector3(x + 0.4, PLATFORM + 0.52, z + 1.72), -0.25, Vector3(0.8, 0.8, 0.8))
+
+
+func _box_stall(id: String, color: Color, x: float, z: float) -> void:
 	_box.box("stall" + id, _paint(WOOD), Vector3(x, PLATFORM + 0.45, z), Vector3(0.75, 0.9, 2.3))
 	_box.box("stall" + id, _paint(WOOD.lightened(0.2)), Vector3(x - 0.05, PLATFORM + 0.93, z), Vector3(0.95, 0.06, 2.5), false)
 	for dz in [-1.15, 1.15]:
@@ -267,7 +326,9 @@ func _stall(id: String, stall: Dictionary, z: float) -> void:
 		_box.box("awning" + id, _paint(stripe), Vector3(x + 0.32, PLATFORM + 2.36, z - 1.04 + i * 0.415), Vector3(1.75, 0.05, 0.415), false, Vector3(0, 0, 0.16))
 	_box.box("awning" + id, _paint(SNOW), Vector3(x + 0.55, PLATFORM + 2.45, z), Vector3(1.1, 0.07, 2.4), false, Vector3(0, 0, 0.16))
 	_box.box("awning" + id, _paint(color.darkened(0.25)), Vector3(x - 0.56, PLATFORM + 2.12, z), Vector3(0.05, 0.34, 1.5), false)
-	_text(str(stall["sign"]), Vector3(x - 0.6, PLATFORM + 2.12, z), 0.018, Color(0.93, 0.9, 0.8))
+
+
+func _goods(id: String, x: float, z: float) -> void:
 	var goods := PLATFORM + 0.96
 	match id:
 		"tea":
@@ -291,11 +352,6 @@ func _stall(id: String, stall: Dictionary, z: float) -> void:
 				var wool: Color = [Color(0.55, 0.2, 0.18), Color(0.7, 0.66, 0.56), Color(0.24, 0.32, 0.42), Color(0.5, 0.42, 0.22)][i % 4]
 				_box.box("goods" + id, _paint(wool), Vector3(x - 0.38, PLATFORM + 1.82, z - 0.9 + i * 0.25), Vector3(0.05, 0.36, 0.18), false)
 				_box.box("goods" + id, _paint(wool.darkened(0.15)), Vector3(x, goods + 0.05, z - 0.9 + i * 0.25), Vector3(0.36, 0.1, 0.2), false)
-	if stall.get("steam", false):
-		_smoke(Vector3(x, goods + 0.5, z - 0.4), 0.12, 8)
-	_box.box("bulb", DKDaylight.lamp(Color(1.0, 0.8, 0.5)), Vector3(x + 0.1, PLATFORM + 2.05, z), Vector3(0.1, 0.12, 0.1), false)
-	_light(Vector3(x - 0.2, PLATFORM + 1.9, z), Color(1.0, 0.76, 0.46), 0.9, 3.4)
-	stall_spots.append({"id": id, "at": Vector3(x + 0.72, PLATFORM, z + 0.2)})
 
 
 ## Duman ve buhar: küçük kareler hâlinde yükselir.
@@ -305,6 +361,11 @@ func _smoke(at: Vector3, size: float, amount: int, shade := 0.5) -> void:
 	puff.size = Vector3.ONE * size
 	smoke.mesh = puff
 	smoke.material_override = DKGreybox.glow(Color(shade, shade, shade * 1.04, 0.2))
+	if _kit != null:
+		var cloud := QuadMesh.new()
+		cloud.size = Vector2.ONE * size * 3.4
+		smoke.mesh = cloud
+		smoke.material_override = _soft(Color(shade, shade * 0.97, shade * 0.95, 0.34))
 	smoke.amount = amount
 	smoke.local_coords = true
 	smoke.lifetime = 4.0
@@ -323,11 +384,194 @@ func _smoke(at: Vector3, size: float, amount: int, shade := 0.5) -> void:
 	root.add_child(smoke)
 
 
+# --- Blender parçalı gar ---
+
+## Yumuşak kenarlı, kameraya dönen duman ve alev malzemesi.
+func _soft(color: Color, add := false) -> StandardMaterial3D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1, 1, 1, 1))
+	gradient.set_color(1, Color(1, 1, 1, 0))
+	gradient.add_point(0.45, Color(1, 1, 1, 0.5))
+	var disc := GradientTexture2D.new()
+	disc.gradient = gradient
+	disc.width = 64
+	disc.height = 64
+	disc.fill = GradientTexture2D.FILL_RADIAL
+	disc.fill_from = Vector2(0.5, 0.5)
+	disc.fill_to = Vector2(1.0, 0.5)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if add else BaseMaterial3D.BLEND_MODE_MIX
+	material.albedo_color = color
+	material.albedo_texture = disc
+	material.vertex_color_use_as_albedo = true
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	return material
+
+
+## Binanın yüzü: tuğla dip, dökülmüş sıva, yarım ayaklar. Pencere ve kapı boşlukları açık kalır.
+func _facade(face: float, base: float, size: Vector3, z0: float, solid: Array, inside: Vector2) -> void:
+	var x := face - 0.016
+	var spans: Array = []
+	for span in solid:
+		spans.append([span, []])
+	if hall != null:
+		spans.append([inside + Vector2(-0.14, 0.14), hall_openings])
+	var low := base + 1.2
+	for entry in spans:
+		for band in [Vector2(base, low), Vector2(low, base + size.y)]:
+			var holes: Array = []
+			for o in entry[1]:
+				if o[3] > band.x and o[2] < band.y:
+					holes.append([o[0], o[1], maxf(o[2], band.x), minf(o[3], band.y)])
+			for part in _box._wall_parts(entry[0], band, holes):
+				var rect: Rect2 = part
+				var brick: bool = band.x < low
+				_kit.panel(DKStationKit.TUGLA if brick else DKStationKit.SIVA, Vector3(x - (0.085 if brick else 0.0), rect.position.y, rect.position.x),
+					Vector3(0, 0, rect.size.x), Vector3(0, rect.size.y, 0), Color(0.9, 0.9, 0.92) if brick else Color(0.92, 0.9, 0.86), 0.5 if brick and rect.position.y < base + 0.1 else 1.0)
+	for side in [-1, 1]:      # binanın iki ucu
+		var end: float = z0 + side * (size.z * 0.5 + 0.016)
+		var start: float = face if side == 1 else face + size.x
+		for band in [[DKStationKit.TUGLA, base, 1.2, 0.5], [DKStationKit.SIVA, low, size.y - 1.2, 1.0]]:
+			_kit.panel(band[0], Vector3(start, band[1], end), Vector3(size.x * side, 0, 0), Vector3(0, band[2], 0), Color(0.85, 0.84, 0.82), band[3])
+	var columns := floori(size.z / 2.6)
+	for i in columns + 1:
+		var z := z0 - size.z * 0.5 + size.z * i / columns
+		if i % 2 == 0:
+			_kit.place("paye", Vector3(face, base, z), 0.0, Vector3(1, (size.y - 0.15) / 6.68, 1))
+
+
+## Bekleyen bir garın bıraktıkları: bavullar, yük arabaları, çuvallar, ateş varili, kürenmiş kar.
+func _lived_in() -> void:
+	var y := PLATFORM
+	for spot in [["el_arabasi", 7.3, -23.5, 0.12], ["el_arabasi", 7.5, 27.0, -0.2], ["cop_kovasi", 8.2, -5.0, 0.0], ["cop_kovasi", 8.2, 18.4, 0.0],
+		["kar_yigini", 8.1, -28.5, 0.4], ["kar_yigini", 8.0, 38.0, 1.2], ["cuval", 7.0, -23.9, 0.3], ["denk", 7.9, 24.9, 0.6], ["cuval", 8.3, 25.4, 1.0], ["cuval", 8.35, 24.8, 2.0]]:
+		_kit.place(spot[0], Vector3(spot[1], y, spot[2]), spot[3])
+	# Arabaların üstü
+	for load in [["bavul_yesil", 7.35, 0.52, -23.9, 0.2], ["bavul_kahve", 7.2, 0.52, -23.2, 1.4], ["bavul_kucuk", 7.36, 1.02, -23.9, 0.5], ["denk", 7.42, 0.52, -23.0, 0.0],
+		["sandik", 7.5, 0.52, 26.6, 1.5], ["sandik", 7.45, 1.03, 26.62, 1.2], ["cuval", 7.55, 0.52, 27.4, 0.0]]:
+		_kit.place(load[0], Vector3(load[1], y + load[2], load[3]), load[4], Vector3.ONE * 0.95)
+	# Bankların yanında bekleyen eşya
+	for seat in [[-3.4, -1.25, "bavul_kahve"], [-3.4, -1.62, "bavul_kucuk"], [-3.4, 1.3, "denk"], [12.6, 1.3, "bavul_yesil"], [12.6, 1.72, "bavul_kahve"], [12.6, -1.35, "cuval"], [20.0, -1.3, "bavul_kucuk"], [20.0, 1.35, "bavul_yesil"]]:
+		_kit.place(seat[2], Vector3(7.75, y, seat[0] + seat[1]), PI * 0.5 + 0.35 * sin(seat[1] * 7.0))
+	# Grupların ayağının dibinde
+	for pile in [[6.6, 2.2, "bavul_yesil", 0.4], [6.75, 2.75, "bavul_kahve", 1.2], [6.65, 9.1, "sandik", 0.3], [6.7, 9.75, "denk", 0.2], [5.1, -15.6, "bavul_kahve", 1.9]]:
+		_kit.place(pile[2], Vector3(pile[0], y, pile[1]), pile[3])
+	_fire(Vector3(5.7, y, 16.5))
+	_fire(Vector3(6.6, y, -29.0))
+
+
+## Varilde ateş: alev, kıvılcım, titreyen ışık.
+func _fire(at: Vector3) -> void:
+	fires.append(at)
+	_barrier(at + Vector3(0, 0.45, 0), Vector3(0.55, 0.9, 0.55))
+	_kit.place("ates_varili", at, at.z)
+	var flame := CPUParticles3D.new()
+	var tongue := QuadMesh.new()
+	tongue.size = Vector2(0.3, 0.42)
+	flame.mesh = tongue
+	flame.material_override = _soft(Color(1.0, 0.42, 0.1, 0.55), true)
+	flame.amount = 16
+	flame.lifetime = 0.75
+	flame.preprocess = 1.0
+	flame.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	flame.emission_sphere_radius = 0.13
+	flame.direction = Vector3.UP
+	flame.spread = 8.0
+	flame.gravity = Vector3(0, 0.7, 0)
+	flame.initial_velocity_min = 0.35
+	flame.initial_velocity_max = 0.8
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 0.7))
+	shrink.add_point(Vector2(0.25, 1.0))
+	shrink.add_point(Vector2(1, 0.1))
+	flame.scale_amount_curve = shrink
+	flame.position = at + Vector3(0, 0.88, 0)
+	root.add_child(flame)
+	_smoke(at + Vector3(0, 1.6, 0), 0.22, 9, 0.24)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.45, 0.14)
+	light.omni_range = 7.0
+	light.position = at + Vector3(0, 1.25, 0)
+	light.light_cull_mask = 1
+	root.add_child(light)
+	_flames.append([light, 2.8 if not DKDaylight.is_day else 0.8])
+	_kit.halo(at + Vector3(0, 1.0, 0), Color(1.0, 0.42, 0.12), 2.2, 0.55)
+
+
+## Kar, alçak sis, trenin altından sızan buhar.
+func _air() -> void:
+	_kit.horizon(Color(0.62, 0.36, 0.2), 130.0, 46.0, 0.17)
+	DKStationKit.snowfall(root, 2600, LAMPS.filter(func(z: float) -> bool: return z < -8.0 or z > 16.5), Vector4(4.2, 9.4, -8.0, 16.0))
+	var mist := CPUParticles3D.new()
+	var bank := QuadMesh.new()
+	bank.size = Vector2(9.0, 2.6)
+	mist.mesh = bank
+	var shade := Color(0.3, 0.34, 0.44, 0.11) if not DKDaylight.is_day else Color(0.72, 0.74, 0.78, 0.16)
+	mist.material_override = _soft(shade)
+	mist.amount = 14
+	mist.lifetime = 22.0
+	mist.preprocess = 22.0
+	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	mist.emission_box_extents = Vector3(5.0, 0.4, 42.0)
+	mist.direction = Vector3(0.2, 0, 1)
+	mist.gravity = Vector3.ZERO
+	mist.initial_velocity_min = 0.1
+	mist.initial_velocity_max = 0.35
+	mist.color_ramp = _fade()
+	mist.position = Vector3(3.5, PLATFORM + 0.7, 0)
+	root.add_child(mist)
+	for z in [-7.5, 2.5, 13.0]:
+		var steam := CPUParticles3D.new()
+		var puff := QuadMesh.new()
+		puff.size = Vector2(0.9, 0.9)
+		steam.mesh = puff
+		steam.material_override = _soft(Color(0.55, 0.55, 0.58, 0.2))
+		steam.amount = 12
+		steam.lifetime = 3.2
+		steam.preprocess = 3.2
+		steam.direction = Vector3(1, 0.7, 0.3)
+		steam.spread = 22.0
+		steam.gravity = Vector3(0, 0.12, 0)
+		steam.initial_velocity_min = 0.3
+		steam.initial_velocity_max = 0.7
+		steam.scale_amount_min = 0.5
+		steam.scale_amount_max = 1.5
+		steam.color_ramp = _fade()
+		steam.position = Vector3(1.66, PLATFORM - 0.25, z)
+		root.add_child(steam)
+
+
+func _fade() -> Gradient:
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	fade.add_point(0.3, Color(1, 1, 1, 1))
+	return fade
+
+
+func has_kit() -> bool:
+	return _kit != null
+
+
+## Ateşin titremesi.
+func flicker(time: float) -> void:
+	for i in _flames.size():
+		_flames[i][0].light_energy = _flames[i][1] * (0.82 + 0.13 * sin(time * 9.0 + i * 2.0) + 0.09 * sin(time * 23.0 + i))
+
+
 # --- Gara özgü parçalar ---
 
 func _feature_benches() -> void:
 	for z in [-3.4, 12.6, 20.0]:
 		var x := 7.9
+		if _kit != null:
+			_barrier(Vector3(x, PLATFORM + 0.3, z), Vector3(0.5, 0.6, 2.0))
+			_kit.place("bank", Vector3(x, PLATFORM, z))
+			for dz in [-0.8, 0.8]:
+				seats.append(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(x + 0.02, PLATFORM + 0.47, z + dz * 0.6)))
+			continue
 		_box.box("bench", _paint(WOOD.lightened(0.1)), Vector3(x, PLATFORM + 0.44, z), Vector3(0.46, 0.06, 2.0))
 		_box.box("bench", _paint(WOOD.lightened(0.1)), Vector3(x + 0.24, PLATFORM + 0.76, z), Vector3(0.05, 0.36, 2.0), false)
 		for dz in [-0.8, 0.8]:
@@ -377,6 +621,18 @@ func _clock(at: Vector3, radius: float) -> void:
 func _feature_canopy() -> void:
 	for i in 5:
 		var z := -8.0 + i * 6.0
+		if _kit != null:
+			_barrier(Vector3(6.2, PLATFORM + 1.5, z), Vector3(0.36, 3.0, 0.36))
+			_kit.place("sundurma_diregi", Vector3(6.2, PLATFORM, z))
+			if i < 4:
+				_kit.place("sundurma_cati", Vector3(6.2, PLATFORM, z + 3.0))
+				var bulb := Vector3(5.4, PLATFORM + 2.76, z + 3.0)
+				_kit.place("sarkit_lamba", Vector3(5.4, PLATFORM + 3.4, z + 3.0))
+				_box.box("bulb", DKDaylight.lamp(Color(1.0, 0.84, 0.56)), bulb, Vector3(0.16, 0.1, 0.16), false)
+				_kit.halo(bulb, Color(1.0, 0.66, 0.32), 1.7, 0.7)
+				_kit.cone(bulb, Color(1.0, 0.66, 0.32), 2.7, 1.9, 0.17)
+				_light(bulb - Vector3(0, 0.15, 0), Color(1.0, 0.66, 0.34), 2.5, 8.0)
+			continue
 		var iron := _paint(Color(0.2, 0.25, 0.24))
 		_box.box("post", iron, Vector3(6.2, PLATFORM + 1.75, z), Vector3(0.16, 3.5, 0.16))
 		_box.box("post", iron, Vector3(6.2, PLATFORM + 3.3, z), Vector3(1.6, 0.1, 0.1), false)

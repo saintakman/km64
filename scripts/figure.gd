@@ -31,6 +31,7 @@ static var watched: Node3D     ## muhafızların gözünün takıldığı kişi 
 static var _eye_frame := -1
 static var _eye := Vector3.ZERO
 static var _skin: Skin
+static var _quad: PlaneMesh     ## ayağın altındaki yumuşak gölge
 static var _dress_frame := -1
 static var _dressed := 0
 
@@ -53,6 +54,8 @@ var _saved := 0.0              ## atlanan karelerin süresi
 var _layers := 1
 var _task := -1                ## ağları ören iş; bitince -1
 var _woven: Array = []
+var _model: DKFigureModel     ## Blender modeli; yoksa ağı DKFigureMesh örer
+var _hip := Vector3(0, HIP, 0)
 var _hold := Vector2.ZERO      ## eşya taşıyan sağ kolun duruşu: omuz, dirsek
 
 
@@ -119,7 +122,16 @@ static func passenger_look(visuals: Dictionary) -> Dictionary:
 	if str(visuals.get("accessory", "")).contains("scarf_"):
 		out["scarf"] = Color(0.6, 0.24, 0.2)
 	out["glasses"] = str(visuals.get("accessory", "")).contains("glasses")
+	out["model"] = model_of(visuals)
 	return out
+
+
+## Yolcunun Blender modeli: aynı visuals hep aynı kişiyi verir, belgedeki fotoğraf da bunu kullanır.
+static func model_of(visuals: Dictionary) -> String:
+	var pick := absi(hash("%s/%s/%s/%s" % [visuals.get("head_type", ""), visuals.get("hat", ""), visuals.get("coat", ""), visuals.get("accessory", "")]))
+	if is_woman(visuals):
+		return "nine" if str(visuals.get("head_type", "")) == "head_elder" else ["genc_kadin", "ogretmen", "koylu"][pick % 3]
+	return "dede" if str(visuals.get("head_type", "")) == "head_elder" else ["isci", "madenci", "memur", "balikci"][pick % 4]
 
 
 static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
@@ -162,6 +174,11 @@ static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
 			if role == "child":
 				out.merge({"head": DKFigureMesh.CHILD, "head_half": 0.1, "scale": rng.randf_range(0.62, 0.72), "hat": ["beanie", "ushanka"][rng.randi() % 2]}, true)
 				out.erase("bag")
+	if not role in ["child", "sweeper"]:
+		out["model"] = DKFigureModel.for_role(role, out.get("woman", false), rng)
+		out["dye"] = DKFigureModel.DYES[rng.randi() % DKFigureModel.DYES.size()]
+		if role in ["soldier", "officer", "railwayman", "clerk"]:
+			out["dye"] = {"officer": Color(0.8, 0.82, 0.8), "railwayman": Color(0.6, 0.7, 1.3)}.get(role, Color.WHITE)
 	return out
 
 
@@ -245,14 +262,14 @@ func _is_blocked(to: Vector3) -> bool:
 
 
 func _animate(delta: float) -> void:
-	var leg := sin(_stride) * 0.5 * _swing
+	var leg := sin(_stride) * (0.5 if _model == null else 0.42) * _swing
 	var sway := sin(_time * 1.3)
 	var chest := Vector3(0.0, 0.0, sway * 0.012 * (1.0 - _swing))
 	var rise := absf(cos(_stride)) * 0.022 * _swing
 	var hips := [leg, -leg]
 	var knees := [maxf(0.0, cos(_stride)) * 0.75 * _swing, maxf(0.0, -cos(_stride)) * 0.75 * _swing]
 	var arms := [Vector2(-leg * 0.8, -0.18), Vector2(leg * 0.8, -0.18)]       # omuz, dirsek
-	var spread := 0.05
+	var spread := 0.0 if _model != null else 0.05      # modelin kolları zaten açık durur
 	var inward := 0.0
 	var nod := 0.0
 	match mode:
@@ -294,7 +311,7 @@ func _animate(delta: float) -> void:
 		if at.length() < 11.0 and at.z > -0.3:
 			aim = clampf(atan2(at.x, at.z), -1.2, 1.2)
 	_yaw = lerp_angle(_yaw, aim, 1.0 - exp(-4.0 * delta))
-	_bones.set_bone_pose_position(DKFigureMesh.HIPS, Vector3(0, HIP + rise + sway * 0.002, 0))
+	_bones.set_bone_pose_position(DKFigureMesh.HIPS, _hip + Vector3(0, rise + sway * 0.002, 0))
 	_turn(DKFigureMesh.CHEST, chest)
 	_turn(DKFigureMesh.HEAD, Vector3(nod, _yaw, 0.0))
 	for side in 2:
@@ -311,6 +328,10 @@ func _turn(bone: int, angles: Vector3) -> void:
 
 func _build(layers: int) -> void:
 	scale = Vector3.ONE * float(look.get("scale", 1.0))
+	if look.has("model") and mode != "lie":
+		_model = DKFigureModel.named(look["model"])
+		scale = Vector3.ONE * _model.height
+		_hip = _model.joints[0]
 	if mode == "lie":
 		# Yatan yolcunun şapkası başında olmaz
 		look["hat"] = "bob" if look.get("woman", false) else ""
@@ -320,12 +341,15 @@ func _build(layers: int) -> void:
 	if not mode in ["sit", "read", "lie"]:
 		if look.has("bag"):
 			_hold = Vector2(-0.02, -0.04)
-		elif look.get("board", false):
+		elif look.get("board", false) and _model == null:
 			_hold = Vector2(-0.25, -1.2)
 	_build_bones()
 	add_child(_bones)
 	_layers = layers
-	_task = WorkerThreadPool.add_task(_weave)
+	if _model != null:
+		_wear()
+	else:
+		_task = WorkerThreadPool.add_task(_weave)
 	_seen.aabb = AABB(Vector3(-0.6, 0, -0.6), Vector3(1.2, 1.9, 1.3))
 	add_child(_seen)
 	_animate(0.0)
@@ -350,22 +374,70 @@ func _dress() -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
 	for lod in DKFigureMesh.RANGES.size():
-		var instance := MeshInstance3D.new()
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _woven[lod])
-		instance.mesh = mesh
-		instance.material_override = DKFigureMesh.material()
-		instance.layers = _layers
-		instance.skin = _skin
-		instance.skeleton = NodePath("..")
-		instance.custom_aabb = AABB(Vector3(-0.6, 0, -0.6), Vector3(1.2, 1.9, 1.3))
-		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lod == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		# İki düzey sınırın iki yanında birlikte çizilir, gölgelendirici aralarında geçiş yapar
-		var span := DKFigureMesh.RANGES[lod]
-		instance.visibility_range_begin = maxf(span.x - 1.6, 0.0)
-		instance.visibility_range_end = span.y + 1.6
-		_bones.add_child(instance)
+		_add_level(lod, mesh, DKFigureMesh.material(), _skin)
 	_woven.clear()
+
+
+func _add_level(lod: int, mesh: Mesh, material: Material, skin: Skin) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.layers = _layers
+	instance.skin = skin
+	instance.skeleton = NodePath("..")
+	instance.custom_aabb = AABB(Vector3(-0.6, 0, -0.6), Vector3(1.2, 1.9, 1.3))
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lod == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# İki düzey sınırın iki yanında birlikte çizilir, gölgelendirici aralarında geçiş yapar
+	var span := DKFigureMesh.RANGES[lod]
+	instance.visibility_range_begin = maxf(span.x - 1.6, 0.0)
+	instance.visibility_range_end = span.y + 1.6
+	_bones.add_child(instance)
+	return instance
+
+
+## Hazır modeli giydirir: ağlar bütün kopyalarda ortaktır, örülecek bir şey yoktur.
+func _wear() -> void:
+	var dye: Color = look.get("dye", Color.WHITE)
+	for lod in DKFigureMesh.RANGES.size():
+		var instance := _add_level(lod, _model.levels[lod], DKFigureModel.material(look["model"]), _model.skin)
+		instance.set_instance_shader_parameter("span", DKFigureMesh.RANGES[lod])
+		instance.set_instance_shader_parameter("dye", Vector3(dye.r, dye.g, dye.b))
+		instance.set_instance_shader_parameter("bag", _hold != Vector2.ZERO)
+	if look.get("rifle", false):
+		_sling_rifle()
+	if not mode in ["sit", "read"] and _layers == 1:
+		var shade := MeshInstance3D.new()
+		shade.mesh = _contact_quad()
+		shade.material_override = DKStationKit.contact_material()
+		shade.position.y = 0.018
+		shade.visibility_range_end = 30.0
+		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(shade)
+
+
+static func _contact_quad() -> PlaneMesh:
+	if _quad == null:
+		_quad = PlaneMesh.new()
+		_quad.size = Vector2(0.95, 0.85)
+	return _quad
+
+
+## Askerin omzunda asılı tüfek.
+func _sling_rifle() -> void:
+	var back := BoneAttachment3D.new()
+	back.bone_idx = DKFigureMesh.CHEST
+	_bones.add_child(back)
+	var rifle := Node3D.new()
+	rifle.position = Vector3(-0.1, 0.24, -0.2)
+	rifle.rotation = Vector3(0, 0, -0.32)
+	back.add_child(rifle)
+	var box := DKGreybox.new(rifle, _layers)
+	box.box("rifle", DKGreybox.paint(Color(0.34, 0.22, 0.13)), Vector3(0, -0.12, 0), Vector3(0.045, 0.62, 0.05), false)
+	box.box("rifle", DKGreybox.paint(Color(0.34, 0.22, 0.13)), Vector3(0, -0.5, 0), Vector3(0.05, 0.24, 0.1), false)
+	box.box("rifle", DKGreybox.paint(Color(0.13, 0.13, 0.15)), Vector3(0, 0.36, 0.005), Vector3(0.022, 0.5, 0.022), false)
+	box.finish()
 
 
 func _notification(what: int) -> void:
@@ -385,6 +457,10 @@ func _build_bones() -> void:
 		var leg: float = side * DKFigureMesh.LEG_X
 		rests["leg%d" % side] = [0, Vector3(leg, HIP, 0)]
 		rests["shin%d" % side] = [rests.size() - 1, Vector3(leg, DKFigureMesh.KNEE, 0)]
+	if _model != null:
+		var names := rests.keys()
+		for i in names.size():
+			rests[names[i]][1] = _model.joints[i]
 	var places: Array = rests.values()
 	for bone in rests:
 		var index := _bones.add_bone(bone)
@@ -393,5 +469,5 @@ func _build_bones() -> void:
 		var at: Vector3 = rests[bone][1] - (places[parent][1] if parent >= 0 else Vector3.ZERO)
 		_bones.set_bone_rest(index, Transform3D(Basis.IDENTITY, at))
 	_bones.reset_bone_poses()
-	if _skin == null:
+	if _skin == null and _model == null:
 		_skin = _bones.create_skin_from_rest_transforms()

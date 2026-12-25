@@ -6,6 +6,7 @@
   "night_crowd": 0.6,
   "stations": {
     "KORVAN": {
+      "kit": true,
       "look": "Başkent bağlantısı: saat kuleli büyük gar, sundurma, gazete kulübesi, arkada apartman blokları.",
       "building": {
         "size": [
@@ -33,8 +34,8 @@
         "officer": 1,
         "railwayman": 1,
         "sweeper": 1,
-        "citizen": 9,
-        "walker": 5,
+        "citizen": 13,
+        "walker": 6,
         "sitting": 4,
         "child": 1
       },

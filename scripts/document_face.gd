@@ -186,6 +186,14 @@ func _draw_zone_permit() -> void:
 ## Vesikalık: yolcunun kendi yüzü. portrait_matches false ise hem yüz hem şapka başkasınındır.
 func _draw_portrait(rect: Rect2) -> void:
 	var look := DKFigure.passenger_look(visuals)
+	if look.has("model"):
+		var who: String = look["model"]
+		if not bool(fields.get("portrait_matches", true)):
+			who = DKFigureModel.another(who)
+		draw_texture_rect_region(DKFigureModel.PORTRAITS, rect, DKFigureModel.portrait_of(who))
+		draw_rect(rect, Color(0.62, 0.55, 0.42, 0.3))
+		draw_rect(rect, Color8(96, 90, 82), false, 1.0)
+		return
 	var head: int = look["head"]
 	var hat: String = look["hat"]
 	if not bool(fields.get("portrait_matches", true)):

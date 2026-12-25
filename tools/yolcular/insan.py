@@ -91,7 +91,7 @@ def whiskers(p, m, o):
 	beard = np.minimum(np.minimum(upper - z, 0.024 - y), (z - m["chin"][2] + 0.030 + 0.25 * np.maximum(y + 0.03, 0)) * 0.8) + rough
 	top = m["nose_low"] - 0.001 - 0.16 * x - 9.0 * x * x
 	low = mz + 0.0035 - 0.45 * np.maximum(x - w * 0.6, 0)
-	tache = np.minimum(np.minimum(top - z, z - low), (w + 0.010 - x) * 0.6) + 0.35 * rough
+	tache = np.minimum(np.minimum(top - z, z - low), (w + 0.010 - x) * 0.6) + 0.15 * rough
 	tache = np.where(y < my + 0.030, tache, -0.02)
 	return beard, tache
 
@@ -154,17 +154,17 @@ def head(name, o, tris=2200, size=512):
 	for key, value in (("hair", np.where(calm > 0.5, hair, -0.02)), ("beard", np.where(calm > 0.5, beard, -0.02)), ("tache", tache)):
 		mesh.attributes.new(key, "FLOAT", "POINT").data.foreach_set("value", value.astype(np.float32))
 	strand = noise(v, (200, 200, 30), 2) - 0.5
-	thick = {"short": 0.008, "swept": 0.012, "ring": 0.005, "bun": 0.0045, "bob": 0.010}[o["cut"]]
+	thick = {"short": 0.008, "swept": 0.012, "ring": 0.005, "bun": 0.010, "bob": 0.010}[o["cut"]]
 	if o["under"]:
 		thick = thick * step(0.060, 0.035, v[:, 2] + 0.18 * v[:, 1])
 	else:
 		thick = thick * (1 + 0.6 * step(0.03, 0.10, v[:, 2]) * step(0.05, -0.05, v[:, 1]))
-	full = step(-0.002, 0.045 if o["cut"] == "bun" else 0.020, hair) * calm
+	full = step(-0.002, 0.034 if o["cut"] == "bun" else 0.020, hair) * calm
 	grow = full * (thick + 0.004 * strand * (0.0 if o["under"] else 1.0))
 	below = step(m["mouth"][2] - 0.010, m["chin"][2], v[:, 2])
 	bushy = step(-0.001, 0.014, beard) * o["beard"] * calm
 	grow = grow + bushy * (0.007 + 0.008 * below + 0.006 * strand)
-	grow = grow + step(-0.001, 0.005, tache) * o["moustache"] * (0.0055 + 0.004 * strand)
+	grow = grow + step(-0.001, 0.005, tache) * o["moustache"] * (0.0050 + 0.0012 * strand)
 	v = v + n * grow[:, None]
 	v[:, 2] -= bushy * 0.010 * below
 	mesh.vertices.foreach_set("co", v.ravel())
@@ -308,7 +308,7 @@ def _colour(p, mask, o, m):
 	if o["beard"]:
 		c = mix(c, lock, step(-0.003, 0.002, beard))
 	if o["moustache"]:
-		c = mix(c, lock, step(-0.0015, 0.001, tache))
+		c = mix(c, lock * 0.8 + hair * 0.2, step(-0.0015, 0.001, tache))
 	comb = (0.80 + 0.35 * np.abs(np.sin(np.arctan2(p[:, 0], p[:, 1]) * 16 + 4 * noise(p, 16, 1))))[:, None]
 	c = mix(c, lock * comb, step(-0.006, 0.002, mask["hair"] + 1.6 * edge))
 	return c
