@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü
 
+## v0.05
+- **Garlar:** yedi garın hepsi Blender'da kodla üretilen parçalarla yeniden kuruldu (`tools/gar/`, `scripts/station_kit.gd`). Temra-2 ahşap ve köylü, Sevrak-6 ve Sektör-9 beton, Tayga-9 kütük ve ormanlık, Krasna-7 tuğla ve kömürlü, Gorny-3 taş. Ayar: `data/station_life.json` içinde `front`, `clutter`, `lamp`, `glow`, `ground`, `snow`.
+- **Hava:** sis, ışığın içinde yağan kar, lamba ışıltıları, ateş varilleri, ufuk ışığı.
+- **Yolcular:** 21 yeni model, yeni yüzler, çocuk ve asker dahil; ayakları kaymayan yürüyüş (`tools/yolcular/`, `scripts/figure_model.gd`).
+
 ## v0.04
 - **Kayıt:** bir otomatik, üç elle yuva. Otomatik kayıt her farklı garda, elle kayıt yatakta. Yükleme ana menü ve Esc menüsünden (`scripts/save_slots.gd`, `scripts/save_card.gd`).
 - **Karakterler** konsept görseldeki yolculara benzer, belgedeki fotoğraf yolcunun yüzüdür (`scripts/figure_mesh.gd`, `tools/insanlar.py`).

@@ -84,9 +84,14 @@ Her gar kendi görünümü ve kalabalığıyla kurulur (`data/station_life.json`
 | Gar | Görünüm |
 | :-- | :-- |
 | Korvan | Başkent: saat kuleli büyük gar, sundurma, gazete ve çay tezgâhı, apartman blokları, kör hatta yük vagonları |
-| Temra-2 | Kasaba: küçük ahşap gar, pişi, balık, yün ve çay tezgâhları, atlı kızak, su kulesi, ufukta baraj |
-| Sevrak-6 | Kapalı şehir: dikenli tel, kontrol kapısı, gözetleme kulesi, vardiya kuyruğu, tüten izabe bacaları |
-| Tayga-9, Krasna-7, Gorny-3, Sektör-9 | İlk taslak: tomruk, kömür, taşocağı, askerî son durak |
+| Temra-2 | Kasaba: yeşil ahşap gar, oymalı pencereler, pişi, balık, yün ve çay tezgâhları, atlı kızak, su kulesi, pencereleri yanan kütük evler, ufukta baraj |
+| Sevrak-6 | Kapalı şehir: beton gar, beyaz soğuk lambalar, dikenli tel, kontrol kapısı ve bariyer, gözetleme kulesi, vardiya kuyruğu, kızıl ufukta izabe bacaları |
+| Tayga-9 | Orman: kütük gar, hattın iki yanında çamlar, istiflenmiş tomruk, iki ev, en yoğun kar |
+| Krasna-7 | Maden: tuğla gar, isli peron, kömür yığınları, kuyu kulesi, yük vagonları, kontrol kapısı |
+| Gorny-3 | Taşocağı: taş gar, taş yığınları ve elek, kontrol kapısı, gözetleme kulesi |
+| Sektör-9 | Askerî son durak: koyu beton gar, beyaz lambalar, askerî kamyonlar, sandıklar, dikenli tel, gözetleme kulesi, fabrika bacaları |
+
+Bütün garlar aynı parça takımıyla kurulur: Blender'da kodla üretilen modeller ve kendi dokularımız (`tools/gar/`). Kar tutan çatı ve saçaklar, buzlar, ışığı görünen lambalar, ateş yanan variller, sis, yağan kar, ufukta her garın kendi ışığı.
 
 Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
@@ -279,7 +284,7 @@ Kaynak: `data/documents.json`. Bir yolcu en fazla 4 belge taşır.
 ### D. Vagonda Yolcular
 Binen yolcular oturur, kitap okur, yatar ya da pencereden bakar; durdukları yerde zaman zaman değiştirirler. Aynı kompartımanda duruşlar çakışmaz.
 
-**Görünüş:** Herkes konsept görseldeki yolcular gibidir: gerçek insan oranları, ince uzun yüz, elle boyanmış kumaş dokusu, kalın palto, kasket ya da başörtüsü, valiz. Kadın ve erkek yolcular var; her garda binenlerin yarıya yakını kadındır. Belgedeki fotoğraf yolcunun kendi yüzüdür, sahte belgede başka biridir.
+**Görünüş:** Herkes konsept görseldeki yolcular gibidir: gerçek insan oranları, ince uzun yüz, elle boyanmış kumaş dokusu, kalın palto, kasket ya da başörtüsü, valiz. Kadın ve erkek yolcular var; her garda binenlerin yarıya yakını kadındır. Belgedeki fotoğraf yolcunun kendi yüzüdür, sahte belgede başka biridir. İnsanlar modüler parçalardan kodla üretilir: gövde, palto, şapka, saç ve 21 farklı yüz (çocuk ve asker dahil). Yeni kişi yeni birleşimle eklenir, dışarıdan karakter alınmaz. Yalnızca kafanın temel ağı MakeHuman'dandır (CC0). (`tools/yolcular/`)
 
 ---
 

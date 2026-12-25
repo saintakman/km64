@@ -51,7 +51,11 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 - **Mesafe:** küçük parça 35 m, orta 90 m, büyük 260 m. `important` işaretlenen parça gizlenmez.
 - **Birleştirme:** Renkler vertex'e yazılır, düz boyalı her şey tek materyali paylaşır. Ağaçlar MultiMesh.
 - **Gölge:** Gölgeli tek ışık kapı masasının lambası, masa kapalıyken söner. Güneş gölgesi yok, bu yüzden cascade ayarı da yok.
+- **Gar parçaları:** tek doku dizisi, tek materyal; küçük eşya 75 m sonra gizlenir. Garlar 160-250 bin üçgen.
 - Test: `tests/look_test.gd`.
+
+## Model üretimi
+Gar: `tools/gar/`, yolcu: `tools/yolcular/`. Blender'ın Python paketiyle (`bpy` 4.5) çalışır, sonuç `assets/gar/` ve `assets/yolcular/` içine `.res` olarak yazılır. Nasıl çalıştırılacağı her betiğin başında yazar.
 
 ## Sahne ağacı
 `Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus`.

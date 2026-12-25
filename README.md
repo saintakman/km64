@@ -2,7 +2,7 @@
 
 > *Peronda devletin kuralları var. Kapıyı kapattığında ise yalnızca kalorifer, çay ve telsizden gelen alçak sesli bir şarkı. Otuz gece boyunca devlet bu küçük sıcak yere yavaş yavaş girecek.*
 
-**Sürüm:** v0.04
+**Sürüm:** v0.05
 **Tür:** Birinci şahıs belge inceleme · tek kişilik gece seferi · distopik atmosfer
 **Platform:** PC (Steam) · **Motor:** Godot 4.8 (GDScript)
 **Kampanya:** 35 günlük "Kış Tarifesi", 4 bölüm / 4 biyom · ~5–10 saat
@@ -30,7 +30,7 @@ km64/
 ├── scenes/                # .tscn sahneleri
 ├── assets/                # models/ textures/ audio/ fonts/ (Git LFS)
 ├── tests/smoke_test.gd    # Veri + çekirdek sistem duman testi
-├── tools/                 # Radyo müziği, gar sesi, afiş ve açılış görseli betikleri
+├── tools/                 # Gar ve yolcu modelleri, radyo müziği, gar sesi, afiş ve açılış görseli betikleri
 ├── vault/                 # Obsidian vault'u (kurulum: docs/obsidian/README.md)
 └── docs/                  # GDD ve tasarım belgeleri (Godot bu klasörü içe aktarmaz)
 ```

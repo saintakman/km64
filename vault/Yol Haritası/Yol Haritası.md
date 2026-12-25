@@ -6,7 +6,7 @@ tags: [km64, roadmap]
 Depo: https://github.com/saintakman/km64
 
 ## Sürüm
-Şu anki sürüm **v0.04**. Yalnızca saintakman söyleyince 0.01 artar: v0.02, v0.03... Numara `project.godot` içinde (`config/version`) ve Esc menüsünde görünür. Sürümlerin içeriği: [[Sürümler]].
+Şu anki sürüm **v0.05**. Yalnızca saintakman söyleyince 0.01 artar: v0.02, v0.03... Numara `project.godot` içinde (`config/version`) ve Esc menüsünde görünür. Sürümlerin içeriği: [[Sürümler]].
 
 ## Fazlar
 - [ ] **Faz 0 — Greybox.** Çekirdeğin keyifli olup olmadığını test eder.
