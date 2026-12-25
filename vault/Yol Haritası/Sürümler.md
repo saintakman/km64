@@ -3,10 +3,12 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.03**.
+Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.04**.
 
-## Yayımlanmamış
-v0.02'den sonra eklenenler, numarası ve exe'si henüz yok:
+## v0.03 (25.12.2026)
+Windows dosyası: depoda `surumler/Km64-v0.03.exe`.
+
+**Yeni:**
 - [[Oyunun Girişi]]: ana menü, üç dil, haber filmi, öğretici
 - [[Kapı Masası]]: kural kitapçığı, sorular, bavul arama
 - [[Garlar]]: Korvan ve Temra-2'nin içi, yeni sesler

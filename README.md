@@ -2,7 +2,7 @@
 
 > *Peronda devletin kuralları var. Kapıyı kapattığında ise yalnızca kalorifer, çay ve telsizden gelen alçak sesli bir şarkı. Otuz gece boyunca devlet bu küçük sıcak yere yavaş yavaş girecek.*
 
-**Sürüm:** v0.02
+**Sürüm:** v0.03
 **Tür:** Birinci şahıs belge inceleme · tek kişilik gece seferi · distopik atmosfer
 **Platform:** PC (Steam) · **Motor:** Godot 4.8 (GDScript)
 **Kampanya:** 35 günlük "Kış Tarifesi", 4 bölüm / 4 biyom · ~5–10 saat

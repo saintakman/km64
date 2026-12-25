@@ -1,7 +1,6 @@
 # Değişiklik Günlüğü
 
-## Yayımlanmamış
-Sürüm numarası verilmedi (son sürüm v0.02).
+## v0.03
 - **Ana menü:** yeni oyun, ayarlar, emeği geçenler, çıkış. Dil: Türkçe, İngilizce, Almanca (`data/translations.json`). "Devam et" kayıt sistemi gelene kadar kapalı.
 - **Müzik:** menü ve haber filmi için iki özgün parça.
 - **Haber filmi:** yeni oyun propaganda filmiyle başlar (`data/newsreel.json`), Boşluk geçer.
