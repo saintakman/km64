@@ -8,6 +8,7 @@ const PLATFORM := -0.25                    ## peronun üst yüzü
 const EDGE := 1.8
 const BACK := 8.8
 const HALF_LENGTH := 45.0
+const WIRE_GAP := 1.75                     ## kapının iki yanında telin durduğu uzaklık
 const LAMPS := [-34.0, -20.0, 1.0, 16.0, 32.0]
 const SODIUM := Color(1.0, 0.56, 0.2)
 const WINDOW := Color(1.0, 0.68, 0.28)
@@ -30,6 +31,7 @@ var clock_hands: Array[Node3D] = []        ## [akrep, yelkovan]
 var hall: DKStationHall                    ## binanın içi; içi kapalı garlarda null
 
 var hall_openings: Array = []              ## salonun önündeki boşluklar: [z0, z1, y0, y1]
+var town: DKTown                           ## salonun arkasındaki yerleşke; kasabası olmayan garda null
 var fires: Array[Vector3] = []             ## yanan varillerin yeri; çevresinde ısınanlar durur
 
 var _box: DKGreybox
@@ -39,7 +41,7 @@ var _front := {}                           ## binanın yüzü: low, wall (DKStat
 var _lamp_color := SODIUM
 var _canopy := false
 
-func _init(station_root: Node3D, station_code: String, station_config: Dictionary, stalls: Dictionary) -> void:
+func _init(station_root: Node3D, station_code: String, station_config: Dictionary, stalls: Dictionary, town_config := {}) -> void:
 	root = station_root
 	code = station_code
 	config = station_config
@@ -60,6 +62,8 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	for id in config.get("stalls", []):
 		_stall(str(id), stalls[id], z)
 		z += 5.2 if z < -8.0 else 7.0
+	if not town_config.is_empty():
+		_town(town_config, stalls)
 	if _kit != null:
 		_lived_in()
 		_air()
@@ -67,8 +71,32 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	_box.finish()
 
 
+func _town(town_config: Dictionary, stalls: Dictionary) -> void:
+	town = DKTown.new(root, town_config, _door_z(), rear(), config["building"], _front, _smoke)
+	for clock in town.hands:
+		var spot: Transform3D = clock[0]
+		_clock_hands(spot * Vector3(0, 0, 0.12), clock[1])
+	for stall in town.stalls:
+		# Tezgâhın üstü perondakiyle aynıdır, yalnızca sokağın yüksekliğinde durur
+		var id := str(stall["id"])
+		var foot: Vector3 = stall["at"]
+		_box.box("townsign" + id, _paint(Color(str(stalls[id]["color"])).darkened(0.2)), foot + Vector3(-0.95, 1.94, 0), Vector3(0.05, 0.3, 1.5), false)
+		_text(str(stalls[id]["sign"]), foot + Vector3(-0.99, 1.94, 0), DKType.fit(str(stalls[id]["sign"]), 0.018, 1.3), Color(0.93, 0.9, 0.8))
+		_goods(id, foot.x, foot.z, GROUND)
+		_light(foot + Vector3(-0.2, 1.9, 0), Color(1.0, 0.76, 0.46), 1.7, 4.6)
+
+
 func _paint(color: Color) -> StandardMaterial3D:
 	return DKGreybox.paint(color)
+
+
+## Binanın arka yüzü (x).
+func rear() -> float:
+	return BACK + 0.7 + float(config["building"]["size"][0])
+
+
+func has_town() -> bool:
+	return config.get("hall", {}).has("town_door")
 
 
 ## Bina kapısının z'si.
@@ -278,7 +306,7 @@ func _hall_front(face: float, base: float, size: Vector3, wall: Color, inside: V
 	for span in [Vector2(inside.x, door_z - 1.0), Vector2(door_z + 1.0, inside.y)]:
 		_box.box("hallband", _paint(wall.darkened(0.3)), Vector3(face - 0.04, base + 0.6, (span.x + span.y) * 0.5), Vector3(0.1, 1.2, span.y - span.x), false)
 	var middle := (inside.x + inside.y) * 0.5
-	_box.box("hallback", _paint(wall), Vector3(face + size.x - 0.05, (base + top) * 0.5, middle), Vector3(0.1, size.y, inside.y - inside.x + 0.28), false)
+	_box.wall_along_z("hallback", _paint(wall), face + size.x - 0.05, 0.1, inside + Vector2(-0.14, 0.14), Vector2(base, top), hall.town_door())
 	if top - ceiling > 0.1:
 		_box.box("halltop", _paint(wall), Vector3(face + size.x * 0.5 + 0.06, (ceiling + top) * 0.5, middle), Vector3(size.x - 0.2, top - ceiling, inside.y - inside.x), false)
 
@@ -337,8 +365,8 @@ func _box_stall(id: String, color: Color, x: float, z: float) -> void:
 	_box.box("awning" + id, _paint(color.darkened(0.25)), Vector3(x - 0.56, PLATFORM + 2.12, z), Vector3(0.05, 0.34, 1.5), false)
 
 
-func _goods(id: String, x: float, z: float) -> void:
-	var goods := PLATFORM + 0.96
+func _goods(id: String, x: float, z: float, ground := PLATFORM) -> void:
+	var goods := ground + 0.96
 	match id:
 		"tea":
 			var brass := _paint(Color(0.62, 0.46, 0.2))
@@ -359,7 +387,7 @@ func _goods(id: String, x: float, z: float) -> void:
 		"knitwear":
 			for i in 8:
 				var wool: Color = [Color(0.55, 0.2, 0.18), Color(0.7, 0.66, 0.56), Color(0.24, 0.32, 0.42), Color(0.5, 0.42, 0.22)][i % 4]
-				_box.box("goods" + id, _paint(wool), Vector3(x - 0.38, PLATFORM + 1.82, z - 0.9 + i * 0.25), Vector3(0.05, 0.36, 0.18), false)
+				_box.box("goods" + id, _paint(wool), Vector3(x - 0.38, ground + 1.82, z - 0.9 + i * 0.25), Vector3(0.05, 0.36, 0.18), false)
 				_box.box("goods" + id, _paint(wool.darkened(0.15)), Vector3(x, goods + 0.05, z - 0.9 + i * 0.25), Vector3(0.36, 0.1, 0.2), false)
 
 
@@ -602,7 +630,7 @@ func _fire(at: Vector3) -> void:
 func _air() -> void:
 	_kit.horizon(Color(str(config.get("glow", "#9e5c33"))), 130.0, 46.0, float(config.get("glow_strength", 0.17)))
 	DKStationKit.snowfall(root, int(config.get("snow", 2600)), LAMPS.filter(func(z: float) -> bool: return not _canopy or z < -8.0 or z > 16.5),
-		Vector4(4.2, 9.4, -8.0, 16.0) if _canopy else Vector4(BACK + 0.2, BACK + 8.0, -30.0, 30.0))
+		Vector4(4.2, 9.4, -8.0, 16.0) if _canopy else Vector4(BACK + 0.2, BACK + 8.0, -30.0, 30.0), rear() if has_town() else INF)
 	var mist := CPUParticles3D.new()
 	var bank := QuadMesh.new()
 	bank.size = Vector2(9.0, 2.6)
@@ -705,16 +733,21 @@ func _clock(at: Vector3, radius: float) -> void:
 	for i in 12:
 		var a := TAU * i / 12.0
 		_box.box("ticks", DKGreybox.glow(DARK), at + Vector3(-0.06, cos(a) * radius * 0.85, sin(a) * radius * 0.85), Vector3(0.02, radius * 0.09, radius * 0.09), false)
+	_clock_hands(at + Vector3(-0.08, 0, 0), radius)
+	if radius < 1.0:
+		_box.box("clockpost", _paint(DARK), Vector3(at.x + 0.12, (PLATFORM + at.y) * 0.5, at.z), Vector3(0.09, at.y - PLATFORM, 0.09), false)
+
+
+## Batıya bakan kadranın akrebi ve yelkovanı.
+func _clock_hands(at: Vector3, radius: float) -> void:
 	for length in [0.5, 0.78]:
 		var hand := Node3D.new()
-		hand.position = at + Vector3(-0.08, 0, 0)
+		hand.position = at
 		root.add_child(hand)
 		var box := DKGreybox.new(hand)
 		box.box("hand", DKGreybox.glow(DARK), Vector3(0, radius * length * 0.45, 0), Vector3(0.02, radius * length, radius * (0.1 if length < 0.6 else 0.06)), false)
 		box.finish()
 		clock_hands.append(hand)
-	if radius < 1.0:
-		_box.box("clockpost", _paint(DARK), Vector3(at.x + 0.12, (PLATFORM + at.y) * 0.5, at.z), Vector3(0.09, at.y - PLATFORM, 0.09), false)
 
 
 func _feature_canopy() -> void:
@@ -1067,10 +1100,15 @@ func _bar(size: Vector3) -> BoxMesh:
 func _kit_checkpoint() -> void:
 	var gate := -14.0
 	for z in range(-44, 46, 3):
-		if absi(z + 14) >= 3:
+		if absi(z + 14) >= 3 and (hall == null or absf(z - _door_z()) > WIRE_GAP):
 			_kit.place("tel_diregi", Vector3(BACK - 0.2, PLATFORM, z))
 	var wire := _paint(Color(0.3, 0.3, 0.32))
-	for part in [Vector2(-44.5, -16.4), Vector2(-11.6, 44.5)]:
+	var spans: Array = [Vector2(-44.5, -16.4), Vector2(-11.6, 44.5)]
+	if hall != null:      # salonun kapısının önünde tel kesilir
+		spans = [spans[0], Vector2(-11.6, _door_z() - WIRE_GAP), Vector2(_door_z() + WIRE_GAP, 44.5)]
+		for side in [-1, 1]:
+			_kit.place("tel_diregi", Vector3(BACK - 0.2, PLATFORM, _door_z() + side * WIRE_GAP))
+	for part in spans:
 		for i in 7:
 			_box.box("wire2", wire, Vector3(BACK - 0.29 - maxf(0.0, i - 5) * 0.17, PLATFORM + 0.45 + i * 0.38, (part.x + part.y) * 0.5), Vector3(0.022, 0.022, part.y - part.x), false)
 	_barrier(Vector3(7.7, PLATFORM + 1.15, gate + 3.2), Vector3(1.3, 2.3, 1.3))

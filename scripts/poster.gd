@@ -11,6 +11,12 @@ const PAINTINGS := ["huslar", "gol", "viyaduk", "semaver", "baskan"]
 static var _materials := {}
 
 
+static func size_of(id: String, width: float) -> Vector2:
+	var texture: Texture2D = load(FOLDER + id + ".png")
+	var size := Vector2(width, width * texture.get_height() / texture.get_width())
+	return size * (1.14 if PAINTINGS.has(id) else 1.0)      # çerçeveyle
+
+
 ## at: resmin ortası, duvarın yüzünde. yaw 0 iken +Z'ye bakar. width metre, boy resmin oranından çıkar.
 static func hang(root: Node3D, id: String, at: Vector3, yaw: float, width: float, layers: int) -> Node3D:
 	var texture: Texture2D = load(FOLDER + id + ".png")

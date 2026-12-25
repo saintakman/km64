@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "notes": "Garın içinden geçilerek ulaşılan yerleşkeler. DKTown bu dosyadan kurar. Bir gara kasaba eklemek için: buraya garın kodunu yaz, station_life.json içinde o garın salonuna town_door (arka kapının z'si) ekle. Koordinatlar garın düzenindedir: x doğu (bina arkası), z güney; yükseklikler sokaktan. area: yürünebilen alan [x0, z0, x1, z1]. buildings: at [x0, z0, x1, z1], faces: hangi yüzü görünür (w, e, n, s) ve üstünde ne var; at yüz boyunca soldan metre. people ve walks: rol, yer ve duruş. Kasabada kimse açılmaz, sözler hikâye ipucu taşımaz. shape'i olan her parçanın kodu scripts/town.gd içinde _thing_<ad>."
+  },
+  "KORVAN": {
+    "name": "Korvan · Gar Meydanı",
+    "look": "Başkent bağlantısının memur şehri: her şey saatle. Tarife Dairesi, tramvay, ekmek kuyruğu, sinema, arka avluda çocuklar.",
+    "area": [19.6, -43.0, 49.6, 43.0],
+    "square": [19.6, -18.0, 38.0, 20.0],
+    "yards": [[19.6, -44.0, 38.0, -18.0], [19.6, 20.0, 38.0, 44.0]],
+    "streets": [[38.0, -44.0, 50.0, 44.0]],
+    "buildings": [
+      {"id": "daire", "at": [50, -12, 62, 14], "height": 14.5, "floors": 4, "wall": "siva", "low": "tas", "tint": "#e9e0c8", "window": "pencere", "roof": "cornice",
+        "faces": {"w": {"portico": {"at": 13, "width": 11, "sign": "TARİFE DAİRESİ"}, "clock": 13, "banner": [[4.2, "DAKİKA"], [21.8, "VATANDIR"]]}}},
+      {"id": "ekmek_blok", "at": [28, -34, 38, -20], "height": 16, "floors": 5, "wall": "beton", "low": "beton", "tint": "#d9d6cc", "window": "pencere_beton", "balcony": true,
+        "faces": {"s": {"shops": [{"at": 3.2, "sign": "EKMEK", "color": "#8a5a2c", "goods": "bread"}, {"at": 7.4, "sign": "ECZANE", "color": "#2f5a48", "goods": "jars"}]}, "e": {"door": [7.0]}, "w": {"door": [4.0, 10.0]}}},
+      {"id": "posta_blok", "at": [50, -40, 62, -16], "height": 19, "floors": 6, "wall": "beton", "low": "beton", "tint": "#c6cbcd", "window": "pencere_beton", "balcony": true,
+        "faces": {"w": {"shops": [{"at": 15.0, "sign": "POSTA · TELGRAF", "color": "#2c3f5e", "goods": "paper", "width": 4.2}], "door": [5.0]}, "s": {}}},
+      {"id": "sinema", "at": [27, 22, 38, 36], "height": 9.5, "floors": 1, "wall": "tugla", "low": "tas", "tint": "#e2d2c8", "window": "pencere", "blank": true,
+        "faces": {"n": {"marquee": {"at": 5.5, "width": 8.4, "sign": "YILDIZ SİNEMASI", "film": "BUGÜN: ZAMANINDA GELEN"}}, "e": {"posters": [3.0, 5.0, 9.0, 11.0]}, "w": {}}},
+      {"id": "kitap_blok", "at": [50, 18, 62, 41], "height": 16, "floors": 5, "wall": "siva", "low": "tugla", "tint": "#d6c3a4", "window": "pencere", "balcony": true,
+        "faces": {"w": {"shops": [{"at": 4.0, "sign": "KİTAP", "color": "#5a3040", "goods": "paper"}, {"at": 9.0, "sign": "BERBER", "color": "#3c5660", "goods": "jars"}, {"at": 19.0, "sign": "ÇAY EVİ", "color": "#7a4326", "goods": "bread"}], "door": [14.0]}, "n": {}}}
+    ],
+    "far": [[72, -58, 84, -36, 24], [72, -26, 82, -8, 18], [74, 2, 86, 22, 26], [70, 34, 82, 54, 20], [30, -66, 48, -56, 21], [52, -62, 64, -50, 17], [28, 56, 46, 66, 18], [52, 54, 64, 64, 23]],
+    "walls": [[19.5, -44.0, 19.5, -15.2, 2.4], [19.5, 19.3, 19.5, 44.0, 2.4], [19.5, -43.4, 28.0, -43.4, 2.4], [28.0, -43.4, 28.0, -34.0, 2.4], [19.5, 43.4, 27.0, 43.4, 2.4], [27.0, 43.4, 27.0, 36.0, 2.4], [28.0, -43.4, 38.0, -43.4, 2.4], [27.0, 43.4, 38.0, 43.4, 2.4], [50.0, -16.0, 50.0, -12.0, 2.4], [50.0, 14.0, 50.0, 18.0, 2.4]],
+    "ends": [[38.0, 50.0, -43.4, "YOL ÇALIŞMASI"], [38.0, 50.0, 43.4, "GECE GEÇİŞ YOK"]],
+    "lamps": [[23.5, -9.5], [23.5, 13.0], [36.0, -13.5], [36.0, 16.0], [39.0, -31.0], [49.0, -22.0], [49.0, 21.0], [39.0, 31.0], [24.0, -27.0], [23.4, 31.0], [39.2, 2.5]],
+    "trees": [[25.2, -14.5], [29.6, -13.8], [25.4, 17.3], [21.4, 18.9], [21.6, -38.0], [26.4, 40.6], [36.4, -40.5]],
+    "things": [
+      {"thing": "monument", "at": [31.0, 2.0]},
+      {"thing": "tram", "at": [44.6, 10.5]},
+      {"thing": "tram_rails", "at": [44.6, 0]},
+      {"thing": "tram_stop", "at": [42.2, 4.6]},
+      {"thing": "stall", "at": [34.8, -8.6], "id": "newspaper"},
+      {"thing": "stall", "at": [25.4, 25.5], "id": "bread"},
+      {"thing": "stall", "at": [25.4, 31.5], "id": "knitwear"},
+      {"thing": "notice_board", "at": [35.6, 9.4]},
+      {"thing": "phone_booth", "at": [36.9, 20.9]},
+      {"thing": "swings", "at": [23.6, -34.0]},
+      {"thing": "snowman", "at": [22.2, -22.4]},
+      {"thing": "laundry", "at": [23.8, -40.4]},
+      {"thing": "truck", "at": [40.0, -24.5]},
+      {"thing": "speaker", "at": [38.6, -6.5]},
+      {"thing": "bench", "at": [31.0, -3.4], "yaw": 1.5708},
+      {"thing": "bench", "at": [31.0, 7.4], "yaw": -1.5708},
+      {"thing": "bench", "at": [26.9, -25.0], "yaw": 0.0},
+      {"thing": "bench", "at": [41.3, 1.2], "yaw": 3.1416},
+      {"thing": "snow", "at": [20.6, -11.0, 0.4]},
+      {"thing": "snow", "at": [20.7, 16.6, 1.8]},
+      {"thing": "snow", "at": [37.0, -18.6, 1.0]},
+      {"thing": "snow", "at": [49.0, 40.5, 2.0]},
+      {"thing": "snow", "at": [39.2, -41.0, 0.0]}
+    ],
+    "people": [
+      ["mother", 31.4, -19.0, -1.57, "idle"], ["elder", 32.3, -18.9, -1.57, "idle"], ["worker", 33.1, -19.0, -1.57, "idle"], ["office", 34.0, -18.9, -1.57, "idle"], ["student", 34.8, -19.0, -1.57, "idle"], ["citizen", 35.7, -18.8, -1.4, "idle"],
+      ["soldier", 48.9, -2.2, -1.57, "guard"], ["soldier", 48.9, 4.2, -1.57, "guard"], ["officer", 47.4, 1.0, -1.57, "guard"],
+      ["seamstress", 42.0, 5.9, 1.57, "idle"], ["driver", 41.9, 7.0, 1.4, "idle"], ["teacher", 41.8, 3.4, 1.7, "idle"],
+      ["student", 31.6, 20.6, 0.0, "idle"], ["nurse", 32.5, 20.5, -0.2, "idle"], ["citizen", 33.3, 20.6, 0.1, "idle"],
+      ["elder", 24.7, -25.6, 0.9, "idle"], ["mother", 25.2, -33.2, -1.7, "idle"], ["child", 22.6, -23.2, 0.5, "idle"],
+      ["doctor", 34.6, 8.4, 0.7, "idle"], ["citizen", 33.1, -8.4, 1.57, "idle"], ["fisher", 23.7, 25.3, 1.57, "idle"], ["mother", 23.7, 31.6, 1.57, "idle"]
+    ],
+    "benches_taken": [["elder", 0], ["citizen", 1], ["elder", 2], ["office", 3]],
+    "walks": [
+      ["office", 1.35, [[22.6, 2.0], [28.2, 4.6], [28.4, 9.8], [39.6, 12.2], [39.8, 38.0]]],
+      ["citizen", 1.1, [[22.4, -6.0], [39.4, -11.6], [39.8, -40.0]]],
+      ["mother", 0.95, [[48.6, -14.0], [48.4, -38.0]]],
+      ["worker", 1.2, [[48.5, 16.0], [48.4, 39.0]]],
+      ["student", 1.4, [[21.4, -16.4], [21.2, -40.6]]],
+      ["child", 1.9, [[22.0, -26.8], [25.6, -29.0], [21.4, -30.6]]],
+      ["child", 1.7, [[25.0, -36.6], [21.8, -36.2], [22.4, -31.8]]],
+      ["sweeper", 0.4, [[27.0, -7.0], [27.2, 11.0]]],
+      ["soldier", 0.9, [[39.4, -16.0], [39.5, 20.0]]],
+      ["teacher", 1.15, [[24.4, 14.8], [24.0, 38.5]]]
+    ],
+    "lines": {
+      "mother": ["Ekmek yarım saatte biter, saat beş dakika geri.", "Çocuğa söyledim, avludan çıkmayacak."],
+      "student": ["Filmi üç kere gördüm, sonunda tren yine geliyor.", "Yarın sınav var, konu tarife."],
+      "elder": ["Bu meydanda eskiden ıhlamur vardı.", "Saat kulesine bakma, bakınca geç kalıyorsun."],
+      "office": ["Dilekçem dairede, dördüncü katta. On bir yıldır.", "Tramvayı kaçırdım, yürüyen yazılmıyor."],
+      "driver": ["Tramvay kalkmaz, elektrik onda kesilir."],
+      "teacher": ["Çocuklara saat okumayı öğretiyoruz, sonra harfleri."],
+      "child": ["Kardan adama şapka lazım, seninkini versene!", "Sen trende mi yaşıyorsun?"],
+      "soldier": ["Meydanda durulmaz.", "Trenin kalkmadan dön memur."]
+    },
+    "exhibits": {
+      "monument": ["Hat İşçisi Anıtı", "Kaidede yazıyor: \"Karanlıkta feneri o tuttu.\" Fener gerçekten yanıyor."],
+      "tram": ["4 numaralı tramvay", "İçi aydınlık ama kimse yok. Tabelada \"SON SEFER\" yazıyor."],
+      "notice_board": ["İlan tahtası", "Kayıp eldiven, satılık soba, daktilo dersi. Üç ilanın üstü siyah kâğıtla kapatılmış."],
+      "phone_booth": ["Telefon kulübesi", "Ahizeyi kaldırıyorsun. \"Hat meşgul\" diyor, daha numara çevirmeden."],
+      "snowman": ["Kardan adam", "Kömürden gözleri var. Boynuna eski bir bilet asmışlar."],
+      "portico": ["Tarife Dairesi", "Kapı kilitli. \"Dilekçe günü: perşembe, 09:00-09:15.\""],
+      "marquee": ["Yıldız Sineması", "Bu hafta tek film: \"Zamanında Gelen\". Geçen hafta da oymuş."]
+    }
+  }
+}

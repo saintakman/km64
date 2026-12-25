@@ -12,7 +12,7 @@ func _init() -> void:
 	data.load_all()
 
 	for key in ["names_pool", "error_excuses", "story_intro", "newspapers",
-			"upgrades_and_events", "days_config", "world_arc", "route_map", "documents", "station_life"]:
+			"upgrades_and_events", "days_config", "world_arc", "route_map", "documents", "station_life", "towns"]:
 		_check(not (data.get(key) as Dictionary).is_empty(), "data/%s yüklendi" % key)
 
 	_check(DKCampaignCalendar.date_for_day(data.days_config, 1) == "09.02.1987", "Gün 1 = 09.02.1987")

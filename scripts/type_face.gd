@@ -40,3 +40,11 @@ static func print_viewport(size: Vector2i, scale := PRINT_SCALE) -> SubViewport:
 
 static func width(font: Font, text: String, size: int) -> float:
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+
+
+## Yazı bu genişliğe (metre) sığsın diye küçültülmüş birim.
+static func fit(text: String, unit: float, room: float, font: Font = SIGN) -> float:
+	var long := 0.0
+	for line in text.split("\n"):
+		long = maxf(long, width(font, line, SIGN_SIZE) * unit * 16.0 / SIGN_SIZE)
+	return unit if long <= room else unit * room / long

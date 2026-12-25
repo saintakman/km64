@@ -66,6 +66,7 @@ var _desk_view: Transform3D
 var _desk_fov := 60.0
 var _lean := 0.0
 var _last_station := ""
+var _in_town := false
 var _autosaved := ""             ## son otomatik kaydın günü ve garı
 var _saved_note: Label
 var _saved_time := 0.0
@@ -771,8 +772,12 @@ func _update_sound(delta: float) -> void:
 		loud = -11.0 if car.is_door_open() or view == View.OUTSIDE else -25.0
 	var station := world.station(_last_station) if _last_station != "" else null
 	var in_hall := station != null and station.is_in_hall(player.global_position)
-	if in_hall:
-		loud = -30.0
+	var in_town := station != null and view != View.OUTSIDE and station.is_in_town(player.global_position)
+	if in_hall or in_town:
+		loud = -30.0 if in_hall else -17.0
+	if in_town and not _in_town:
+		notify(station.town_name())
+	_in_town = in_town
 	_crowd.volume_db = move_toward(_crowd.volume_db, loud, delta * 45.0)
 	_hall.volume_db = move_toward(_hall.volume_db, -14.0 if in_hall else -60.0, delta * 45.0)
 	_joint += drive.speed_ms() * delta

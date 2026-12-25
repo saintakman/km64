@@ -460,7 +460,7 @@ func _dress() -> void:
 func _add_level(lod: int, mesh: Mesh, material: Material, skin: Skin) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
-	instance.material_override = material
+	instance.material_override = look.get("metal", material)      # heykel: insan ağı, tunç malzeme
 	instance.layers = _layers
 	instance.skin = skin
 	instance.skeleton = NodePath("..")
