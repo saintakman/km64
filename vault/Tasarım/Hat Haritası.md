@@ -37,6 +37,8 @@ Km 64 makası (62–65, 30 km/s) ve viyadük (274–288, 40 km/s). Bkz. [[Sürü
 ## Oyundaki harita
 Dört sıraya bölünmüş ferah tablo: bölge adları sıraların arasında, işaret araçları altta. M tuşu ya da idare odasındaki duvar haritası açar. **Resmî haritadır:** canlı konum, garlar, köyler ve yavaşlama bölgeleri var; paslı yan hat, Km 64 Yerleşkesi ve isteğe bağlı duraklar yok. Oyuncu çarpı, daire, soru ve ünlem koyup siler, işaretler duvardaki haritayla ortaktır. İşaretler oyunla birlikte kaydedilir. Kod: `scripts/route_chart.gd`, `map_menu.gd`, `route_marks.gd`.
 
+Gara tıklamak **ışınlar**: tren o garda durur, kapı açılır, oyuncu perondadır; saat ilerlemez, otomatik kayıt yazılmaz. Garları denetlemek içindir.
+
 ## Teknik
 `DKDataLoader.settlements_between(from_km, to_km)` o geceki köyleri, `station_km(code)` istasyon km'sini verir. `WorldScroller` chunk'ları km'ye göre yerleştirir.
 

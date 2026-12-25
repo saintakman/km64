@@ -56,7 +56,7 @@ func _build_bed() -> void:
 		box.box("rug", DKGreybox.paint([Color(0.44, 0.18, 0.15), Color(0.6, 0.52, 0.36), Color(0.2, 0.25, 0.32)][[0, 1, 0, 2, 0, 1, 0][i]]), Vector3(-0.38, 0.008, -5.86 + i * 0.115), Vector3(0.58, 0.012, 0.115), false)
 	for x in [-0.62, -0.5]:
 		box.box("slipper", DKGreybox.paint(Color(0.3, 0.2, 0.16)), Vector3(x, 0.03, -5.0 - (x + 0.62) * 0.4), Vector3(0.09, 0.03, 0.24), false, Vector3(0, x + 0.5, 0))
-		box.box("slipper", DKGreybox.paint(Color(0.46, 0.34, 0.22)), Vector3(x, 0.055, -5.06 - (x + 0.62) * 0.4), Vector3(0.095, 0.04, 0.12), false, Vector3(0, x + 0.5, 0))
+		box.box("slipper", DKGreybox.paint(Color(0.46, 0.34, 0.22)), Vector3(x, 0.055, -5.05 - (x + 0.62) * 0.4), Vector3(0.1, 0.04, 0.12), false, Vector3(0, x + 0.5, 0))
 	box.finish()
 	var bed := DKInteractable.create(self, BED + Vector3(0, 0.05, -0.12), Vector3(0.68, 0.4, 1.46), func() -> String: return "Yatak: oyunu kaydet")
 	bed.used.connect(func(_steps: int) -> void: bed_used.emit())
@@ -173,7 +173,7 @@ func _build_wardrobe() -> void:
 		box.box("wardrobe", wood, Vector3(middle, y, WARDROBE.z), Vector3(depth, 0.03, wide), false)
 	box.box("wardrobe", light_wood, Vector3(middle - 0.01, tall + 0.03, WARDROBE.z), Vector3(depth + 0.04, 0.04, wide + 0.05), false)
 	box.box("wardrobe", wood, Vector3(front + 0.02, 0.03, WARDROBE.z), Vector3(0.03, 0.06, wide), false)
-	box.box("wardrobe", inside, Vector3(EAST - 0.006, tall * 0.5, WARDROBE.z), Vector3(0.012, tall, wide), false)
+	box.box("wardrobe", inside, Vector3(EAST - 0.01, tall * 0.5, WARDROBE.z), Vector3(0.012, tall, wide), false)
 	# İçi: askı borusu, üniforma, gömlek, palto; altta katlanmış çamaşır ve postal
 	box.box("clothes", brass, Vector3(middle, 1.66, WARDROBE.z), Vector3(0.02, 0.02, wide), false)
 	for coat in [[-0.2, Color(0.13, 0.16, 0.24), 0.9], [-0.06, Color(0.62, 0.6, 0.54), 0.66], [0.06, Color(0.17, 0.2, 0.28), 0.86], [0.2, Color(0.32, 0.25, 0.18), 0.98]]:

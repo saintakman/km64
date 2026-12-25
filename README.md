@@ -48,7 +48,7 @@ godot --headless --import
 godot --headless --script res://tests/smoke_test.gd
 ```
 
-Denemek için projeyi açıp **F5**'e bas: ana menüden **Yeni oyun** haber filmini açar (Boşluk geçer), sonra Korvan'a yanaşırken kabinde başlarsın. Öğretici yol gösterir (**T** gizler). **Shift** koşma, **Esc** menü (oyun durur), **H** korna, **M** harita, **N** sonraki gar, **G** gündüz/gece. Masada **K** kural kitapçığı. Kupa elindeyken boşluğa sol tık yudum, sigara elindeyken sağ tık nefes, **Q** yere atmaktır. Çekmecede tabanca var. Kabinde radyo (sol tık istasyon, sağ tık kapat), tuşlu konsol ve seyir defteri var; küllük, paket ve çakmak sağ tıkla taşınır. Pencereden karanlık bir köye bir saniye bakınca not düşer (Lomka, Km 41). Testler:
+Denemek için projeyi açıp **F5**'e bas: ana menüden **Yeni oyun** haber filmini açar (Boşluk geçer), sonra Korvan'a yanaşırken kabinde başlarsın. Öğretici yol gösterir (**T** gizler, **Enter** adımı, **Backspace** tümünü geçer). **Shift** koşma, **Esc** menü (oyun durur), **H** korna, **M** harita, **N** sonraki gar, **G** gündüz/gece. Masada **K** kural kitapçığı. Kupa elindeyken boşluğa sol tık yudum, sigara elindeyken sağ tık nefes, **Q** yere atmaktır. Çekmecede tabanca var. Kabinde radyo (sol tık istasyon, sağ tık kapat), tuşlu konsol ve seyir defteri var; küllük, paket ve çakmak sağ tıkla taşınır. Pencereden karanlık bir köye bir saniye bakınca not düşer (Lomka, Km 41). Testler:
 
 ```powershell
 godot --headless --script res://tests/door_desk_test.gd
@@ -66,6 +66,8 @@ godot --headless --script res://tests/save_test.gd
 godot --headless --script res://tests/look_test.gd
 godot --headless --script res://tests/route_test.gd
 godot --headless --script res://tests/clipping_test.gd
+godot --headless --script res://tests/surface_test.gd
+godot --headless --script res://tests/teleport_test.gd
 ```
 
 ## Yol haritası

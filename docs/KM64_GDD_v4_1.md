@@ -140,7 +140,7 @@ Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 1. **Ana menü:** Devam et (en son kayıt), Yeni oyun, Kayıtlı oyunlar, Ayarlar, Emeği geçenler, Çıkış. Ayarlar: ses, müzik, fare hızı, bakış açısı, tam ekran, dil (Türkçe, İngilizce, Almanca). Menünün kendi müziği var: ağır, marş gibi, özgün.
 2. **Haber filmi:** Yeni oyun, *Kuzeyin Sesi* haber filmiyle başlar (72 sn, Boşluk geçer). Devlet kendini över, düşmanın "kâğıt taşıdığını" söyler, Sefer 761'in tek memurunu tanıtır ve işini iyi yapmanın erdemini anlatır. Söylediği her şey resmî görüştür: gerçekle arasındaki fark oyunun konusudur. Metin: `data/newsreel.json`.
 3. **Yanaşma:** Oyun Gün 1 gecesi, 21:42'de, kabinde otururken başlar. Tren Korvan'a yanaşmaktadır. Oyuncu fren yapmasa da ilk garda tren kendiliğinden durur.
-4. **Öğretici:** 15 kısa adım: kabin, fren, kapı, masa, belgeler, kitapçık, soru, damga, geri verme, kalkış, harita. Adım yapılınca geçer, T gizler. Metin: `data/tutorial.json`.
+4. **Öğretici:** 15 kısa adım: kabin, fren, kapı, masa, belgeler, kitapçık, soru, damga, geri verme, kalkış, harita. Adım yapılınca geçer, T gizler. Kâğıt küçüktür, uzun metin ok tuşlarıyla kayar. Enter adımı, Backspace öğreticinin tümünü geçer. Metin: `data/tutorial.json`.
 
 **Kayıt:** Bir otomatik, üç elle kayıt yuvası var. Tren farklı bir gara girince oyun kendiliğinden kaydeder. Bunun dışında oyuncu kabinin arkasındaki **yatağına** gidip bir yuva seçer; dolu yuvanın üstüne yazmak ikinci tık ister. Tren yoldayken de kaydedilir. Yükleme ana menüden ya da Esc menüsünden. Yeni oyun otomatik kaydın üstüne yazar ve önce sorar.
 
@@ -471,7 +471,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 
 - Tablodaki saatler gece seferleri içindir. Gündüz seferlerinin saatleri `days_config.day_service.timetable` içindedir.
 - **Resmî harita ile tasarımcı haritası:** Kabindeki resmî hat haritası paslı yan hattı ve Km 64 Yerleşkesi'ni göstermez. Oyuncunun eline geçen eski belgeler (seyir defteri sayfası, tahliye emri) yan hattı gösterir. İki harita arasındaki fark başlı başına bir ipucudur.
-- **Oyundaki harita:** Dört sıraya bölünmüş ferah bir tablodur. M tuşuyla ya da idare odasındaki duvar haritasından açılır. Resmî haritadır, trenin yerini canlı gösterir. Oyuncu çarpı, daire, soru ve ünlem koyup siler, işaretler duvardaki haritada da görünür. Alt yazısı: *"Haritada olmayan yer yoktur."* Km 64'ü haritaya oyuncu kendisi işaretler.
+- **Oyundaki harita:** Dört sıraya bölünmüş ferah bir tablodur. M tuşuyla ya da idare odasındaki duvar haritasından açılır. Resmî haritadır, trenin yerini canlı gösterir. Oyuncu çarpı, daire, soru ve ünlem koyup siler, işaretler duvardaki haritada da görünür. Alt yazısı: *"Haritada olmayan yer yoktur."* Km 64'ü haritaya oyuncu kendisi işaretler. Gara tıklamak **ışınlar**: tren o garda durur, kapı açılır, oyuncu perondadır; saat ilerlemez, otomatik kayıt yazılmaz. Garları denetlemek içindir.
 - **Teknik:** `DKDataLoader.settlements_between(from_km, to_km)` o geceki yoldaki köyleri, `station_km(code)` istasyonların km'sini verir. `WorldScroller` chunk'ları km'ye göre yerleştirir.
 
 ---

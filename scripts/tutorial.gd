@@ -1,10 +1,15 @@
 class_name DKTutorial
 extends CanvasLayer
 ## Yeni oyunun başında, sol üstte duran öğretici kâğıdı. Her adım oyuncu işi gerçekten yapınca biter; metinler data/tutorial.json içindedir.
-## T gizler ve gösterir. Oyuncunun hiçbir hareketini kilitlemez.
+## Enter adımı, Backspace öğreticinin tümünü geçer, T gizler ve gösterir. Uzun metin ok tuşlarıyla kayar. Oyuncunun hiçbir hareketini kilitlemez.
 
 const AT := Vector2(8, 62)
-const WIDTH := 208.0
+const WIDTH := 172.0
+const MARGIN := 8.0
+const FONT_SIZE := 11
+const HINT_SIZE := 9
+const TEXT_TOP := 20.0
+const MAX_LINES := 5           ## bundan uzun metin kaydırılır
 const LAST_SECONDS := 9.0
 const DONE_PAUSE := 0.7        ## biten adım bu kadar süre işaretli kalır
 
@@ -16,6 +21,9 @@ var _card: Panel
 var _title: Label
 var _text: Label
 var _count: Label
+var _window: Control           ## metnin görünen bölümü
+var _hint: Label
+var _scrolled := 0             ## üstte kalan satır
 var _time := 0.0
 var _finished := 0.0
 var _turned := 0.0
@@ -29,10 +37,18 @@ func start(scene: Node3D, step := 0) -> void:
 	steps = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial.json"))["steps"]
 	_card = DKMenuStyle.card(self, Rect2(AT, Vector2(WIDTH, 80)))
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title = DKMenuStyle.label(_card, "", Rect2(10, 6, 150, 14), DKMenuStyle.RED, DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
-	_count = DKMenuStyle.label(_card, "", Rect2(WIDTH - 60, 6, 50, 14), DKMenuStyle.FADED, DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
-	_text = DKMenuStyle.label(_card, "", Rect2(10, 23, WIDTH - 20, 20), DKMenuStyle.INK, DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
-	_text.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_title = DKMenuStyle.label(_card, "", Rect2(MARGIN, 4, 124, 14), DKMenuStyle.RED, FONT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
+	_count = DKMenuStyle.label(_card, "", Rect2(WIDTH - MARGIN - 40, 4, 40, 14), DKMenuStyle.FADED, FONT_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
+	_window = Control.new()
+	_window.position = Vector2(MARGIN, TEXT_TOP)
+	_window.clip_contents = true
+	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(_window)
+	_hint = DKMenuStyle.label(_card, "", Rect2(MARGIN, 0, WIDTH - MARGIN * 2.0, 12), DKMenuStyle.FADED, HINT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
+	_text = DKMenuStyle.label(_window, "", Rect2(0, 0, WIDTH - MARGIN * 2.0, 20), DKMenuStyle.INK, FONT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.add_theme_constant_override("line_spacing", -2)
+	visible = true
 	_scene.boarding.judged.connect(func(_result: String) -> void: _flags["return"] = true)
 	_scene.papers.closed.connect(func() -> void: _flags["rules"] = true)
 	_scene.questions.asked.connect(func(_id: String) -> void: _flags["question"] = true)
@@ -55,6 +71,38 @@ func toggle() -> void:
 		visible = not visible
 
 
+## Bu adımı yapılmış sayar.
+func skip() -> void:
+	if index >= 0 and visible:
+		_advance()
+
+
+func skip_all() -> void:
+	if index >= 0 and visible:
+		stop()
+
+
+func scroll(lines: int) -> void:
+	if index >= 0:
+		_scrolled = clampi(_scrolled + lines, 0, maxi(0, _text.get_line_count() - MAX_LINES))
+		_fit()
+
+
+## Kâğıdı metnin gerçek satır sayısına göre keser. Satırlar pencere boyuna göre değişebildiği için her karede bakılır.
+func _fit() -> void:
+	var lines := _text.get_line_count()
+	var line := float(_text.get_line_height() + _text.get_theme_constant("line_spacing"))
+	var shown := mini(lines, MAX_LINES)
+	_text.size = Vector2(WIDTH - MARGIN * 2.0, lines * line)
+	_text.position.y = -_scrolled * line
+	_window.size = Vector2(WIDTH - MARGIN * 2.0, shown * line)
+	_hint.text = tr("Enter: geç · Backspace: tümünü geç")
+	if lines > MAX_LINES:
+		_hint.text = tr("Ok tuşları: kaydır") + " (%d/%d)\n" % [_scrolled + shown, lines] + _hint.text
+	_hint.position.y = TEXT_TOP + shown * line + 3.0
+	_card.size = Vector2(WIDTH, _hint.position.y + (25.0 if lines > MAX_LINES else 13.0) + 4.0)
+
+
 func _go(to: int) -> void:
 	if to >= steps.size():
 		stop()
@@ -64,10 +112,9 @@ func _go(to: int) -> void:
 	_finished = 0.0
 	_title.text = tr(steps[index]["title"])
 	_text.text = tr(steps[index]["text"])
-	_text.size = Vector2(WIDTH - 20, 0)
+	_scrolled = 0
 	_count.text = "%d/%d" % [index + 1, steps.size()]
-	var lines := _text.get_line_count()
-	_card.size = Vector2(WIDTH, 32 + lines * _text.get_line_height())
+	_fit()
 	_card.modulate = Color.WHITE
 
 
@@ -75,6 +122,7 @@ func _process(delta: float) -> void:
 	if index < 0:
 		return
 	_time += delta
+	_fit()
 	if _finished > 0.0:
 		_finished -= delta
 		_card.modulate = Color(0.78, 0.95, 0.76)

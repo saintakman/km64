@@ -379,6 +379,10 @@
   "en": "Sure? Click again",
   "de": "Sicher? Klicken"
  },
+ "Enter: geç · Backspace: tümünü geç": {
+  "en": "Enter: skip · Backspace: skip all",
+  "de": "Enter: weiter · Rücktaste: alles weg"
+ },
  "Etiketsiz ilaç": {
   "en": "Unlabelled medicine",
   "de": "Arznei ohne Etikett"
@@ -430,6 +434,10 @@
  "GEÇERSİZ: %s": {
   "en": "VOID: %s",
   "de": "UNGÜLTIG: %s"
+ },
+ "Gara tıkla: ışınlan · Boş yere tıkla: işaretle · Sağ tık: sil · M: kapat": {
+  "en": "Click a station: teleport · Click elsewhere: mark · Right click: erase · M: close",
+  "de": "Bahnhof anklicken: hinspringen · Sonst: markieren · Rechtsklick: löschen · M: schließen"
  },
  "Gardırop: aç": {
   "en": "Wardrobe: open",
@@ -558,6 +566,10 @@
  "Hız kolu: %s · tekerlek ya da sol / sağ tık": {
   "en": "Speed lever: %s · wheel or left / right click",
   "de": "Fahrhebel: %s · Mausrad oder Links- / Rechtsklick"
+ },
+ "Işınlan: %s": {
+  "en": "Teleport: %s",
+  "de": "Hinspringen: %s"
  },
  "K tuşu ya da masadaki kırmızı kitapçık. Neye bakacağın orada yazar.": {
   "en": "K, or the red booklet on the desk. It says what to check.",
@@ -875,6 +887,10 @@
   "en": "Logger",
   "de": "Holzfäller"
  },
+ "Ok tuşları: kaydır": {
+  "en": "Arrow keys: scroll",
+  "de": "Pfeiltasten: blättern"
+ },
  "Otomatik kayıt": {
   "en": "Autosave",
   "de": "Automatisch"
@@ -1042,10 +1058,6 @@
  "Sol tık: ateş et · E: kullan. Tabancada %d kurşun var.": {
   "en": "Left click: fire · E: use. %d rounds in the pistol.",
   "de": "Linksklick: schießen · E: benutzen. %d Patronen in der Pistole."
- },
- "Sol tık: işaretle · Sağ tık: sil · M: kapat": {
-  "en": "Left click: mark · Right click: erase · M: close",
-  "de": "Linksklick: markieren · Rechtsklick: löschen · M: schließen"
  },
  "Sol tık: masayı aç · Sağ tık: kapıyı kapat": {
   "en": "Left click: open the desk · Right click: close the door",
@@ -1330,6 +1342,10 @@
  "Yıldız Sineması": {
   "en": "Star Cinema",
   "de": "Kino Stern"
+ },
+ "Zaten bu gardasın.": {
+  "en": "You are already at this station.",
+  "de": "Du bist schon an diesem Bahnhof."
  },
  "Zil sınaması": {
   "en": "Bell test",

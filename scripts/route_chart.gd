@@ -59,6 +59,16 @@ static func km_near(point: Vector2) -> float:
 	return -1.0
 
 
+## Noktanın üstünde durduğu garın kodu (daire ya da üstündeki ad), değilse "".
+func station_at(point: Vector2) -> String:
+	for station in data.route_map["stations"]:
+		var at := point_at(station["km"])
+		var half := maxf(_width(str(station["code"])) * 0.5, 12.0)
+		if at.distance_to(point) <= 12.0 or Rect2(clampf(at.x - half, 22.0, size.x - 22.0 - half * 2.0), at.y - 35.0, half * 2.0, 35.0).has_point(point):
+			return station["code"]
+	return ""
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
 	draw_rect(Rect2(6, 6, size.x - 12, size.y - 12), FAINT, false, 1.0)
