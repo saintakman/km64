@@ -10,6 +10,7 @@ Paket incelemesinde bulunan tutarsızlıklar. Karar verildikçe işaretle ve GDD
 - [ ] **6. Demo ve vertical slice kapsamı.** Demo Gün 1–3 ise artık yalnızca öğrenme günlerini gösterir, Yuri ve Km 64 Gün 5'te başlar. → [[Yol Haritası]]
 - [ ] **7. 4. Kompartıman hangi geceler doluyor?** Devletin ilk el koyması Gün 15. Sonraki geceler ve taşınan kişinin kim olduğu yazılmadı. → [[MV-761]]
 - [ ] **8. Gün 3 arızası.** Öğrenme arızasının yeri ve türü yazılmadı. → [[İlk 6 Gün Yolcuları]]
+- [ ] **9. Tabanca ne işe yarayacak?** Çekmecede, dolu ve ateş ediyor; kimseye etkisi yok. → [[MV-761]]
 
 ## Kapatılanlar
 - [x] **1. Bölüm 3'te Yuri'nin rotası.** Gün 21 ve 25'te bileti Krasna-7'ye, tarifeye yeni durak eklenmedi. → [[Yuri Demski]], [[Kampanya Haftaları]]

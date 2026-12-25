@@ -242,7 +242,7 @@ func _build_smoking() -> void:
 	_item_spot("pack", Vector3(0, 0.055, 0), Vector3(0.09, 0.12, 0.07), func() -> String:
 		if hands.has_cigarette:
 			return "Kırmızı sigara paketi"
-		return "Kırmızı sigara paketi: bir tane al (%d)" % cigarettes if cigarettes > 0 else "Kırmızı sigara paketi: boş", _use_pack)
+		return tr("Kırmızı sigara paketi: bir tane al (%d)") % cigarettes if cigarettes > 0 else "Kırmızı sigara paketi: boş", _use_pack)
 
 	var lighter := _movable("lighter", LIGHTER)
 	lighter.rotation.y = -0.3
@@ -341,7 +341,7 @@ func _movable(id: String, at: Vector3) -> Node3D:
 
 ## Sol tık eşyayı kullanır, sağ tık yerinden kaldırır.
 func _item_spot(id: String, at: Vector3, size: Vector3, prompt: Callable, action: Callable) -> void:
-	var spot := DKInteractable.create(_items[id], at, size, func() -> String: return "%s · Sağ tık: yerini değiştir" % prompt.call())
+	var spot := DKInteractable.create(_items[id], at, size, func() -> String: return tr("%s · Sağ tık: yerini değiştir") % tr(prompt.call()))
 	spot.used.connect(func(steps: int) -> void:
 		if steps > 0:
 			action.call()
@@ -468,7 +468,7 @@ func _build_pots() -> void:
 		pot.add_child(steam)
 		var name_text: String = "Çay demliği" if is_tea else "Kahve demliği"
 		var spot := DKInteractable.create(self, at + Vector3(0, 0.13, 0), Vector3(0.24, 0.28, 0.28), func() -> String:
-			return "%s: kupayı doldur" % name_text if hands.has_mug else "%s · Kupan kabindeki bardaklıkta" % name_text)
+			return tr("%s: kupayı doldur") % tr(name_text) if hands.has_mug else tr("%s · Kupan kabindeki bardaklıkta") % tr(name_text))
 		spot.used.connect(_pour.bind(drink, pot))
 
 
@@ -487,7 +487,7 @@ func _pour(_steps: int, drink: String, pot: Node3D) -> void:
 	tween.tween_property(pot, "rotation:z", 0.0, 0.25)
 	tween.tween_callback(func() -> void:
 		hands.busy = false
-		notice.emit("Kupa %s dolu. Boşluğa bakıp sol tık: yudum al." % drink))
+		notice.emit(tr("Kupa %s dolu. Boşluğa bakıp sol tık: yudum al.") % tr(drink)))
 
 
 # --- Tuvalet ---

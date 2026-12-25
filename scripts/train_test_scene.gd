@@ -85,7 +85,7 @@ func _ready() -> void:
 	data = get_node("/root/DataLoader")
 	drive = DKTrainDrive.new(data)
 	drive.cruise_released.connect(func(zone: Dictionary) -> void:
-		notify("Kol bıraktı: Km %d'den sonra sınır %d km/s. Fren yap." % [zone["km_range"][0], zone["limit_kmh"]]))
+		notify(tr("Kol bıraktı: Km %d'den sonra sınır %d km/s. Fren yap.") % [zone["km_range"][0], zone["limit_kmh"]]))
 	DKFigure.watched = player
 	world.dark_settlements = ["Lomka"]
 	world.setup(data, drive.meters_per_km())
@@ -108,7 +108,7 @@ func _ready() -> void:
 	sidearm.notice.connect(notify)
 	add_child(log_book)
 	log_book.setup(data, Vector3(0.87, 0.9, -8.03))
-	log_book.noticed.connect(func(note: Dictionary) -> void: notify("Not aldın: %s. Kabindeki seyir defterine yaz." % note["note"]))
+	log_book.noticed.connect(func(note: Dictionary) -> void: notify(tr("Not aldın: %s. Kabindeki seyir defterine yaz.") % note["note"]))
 	log_book.open_requested.connect(open_log)
 	add_child(log_menu)
 	log_menu.setup(log_book)
@@ -251,7 +251,7 @@ func notify(text: String) -> void:
 
 
 func say(who: String, line: String) -> void:
-	_speech.text = "%s: “%s”" % [who, line]
+	_speech.text = "%s: “%s”" % [tr(who), line]
 	_speech_time = 6.0
 
 
@@ -336,7 +336,7 @@ func _track_station() -> void:
 		if not lines.is_empty():
 			say("Hoparlör", lines[0])
 		var lost := log_book.forget()
-		notify("%s garı. Biniş kapısı kabinin hemen arkasında." % here if lost == 0 else "%s garı. Deftere yazmadığın not unutuldu: %d" % [here, lost])
+		notify(tr("%s garı. Biniş kapısı kabinin hemen arkasında.") % here if lost == 0 else tr("%s garı. Deftere yazmadığın not unutuldu: %d") % [here, lost])
 	elif drive.speed_kmh > 2.0 and (car.field or (here == "" and _last_station != "")):
 		_leave_station()
 	for code in calls:
@@ -367,9 +367,9 @@ func _on_door_opened() -> void:
 	var here := station_here()
 	var left := boarding.open_doors(here, day, calls.slice(calls.find(here) + 1))
 	if left > 0:
-		notify("%d yolcu indi." % left)
+		notify(tr("%d yolcu indi.") % left)
 	elif not boarding.waiting.is_empty():
-		notify("%d yolcu sıraya giriyor. Masayı aç." % boarding.waiting.size())
+		notify(tr("%d yolcu sıraya giriyor. Masayı aç.") % boarding.waiting.size())
 
 
 ## Menüden: aynı günü ilk gardan, kalkıştan önce yeniden başlatır.
@@ -385,7 +385,7 @@ func _restart_day() -> void:
 	tutorial.stop()
 	start_day(day)
 	player.position = INSIDE_SPOT
-	notify("Gün %d baştan başladı." % day)
+	notify(tr("Gün %d baştan başladı.") % day)
 
 
 # --- Harita ---
@@ -403,7 +403,7 @@ func open_log() -> void:
 		return
 	view = View.LOG
 	_enable_player(false)
-	log_menu.open("Gün %d · %s" % [day, DKCampaignCalendar.date_for_day(data.days_config, day)])
+	log_menu.open(tr("Gün %d · %s") % [day, DKCampaignCalendar.date_for_day(data.days_config, day)])
 
 
 func _on_map_closed() -> void:
@@ -564,7 +564,7 @@ func _jump_next() -> void:
 	var next := next_call()
 	if next == "":
 		start_day(day % int(data.days_config["meta"]["total_days"]) + 1)
-		notify("Gün %d · %s seferi · %s" % [day, "gündüz" if DKDaylight.is_day else "gece", calls[0]])
+		notify(tr("Gün %d · %s seferi · %s") % [day, tr("gündüz") if DKDaylight.is_day else tr("gece"), calls[0]])
 		return
 	drive.clock_seconds += (data.station_km(next) - drive.km) / MISS_KMH * 3600.0
 	stop_at(next)
@@ -589,9 +589,9 @@ func _update_hud(delta: float) -> void:
 	_help.text = HELP[view] if papers.showing == "" else ""
 	var date := DKCampaignCalendar.date_for_day(data.days_config, day)
 	if view == View.DESK:
-		_status.text = "Gün %d · %s · %s · %s · Sırada %d" % [day, date, drive.clock_text(), _last_station, boarding.waiting.size()]
+		_status.text = tr("Gün %d · %s · %s · %s · Sırada %d") % [day, date, drive.clock_text(), _last_station, boarding.waiting.size()]
 	else:
-		_status.text = "Gün %d · %s · Km %.1f · %d km/s · Kol: %s" % [day, drive.clock_text(), maxf(drive.km, 0.0), roundi(drive.speed_kmh), drive.lever_label()]
+		_status.text = tr("Gün %d · %s · Km %.1f · %d km/s · Kol: %s") % [day, drive.clock_text(), maxf(drive.km, 0.0), roundi(drive.speed_kmh), tr(drive.lever_label())]
 
 
 ## Gara yaklaşırken frene ne zaman basılacağını söyler.
@@ -605,8 +605,8 @@ func _driving_hint() -> String:
 	if left > 420.0:
 		return ""
 	if drive.lever != DKTrainDrive.BRAKE and left < _brake_distance() + drive.speed_ms() * 0.7 + 6.0:
-		return "%s: ŞİMDİ FREN" % next
-	return "%s garına %d m" % [next, int(left)]
+		return tr("%s: ŞİMDİ FREN") % next
+	return tr("%s garına %d m") % [next, int(left)]
 
 
 func _name_of(passenger: Dictionary) -> String:

@@ -1,5 +1,22 @@
 # Değişiklik Günlüğü
 
+## Yayımlanmamış
+Sürüm numarası verilmedi (son sürüm v0.02).
+- **Ana menü:** yeni oyun, ayarlar, emeği geçenler, çıkış. Dil: Türkçe, İngilizce, Almanca (`data/translations.json`). "Devam et" kayıt sistemi gelene kadar kapalı.
+- **Müzik:** menü ve haber filmi için iki özgün parça.
+- **Haber filmi:** yeni oyun propaganda filmiyle başlar (`data/newsreel.json`), Boşluk geçer.
+- **Başlangıç:** Gün 1 gecesi, kabinde, Korvan'a yanaşırken. İlk garda tren kendiliğinden durur.
+- **Öğretici:** 15 adım (`data/tutorial.json`), T gizler.
+- **Kural kitapçığı (K), sorular, bavul arama** ve yeni hata `ERR_CONTRABAND` (`data/inspection.json`).
+- **Gar içleri:** Korvan ve Temra-2 salonlarına girilir, içlerinde insanlar yaşar.
+- **Afişler ve tablolar:** tren, gar cepheleri ve salonlar (`tools/afisler.py`).
+- **Yolcular** oturur, okur, yatar, pencereden bakar.
+- **Çekmecede tabanca:** dolu, ateş eder; kimseye etkisi yok.
+- **Kabin:** konsol hız kolunun soluna geçti, "propaganda bardağı" artık "kupa", sigara Q ile yere atılır.
+- **Görünüm:** bakış açısı 80° ve ayarlı, küçük etkileşim yazıları, ferah harita.
+- **Gar sesleri** yenilendi, insan uğultusu kalktı (`tools/gar_sesleri.py`).
+- **Testler:** `newgame_test`, `language_test`.
+
 ## v0.02
 - **Açılış ekranı:** `scenes/Title.tscn`. Gece treni, oyunun adı, yağan kar; bir tuşla oyuna geçer, Esc çıkar. Resim oyunun içinden çekildi (`tools/acilis_gorseli.gd`).
 - **Godot yazısı kalktı:** motorun açılış resmi aynı görseldir.

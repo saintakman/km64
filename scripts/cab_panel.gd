@@ -82,7 +82,7 @@ func _control(body: Node3D, id: String, color: String, at: Vector3, is_switch: b
 	_moving[id] = {"node": part, "switch": is_switch}
 	_show(id, false)
 	var spot := DKInteractable.create(body, at + Vector3(0, 0.02, -0.01), Vector3(COLUMN - 0.01, 0.06, 0.12), func() -> String:
-		return "%s: %s" % [id, "açık" if states[id] else "kapalı"])
+		return "%s: %s" % [tr(id), tr("açık") if states[id] else tr("kapalı")])
 	spot.used.connect(func(_steps: int) -> void: press(id))
 
 

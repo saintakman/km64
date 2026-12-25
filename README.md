@@ -25,12 +25,12 @@
 ```text
 km64/
 ├── project.godot          # Godot 4.8; DataLoader Autoload tanımlı
-├── data/                  # Oyun verisi (10 JSON): yolcular, hat, genelgeler, world_arc...
+├── data/                  # Oyun verisi (14 JSON): yolcular, hat, genelgeler, world_arc...
 ├── scripts/               # DKDataLoader, DKPassengerGenerator, DKCampaignState, DKCampaignCalendar
 ├── scenes/                # .tscn sahneleri
 ├── assets/                # models/ textures/ audio/ fonts/ (Git LFS)
 ├── tests/smoke_test.gd    # Veri + çekirdek sistem duman testi
-├── tools/                 # Radyo müziklerini üreten betik
+├── tools/                 # Radyo müziği, gar sesi, afiş ve açılış görseli betikleri
 ├── vault/                 # Obsidian vault'u (kurulum: docs/obsidian/README.md)
 └── docs/                  # GDD ve tasarım belgeleri (Godot bu klasörü içe aktarmaz)
 ```
@@ -48,7 +48,7 @@ godot --headless --import
 godot --headless --script res://tests/smoke_test.gd
 ```
 
-Denemek için projeyi açıp **F5**'e bas: Korvan garında, gri bir gündüzde başlarsın. Kapıyı garda açıp masayı kurar, sonra treni sürersin. **Shift** koşma, **Esc** menü (oyun durur), **M** harita, **N** sonraki gar, **G** gündüz/gece. Bardak elindeyken boşluğa sol tık yudum, sigara elindeyken sağ tık nefestir. Kabinde radyo (sol tık istasyon, sağ tık kapat), tuşlu konsol ve seyir defteri var; küllük, paket ve çakmak sağ tıkla taşınır. Pencereden karanlık bir köye bir saniye bakınca not düşer (Lomka, Km 41). Testler:
+Denemek için projeyi açıp **F5**'e bas: ana menüden **Yeni oyun** haber filmini açar (Boşluk geçer), sonra Korvan'a yanaşırken kabinde başlarsın. Öğretici yol gösterir (**T** gizler). **Shift** koşma, **Esc** menü (oyun durur), **M** harita, **N** sonraki gar, **G** gündüz/gece. Masada **K** kural kitapçığı. Kupa elindeyken boşluğa sol tık yudum, sigara elindeyken sağ tık nefes, **Q** yere atmaktır. Çekmecede tabanca var. Kabinde radyo (sol tık istasyon, sağ tık kapat), tuşlu konsol ve seyir defteri var; küllük, paket ve çakmak sağ tıkla taşınır. Pencereden karanlık bir köye bir saniye bakınca not düşer (Lomka, Km 41). Testler:
 
 ```powershell
 godot --headless --script res://tests/door_desk_test.gd
@@ -60,6 +60,8 @@ godot --headless --script res://tests/field_test.gd
 godot --headless --script res://tests/cab_test.gd
 godot --headless --script res://tests/log_test.gd
 godot --headless --script res://tests/title_test.gd
+godot --headless --script res://tests/newgame_test.gd
+godot --headless --script res://tests/language_test.gd
 ```
 
 ## Yol haritası

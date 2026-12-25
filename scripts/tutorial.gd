@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Yeni oyunun başında, sol üstte duran öğretici kâğıdı. Her adım oyuncu işi gerçekten yapınca biter; metinler data/tutorial.json içindedir.
 ## T gizler ve gösterir. Oyuncunun hiçbir hareketini kilitlemez.
 
-const AT := Vector2(8, 52)
+const AT := Vector2(8, 62)
 const WIDTH := 208.0
 const LAST_SECONDS := 9.0
 const DONE_PAUSE := 0.7        ## biten adım bu kadar süre işaretli kalır

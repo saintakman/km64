@@ -1,0 +1,76 @@
+extends SceneTree
+## Km 64 — çeviriler: ekrana yazılan her metnin İngilizcesi ve Almancası var mı, biçim işaretleri aynı mı?
+## Dünyanın içindeki yazılar (belgeler, tabelalar, insanların sözleri) bilerek Türkçedir.
+## Çalıştırma: godot --headless --script res://tests/language_test.gd
+
+const SCREENS := ["train_test_scene", "comforts", "hand_items", "train_car", "cab_radio", "cab_panel", "sidearm", "pause_menu", "settings", "settings_card",
+	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel"]
+const IN_WORLD := ["%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe"]
+
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	var table: Dictionary = _json("translations")
+	var needed := {}
+	var called := RegEx.create_from_string("\\btr\\(\"([^\"]+)\"")
+	var turkish := RegEx.create_from_string("\"([^\"]*[çğıöşüÇĞİÖŞÜ][^\"]*)\"")
+	for file in DirAccess.get_files_at("res://scripts"):
+		if not file.ends_with(".gd"):
+			continue
+		for line in FileAccess.get_file_as_string("res://scripts/" + file).split("\n"):
+			if line.strip_edges().begins_with("#"):
+				continue
+			for found in called.search_all(line):
+				needed[found.get_string(1)] = file
+			if SCREENS.has(file.get_basename()):
+				for found in turkish.search_all(line.get_slice(" ## ", 0)):
+					needed[found.get_string(1)] = file
+	for row in DKRouteChart.ROWS:
+		needed[row["name"]] = "route_chart"
+	for text in DKSettings.NAMES.values() + DKTitleScreen.ENTRIES.values() + DKPauseMenu.LABELS.values() + DKMapMenu.NAMES.values() + DKStation.NAMES.values():
+		needed[text] = "menü"
+	for shot in _json("newsreel")["shots"]:
+		if shot.has("text"):
+			needed[shot["text"]] = "newsreel.json"
+		for line in shot.get("lines", []):
+			needed[line["text"]] = "newsreel.json"
+	for step in _json("tutorial")["steps"]:
+		needed[step["title"]] = "tutorial.json"
+		needed[step["text"]] = "tutorial.json"
+	var inspection := _json("inspection")
+	for text in inspection["questions"].map(func(q: Dictionary) -> String: return q["text"]) + inspection["items"].values() \
+			+ inspection["rulebook"]["asking"] + inspection["rulebook"]["checks"].map(func(c: Dictionary) -> String: return c["text"]):
+		needed[text] = "inspection.json"
+	for type in _json("documents")["types"]:
+		needed[type["who"]] = "documents.json"
+		for form in type["forms"]:
+			needed[form["name"]] = "documents.json"
+	for change in _json("documents")["changes"]:
+		needed[change["directive_text"]] = "documents.json"
+	for id in IN_WORLD:
+		needed.erase(id)
+	var missing: Array = needed.keys().filter(func(text: String) -> bool: return not table.has(text))
+	_check(missing.is_empty(), "%d metnin hepsi çevrili %s" % [needed.size(), missing])
+
+	var marks := RegEx.create_from_string("%[\\d.]*[sdf]")
+	var broken: Array = []
+	for source in table:
+		for code in ["en", "de"]:
+			var a := marks.search_all(source).map(func(m: RegExMatch) -> String: return m.get_string())
+			var b := marks.search_all(table[source].get(code, "")).map(func(m: RegExMatch) -> String: return m.get_string())
+			if a != b or table[source].get(code, "") == "":
+				broken.append(source)
+	_check(broken.is_empty(), "biçim işaretleri çeviride korunuyor %s" % str(broken))
+	print("\n%s" % ("TÜM TESTLER GEÇTİ" if _failures == 0 else "%d TEST BAŞARISIZ" % _failures))
+	quit(_failures)
+
+
+func _json(name: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % name))
+
+
+func _check(ok: bool, label: String) -> void:
+	print(("  [OK]   " if ok else "  [HATA] ") + label)
+	if not ok:
+		_failures += 1

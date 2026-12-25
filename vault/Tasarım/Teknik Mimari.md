@@ -9,7 +9,7 @@ tags: [km64, tasarim, teknik, godot]
 ```text
 km64/
 ├── project.godot      # DataLoader Autoload tanımlı
-├── data/              # 10 JSON
+├── data/              # 14 JSON
 ├── scripts/           # 4 script (+ .uid)
 ├── scenes/            # .tscn sahneleri (şu an boş)
 ├── assets/            # models/ textures/ audio/ fonts/ (Git LFS)
@@ -17,7 +17,7 @@ km64/
 ├── vault/             # bu Obsidian vault'u
 └── docs/              # GDD, değişiklik günlüğü, Godot kurulum, referans kuralları
 ```
-**Esc menüsü** (`scripts/pause_menu.gd`): oyunun tamamını durdurur (`get_tree().paused`). Ses, fare hızı ve tam ekran `user://settings.cfg` içinde saklanır. Durunca beklemesi gereken zamanlayıcılar `create_timer(süre, false)` ile kurulur.
+**Esc menüsü** (`scripts/pause_menu.gd`): oyunun tamamını durdurur (`get_tree().paused`). Ses, müzik, fare hızı, bakış açısı, tam ekran ve dil `user://settings.cfg` içinde saklanır. Durunca beklemesi gereken zamanlayıcılar `create_timer(süre, false)` ile kurulur.
 
 Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --headless --script res://tests/smoke_test.gd`. PR açmadan önce çalıştırılır.
 
@@ -33,6 +33,10 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 | `upgrades_and_events.json` | Yükseltmeler, olaylar |
 | `days_config.json` | Bölümler (`weeks`), öğrenme günleri (`day_overrides`), gündüz seferleri (`day_service`), kompartımanlar, sürüş |
 | `world_arc.json` | Sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas, telsiz, defter, biniş |
+| `inspection.json` | Sorular, cevaplar, bavullar, yasak eşya, kural kitapçığı |
+| `newsreel.json` | Haber filminin metni ve çekimleri |
+| `tutorial.json` | Öğretici adımları |
+| `translations.json` | Ekran yazılarının İngilizcesi ve Almancası; anahtar Türkçe metindir |
 | `route_map.json` | İstasyonlar, köyler, duraklar, yavaşlama bölgeleri, sefer düzeni |
 
 ## Scriptler (`scripts/`)
@@ -48,6 +52,8 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 - JSON değişince doğrula (`python3 -m json.tool`).
 - Aynı `.tscn` dosyasını aynı anda iki kişi düzenlemez. Bkz. [[Çalışma Düzeni]].
 - Gazete yalnızca o günün bayraklarıyla çağrılır.
+
+- Ekrana yeni yazı eklenince çevirisi `translations.json` içine yazılır, `tests/language_test.gd` eksikleri gösterir.
 
 ## Kurulum
 Depoyu klonla, Godot 4.8'de `project.godot` dosyasını aç. `DataLoader` autoload'u `project.godot` içinde zaten tanımlı. Ayrıntı: `docs/GODOT_KURULUM.md`.

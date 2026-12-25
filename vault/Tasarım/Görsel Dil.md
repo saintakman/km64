@@ -16,7 +16,10 @@ Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabel
 **Gündüz seferleri:** Güneşsiz, düz gri gök, yoğun sis, sönük lambalar, soluk renkler. Tek sıcak renk yine vagonun içidir. Günler: [[Kampanya Haftaları]].
 
 ## Açılış ekranı ve ikon
-Gece, karlı çamlar arasında trenin burnu; solda büyük piksel harflerle **KM 64**, altında turuncu "Sefer 761 · 1987 Kışı". Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Bir tuş oyunu başlatır. İkon aynı burnun piksel çizimidir.
+Gece, karlı çamlar arasında trenin burnu; solda büyük piksel harflerle **KM 64**, altında turuncu "Sefer 761 · 1987 Kışı". Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Üstünde ana menü durur → [[Oyunun Girişi]]. İkon aynı burnun piksel çizimidir.
+
+## Tablolar ve afişler
+Trende, gar cephelerinde ve salonlarda devlet afişleri, manzara tabloları, genelgeler. Hepsi bizim çizimimiz (`tools/afisler.py`, `scripts/poster.gd`). Gerçek afiş ya da amblem kopyalanmaz.
 
 ## Belgeler
 Her belgenin kendi kâğıdı var. Mühürler **mor anilin mürekkebiyle** basılı. Kuzey Hattı'nın işareti **kırık makas**. Bkz. [[Belgeler ve Hatalar]].

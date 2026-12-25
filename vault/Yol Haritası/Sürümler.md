@@ -3,7 +3,15 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Her büyük değişiklikte numara 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.03**.
+Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.03**.
+
+## Yayımlanmamış
+v0.02'den sonra eklenenler, numarası ve exe'si henüz yok:
+- [[Oyunun Girişi]]: ana menü, üç dil, haber filmi, öğretici
+- [[Kapı Masası]]: kural kitapçığı, sorular, bavul arama
+- [[Garlar]]: Korvan ve Temra-2'nin içi, yeni sesler
+- [[MV-761]]: konsolun yeri, çekmecede tabanca, afişler, yolcu duruşları
+- [[Hat Haritası]]: ferah harita
 
 ## v0.02 (25.12.2026)
 Windows dosyası: depoda `surumler/Km64-v0.02.exe`.

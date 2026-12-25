@@ -56,7 +56,7 @@ func lever_label() -> String:
 			return "FREN"
 		COAST:
 			return "BOŞ"
-	return "%d km/s" % int(notches[lever])
+	return TranslationServer.translate("%d km/s") % int(notches[lever])
 
 
 func clock_text() -> String:

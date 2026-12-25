@@ -48,7 +48,7 @@ func show_position(km: float, calls: Array, clock: String) -> void:
 	if visible:
 		chart.km = km
 		chart.calls = calls
-		chart.corner_text = "%s · Km %.1f" % [clock, km]
+		chart.corner_text = tr("%s · Km %.1f") % [clock, km]
 		chart.queue_redraw()
 
 
@@ -107,7 +107,7 @@ func _draw_tools() -> void:
 	# İmleçteki kilometre fareyi izler
 	var km := DKRouteChart.km_near(_pointer)
 	if km >= 0.0:
-		_write("Km %d" % roundi(km), _pointer + Vector2(10, -8), DKRouteChart.TRAIN)
+		_write(tr("Km %d") % roundi(km), _pointer + Vector2(10, -8), DKRouteChart.TRAIN)
 
 
 func _write(text: String, at: Vector2, color: Color) -> void:

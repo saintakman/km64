@@ -194,5 +194,5 @@ func _build() -> void:
 		note.finish()
 		_slips.append(slip)
 	var spot := DKInteractable.create(self, Vector3(0, 0.03, 0), Vector3(0.42, 0.08, 0.3), func() -> String:
-		return "Seyir defteri: aç" if pending.is_empty() else "Seyir defteri: aç\nYazılmamış not: %d" % pending.size())
+		return "Seyir defteri: aç" if pending.is_empty() else tr("Seyir defteri: aç · Yazılmamış not: %d") % pending.size())
 	spot.used.connect(func(_steps: int) -> void: open_requested.emit())

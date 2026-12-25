@@ -632,7 +632,7 @@ func _build_compartment(index: int) -> void:
 	box.finish()
 	_text(str(index + 1), Vector3(PARTITION_X + 0.031, 1.62, z + 1.2), PI * 0.5, 0.009, Color(0.95, 0.8, 0.42), INSIDE)
 
-	_sliding_door(z + 1.4, "%d. kompartıman" % (index + 1))
+	_sliding_door(z + 1.4, tr("%d. kompartıman") % (index + 1))
 
 
 ## Koridora açılan sürgülü kapı. from: boşluğun başladığı z, genişliği 0.75. Kapı -Z yönüne kayar.
@@ -654,7 +654,7 @@ func _sliding_door(from: float, title: String) -> void:
 	leaf.finish()
 	var state := {"open": false}
 	var handle := DKInteractable.create(door, Vector3(PARTITION_X + 0.045, 1.0, center), Vector3(0.05, 1.98, 0.8), func() -> String:
-		return "%s: %s" % [title, "kapat" if state["open"] else "aç"])
+		return "%s: %s" % [title, "kapat" if state["open"] else tr("aç")])
 	handle.used.connect(func(_steps: int) -> void:
 		state["open"] = not state["open"]
 		var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)

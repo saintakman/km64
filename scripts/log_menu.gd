@@ -153,7 +153,7 @@ func _draw_page() -> void:
 	if book.page_count() > 1:
 		_button(PREVIOUS, "<", INK)
 		_button(NEXT, ">", INK)
-	_text("Sayfa %d" % (page + 1), Vector2(290, 297), FADED)
+	_text(tr("Sayfa %d") % (page + 1), Vector2(290, 297), FADED)
 	_text(HELP, Vector2(400, 297), FADED)
 	for i in mini(book.pending.size(), 4):
 		var rect := slip_rect(i)
@@ -178,4 +178,4 @@ func _button(rect: Rect2, text: String, color: Color) -> void:
 
 
 func _text(text: String, at: Vector2, color: Color) -> void:
-	_canvas.draw_string(FONT, at.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+	_canvas.draw_string(FONT, at.round(), tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)

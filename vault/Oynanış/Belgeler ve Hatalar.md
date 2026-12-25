@@ -46,6 +46,12 @@ Seri biçimi `KV-07/0418` (1980 öncesi: `KVR-102004`). Yol Fişi kısa adları 
 11. Yabancının izinli istasyonu (`ERR_FOREIGN_STATION`, Gün 9+)
 12. Bölge Giriş İzni tarihi (`ERR_ZONE_DATE`, Gün 28+)
 
+## Yasak eşya (`ERR_CONTRABAND`, Gün 3+)
+Belgede değil bavuldadır: el telsizi, yabancı para, boş mühür, işaretli hat haritası, basılı bildiri, fişek, etiketsiz ilaç.
+- Taşıyan yolcu bavul sorusunda **her zaman** tedirgin cevap verir. Bazı masumlar da tedirgindir.
+- Muafiyet kartlının çantası aranmaz, içinde yasak eşya da üretilmez.
+- Onaylarsan −50 R ve +1 şüphe, reddedersen +30 R. Ayar: `data/inspection.json`.
+
 ## Üretici kuralları
 - Hedef belge o gün geçerli değilse (`documents.json`) ya da yolcuda yoksa ona hata eklenmez.
 - Geçiş gecelerinde hatalı yolcuların yaklaşık yarısı eski formla gelir.
