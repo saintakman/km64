@@ -5,7 +5,7 @@ extends Panel
 signal changed
 signal closed
 
-const SIZE := Vector2(300, 222)
+const SIZE := Vector2(300, 247)
 
 var _values := {}
 var _names := {}
@@ -52,7 +52,7 @@ func _build() -> void:
 		_values[id].auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		DKMenuStyle.button(self, ">", Rect2(260, y, 24, 20)).pressed.connect(step.bind(id, 1))
 		y += 25.0
-	_back = DKMenuStyle.button(self, "Geri", Rect2(100, 190, 100, 22))
+	_back = DKMenuStyle.button(self, "Geri", Rect2(100, 215, 100, 22))
 	_back.pressed.connect(close)
 
 

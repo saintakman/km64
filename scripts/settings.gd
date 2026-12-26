@@ -7,13 +7,13 @@ const PATH := "user://settings.cfg"
 const TRANSLATIONS := "res://data/translations.json"
 const LANGUAGES := {"tr": "Türkçe", "en": "English", "de": "Deutsch"}
 ## Ayar sırası, sınırları ve adımı. Aralıksız olanlar açık/kapalı ya da dil listesidir.
-const ORDER := ["volume", "music", "mouse_speed", "fov", "fullscreen", "language"]
-const RANGES := {"volume": [0, 100, 10], "music": [0, 100, 10], "mouse_speed": [50, 200, 10], "fov": [65, 100, 5]}
+const ORDER := ["volume", "music", "mouse_speed", "fov", "camera_motion", "fullscreen", "language"]
+const RANGES := {"volume": [0, 100, 10], "music": [0, 100, 10], "mouse_speed": [50, 200, 10], "fov": [65, 100, 5], "camera_motion": [0, 100, 25]}
 const NAMES := {
-	"volume": "Ses", "music": "Müzik", "mouse_speed": "Fare hızı", "fov": "Bakış açısı", "fullscreen": "Tam ekran", "language": "Dil"}
+	"volume": "Ses", "music": "Müzik", "mouse_speed": "Fare hızı", "fov": "Bakış açısı", "camera_motion": "Kamera sallanması", "fullscreen": "Tam ekran", "language": "Dil"}
 const MUSIC_BUS := "Music"
 
-static var values := {"volume": 80, "music": 70, "mouse_speed": 100, "fov": 80, "fullscreen": false, "language": "tr"}
+static var values := {"volume": 80, "music": 70, "mouse_speed": 100, "fov": 80, "camera_motion": 100, "fullscreen": false, "language": "tr"}
 static var _loaded := false
 
 
@@ -62,7 +62,7 @@ static func step(id: String, direction: int) -> void:
 
 static func value_text(id: String) -> String:
 	match id:
-		"volume", "music":
+		"volume", "music", "camera_motion":
 			return "%%%d" % values[id] if values[id] > 0 else TranslationServer.translate("kapalı")
 		"mouse_speed":
 			return "%%%d" % values[id]
