@@ -10,7 +10,7 @@ const NAMES := {
 	"citizen": "Yolcu", "walker": "Yolcu", "sitting": "Yolcu", "worker": "İşçi", "child": "Çocuk",
 	"clerk": "Gişe memuru", "buffet": "Büfeci", "hall": "Bekleyen",
 	"miner": "Madenci", "logger": "Oduncu", "hunter": "Avcı", "mason": "Taşçı", "smith": "Demirci", "fisher": "Balıkçı", "nurse": "Hemşire", "student": "Öğrenci",
-	"teacher": "Öğretmen", "office": "Memur", "elder": "İhtiyar", "driver": "Şoför", "seamstress": "Terzi", "doctor": "Doktor", "mother": "Anne",
+	"hostess": "Kadın", "madam": "Müdire", "teacher": "Öğretmen", "office": "Memur", "elder": "İhtiyar", "driver": "Şoför", "seamstress": "Terzi", "doctor": "Doktor", "mother": "Anne",
 }
 const GROUPS := [3.5, 10.0, 16.5, -28.7, 23.0, -20.5, 29.5, 36.0, -35.0]      ## ayakta bekleyen grupların z'si; ikisi ateşin başıdır
 const SHIFT := ["worker", "miner", "mason", "smith"]                          ## kontrol kapısında sıraya girenler
@@ -27,6 +27,7 @@ var _rng := RandomNumberGenerator.new()
 var _time := 0.0
 var _standing := 0             ## peronda ayakta duran kaçıncı kişi
 var _queued := 0
+var _next_shop := 0.0
 var _walkers: Array = []       ## kurulurken biriken gezenler: [rol, bölge, hız, sözler]
 var _recent: Array = []        ## son kurulan insanların modelleri
 
@@ -63,6 +64,16 @@ func town_name() -> String:
 
 func is_in_town(at: Vector3) -> bool:
 	return _builder.town != null and _builder.town.contains(to_local(at))
+
+
+## Oyuncu bir dükkânın içinde mi?
+func is_in_shop(at: Vector3) -> bool:
+	return _builder.town != null and _builder.town.shop_at(to_local(at)) != null
+
+
+## Kasabadaki dükkân; yoksa null.
+func shop(id: String) -> DKShop:
+	return _builder.town.shop(id) if _builder.town != null else null
 
 
 ## Salon kapısının perona bakan önü, dünya koordinatında; salonu olmayan garda INF.
@@ -131,6 +142,22 @@ func _fill_town(town: DKTown) -> void:
 		_exhibit(exhibit, town.look["exhibits"])
 
 
+## Dükkânın içindekiler: esnaf, müşteri, masadakiler. Adları ve sözleri towns.json "rooms" içindedir.
+func furnish(shop: DKShop) -> void:
+	if shop.furnished:
+		return
+	shop.furnish()
+	var words: Dictionary = _builder.town.look["rooms"].get(shop.kind, {})
+	for one in shop.cast:
+		var said: Dictionary = words.get("people", {}).get(one["key"], {})
+		var turn: float = shop.rotation.y + float(one["yaw"])
+		var figure := _person(one["role"], shop.transform * (one["at"] as Vector3), turn, one["mode"], said.get("lines", []), DKShop.LAYER, true, one["look"], str(said.get("name", "")))
+		figure.avoids = false
+		shop.add_person(figure)
+	for exhibit in shop.exhibits:
+		_exhibit({"id": exhibit["id"], "at": shop.transform * (exhibit["at"] as Vector3), "size": (shop.basis * (exhibit["size"] as Vector3)).abs()}, words.get("exhibits", {}))
+
+
 ## Gezen biri boş bir yerde belirir ve işine koyulur.
 func _send_round(walker: Array) -> void:
 	var role: String = walker[0]
@@ -181,6 +208,18 @@ func _process(delta: float) -> void:
 	_builder.flicker(_time)
 	if _builder.hall != null and is_in_hall(_watcher()):
 		_builder.hall.update(_time)
+	if _builder.town != null:
+		var viewer := to_local(_watcher())
+		_next_shop -= delta
+		if _next_shop <= 0.0 and viewer.x > DKStationBuilder.BACK:
+			# Salona girilince dükkânlar birer birer, en yakından başlayarak kurulur
+			_next_shop = 0.12
+			var bare := _builder.town.shops.filter(func(s: DKShop) -> bool: return not s.furnished)
+			if not bare.is_empty():
+				bare.sort_custom(func(a: DKShop, b: DKShop) -> bool: return a.position.distance_squared_to(viewer) < b.position.distance_squared_to(viewer))
+				furnish(bare[0])
+		for shop in _builder.town.shops:
+			shop.update(shop.transform.affine_inverse() * viewer, _time, delta)
 	if _builder.has_kit():
 		_settle_haze()
 	var minutes := clock_seconds / 60.0
@@ -262,7 +301,7 @@ func _walk(figure: DKFigure, points: Array, pace: float) -> void:
 	(figure.get_node("Talk") as DKInteractable).collision_layer = DKInteractable.TALK_LAYER
 
 
-func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array = [], layers := 1, roams := false) -> DKFigure:
+func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array = [], layers := 1, roams := false, changes := {}, title := "") -> DKFigure:
 	var look := DKFigure.role_look(role, _rng)
 	for _try in 5:      # yan yana ikiz durmasın
 		if not look["model"] in _recent:
@@ -271,13 +310,16 @@ func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array =
 	_recent.append(look["model"])
 	if _recent.size() > 4:
 		_recent.pop_front()
+	look.merge(changes, true)
+	if layers == DKShop.LAYER and roams:
+		look.erase("rifle")
 	var figure := DKFigure.create(look, mode, layers)
 	figure.position = at if roams or mode == "vendor" or role in ["clerk", "buffet"] else errands.claim(at, mode in ["sit", "read", "cards"])
 	figure.rotation.y = yaw
 	add_child(figure)
 	people.append(figure)
 	var words: Array = lines if not lines.is_empty() else _life["lines"].get(role, _life["lines"]["hall" if layers == DKStationHall.LAYER else "citizen"])
-	var who: String = NAMES[role]
+	var who: String = NAMES[role] if title == "" else title
 	var talk := DKInteractable.create(figure, Vector3(0, 0.88, 0), Vector3(0.5, 1.75, 0.42), func() -> String: return tr("%s: konuş") % tr(who))
 	talk.name = "Talk"
 	talk.collision_layer = DKInteractable.TALK_LAYER | 1

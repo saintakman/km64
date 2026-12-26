@@ -285,7 +285,7 @@ func _step(running: bool) -> void:
 	var at: Vector3 = _scene.player.global_position
 	var outside: bool = _scene.is_afoot()
 	var station: DKStation = _scene.world.station(_scene._last_station) if _scene._last_station != "" else null
-	var indoors: bool = outside and station != null and station.is_in_hall(at)
+	var indoors: bool = outside and station != null and (station.is_in_hall(at) or station.is_in_shop(at))
 	_feet.stream = (_snow if outside and not indoors else _wood).pick_random()
 	_feet.pitch_scale = randf_range(0.94, 1.06) * (1.25 if indoors else 1.0)
 	_feet.volume_db = (-15.0 if outside and not indoors else -17.0) + (4.0 if running else 0.0)

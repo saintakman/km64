@@ -39,9 +39,19 @@ func _init(root: Node3D, places: Array[Rect2], stairs := INF) -> void:
 			at = above.transform * at
 			above = above.get_parent() as Node3D
 		for shape in body.get_children():
-			if shape is CollisionShape3D and shape.shape is BoxShape3D and is_zero_approx(shape.rotation.z):      # eğim engel değildir
-				_block(at * (shape as CollisionShape3D).transform * AABB(-shape.shape.size * 0.5, shape.shape.size))
+			if shape is CollisionShape3D and is_zero_approx(shape.rotation.z):      # eğim engel değildir
+				_block(at * (shape as CollisionShape3D).transform * _bounds(shape.shape))
 	_grid.fill_weight_scale_region(_cells(Rect2(FROM.x, DKBoarding.DOOR_Z - 2.0, 2.1, 16.0)), QUEUE_PRICE)
+
+
+## Çarpışma şeklinin garın eksenlerindeki kutusu; kutu ve dışbükey gövde dışındakiler engel sayılmaz.
+static func _bounds(shape: Shape3D) -> AABB:
+	if shape is ConvexPolygonShape3D:
+		var out := AABB(shape.points[0], Vector3.ZERO)
+		for point in shape.points:
+			out = out.expand(point)
+		return out
+	return AABB(-shape.size * 0.5, shape.size) if shape is BoxShape3D else AABB()
 
 
 func _cells(place: Rect2) -> Rect2i:

@@ -7,7 +7,7 @@ const FOLDER := "res://assets/yolcular/"
 const MEN := ["isci", "dede", "madenci", "memur", "balikci", "demirci", "ogrenci", "sofor", "doktor", "coban"]
 const WOMEN := ["genc_kadin", "nine", "ogretmen", "koylu", "hemsire", "makasci", "terzi", "dokumaci", "ebe"]
 const CHILD := "cocuk"
-const ROLES := {"soldier": ["asker"], "officer": ["asker"], "railwayman": ["isci", "sofor"], "clerk": ["memur"], "vendor": ["koylu", "nine", "ebe", "dokumaci"], "buffet": ["koylu", "ebe"], "worker": ["madenci", "isci", "balikci", "demirci", "sofor"], "sweeper": ["dede", "nine", "koylu", "isci", "dokumaci", "sofor"], "child": [CHILD],
+const ROLES := {"soldier": ["asker"], "officer": ["asker"], "railwayman": ["isci", "sofor"], "clerk": ["memur"], "vendor": ["koylu", "nine", "ebe", "dokumaci"], "buffet": ["koylu", "ebe"], "worker": ["madenci", "isci", "balikci", "demirci", "sofor"], "sweeper": ["dede", "nine", "koylu", "isci", "dokumaci", "sofor"], "child": [CHILD], "hostess": ["genc_kadin", "terzi", "dokumaci"], "madam": ["ebe"],
 	"miner": ["madenci"], "logger": ["isci", "coban", "demirci"], "hunter": ["coban", "balikci"], "mason": ["demirci", "isci"], "smith": ["demirci"], "fisher": ["balikci"], "nurse": ["hemsire"],
 	"student": ["ogrenci"], "teacher": ["ogretmen"], "office": ["memur", "genc_kadin", "terzi"], "elder": ["dede", "nine", "coban"], "driver": ["sofor"], "seamstress": ["terzi", "dokumaci"], "doctor": ["doktor"], "mother": ["genc_kadin", "koylu", "dokumaci"]}
 const PORTRAITS := preload("res://assets/yolcular/vesika.png")      ## tools/yolcular/vesika.gd çeker

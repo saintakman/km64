@@ -944,7 +944,7 @@ func _update_snow() -> void:
 		$Snow.visible = not bored
 		var look: Dictionary = DKDaylight.LOOKS["day" if DKDaylight.is_day else "night"]
 		get_world_3d().environment.ambient_light_energy = look["energy"] * (0.35 if bored else 1.0)
-	$Snow/East.visible = station == null or not station.is_in_hall(player.global_position)
+	$Snow/East.visible = station == null or not (station.is_in_hall(player.global_position) or station.is_in_shop(player.global_position))
 
 
 func _update_outside_camera() -> void:
@@ -972,7 +972,7 @@ func _update_sound(delta: float) -> void:
 	var in_hall := station != null and station.is_in_hall(player.global_position)
 	var in_town := station != null and view != View.OUTSIDE and station.is_in_town(player.global_position)
 	if in_hall or in_town:
-		loud = -30.0 if in_hall else -17.0
+		loud = -30.0 if in_hall or station.is_in_shop(player.global_position) else -17.0
 	if in_town and not _in_town:
 		notify(station.town_name())
 	_in_town = in_town

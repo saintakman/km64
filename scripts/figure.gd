@@ -178,6 +178,8 @@ static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
 		"vendor", "buffet":
 			out.merge({"woman": true, "head": DKFigureMesh.WOMEN[rng.randi() % 4], "coat": Color(COATS[["brown", "burgundy", "navy"][rng.randi() % 3]]), "style": "woman", "hat": "shawl",
 				"hat_color": [Color(0.7, 0.42, 0.33), Color(0.7, 0.67, 0.6), Color(0.45, 0.52, 0.62)][rng.randi() % 3], "apron": Color(0.8, 0.79, 0.74), "scale": rng.randf_range(0.9, 0.95)}, true)
+		"hostess", "madam":
+			out.merge({"woman": true, "head": DKFigureMesh.WOMEN[rng.randi() % 4], "coat": Color(COATS["burgundy"]), "style": "woman", "hat": "bob", "scale": rng.randf_range(0.92, 0.97)}, true)
 		"worker":
 			out.merge({"coat": [Color(0.48, 0.45, 0.36), Color(0.42, 0.43, 0.46), Color(0.55, 0.42, 0.3)][rng.randi() % 3], "style": ["padded", "quilt"][rng.randi() % 2],
 				"hat": "helmet" if rng.randf() < 0.5 else "cap", "hat_color": Color(0.8, 0.52, 0.2) if rng.randf() < 0.6 else DARK}, true)
@@ -469,6 +471,14 @@ func _animate(delta: float) -> void:
 			var sip := clampf(sin(_time * 0.55) * 5.0 - 3.8, 0.0, 1.0)
 			arms[1] = Vector2(lerpf(-0.45, -1.15, sip), lerpf(-1.3, -2.05, sip))
 			nod = -0.12 * sip
+		"toast":
+			# Oturur, ara sıra içer, kadehi masaya indirir
+			hips = [-1.5, -1.5]
+			knees = [1.45, 1.45]
+			var gulp := clampf(sin(_time * 0.42) * 6.0 - 4.9, 0.0, 1.0)
+			arms = [Vector2(-0.42, -0.75), Vector2(lerpf(-0.6, -1.15, gulp), lerpf(-0.95, -2.05, gulp))]
+			inward = 0.1
+			nod = -0.12 * gulp
 		"cards":
 			# Oturur, elindeki kâğıtlara bakar
 			hips = [-1.5, -1.5]
@@ -601,7 +611,7 @@ func _build(layers: int) -> void:
 		look["blanket"] = [Color(0.6, 0.34, 0.3), Color(0.42, 0.5, 0.6), Color(0.6, 0.56, 0.42)][randi() % 3]
 	elif mode == "read":
 		look["book"] = [Color(0.6, 0.24, 0.2), Color(0.3, 0.44, 0.54), Color(0.46, 0.5, 0.32)][randi() % 3]
-	if not mode in ["sit", "read", "lie", "warm", "cards", "drink"]:
+	if not mode in ["sit", "read", "lie", "warm", "cards", "drink", "toast"]:
 		if look.has("bag"):
 			_hold = Vector2(-0.02, -0.04)
 		elif look.get("board", false) and _model == null:
@@ -675,11 +685,15 @@ func _wear() -> void:
 		_sling_rifle()
 	if look.has("broom"):
 		_hand_broom(str(look["broom"]))
-	if str(look.get("tool", "")) != "" and not mode in ["read", "lie", "sit", "cards", "drink"]:
+	if str(look.get("tool", "")) != "" and not mode in ["read", "lie", "sit", "cards", "drink", "toast"]:
 		_carry(look["tool"])
+	if look.has("mug"):
+		_hand_glass(str(look["mug"]))
+	if mode == "cards":
+		_hand_cards()
 	if mode in ["read", "lie"]:
 		_add_props()
-	if not mode in ["sit", "read", "lie", "cards"] and _layers == 1:
+	if not mode in ["sit", "read", "lie", "cards", "toast"] and _layers == 1:
 		var shade := MeshInstance3D.new()
 		shade.mesh = _contact_quad()
 		shade.material_override = DKStationKit.contact_material()
@@ -735,6 +749,44 @@ func _hand_broom(kind: String) -> void:
 			for i in 5:
 				box.box("broom", DKGreybox.paint(Color(0.56, 0.42, 0.22).darkened(0.08 * (i % 3))), Vector3((i - 2) * 0.035, -0.74, 0.01 * (i % 2)), Vector3(0.03, 0.3, 0.05), false, Vector3(0, 0, (i - 2) * 0.16))
 			box.box("broom", DKGreybox.paint(Color(0.3, 0.22, 0.14)), Vector3(0, -0.61, 0), Vector3(0.09, 0.04, 0.07), false)
+	box.finish()
+
+
+func _hand_glass(kind: String) -> void:
+	var hand := BoneAttachment3D.new()
+	hand.bone_idx = DKFigureMesh.FORE_R
+	_bones.add_child(hand)
+	var glass := Node3D.new()
+	glass.position = Vector3(0.0, -0.29, 0.035)
+	glass.rotation = Vector3(PI * 0.5, 0, 0)
+	hand.add_child(glass)
+	var box := DKGreybox.new(glass, _layers)
+	var body := CylinderMesh.new()
+	var beer := kind == "beer"
+	body.top_radius = 0.046 if beer else 0.024
+	body.bottom_radius = 0.042 if beer else 0.019
+	body.height = 0.12 if beer else 0.06
+	body.radial_segments = 9
+	body.rings = 1
+	box.add_mesh("glass", DKGreybox.paint(Color(0.76, 0.54, 0.2) if beer else Color(0.66, 0.68, 0.68)), body, Transform3D.IDENTITY)
+	if beer:
+		box.box("glass", DKGreybox.paint(Color(0.9, 0.88, 0.8)), Vector3(0, 0.066, 0), Vector3(0.066, 0.014, 0.066), false)
+	box.finish()
+
+
+## İki elin arasında açılmış kâğıtlar.
+func _hand_cards() -> void:
+	var hand := BoneAttachment3D.new()
+	hand.bone_idx = DKFigureMesh.FORE_L
+	_bones.add_child(hand)
+	var fan := Node3D.new()
+	fan.position = Vector3(0.0, -0.3, 0.05)
+	fan.rotation = Vector3(PI * 0.5 - 0.3, 0, 0)
+	hand.add_child(fan)
+	var box := DKGreybox.new(fan, _layers)
+	for i in 5:
+		var turn := (i - 2) * 0.24
+		box.box("cards", DKGreybox.paint(Color(0.84, 0.8, 0.68)), Vector3(-sin(turn) * 0.06, cos(turn) * 0.06, i * 0.0015), Vector3(0.05, 0.08, 0.001), false, Vector3(0, 0, turn))
 	box.finish()
 
 
