@@ -7,6 +7,7 @@ tags: [km64, hikaye]
 - **Zaman:** 09.02.1987 (Gün 1) – 15.03.1987 (Gün 35), kış.
 - **Yer:** Kuzey Birleşik İşçi Cumhuriyeti, kurgusal bir Doğu Bloku devleti.
 - **Durum:** Personel kesintileri yüzünden Sefer 761 gece hattını tek memur işletiyor: oyuncu. Üç vagonlu MV-761 motorlu yataklı treni sürer, yolcuların belgelerini kapıda kontrol eder, onları ranzalarına yerleştirir ve inecekleri yerde uyandırır.
+- **Oyuncu:** Köydeki ailesini (Vera, Misha, annesi) geçindirmek için başkente memur olmaya gelmiş yoksul biri. Önceki makinist "vatana olan sevgisinin azlığı" yüzünden alınınca yerine bir görev emriyle atanır. Tren aynı zamanda evidir.
 - **Gazete:** *Kuzeyin Sesi*. O günün bayraklarıyla çağrılır. Aşınma günlerinde aynı olayı "müjde" diliyle duyurur.
 
 ## Ton ilkeleri

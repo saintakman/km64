@@ -37,6 +37,9 @@ Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer
 ## Memurun ailesi
 Komodinin üstünde üç kişilik aile fotoğrafı durur, bakınca bir cümle düşünülür. Kabini eve benzeten köşe budur → [[MV-761]].
 
+## Kabini kişiselleştirme
+Kasabadan alınan eşya kabinde görünür. Şimdilik battaniye, roman ve kartpostal; sırada yastık, lamba, saat, perde, semaver. Bazılarının tek işi duygusaldır. Gün 33'teki eşya yasağı bunları da kapsar.
+
 ## Kabin radyosu
 | kHz | İstasyon | Parça |
 | :-- | :-- | :-- |
@@ -49,10 +52,13 @@ Komodinin üstünde üç kişilik aile fotoğrafı durur, bakınca bir cümle d�
 Arada bir yayın kısa süre zayıflar. Gün 25'ten itibaren müzik yok, yalnızca cızırtı. Kayıtların hepsi `tools/radyo_muzikleri.py` ile bizde üretildi: Satie ve Bach'ın telif süresi doldu, ötekiler bu oyun için yazıldı. Ayar: `days_config.train.cab_radio`. Kod: `scripts/cab_radio.gd`.
 
 ## Menü ve film müziği
-İki özgün parça: `menu.ogg` (ağır, marş gibi) ve `sinematik.ogg` (haber filmi). ElevenLabs Music ile üretildi, var olan bir parça örnek verilmedi.
+İki özgün parça: `menu.ogg` (ağır, marş gibi) ve `sinematik.ogg` (açılış filminin devlet bölümü; evde Satie çalar). ElevenLabs Music ile üretildi, var olan bir parça örnek verilmedi.
 
 ## Korna
 Üç sesli bir akor, kodla üretilir. Açık arazide yankısı döner.
+
+## Televizyon karlanması ve kapı
+Karlanma süzülmüş, yumuşak ve kısadır; kapı üç kez vurulur. İkisi de kodla üretilir.
 
 ## Geçici sesler
 Kodla üretilir (`scripts/placeholder_sounds.gd`). Sıvı sesleri düz gürültüden değil, perdesi yükselen baloncuklardan kurulur. Faz 1'de gerçek kayıtlarla değişir.

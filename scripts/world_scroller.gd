@@ -188,11 +188,11 @@ func _build_track() -> void:
 	_valley_material.set_shader_parameter("ballast", Color(0.5, 0.56, 0.66))      # vadide ray yatağı yok
 	add_child(ground)
 	var box := DKGreybox.new(self)
-	for x in [-0.76, 0.76]:
+	for x in [-DKTrainCar.GAUGE, DKTrainCar.GAUGE]:
 		box.box("rail", DKGreybox.paint(Color(0.34, 0.33, 0.36), 0.02), Vector3(x, GROUND_Y + 0.12, -90), Vector3(0.07, 0.14, 420), false)
 	box.finish()
 	var sleeper := BoxMesh.new()
-	sleeper.size = Vector3(2.4, 0.1, 0.24)
+	sleeper.size = Vector3(2.8, 0.1, 0.24)
 	sleeper.material = DKGreybox.paint(Color(0.22, 0.17, 0.14))
 	var count := 460
 	_sleepers = MultiMeshInstance3D.new()
@@ -371,6 +371,7 @@ func _lamp(root: Node3D, box: DKGreybox, at: Vector3, color: Color, height: floa
 func _build_station(root: Node3D, code: String) -> void:
 	var station := DKStation.new()
 	station.name = "Station"
+	station.position.x = DKStationBuilder.OFFSET
 	root.add_child(station)
 	station.setup(_data, code)
 	station.spoke.connect(func(who: String, line: String) -> void: someone_spoke.emit(who, line))
@@ -417,10 +418,10 @@ func _build_km64(root: Node3D) -> void:
 	var box := DKGreybox.new(root)
 	_house(box, Vector2(9, 8), Vector3(3, 2.4, 3.4), hut_lit, Color(0.22, 0.2, 0.19))
 	var rust := DKGreybox.paint(Color(0.36, 0.2, 0.13))
-	for x in [-0.76, 0.76]:
+	for x in [-DKTrainCar.GAUGE, DKTrainCar.GAUGE]:
 		box.box("spur", rust, Vector3(14.2 + x, GROUND_Y + 0.09, -32), Vector3(0.07, 0.12, 74), false, Vector3(0, -0.4, 0))
-	box.box("switch", DKGreybox.paint(Color(0.12, 0.12, 0.13)), Vector3(2.4, GROUND_Y + 0.6, 4), Vector3(0.14, 1.2, 0.14), false)
-	box.box("switch2", DKGreybox.paint(Color(0.8, 0.78, 0.7)), Vector3(2.4, GROUND_Y + 1.35, 4), Vector3(0.5, 0.5, 0.08), false, Vector3(0, 0, PI * 0.25))
+	box.box("switch", DKGreybox.paint(Color(0.12, 0.12, 0.13)), Vector3(2.7, GROUND_Y + 0.6, 4), Vector3(0.14, 1.2, 0.14), false)
+	box.box("switch2", DKGreybox.paint(Color(0.8, 0.78, 0.7)), Vector3(2.7, GROUND_Y + 1.35, 4), Vector3(0.5, 0.5, 0.08), false, Vector3(0, 0, PI * 0.25))
 	box.finish()
 
 

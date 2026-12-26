@@ -3,12 +3,16 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.06**.
+Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.07**.
 
-## Yayımlanmamış (numara hâlâ v0.05)
-Windows dosyası: depoda `surumler/Km64-v0.05-yeni2.exe`.
+## v0.06 (26.12.2026)
+Windows dosyası: depoda `surumler/Km64-v0.06.exe`.
 
 **Yeni:**
+- [[Yaşam Sistemi]]: ilk tam gün; mektup, vardiya, maaş, Korvan akşamı, aileye para, uyku, klasik gazete, damgalanan mesai kartı. 2. gün kapalı
+- [[Oyunun Girişi]]: yeni açılış filmi, oyun artık sabah başlıyor, 17 adımlı öğretici
+- [[MV-761]]: geniş koridor, yüksek tavan, büyük ön cam
+- [[Ekonomi ve Yükseltmeler]]: dört harcama alanı
 - [[Garlar]]: yedi garın içi, her biri farklı; Korvan garından geçilen kasaba; 23 çeşit insan
 - [[Hat Haritası]]: yolun tamamı, viyadük, tünel, dokuz durak
 - [[MV-761]]: çalışan konsol tuşları, korna, memurun köşesi ve aile fotoğrafı, görünür kalan kompartıman kapıları

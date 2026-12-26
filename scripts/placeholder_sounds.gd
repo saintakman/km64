@@ -228,6 +228,39 @@ static func tear() -> AudioStreamWAV:
 	return _to_wav(samples, rate)
 
 
+## Tüplü televizyon açılışı: röle tıkı, trafo uğultusu ve kısık, yumuşatılmış karlanma.
+static func tube() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := PackedFloat32Array()
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 312
+	var soft := 0.0
+	var softer := 0.0
+	for i in int(rate * 2.8):
+		var t := float(i) / rate
+		soft += (noise.randf_range(-1.0, 1.0) - soft) * 0.3
+		softer += (soft - softer) * 0.3
+		var rise := smoothstep(0.15, 0.7, t) * (1.0 - smoothstep(2.3, 2.8, t))
+		var click := sin(TAU * 130.0 * t) * exp(-t * 60.0) * 0.9
+		samples.append(click + rise * (softer * 0.55 + sin(TAU * 50.0 * t) * 0.2 + sin(TAU * 100.0 * t) * 0.1))
+	return _to_wav(samples, rate)
+
+
+## Tahta kapıya üç tok vuruş, kısa aradan sonra iki tane daha.
+static func knock() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := PackedFloat32Array()
+	for i in int(rate * 2.6):
+		var t := float(i) / rate
+		var value := 0.0
+		for hit in [0.4, 0.68, 0.96, 1.75, 2.0]:
+			if t >= hit:
+				var u: float = t - hit
+				value += (sin(TAU * 118.0 * u) + 0.55 * sin(TAU * 243.0 * u) + 0.25 * sin(TAU * 410.0 * u)) * exp(-u * 34.0) * 0.75
+		samples.append(value)
+	return _to_wav(samples, rate)
+
+
 ## Sıvı sesi: düz gürültü değil, perdesi yükselerek sönen yüzlerce baloncuk. Aralıklar (Hz) süre boyunca pitch_a'dan pitch_b'ye kayar.
 ## body: baloncukların altındaki boğuk su kütlesi.
 static func _liquid(seconds: float, per_second: float, pitch_a: Vector2, pitch_b: Vector2, body: float, flow: Callable) -> AudioStreamWAV:

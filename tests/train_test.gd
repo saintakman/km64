@@ -66,7 +66,7 @@ func _run() -> void:
 		covered.append(player.position.z - 4.6)
 		_key(KEY_W, false)
 		_key(KEY_SHIFT, false)
-	_check(covered[1] > covered[0] * 1.9 and player.position.x < 1.45, "Shift ile koşuluyor: %.1f m yerine %.1f m" % covered)
+	_check(covered[1] > covered[0] * 1.9 and player.position.x < DKTrainCar.HALF, "Shift ile koşuluyor: %.1f m yerine %.1f m" % covered)
 
 	# Duvardan geçilmiyor
 	player.position = Vector3(0.95, 0.02, 1.3)
@@ -74,7 +74,7 @@ func _run() -> void:
 	_key(KEY_W, true)
 	await _physics(90)
 	_key(KEY_W, false)
-	_check(player.position.x < 1.3, "dış duvardan geçilmiyor: x=%.2f" % player.position.x)
+	_check(player.position.x < 1.6, "dış duvardan geçilmiyor: x=%.2f" % player.position.x)
 
 	# Kompartıman kapısı: kapalıyken geçilmiyor, açılınca giriliyor
 	var door_z: float = scene.car.compartment_z(5) + 1.775
@@ -82,13 +82,13 @@ func _run() -> void:
 	player.rotation.y = PI * 0.5
 	_key(KEY_W, true)
 	await _physics(60)
-	_check(player.position.x > 0.6, "kapalı kapı durduruyor")
+	_check(player.position.x > 0.3, "kapalı kapı durduruyor")
 	_check(player.target != null and player.target.prompt.call().contains("6. kompartıman"), "kapının adı görünüyor")
 	_key(KEY_E, true)
 	_key(KEY_E, false)
 	await _physics(90)
 	_key(KEY_W, false)
-	_check(player.position.x < 0.0, "açılan kapıdan kompartımana girildi: x=%.2f" % player.position.x)
+	_check(player.position.x < -0.3, "açılan kapıdan kompartımana girildi: x=%.2f" % player.position.x)
 
 	# Biniş kapısı hareket hâlinde açılmıyor
 	player.position = Vector3(0.95, 0.02, -5.55)

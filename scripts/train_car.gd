@@ -10,8 +10,11 @@ signal desk_requested
 
 const GLASS := "window_glass"   ## camların çarpışma gövdeleri: bakış geçer, oyuncu geçmez
 const INSIDE := 2              ## görünürlük katmanı: iç ışıklar dışarıyı, dış ışıklar içeriyi aydınlatmaz
-const HALF := 1.45
-const HEIGHT := 2.2
+const HALF := 1.75               ## koridor 1,6 m, kompartıman 1,9 m derin
+const HEIGHT := 2.55
+const SIDE := HALF + 0.05        ## dış yan duvarın yeri
+const EAVES := HEIGHT - 0.04     ## dış yan duvarın üstü
+const GAUGE := 0.9               ## rayın yarı açıklığı: geniş gövde geniş hat ister
 const CAB := Vector2(-8.6, -6.4)
 const ENTRY := Vector2(-6.4, -4.6)
 const WC := Vector2(-4.6, -3.0)
@@ -23,9 +26,12 @@ const ROOMS_PER_WAGON := 4
 const COMPARTMENTS := 8
 const COMPARTMENT_LENGTH := 2.5
 const REAR := Vector2(24.4, 25.9)
-const PASSAGE := Vector2(0.5, 1.35)    ## vagonlar arası geçidin x aralığı
-const PARTITION_X := 0.45
-const BED := Vector3(-1.08, 0.45, -5.5)      ## makinistin yatağı; oyun burada kaydedilir
+const PASSAGE := Vector2(0.4, 1.5)     ## vagonlar arası geçidin x aralığı
+const PASSAGE_HEIGHT := 2.2
+const CAB_DOOR := Vector2(0.45, 1.45)  ## kabinle giriş arasındaki geçit (x)
+const WINDSCREEN := [-1.64, 1.64, 0.96, 2.3]   ## ön camın iç boşluğu [x0, x1, y0, y1]
+const PARTITION_X := 0.15
+const BED := Vector3(-1.38, 0.45, -5.5)      ## makinistin yatağı; oyun burada kaydedilir
 const CORRIDOR_POSTERS := ["omuz", "ihbar", "ekmek", "yildiz"]
 const ROOM_POSTERS := ["fisilti", "makas", "cocuk", "telsiz"]
 const GAUGE_Y := 1.045         ## kadranların orta yüksekliği; panonun içinde kalır
@@ -35,6 +41,7 @@ const DOOR_TRAVEL := 0.77      ## kompartıman kapısının rayda aldığı yol
 
 const CREAM := Color(0.66, 0.6, 0.47)
 const LAMINATE := Color(0.58, 0.55, 0.47)
+const CEILING := Color(0.8, 0.78, 0.71)   ## açık tavan: vagon yüksek görünsün
 const OCHRE := Color(0.62, 0.48, 0.28)
 const LINOLEUM := Color(0.42, 0.52, 0.6)
 const BRASS := Color(0.62, 0.48, 0.2)
@@ -43,13 +50,13 @@ const LAMP := Color(1.0, 0.77, 0.52)
 
 const SIDE_GREEN := Color(0.25, 0.35, 0.26)
 const ROOF_GREY := Color(0.46, 0.47, 0.46)
-const REAR_WINDOW := [0.35, 1.15, 1.12, 1.9]
+const REAR_WINDOW := [0.2, 1.6, 0.98, 2.15]
 ## Burun ve çatı kesitleri, aşağıdan yukarı: [y, yarı genişlik, derinlik, bu kesitten sonraki kuşak]
 const NOSE := [
-	[-0.8, 1.36, 0.5, "skirt"], [-0.3, 1.5, 0.6, "orange"], [-0.02, 1.52, 0.62, "green"], [0.38, 1.54, 0.62, "badge"],
-	[0.62, 1.54, 0.62, "green"], [0.72, 1.54, 0.62, "orange"], [0.9, 1.54, 0.62, "green"], [1.08, 1.54, 0.61, "glass"],
-	[1.99, 1.54, 0.46, "green"], [2.14, 1.54, 0.42, ""]]
-const ROOF := [[2.14, 1.56, 0.42], [2.36, 1.47, 0.36], [2.56, 1.15, 0.26], [2.67, 0.6, 0.14], [2.7, 0.0, 0.0]]
+	[-0.8, 1.64, 0.5, "skirt"], [-0.3, 1.8, 0.6, "orange"], [-0.02, 1.82, 0.62, "green"], [0.34, 1.84, 0.62, "badge"],
+	[0.56, 1.84, 0.62, "green"], [0.64, 1.84, 0.62, "orange"], [0.8, 1.84, 0.62, "green"], [0.92, 1.84, 0.61, "glass"],
+	[2.34, 1.84, 0.45, "green"], [2.49, 1.84, 0.42, ""]]
+const ROOF := [[2.49, 1.86, 0.42], [2.71, 1.77, 0.36], [2.91, 1.4, 0.26], [3.02, 0.74, 0.14], [3.05, 0.0, 0.0]]
 const NOSE_COLORS := {
 	"green": Color(0.12, 0.36, 0.2), "orange": Color(0.92, 0.3, 0.13), "badge": Color(0.92, 0.3, 0.13), "skirt": Color(0.46, 0.48, 0.5)}
 
@@ -167,10 +174,10 @@ func seat_transform(seat: int, pose := "sit") -> Transform3D:
 	var upper := seat >= COMPARTMENTS
 	match pose:
 		"lie":
-			return Transform3D(Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), Vector3(0.34, (1.36 if upper else 0.42) + 0.215, z + 0.4))
+			return Transform3D(Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), Vector3(0.04, (1.36 if upper else 0.42) + 0.215, z + 0.4))
 		"window":
-			return Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-0.72, 0, z + 1.6))
-	return Transform3D(Basis.IDENTITY, Vector3(-0.05 if upper else -0.92, 0.55 - DKFigure.HIP, z + 0.86))
+			return Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-1.02, 0, z + 1.6))
+	return Transform3D(Basis.IDENTITY, Vector3(-0.35 if upper else -1.22, 0.55 - DKFigure.HIP, z + 0.86))
 
 
 # --- Gövde ---
@@ -186,19 +193,19 @@ func _build_shell() -> void:
 			var length := (span.y - span.x) / 5.0
 			var z := span.x + length * (i + 0.5)
 			box.box("floor%d-%d" % [wagon, i], DKGreybox.paint(LINOLEUM, 0.09), Vector3(0, -0.05, z), Vector3(HALF * 2, 0.1, length))
-			box.box("ceiling%d-%d" % [wagon, i], laminate, Vector3(0, HEIGHT + 0.03, z), Vector3(HALF * 2, 0.06, length))
+			box.box("ceiling%d-%d" % [wagon, i], DKGreybox.paint(CEILING), Vector3(0, HEIGHT + 0.03, z), Vector3(HALF * 2, 0.06, length))
 		if wagon > 0:
-			box.wall_along_x("end%d" % (wagon * 2), laminate, span.x, 0.05, Vector2(-HALF, HALF), Vector2(0, HEIGHT), [[PASSAGE.x, PASSAGE.y, 0.0, 2.02]])
+			box.wall_along_x("end%d" % (wagon * 2), laminate, span.x, 0.05, Vector2(-HALF, HALF), Vector2(0, HEIGHT), [[PASSAGE.x, PASSAGE.y, 0.0, PASSAGE_HEIGHT]])
 			_build_gangway(Vector2(WAGONS[wagon - 1].y, span.x))
 		if wagon < WAGONS.size() - 1:
-			box.wall_along_x("end%d" % (wagon * 2 + 1), laminate, span.y, 0.05, Vector2(-HALF, HALF), Vector2(0, HEIGHT), [[PASSAGE.x, PASSAGE.y, 0.0, 2.02]])
+			box.wall_along_x("end%d" % (wagon * 2 + 1), laminate, span.y, 0.05, Vector2(-HALF, HALF), Vector2(0, HEIGHT), [[PASSAGE.x, PASSAGE.y, 0.0, PASSAGE_HEIGHT]])
 	for section in _sections():
 		var z_range: Vector2 = section["z"]
 		box.wall_along_z(section["name"], section.get("west", section["paint"]), -HALF, 0.05, z_range, Vector2(0, HEIGHT), _within(_windows(-1), z_range))
 		box.wall_along_z(section["name"], section["paint"], HALF, 0.05, z_range, Vector2(0, HEIGHT), _within(_windows(1), z_range))
-	box.wall_along_x("cab", DKGreybox.paint(OCHRE), CAB.x, 0.05, Vector2(-HALF, HALF), Vector2(0, HEIGHT), [[-1.2, 1.2, 1.12, 1.95]])
-	box.wall_along_x("cab", DKGreybox.paint(OCHRE), CAB.y - 0.03, 0.05, Vector2(PARTITION_X, HALF), Vector2(0, HEIGHT), [[0.55, 1.3, 0.0, 2.02]])
-	box.wall_along_x("entry", laminate, CAB.y + 0.03, 0.05, Vector2(PARTITION_X, HALF), Vector2(0, HEIGHT), [[0.55, 1.3, 0.0, 2.02]])
+	box.wall_along_x("cab", DKGreybox.paint(OCHRE), CAB.x, 0.05, Vector2(-HALF, HALF), Vector2(0, HEIGHT), [WINDSCREEN])
+	box.wall_along_x("cab", DKGreybox.paint(OCHRE), CAB.y - 0.03, 0.05, Vector2(PARTITION_X, HALF), Vector2(0, HEIGHT), [[CAB_DOOR.x, CAB_DOOR.y, 0.0, PASSAGE_HEIGHT]])
+	box.wall_along_x("entry", laminate, CAB.y + 0.03, 0.05, Vector2(PARTITION_X, HALF), Vector2(0, HEIGHT), [[CAB_DOOR.x, CAB_DOOR.y, 0.0, PASSAGE_HEIGHT]])
 	# Kabin batıda tuvalete kadar uzanır: girişle arasında ince bir bölme var
 	box.wall_along_z("cab", DKGreybox.paint(OCHRE), PARTITION_X - 0.02, 0.03, Vector2(CAB.y - 0.05, ENTRY.y), Vector2(0, HEIGHT))
 	box.wall_along_z("entry", laminate, PARTITION_X + 0.015, 0.03, Vector2(CAB.y, ENTRY.y), Vector2(0, HEIGHT))
@@ -212,8 +219,8 @@ func _build_shell() -> void:
 		for w in _windows(side):
 			if w[2] > 0.0:
 				_window(box, Vector3(side * HALF, (w[2] + w[3]) * 0.5, (w[0] + w[1]) * 0.5), Vector2(w[1] - w[0], w[3] - w[2]), PI * 0.5)
-	_window(box, Vector3(0, 1.535, CAB.x), Vector2(2.4, 0.83), 0.0)
-	_window(box, Vector3(0.75, 1.51, REAR.y), Vector2(0.8, 0.78), 0.0)
+	_window(box, Vector3(0, (WINDSCREEN[2] + WINDSCREEN[3]) * 0.5, CAB.x), Vector2(WINDSCREEN[1] - WINDSCREEN[0], WINDSCREEN[3] - WINDSCREEN[2]), 0.0)
+	_window(box, Vector3((REAR_WINDOW[0] + REAR_WINDOW[1]) * 0.5, (REAR_WINDOW[2] + REAR_WINDOW[3]) * 0.5, REAR.y), Vector2(REAR_WINDOW[1] - REAR_WINDOW[0], REAR_WINDOW[3] - REAR_WINDOW[2]), 0.0)
 	box.finish()
 
 
@@ -221,20 +228,22 @@ func _build_shell() -> void:
 func _build_gangway(span: Vector2) -> void:
 	var middle := (span.x + span.y) * 0.5
 	var length := span.y - span.x
+	var center := (PASSAGE.x + PASSAGE.y) * 0.5
+	var wide := PASSAGE.y - PASSAGE.x + 0.25
 	var rubber := DKGreybox.paint(Color(0.16, 0.15, 0.15))
 	for layer in [INSIDE, 1]:
 		var box := DKGreybox.new(self, layer)
 		var section := "gangway%d" % int(middle)
 		var solid: bool = layer == INSIDE
-		box.box(section, DKGreybox.paint(Color(0.3, 0.3, 0.31), 0.12), Vector3(0.92, -0.055, middle), Vector3(1.1, 0.1, length + 0.06), solid)
+		box.box(section, DKGreybox.paint(Color(0.3, 0.3, 0.31), 0.12), Vector3(center, -0.055, middle), Vector3(wide, 0.1, length + 0.06), solid)
 		for i in 5:
 			var fold := 0.0 if i % 2 == 0 else 0.06
 			var z := span.x + length * (i + 0.5) / 5.0
 			for x in [PASSAGE.x - 0.05 - fold, PASSAGE.y + 0.05 + fold]:
-				box.box(section, rubber, Vector3(x, 1.02, z), Vector3(0.08, 2.16, length / 5.0 + 0.01), solid)
-			box.box(section, rubber, Vector3(0.92, 2.08 + fold, z), Vector3(1.05, 0.06, length / 5.0 + 0.01), false)
+				box.box(section, rubber, Vector3(x, PASSAGE_HEIGHT * 0.5 + 0.01, z), Vector3(0.08, PASSAGE_HEIGHT + 0.14, length / 5.0 + 0.01), solid)
+			box.box(section, rubber, Vector3(center, PASSAGE_HEIGHT + 0.06 + fold, z), Vector3(wide - 0.05, 0.06, length / 5.0 + 0.01), false)
 		box.finish()
-	_ghost(Vector3(1.55, 0.8, middle), Vector3(0.1, 3.0, length + 0.2))
+	_ghost(Vector3(SIDE + 0.05, 0.8, middle), Vector3(0.1, 3.0, length + 0.2))
 	var coupler := DKGreybox.new(self)
 	coupler.box("coupler", DKGreybox.paint(DARK), Vector3(0, -0.42, middle), Vector3(0.24, 0.2, length + 0.8), false)
 	coupler.finish()
@@ -257,20 +266,20 @@ func _sections() -> Array:
 
 ## Yan duvar boşlukları [z0, z1, y0, y1]. y0 = 0 olan giriş kapısıdır.
 func _windows(side: int) -> Array:
-	var out: Array = [[-8.2, -7.2, 1.12, 1.85]]
+	var out: Array = [[-8.3, -6.95, 1.0, 2.1]]
 	if side > 0:
 		out.append([-6.0, -5.1, 0.0, 2.0])
-		out.append([-4.0, -3.0 - 0.25, 0.95, 1.8])
-		out.append([-2.5, -1.4, 0.95, 1.8])
-		out.append([-0.3, 1.5, 0.95, 1.8])
+		out.append([-4.05, -3.2, 0.9, 2.1])
+		out.append([-2.6, -1.3, 0.9, 2.1])
+		out.append([-0.35, 1.55, 0.9, 2.1])
 	else:
 		out.append([-6.0, -5.0, 1.2, 1.85])
 		out.append([-4.05, -3.55, 1.45, 1.85])
 		out.append([-2.5, -1.5, 1.25, 1.8])
-		out.append([-0.4, 1.0, 1.0, 1.8])
+		out.append([-0.4, 1.0, 1.0, 2.0])
 	for i in COMPARTMENTS:
 		var z := compartment_z(i)
-		out.append([z + 1.15, z + 2.15, 0.95, 1.75] if side < 0 else [z + 0.6, z + 1.9, 0.95, 1.8])
+		out.append([z + 1.1, z + 2.15, 0.95, 1.95] if side < 0 else [z + 0.45, z + 2.05, 0.9, 2.1])
 	return out
 
 
@@ -303,24 +312,24 @@ func _build_outside() -> void:
 	var rib := DKGreybox.paint(SIDE_GREEN.lightened(0.09), 0.09)
 	var metal := DKGreybox.paint(DARK)
 	var steel := DKGreybox.paint(ROOF_GREY.darkened(0.25), 0.1)
-	var width := Vector2(-1.52, 1.52)
+	var width := Vector2(-SIDE - 0.02, SIDE + 0.02)
 	for wagon in WAGONS.size():
 		var ends := WAGONS[wagon] + Vector2(-0.05, 0.05)
 		var tag := str(wagon)
 		for side in [-1, 1]:
 			var openings := _within(_windows(side), ends)
-			box.wall_along_z("out%s%d" % [tag, side], green, side * 1.5, 0.05, ends, Vector2(-0.3, 2.16), openings)
+			box.wall_along_z("out%s%d" % [tag, side], green, side * SIDE, 0.05, ends, Vector2(-0.3, EAVES), openings)
 			_build_ribs(box, "rib%s%d" % [tag, side], rib, side, ends, openings)
 			for w in openings:
 				_build_window_bars(box, "bars%s%d" % [tag, side], side, w)
 			# Vagon uçlarındaki köşe dikmeleri
 			for z in [ends.x + 0.045, ends.y - 0.045]:
-				box.box("post" + tag, metal, Vector3(side * 1.515, 0.93, z), Vector3(0.05, 2.45, 0.05), false)
-		var passage := [[PASSAGE.x, PASSAGE.y, 0.0, 2.02]]
+				box.box("post" + tag, metal, Vector3(side * (SIDE + 0.015), EAVES * 0.5 - 0.15, z), Vector3(0.05, EAVES + 0.29, 0.05), false)
+		var passage := [[PASSAGE.x, PASSAGE.y, 0.0, PASSAGE_HEIGHT]]
 		var is_front := wagon == 0
 		var is_last := wagon == WAGONS.size() - 1
-		box.wall_along_x("front" + tag, green, ends.x, 0.05, width, Vector2(-0.3, 2.16), [[-1.2, 1.2, 1.12, 1.95]] if is_front else passage)
-		box.wall_along_x("back" + tag, green, ends.y, 0.05, width, Vector2(-0.3, 2.16), [REAR_WINDOW] if is_last else passage)
+		box.wall_along_x("front" + tag, green, ends.x, 0.05, width, Vector2(-0.3, EAVES), [WINDSCREEN] if is_front else passage)
+		box.wall_along_x("back" + tag, green, ends.y, 0.05, width, Vector2(-0.3, EAVES), [REAR_WINDOW] if is_last else passage)
 		_build_roof(ends)
 		var middle := (ends.x + ends.y) * 0.5
 		var length := ends.y - ends.x
@@ -328,21 +337,21 @@ func _build_outside() -> void:
 		var count := int(length / 2.2)
 		for i in count:
 			var z := ends.x + length * (i + 0.5) / count
-			for x in [-0.62, 0.62]:
-				box.add_mesh("vents" + tag, steel, _cylinder(0.15, 0.13, 0.1), Transform3D(Basis.IDENTITY, Vector3(x, 2.78, z)))
-				box.add_mesh("vents" + tag, steel, _cylinder(0.08, 0.08, 0.14), Transform3D(Basis.IDENTITY, Vector3(x, 2.68, z)))
-		box.box("frame" + tag, metal, Vector3(0, -0.36, middle), Vector3(2.5, 0.14, length - 0.4), false)
-		box.box("frame" + tag, metal, Vector3(0, -0.55, middle), Vector3(2.2, 0.34, length * 0.24), false)
+			for x in [-0.75, 0.75]:
+				box.add_mesh("vents" + tag, steel, _cylinder(0.15, 0.13, 0.1), Transform3D(Basis.IDENTITY, Vector3(x, 3.13, z)))
+				box.add_mesh("vents" + tag, steel, _cylinder(0.08, 0.08, 0.14), Transform3D(Basis.IDENTITY, Vector3(x, 3.03, z)))
+		box.box("frame" + tag, metal, Vector3(0, -0.36, middle), Vector3(3.1, 0.14, length - 0.4), false)
+		box.box("frame" + tag, metal, Vector3(0, -0.55, middle), Vector3(2.7, 0.34, length * 0.24), false)
 		for z in [ends.x + 2.7, ends.y - 2.7]:
-			box.box("frame" + tag, metal, Vector3(0, -0.5, z), Vector3(1.9, 0.24, 2.6), false)
+			box.box("frame" + tag, metal, Vector3(0, -0.5, z), Vector3(2.2, 0.24, 2.6), false)
 			for dz in [-0.85, 0.85]:
 				_build_axle(z + dz)
 		for side in [-1, 1]:
-			_text("761-%d" % (wagon + 1), Vector3(side * 1.545, 0.42, middle), side * PI * 0.5, 0.02, Color(0.82, 0.82, 0.76), 1)
+			_text("761-%d" % (wagon + 1), Vector3(side * (SIDE + 0.045), 0.42, middle), side * PI * 0.5, 0.02, Color(0.82, 0.82, 0.76), 1)
 	# Tuvaletin ve çay ocağının bacası, motorun egzozu
-	box.box("vent", metal, Vector3(-0.9, 2.8, -2.0), Vector3(0.14, 0.4, 0.14), false)
-	box.box("vent", steel, Vector3(0, 2.8, 0.8), Vector3(0.8, 0.24, 1.3), false)
-	box.box("vent", metal, Vector3(0, 2.98, 0.8), Vector3(0.18, 0.2, 0.4), false)
+	box.box("vent", metal, Vector3(-1.1, 3.15, -2.0), Vector3(0.14, 0.4, 0.14), false)
+	box.box("vent", steel, Vector3(0, 3.15, 0.8), Vector3(0.8, 0.24, 1.3), false)
+	box.box("vent", metal, Vector3(0, 3.33, 0.8), Vector3(0.18, 0.2, 0.4), false)
 	box.finish()
 	_build_nose(CAB.x - 0.05, -1.0)
 	_build_nose(REAR.y + 0.05, 1.0)
@@ -354,20 +363,20 @@ func _build_outside() -> void:
 	for side in [-1, 1]:
 		for w in _windows(side):
 			if w[2] > 0.0:
-				glow.box("spill", spill, Vector3(side * 3.3, DKWorldScroller.GROUND_Y + 0.03, (w[0] + w[1]) * 0.5), Vector3(1.7, 0.01, w[1] - w[0]), false)
+				glow.box("spill", spill, Vector3(side * 3.6, DKWorldScroller.GROUND_Y + 0.03, (w[0] + w[1]) * 0.5), Vector3(1.7, 0.01, w[1] - w[0]), false)
 	glow.finish()
 	DKDaylight.night_only(glow_root)
 
 
 ## Yan duvarın yatay yivleri. Pencere ve kapıda kesilir.
 func _build_ribs(box: DKGreybox, section: String, paint: Material, side: int, ends: Vector2, openings: Array) -> void:
-	for y in [-0.2, -0.06, 0.08, 0.22, 0.36, 0.5, 0.64, 0.78, 2.03, 2.11]:
+	for y in [-0.2, -0.06, 0.08, 0.22, 0.36, 0.5, 0.64, 0.78, 2.32, 2.42]:
 		var cursor := ends.x
 		var cuts := openings.filter(func(o: Array) -> bool: return y > o[2] - 0.04 and y < o[3] + 0.04)
 		for cut in cuts + [[ends.y, ends.y]]:
 			var length: float = cut[0] - cursor
 			if length > 0.05:
-				box.box(section, paint, Vector3(side * 1.532, y, cursor + length * 0.5), Vector3(0.022, 0.035, length), false)
+				box.box(section, paint, Vector3(side * (SIDE + 0.032), y, cursor + length * 0.5), Vector3(0.022, 0.035, length), false)
 			cursor = cut[1]
 
 
@@ -376,7 +385,7 @@ func _build_window_bars(box: DKGreybox, section: String, side: int, w: Array) ->
 	if w[2] == 0.0:
 		return
 	var metal := DKGreybox.paint(Color(0.42, 0.44, 0.42), 0.05)
-	var center := Vector3(side * 1.525, (w[2] + w[3]) * 0.5, (w[0] + w[1]) * 0.5)
+	var center := Vector3(side * (SIDE + 0.025), (w[2] + w[3]) * 0.5, (w[0] + w[1]) * 0.5)
 	var size := Vector2(w[1] - w[0], w[3] - w[2])
 	for y in [w[2], w[3]]:
 		box.box(section, metal, Vector3(center.x, y, center.z), Vector3(0.05, 0.045, size.x + 0.05), false)
@@ -423,10 +432,13 @@ func _build_nose(wall_z: float, forward: float) -> void:
 		var low := _nose_ring(NOSE[i], wall_z, forward)
 		var high := _nose_ring(NOSE[i + 1], wall_z, forward)
 		var kind: String = NOSE[i][3]
+		if kind == "glass":
+			# Yanda iki dar cam, önde ortası kırık tek geniş cam: ortada dikme yoktur
+			_build_windscreen([low[0], low[1], high[1], high[0]])
+			_build_windscreen([low[1], low[2], low[3], high[3], high[2], high[1]])
+			_build_windscreen([low[3], low[4], high[4], high[3]])
+			continue
 		for facet in 4:
-			if kind == "glass":
-				_build_windscreen([low[facet], low[facet + 1], high[facet + 1], high[facet]])
-				continue
 			var tool := SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 			tool.set_smooth_group(-1)
@@ -448,36 +460,36 @@ func _build_nose(wall_z: float, forward: float) -> void:
 	var tip := wall_z + forward * 0.62
 	var facing := Basis(Vector3.RIGHT, PI * 0.5)
 	# Çatıdaki büyük far ve iki yanındaki küçük lambalar
-	box.add_mesh("nose", dark, _cylinder(0.25, 0.25, 0.5), Transform3D(facing, Vector3(0, 2.46, wall_z + forward * 0.2)))
-	box.add_mesh("nose", DKGreybox.paint(ROOF_GREY), _cylinder(0.27, 0.27, 0.06), Transform3D(facing, Vector3(0, 2.46, wall_z + forward * 0.43)))
-	box.add_mesh("lens", DKGreybox.paint(Color(0.34, 0.36, 0.38)), _cylinder(0.19, 0.19, 0.02), Transform3D(facing, Vector3(0, 2.46, wall_z + forward * 0.465)))
+	box.add_mesh("nose", dark, _cylinder(0.25, 0.25, 0.5), Transform3D(facing, Vector3(0, 2.81, wall_z + forward * 0.2)))
+	box.add_mesh("nose", DKGreybox.paint(ROOF_GREY), _cylinder(0.27, 0.27, 0.06), Transform3D(facing, Vector3(0, 2.81, wall_z + forward * 0.43)))
+	box.add_mesh("lens", DKGreybox.paint(Color(0.34, 0.36, 0.38)), _cylinder(0.19, 0.19, 0.02), Transform3D(facing, Vector3(0, 2.81, wall_z + forward * 0.465)))
 	if is_front:
 		_lens = Node3D.new()
 		add_child(_lens)
 		var lens := DKGreybox.new(_lens)
-		lens.add_mesh("lens", DKGreybox.glow(Color(1.0, 0.96, 0.78)), _cylinder(0.19, 0.19, 0.02), Transform3D(facing, Vector3(0, 2.46, wall_z + forward * 0.472)))
+		lens.add_mesh("lens", DKGreybox.glow(Color(1.0, 0.96, 0.78)), _cylinder(0.19, 0.19, 0.02), Transform3D(facing, Vector3(0, 2.81, wall_z + forward * 0.472)))
 		lens.finish()
 	var small := DKGreybox.glow(Color(1.0, 0.93, 0.7) if is_front else Color(0.85, 0.08, 0.05))
-	for x in [-1.2, 1.2]:
+	for x in [-1.46, 1.46]:
 		# Yandaki lambalar çıkık yuvaların içindedir: önde beyaz, arkada kırmızı yanar
-		box.add_mesh("nose", green, _cylinder(0.13, 0.15, 0.3), Transform3D(facing, Vector3(x, 0.52, wall_z + forward * 0.33)))
-		box.add_mesh("small", small, _cylinder(0.075, 0.075, 0.02), Transform3D(facing, Vector3(x, 0.52, wall_z + forward * 0.485)))
-		box.add_mesh("nose", dark, _cylinder(0.06, 0.07, 0.2), Transform3D(facing, Vector3(x, 2.3, wall_z + forward * 0.25)))
+		box.add_mesh("nose", green, _cylinder(0.13, 0.15, 0.3), Transform3D(facing, Vector3(x, 0.45, wall_z + forward * 0.33)))
+		box.add_mesh("small", small, _cylinder(0.075, 0.075, 0.02), Transform3D(facing, Vector3(x, 0.45, wall_z + forward * 0.485)))
+		box.add_mesh("nose", dark, _cylinder(0.06, 0.07, 0.2), Transform3D(facing, Vector3(x, 2.65, wall_z + forward * 0.25)))
 		if is_front:
-			box.box("nose", dark, Vector3(signf(x) * 1.66, 1.35, wall_z - 0.1), Vector3(0.2, 0.03, 0.03), false)
-			box.box("nose", dark, Vector3(signf(x) * 1.72, 1.35, wall_z - 0.12), Vector3(0.04, 0.26, 0.14), false)
+			box.box("nose", dark, Vector3(signf(x) * 1.96, 1.5, wall_z - 0.1), Vector3(0.2, 0.03, 0.03), false)
+			box.box("nose", dark, Vector3(signf(x) * 2.02, 1.5, wall_z - 0.12), Vector3(0.04, 0.26, 0.14), false)
 	# Koşum takımı, kar kürüyen önlüğün yarıkları, tutamaklar
 	box.box("nose", dark, Vector3(0, -0.2, tip), Vector3(0.44, 0.34, 0.12), false)
 	box.box("nose", DKGreybox.paint(Color(0.24, 0.23, 0.22)), Vector3(0, -0.22, tip + forward * 0.12), Vector3(0.24, 0.2, 0.28), false)
 	for i in 5:
 		for side in [-1.0, 1.0]:
-			var x: float = side * (0.34 + i * 0.15)
-			box.box("nose", dark, Vector3(x, -0.6, wall_z + forward * (0.605 - absf(x) * 0.2)), Vector3(0.05, 0.24, 0.05), false, Vector3(0, forward * side * 0.2, 0))
+			var x: float = side * (0.36 + i * 0.19)
+			box.box("nose", dark, Vector3(x, -0.6, wall_z + forward * (0.605 - absf(x) * 0.17)), Vector3(0.05, 0.24, 0.05), false, Vector3(0, forward * side * 0.2, 0))
 	box.finish()
-	_ghost(Vector3(0, 0.8, wall_z + forward * 0.3), Vector3(2.8, 3.4, 0.6))
+	_ghost(Vector3(0, 1.0, wall_z + forward * 0.3), Vector3(3.4, 3.8, 0.6))
 	var yaw := PI if is_front else 0.0
 	# Sefer numarası peron tarafındaki ön yüzde
-	_text("761", Vector3(0.6, 0.19, wall_z + forward * 0.545), yaw + forward * 0.2, 0.022, Color(0.9, 0.9, 0.84), 1)
+	_text("761", Vector3(0.72, 0.16, wall_z + forward * 0.545), yaw + forward * 0.165, 0.022, Color(0.9, 0.9, 0.84), 1)
 
 
 ## Burnun bir yüksekliğindeki beş köşesi, soldan sağa.
@@ -490,21 +502,29 @@ func _nose_ring(row: Array, wall_z: float, forward: float) -> Array[Vector3]:
 
 ## Kabin camı: köşeleri verilen açıklığın çevresine ince lastik çerçeve, ortasına cam.
 func _build_windscreen(corners: Array) -> void:
+	const RIM := 0.04
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_smooth_group(-1)
-	var middle: Vector3 = (corners[0] + corners[1] + corners[2] + corners[3]) * 0.25
+	var half := corners.size() / 2
 	var inner: Array[Vector3] = []
-	for c in corners:
-		var toward: Vector3 = middle - c
-		inner.append(c + Vector3(toward.x, 0, toward.z).normalized() * 0.055 + Vector3(0, signf(toward.y) * 0.05, 0))
-	for i in 4:
-		var next := (i + 1) % 4
+	for i in corners.size():
+		var c: Vector3 = corners[i]
+		var up := RIM if i < half else -RIM
+		var toward := Vector3.ZERO     # yalnızca iki uçtaki köşeler içeri çekilir, ortadaki kırıkta çerçeve yoktur
+		if i in [0, half]:
+			toward = corners[i + 1] - c
+		elif i in [half - 1, corners.size() - 1]:
+			toward = corners[i - 1] - c
+		inner.append(c + Vector3(toward.x, 0, toward.z).normalized() * RIM + Vector3(0, up, 0))
+	for i in corners.size():
+		var next := (i + 1) % corners.size()
 		_quad(tool, corners[i], corners[next], inner[next], inner[i])
 	_add_surface(tool, NOSE_COLORS["green"])
 	var pane := SurfaceTool.new()
 	pane.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_quad(pane, inner[0], inner[1], inner[2], inner[3])
+	for i in half - 1:
+		_quad(pane, inner[i], inner[i + 1], inner[corners.size() - 2 - i], inner[corners.size() - 1 - i])
 	var glass := MeshInstance3D.new()
 	glass.mesh = pane.commit()
 	glass.material_override = DKGreybox.glow(Color(0.45, 0.55, 0.7, 0.07)).duplicate()
@@ -555,7 +575,7 @@ func _build_axle(z: float) -> void:
 	wheel.height = 0.1
 	wheel.radial_segments = 10
 	wheel.rings = 1
-	for x in [-0.76, 0.76]:
+	for x in [-GAUGE, GAUGE]:
 		box.add_mesh("wheel", DKGreybox.paint(Color(0.2, 0.19, 0.2)), wheel, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(x, 0, 0)))
 		box.box("spoke", DKGreybox.paint(Color(0.34, 0.33, 0.33)), Vector3(x, 0, 0), Vector3(0.13, 0.66, 0.1), false)
 	box.finish()
@@ -566,7 +586,7 @@ func _build_axle(z: float) -> void:
 func _build_cab() -> void:
 	var box := DKGreybox.new(self, INSIDE)
 	var panel := DKGreybox.paint(CREAM.lerp(OCHRE, 0.4))
-	box.box("console", panel, Vector3(0, 0.45, -8.2), Vector3(2.8, 0.9, 0.7))
+	box.box("console", panel, Vector3(0, 0.45, -8.2), Vector3(HALF * 2 - 0.1, 0.9, 0.7))
 	# Gösterge panosu: kadranlardan her yandan taşan bir çerçevesi vardır
 	box.box("console", panel, Vector3(-0.58, 1.045, -8.42), Vector3(1.6, 0.29, 0.16), false)
 	box.box("console", DKGreybox.paint(BRASS, 0.03), Vector3(-0.58, 1.195, -8.415), Vector3(1.62, 0.014, 0.18), false)
@@ -668,14 +688,14 @@ func _build_compartment(index: int) -> void:
 	var sheet := DKGreybox.paint(Color(0.62, 0.62, 0.6))
 	var blanket := DKGreybox.paint(Color(0.33, 0.16, 0.14))
 	for y in [0.42, 1.36]:
-		box.box(section, frame, Vector3(-0.5, y, z + 0.4), Vector3(1.85, 0.08, 0.72))
-		box.box(section, sheet, Vector3(-0.5, y + 0.08, z + 0.4), Vector3(1.8, 0.1, 0.66), false)
-		box.box(section, blanket, Vector3(-0.195, y + 0.14, z + 0.4), Vector3(1.2, 0.05, 0.68), false)
-		box.box(section, sheet, Vector3(-1.2, y + 0.17, z + 0.4), Vector3(0.32, 0.1, 0.5), false)
-	box.box(section, frame, Vector3(-1.22, 0.72, z + 1.65), Vector3(0.42, 0.05, 0.6))
+		box.box(section, frame, Vector3(-0.8, y, z + 0.4), Vector3(1.85, 0.08, 0.72))
+		box.box(section, sheet, Vector3(-0.8, y + 0.08, z + 0.4), Vector3(1.8, 0.1, 0.66), false)
+		box.box(section, blanket, Vector3(-0.495, y + 0.14, z + 0.4), Vector3(1.2, 0.05, 0.68), false)
+		box.box(section, sheet, Vector3(-1.5, y + 0.17, z + 0.4), Vector3(0.32, 0.1, 0.5), false)
+	box.box(section, frame, Vector3(-1.52, 0.72, z + 1.65), Vector3(0.42, 0.05, 0.6))
 	# Bagaj rafı ve palto askısı
-	box.box(section, frame, Vector3(-0.75, 1.95, z + 2.33), Vector3(1.3, 0.04, 0.28), false)
-	for x in [-1.1, -0.8, -0.5]:
+	box.box(section, frame, Vector3(-1.05, 1.95, z + 2.33), Vector3(1.3, 0.04, 0.28), false)
+	for x in [-1.4, -1.1, -0.8]:
 		box.box(section, DKGreybox.paint(BRASS, 0.03), Vector3(x, 1.7, z + 2.44), Vector3(0.03, 0.08, 0.06), false)
 	box.finish()
 	_sliding_door(z + 1.4, tr("%d. kompartıman") % (index + 1), str(index + 1))
@@ -739,44 +759,44 @@ func _build_office_wagon() -> void:
 	box.wall_along_x("wc", wall, WC.y, 0.05, Vector2(-HALF, PARTITION_X), Vector2(0, HEIGHT))
 	box.wall_along_z("wc", wall, PARTITION_X, 0.05, WC, Vector2(0, HEIGHT), [[-3.82, -3.07, 0.0, 2.0]])
 	var tile := DKGreybox.paint(Color(0.6, 0.66, 0.64), 0.1)
-	box.box("tile", tile, Vector3(-0.5, 0.006, -3.8), Vector3(1.86, 0.012, 1.54), false)
-	box.box("tile", tile, Vector3(-0.5, 0.6, WC.x + 0.03), Vector3(1.86, 1.2, 0.012), false)
-	box.box("tile", tile, Vector3(-0.5, 0.6, WC.y - 0.03), Vector3(1.86, 1.2, 0.012), false)
+	box.box("tile", tile, Vector3(-0.8, 0.006, -3.8), Vector3(1.86, 0.012, 1.54), false)
+	box.box("tile", tile, Vector3(-0.8, 0.6, WC.x + 0.03), Vector3(1.86, 1.2, 0.012), false)
+	box.box("tile", tile, Vector3(-0.8, 0.6, WC.y - 0.03), Vector3(1.86, 1.2, 0.012), false)
 	box.box("tile", tile, Vector3(-HALF + 0.03, 0.6, -3.8), Vector3(0.012, 1.2, 1.54), false)
 	_sliding_door(-3.82, "Tuvalet", "WC")
 	# Çay kahve köşesi: koridora açık tezgâh, dolap, ocak
-	box.box("counter", wood, Vector3(-1.12, 0.43, -2.0), Vector3(0.6, 0.86, 1.9))
-	box.box("counter", steel, Vector3(-1.1, 0.88, -2.0), Vector3(0.66, 0.04, 1.94), false)
+	box.box("counter", wood, Vector3(-1.42, 0.43, -2.0), Vector3(0.6, 0.86, 1.9))
+	box.box("counter", steel, Vector3(-1.4, 0.88, -2.0), Vector3(0.66, 0.04, 1.94), false)
 	for z in [-2.45, -1.55]:
-		box.box("counter", dark, Vector3(-0.81, 0.45, z), Vector3(0.012, 0.7, 0.02), false)
-	box.box("shelf", wood, Vector3(-1.27, 1.95, -2.0), Vector3(0.3, 0.34, 1.9), false)
-	box.box("hob", dark, Vector3(-1.12, 0.92, -2.3), Vector3(0.36, 0.05, 0.74), false)
+		box.box("counter", dark, Vector3(-1.11, 0.45, z), Vector3(0.012, 0.7, 0.02), false)
+	box.box("shelf", wood, Vector3(-1.57, 1.95, -2.0), Vector3(0.3, 0.34, 1.9), false)
+	box.box("hob", dark, Vector3(-1.42, 0.92, -2.3), Vector3(0.36, 0.05, 0.74), false)
 	for i in 5:
-		box.box("cups", paper, Vector3(-1.28, 0.95, -1.62 + i * 0.12), Vector3(0.07, 0.09, 0.07), false)
-	box.box("tins", DKGreybox.paint(Color(0.46, 0.16, 0.13)), Vector3(-1.3, 0.98, -1.12), Vector3(0.14, 0.17, 0.14), false)
-	box.box("tins", DKGreybox.paint(Color(0.24, 0.34, 0.3)), Vector3(-1.1, 0.97, -1.12), Vector3(0.12, 0.14, 0.12), false)
-	_text("ÇAY · KAHVE", Vector3(-1.115, 1.95, -2.0), PI * 0.5, 0.008, Color(0.93, 0.86, 0.66), INSIDE)
+		box.box("cups", paper, Vector3(-1.58, 0.95, -1.62 + i * 0.12), Vector3(0.07, 0.09, 0.07), false)
+	box.box("tins", DKGreybox.paint(Color(0.46, 0.16, 0.13)), Vector3(-1.6, 0.98, -1.12), Vector3(0.14, 0.17, 0.14), false)
+	box.box("tins", DKGreybox.paint(Color(0.24, 0.34, 0.3)), Vector3(-1.4, 0.97, -1.12), Vector3(0.12, 0.14, 0.12), false)
+	_text("ÇAY · KAHVE", Vector3(-1.415, 1.95, -2.0), PI * 0.5, 0.008, Color(0.93, 0.86, 0.66), INSIDE)
 	# İdare: masa, sandalye, dosya dolabı, daktilo
 	box.wall_along_x("office", wall, OFFICE.x, 0.05, Vector2(-HALF, PARTITION_X), Vector2(0, HEIGHT))
 	box.wall_along_z("office", wall, PARTITION_X, 0.05, OFFICE, Vector2(0, HEIGHT), [[-0.5, 1.7, 0.0, 2.0]])
-	box.box("desk", wood, Vector3(-1.1, 0.74, 0.3), Vector3(0.62, 0.05, 1.5))
+	box.box("desk", wood, Vector3(-1.4, 0.74, 0.3), Vector3(0.62, 0.05, 1.5))
 	for z in [-0.35, 0.95]:
-		box.box("desk", wood, Vector3(-1.1, 0.36, z), Vector3(0.56, 0.72, 0.3))
-	box.box("typewriter", dark, Vector3(-1.08, 0.83, 0.3), Vector3(0.32, 0.12, 0.36), false)
-	box.box("typewriter", paper, Vector3(-1.2, 0.98, 0.3), Vector3(0.012, 0.22, 0.24), false, Vector3(0, 0, 0.2))
+		box.box("desk", wood, Vector3(-1.4, 0.36, z), Vector3(0.56, 0.72, 0.3))
+	box.box("typewriter", dark, Vector3(-1.38, 0.83, 0.3), Vector3(0.32, 0.12, 0.36), false)
+	box.box("typewriter", paper, Vector3(-1.5, 0.98, 0.3), Vector3(0.012, 0.22, 0.24), false, Vector3(0, 0, 0.2))
 	for i in 4:
-		box.box("files", paper, Vector3(-1.1, 0.78 + i * 0.022, 0.85), Vector3(0.24, 0.016, 0.3), false, Vector3(0, i * 0.13, 0))
-	box.box("cabinet", steel, Vector3(-1.15, 0.62, -0.75), Vector3(0.52, 1.24, 0.42))
+		box.box("files", paper, Vector3(-1.4, 0.78 + i * 0.022, 0.85), Vector3(0.24, 0.016, 0.3), false, Vector3(0, i * 0.13, 0))
+	box.box("cabinet", steel, Vector3(-1.45, 0.62, -0.75), Vector3(0.52, 1.24, 0.42))
 	for y in [0.25, 0.62, 0.99]:
-		box.box("cabinet", dark, Vector3(-0.885, y, -0.75), Vector3(0.015, 0.03, 0.14), false)
-	box.box("stool", wood, Vector3(-0.42, 0.45, 0.3), Vector3(0.38, 0.05, 0.38))
-	box.box("stool", dark, Vector3(-0.42, 0.22, 0.3), Vector3(0.06, 0.44, 0.06), false)
+		box.box("cabinet", dark, Vector3(-1.185, y, -0.75), Vector3(0.015, 0.03, 0.14), false)
+	box.box("stool", wood, Vector3(-0.72, 0.45, 0.3), Vector3(0.38, 0.05, 0.38))
+	box.box("stool", dark, Vector3(-0.72, 0.22, 0.3), Vector3(0.06, 0.44, 0.06), false)
 	# Yangın kovaları: idarede ve arka sahanlıkta. İdarenin dip duvarında harita, altında alçak dolap
-	for at in [Vector3(-1.25, 0.17, 1.35), Vector3(-1.25, 0.17, 25.65)]:
+	for at in [Vector3(-1.55, 0.17, 1.35), Vector3(-1.55, 0.17, 25.65)]:
 		box.box("bucket%d" % int(at.z), DKGreybox.paint(Color(0.5, 0.13, 0.1)), at, Vector3(0.26, 0.34, 0.26), false)
-	box.box("cabinet", wood, Vector3(-0.5, 0.35, 2.6), Vector3(1.7, 0.7, 0.32))
+	box.box("cabinet", wood, Vector3(-0.8, 0.35, 2.6), Vector3(1.7, 0.7, 0.32))
 	for i in 7:
-		box.box("cabinet", DKGreybox.paint(Color(0.46, 0.16, 0.13) if i % 3 == 0 else Color(0.3, 0.34, 0.3)), Vector3(-1.2 + i * 0.07, 0.82, 2.63), Vector3(0.05, 0.24, 0.18), false)
+		box.box("cabinet", DKGreybox.paint(Color(0.46, 0.16, 0.13) if i % 3 == 0 else Color(0.3, 0.34, 0.3)), Vector3(-1.5 + i * 0.07, 0.82, 2.63), Vector3(0.05, 0.24, 0.18), false)
 	box.finish()
 
 
@@ -786,7 +806,7 @@ func _build_entry_door() -> void:
 	add_child(_door)
 	for layer in [1, INSIDE]:
 		var leaf := DKGreybox.new(_door, layer)
-		var x := 1.5 if layer == 1 else HALF - 0.02
+		var x := SIDE if layer == 1 else HALF - 0.02
 		var paint := DKGreybox.paint(SIDE_GREEN.darkened(0.12) if layer == 1 else CREAM)
 		leaf.wall_along_z("leaf", paint, x, 0.03, Vector2(-6.02, -5.08), Vector2(0, 2.0), [[-5.85, -5.25, 1.05, 1.75]])
 		leaf.finish()
@@ -795,23 +815,23 @@ func _build_entry_door() -> void:
 	handle.used.connect(_use_door)
 	# Peronla vagon arasındaki basamak: görünmez rampa üstünde yürünür
 	var low := DKStationBuilder.PLATFORM - 0.005
-	_platform_only.append(_ramp([Vector2(1.4, 0), Vector2(1.47, 0), Vector2(2.22, low), Vector2(1.4, -0.12), Vector2(2.22, low - 0.1)]))
+	_platform_only.append(_ramp([Vector2(1.7, 0), Vector2(1.77, 0), Vector2(2.52, low), Vector2(1.7, -0.12), Vector2(2.52, low - 0.1)]))
 	var step := DKGreybox.new(self)
-	step.box("step", DKGreybox.paint(DARK), Vector3(1.64, -0.16, -5.55), Vector3(0.3, 0.05, 0.86), false)
+	step.box("step", DKGreybox.paint(DARK), Vector3(1.94, -0.16, -5.55), Vector3(0.3, 0.05, 0.86), false)
 	step.finish()
 	# Trenin önünde ve arkasında perondan raya düşülmesin
-	_platform_only.append(_ghost(Vector3(1.7, 0.8, -8.7 - 30.0), Vector3(0.1, 3.0, 60.0)))
-	_platform_only.append(_ghost(Vector3(1.7, 0.8, REAR.y + 30.2), Vector3(0.1, 3.0, 60.0)))
+	_platform_only.append(_ghost(Vector3(2.0, 0.8, -8.7 - 30.0), Vector3(0.1, 3.0, 60.0)))
+	_platform_only.append(_ghost(Vector3(2.0, 0.8, REAR.y + 30.2), Vector3(0.1, 3.0, 60.0)))
 	# Gar dışında kara inen açılır basamak: yine görünmez rampa üstünde yürünür
-	_field_ramp = _ramp([Vector2(1.42, 0), Vector2(1.54, 0), Vector2(3.0, -1.16), Vector2(1.42, -0.1), Vector2(2.9, -1.2)])
+	_field_ramp = _ramp([Vector2(1.72, 0), Vector2(1.84, 0), Vector2(3.3, -1.16), Vector2(1.72, -0.1), Vector2(3.2, -1.2)])
 	_field_steps = Node3D.new()
 	add_child(_field_steps)
 	var ladder := DKGreybox.new(_field_steps)
 	var metal := DKGreybox.paint(Color(0.2, 0.2, 0.21))
 	for i in 4:
-		ladder.box("tread", metal, Vector3(1.72 + i * 0.3, -0.22 - i * 0.235, -5.55), Vector3(0.24, 0.04, 0.8), false)
+		ladder.box("tread", metal, Vector3(2.02 + i * 0.3, -0.22 - i * 0.235, -5.55), Vector3(0.24, 0.04, 0.8), false)
 	for z in [-5.97, -5.13]:
-		ladder.box("tread", metal, Vector3(2.2, -0.62, z), Vector3(1.6, 0.09, 0.03), false, Vector3(0, 0, -0.663))
+		ladder.box("tread", metal, Vector3(2.5, -0.62, z), Vector3(1.6, 0.09, 0.03), false, Vector3(0, 0, -0.663))
 	ladder.finish()
 	set_field(false)
 
@@ -891,7 +911,7 @@ func _hang_pictures() -> void:
 	var east := HALF - 0.025
 	DKPoster.hang(self, "goz", Vector3(-east, 1.5, -6.6), PI * 0.5, 0.4, INSIDE)
 	DKPoster.hang(self, "kagit", Vector3(PARTITION_X + 0.03, 1.5, -5.55), PI * 0.5, 0.42, INSIDE)
-	DKPoster.hang(self, "cay", Vector3(-0.35, 1.5, OFFICE.x - 0.025), PI, 0.38, INSIDE)
+	DKPoster.hang(self, "cay", Vector3(-0.65, 1.5, OFFICE.x - 0.025), PI, 0.38, INSIDE)
 	DKPoster.hang(self, "baskan", Vector3(-east, 1.62, -0.72), PI * 0.5, 0.34, INSIDE)
 	DKPoster.hang(self, "tarife", Vector3(east, 1.45, 2.15), -PI * 0.5, 0.42, INSIDE)
 	DKPoster.hang(self, "viyaduk", Vector3(east, 1.5, -0.85), -PI * 0.5, 0.52, INSIDE)
@@ -902,25 +922,25 @@ func _hang_pictures() -> void:
 		if i % ROOMS_PER_WAGON < ROOMS_PER_WAGON - 1:
 			var id: String = DKPoster.PAINTINGS[i % 3] if i % 2 == 1 else ROOM_POSTERS[i / 2 % ROOM_POSTERS.size()]
 			DKPoster.hang(self, id, Vector3(east, 1.42, z + COMPARTMENT_LENGTH), -PI * 0.5, 0.5 if i % 2 == 1 else 0.38, INSIDE)
-		DKPoster.hang(self, DKPoster.PAINTINGS[(i * 2 + 1) % 4], Vector3(-0.62, 1.36, z + COMPARTMENT_LENGTH - 0.025), PI, 0.44, INSIDE)
+		DKPoster.hang(self, DKPoster.PAINTINGS[(i * 2 + 1) % 4], Vector3(-0.92, 1.36, z + COMPARTMENT_LENGTH - 0.025), PI, 0.44, INSIDE)
 
 
 func _build_lights() -> void:
 	var box := DKGreybox.new(self, INSIDE)
 	var bulb := DKGreybox.glow(Color(1.0, 0.74, 0.4))
-	box.box("bulb", bulb, Vector3(0, 2.05, -8.5), Vector3(0.3, 0.12, 0.06), false)
-	_light(Vector3(0, 1.95, -7.9), 2.9, 0.75)
-	box.box("bulb", bulb, Vector3(-0.6, 2.17, -5.3), Vector3(0.16, 0.05, 0.3), false)
-	_light(Vector3(-0.6, 1.9, -5.3), 2.0, 0.42)
+	box.box("bulb", bulb, Vector3(0, 2.43, -8.5), Vector3(0.36, 0.1, 0.08), false)
+	_light(Vector3(0, 2.15, -7.8), 3.3, 0.85)
+	box.box("bulb", bulb, Vector3(-0.9, HEIGHT - 0.03, -5.3), Vector3(0.16, 0.05, 0.3), false)
+	_light(Vector3(-0.9, 2.1, -5.3), 2.3, 0.48)
 	box.finish()
 	# Vagon lambaları konsoldaki şalterle birlikte söner: [ampulün yeri, boyu, ışığın yeri, erimi, gücü]
-	var lamps := [[Vector3(0.95, HEIGHT - 0.03, -5.55), Vector3(0.3, 0.05, 0.16), Vector3(0.95, 1.95, -5.55), 2.4, 0.6]]
-	for light in [[Vector3(-0.5, 2.17, -3.8), 2.0, 0.55], [Vector3(-0.4, 2.17, -2.0), 2.5, 0.6], [Vector3(-0.4, 2.17, 0.5), 2.8, 0.65], [Vector3(0.9, 2.17, 1.9), 2.0, 0.35]]:
+	var lamps := [[Vector3(0.95, HEIGHT - 0.03, -5.55), Vector3(0.3, 0.05, 0.16), Vector3(0.95, 2.15, -5.55), 2.7, 0.7]]
+	for light in [[Vector3(-0.8, HEIGHT - 0.03, -3.8), 2.3, 0.55], [Vector3(-0.5, HEIGHT - 0.03, -2.0), 2.9, 0.6], [Vector3(-0.6, HEIGHT - 0.03, 0.5), 3.0, 0.65], [Vector3(0.95, HEIGHT - 0.03, 1.9), 2.6, 0.5]]:
 		lamps.append([light[0], Vector3(0.16, 0.05, 0.3), light[0] - Vector3(0, 0.27, 0), light[1], light[2]])
 	for i in COMPARTMENTS:
 		var z := compartment_z(i)
-		lamps.append([Vector3(PARTITION_X + 0.06, 1.86, z + 2.34), Vector3(0.07, 0.18, 0.12), Vector3(PARTITION_X + 0.4, 1.8, z + 1.9), 2.1, 0.5])
-		lamps.append([Vector3(-HALF + 0.07, 1.9, z + 1.65), Vector3(0.06, 0.1, 0.24), Vector3(-0.9, 1.8, z + 1.65), 2.0, 0.5])
+		lamps.append([Vector3(0.95, HEIGHT - 0.025, z + 1.25), Vector3(0.34, 0.04, 0.34), Vector3(0.95, HEIGHT - 0.45, z + 1.25), 2.7, 0.62])
+		lamps.append([Vector3(-HALF + 0.07, 1.9, z + 1.65), Vector3(0.06, 0.1, 0.24), Vector3(-1.2, 1.9, z + 1.65), 2.2, 0.5])
 	_lit_bulbs = Node3D.new()
 	_dead_bulbs = Node3D.new()
 	add_child(_lit_bulbs)
@@ -937,7 +957,7 @@ func _build_lights() -> void:
 	_wagon_lights.append(_light(Vector3(0.2, 1.9, 25.1), 2.2, 0.35))
 	_beam = SpotLight3D.new()
 	var beam := _beam
-	beam.position = Vector3(0, 2.46, -9.2)
+	beam.position = Vector3(0, 2.81, -9.2)
 	beam.rotation_degrees.x = -6.5
 	beam.light_color = Color(1.0, 0.93, 0.74)
 	beam.light_energy = 9.0

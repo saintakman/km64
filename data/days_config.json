@@ -90,14 +90,16 @@
         1,
         1
       ],
-      "title": "Öğrenme: kapı, ranza, sürüş",
+      "title": "İlk tam gün: sabah, vardiya, Korvan akşamı (life.json)",
       "passengers_per_day": [
         4,
         5
       ],
+      "timetable": { "dep": "08:00", "arr": "09:00" },
+      "calls": ["KORVAN", "TEMRA-2"],
       "boarding_split": [
-        4,
-        1
+        5,
+        5
       ],
       "error_rate": 0.0,
       "archetype_weights": {
@@ -215,7 +217,7 @@
     "B_reduced": "Azaltılmış içerik: A setlerinden türetilen modüler parçalar, daha çok prosedürel gün. Zaman kalırsa zenginleşir."
   },
   "day_service": {
-    "days": [3, 7, 11, 16, 20, 24, 27, 31],
+    "days": [1, 3, 7, 11, 16, 20, 24, 27, 31],
     "notes": "Gündüz seferleri: kasvetli, gri bir gündüz. Öteki günler gece seferidir. Yuri'nin, aşınma takviminin ve belge değişimlerinin günleri bilerek gece kaldı. Gündüz köyün boş olduğu pencereden değil bacadan anlaşılır: oturulan evin bacası tüter.",
     "timetable": [
       { "week": 1, "dep": "12:00", "arr": "14:10" },

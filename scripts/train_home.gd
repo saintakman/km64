@@ -4,13 +4,16 @@ extends Node3D
 
 signal bed_used
 signal notice(text: String)
+signal letter_used
+signal order_used
 
 const LAYER := DKTrainCar.INSIDE
 const BED := DKTrainCar.BED
 const EAST := DKTrainCar.PARTITION_X - 0.03     ## bölmenin kabine bakan yüzü
 const BACK := DKTrainCar.ENTRY.y - 0.025        ## tuvaletin duvarı
-const STAND := Vector3(-0.5, 0, -4.83)          ## komodin
-const WARDROBE := Vector3(0.2, 0, -6.02)
+const STAND := Vector3(-0.8, 0, -4.83)          ## komodin
+const BOARD_Z := -4.98                         ## görev kâğıdı ve posta gözü: biniş kapısının karşısı
+const WARDROBE := Vector3(-0.1, 0, -6.02)
 const FAMILY := preload("res://assets/items/aile.png")
 const PHOTO_WORDS := [
 	"Üçümüz, Korvan'da bir fotoğrafçı dükkânında. Arkasında tarih var: Mayıs 1984.",
@@ -19,11 +22,14 @@ const PHOTO_WORDS := [
 ]
 
 var lamp_on := true
+var bed_prompt := func() -> String: return "Yatak: oyunu kaydet"
+var order_prompt := func() -> String: return "Görev kâğıdı: bak"
 
 var _lamp: OmniLight3D
 var _shade: MeshInstance3D
 var _wardrobe_open := false
 var _looks := 0
+var _letter: Node3D
 
 
 func _ready() -> void:
@@ -32,6 +38,7 @@ func _ready() -> void:
 	_build_wardrobe()
 	_build_stove()
 	_build_walls()
+	_build_board()
 
 
 func _build_bed() -> void:
@@ -53,12 +60,12 @@ func _build_bed() -> void:
 	box.box("rest", sheet, Vector3(BED.x, 0.55, -4.87), Vector3(0.48, 0.1, 0.3), false, Vector3(-0.14, 0, 0))
 	# Yatağın önünde kilim ve terlikler
 	for i in 7:
-		box.box("rug", DKGreybox.paint([Color(0.44, 0.18, 0.15), Color(0.6, 0.52, 0.36), Color(0.2, 0.25, 0.32)][[0, 1, 0, 2, 0, 1, 0][i]]), Vector3(-0.38, 0.008, -5.86 + i * 0.115), Vector3(0.58, 0.012, 0.115), false)
-	for x in [-0.62, -0.5]:
-		box.box("slipper", DKGreybox.paint(Color(0.3, 0.2, 0.16)), Vector3(x, 0.03, -5.0 - (x + 0.62) * 0.4), Vector3(0.09, 0.03, 0.24), false, Vector3(0, x + 0.5, 0))
-		box.box("slipper", DKGreybox.paint(Color(0.46, 0.34, 0.22)), Vector3(x, 0.055, -5.05 - (x + 0.62) * 0.4), Vector3(0.1, 0.04, 0.12), false, Vector3(0, x + 0.5, 0))
+		box.box("rug", DKGreybox.paint([Color(0.44, 0.18, 0.15), Color(0.6, 0.52, 0.36), Color(0.2, 0.25, 0.32)][[0, 1, 0, 2, 0, 1, 0][i]]), Vector3(-0.68, 0.008, -5.86 + i * 0.115), Vector3(0.58, 0.012, 0.115), false)
+	for x in [-0.92, -0.8]:
+		box.box("slipper", DKGreybox.paint(Color(0.3, 0.2, 0.16)), Vector3(x, 0.03, -5.0 - (x + 0.92) * 0.4), Vector3(0.09, 0.03, 0.24), false, Vector3(0, x + 0.8, 0))
+		box.box("slipper", DKGreybox.paint(Color(0.46, 0.34, 0.22)), Vector3(x, 0.055, -5.05 - (x + 0.92) * 0.4), Vector3(0.1, 0.04, 0.12), false, Vector3(0, x + 0.8, 0))
 	box.finish()
-	var bed := DKInteractable.create(self, BED + Vector3(0, 0.05, -0.12), Vector3(0.68, 0.4, 1.46), func() -> String: return "Yatak: oyunu kaydet")
+	var bed := DKInteractable.create(self, BED + Vector3(0, 0.05, -0.12), Vector3(0.68, 0.4, 1.46), func() -> String: return bed_prompt.call())
 	bed.used.connect(func(_steps: int) -> void: bed_used.emit())
 
 
@@ -215,16 +222,16 @@ func _build_stove() -> void:
 	var box := DKGreybox.new(self, LAYER)
 	var iron := DKGreybox.paint(DKTrainCar.DARK)
 	var brass := DKGreybox.paint(DKTrainCar.BRASS, 0.03)
-	box.box("stove", iron, Vector3(0.12, 0.42, -4.9), Vector3(0.4, 0.84, 0.4))
-	box.box("stove", iron, Vector3(0.12, 1.5, -4.86), Vector3(0.11, 1.4, 0.11), false)
-	box.box("stove", DKGreybox.glow(Color(0.95, 0.42, 0.12)), Vector3(0.12, 0.3, -5.103), Vector3(0.18, 0.05, 0.008), false)
-	box.box("stove", brass, Vector3(0.12, 0.44, -5.11), Vector3(0.24, 0.02, 0.02), false)
+	box.box("stove", iron, Vector3(-0.18, 0.42, -4.9), Vector3(0.4, 0.84, 0.4))
+	box.box("stove", iron, Vector3(-0.18, 1.5, -4.86), Vector3(0.11, 1.4, 0.11), false)
+	box.box("stove", DKGreybox.glow(Color(0.95, 0.42, 0.12)), Vector3(-0.18, 0.3, -5.103), Vector3(0.18, 0.05, 0.008), false)
+	box.box("stove", brass, Vector3(-0.18, 0.44, -5.11), Vector3(0.24, 0.02, 0.02), false)
 	# Çaydanlık
 	var enamel := DKGreybox.paint(Color(0.24, 0.36, 0.42), 0.04, 0.01)
-	box.box("kettle", enamel, Vector3(0.02, 0.91, -5.0), Vector3(0.15, 0.13, 0.15), false)
-	box.box("kettle", enamel, Vector3(0.02, 0.985, -5.0), Vector3(0.09, 0.03, 0.09), false)
-	box.box("kettle", enamel, Vector3(-0.08, 0.93, -5.0), Vector3(0.08, 0.025, 0.025), false, Vector3(0, 0, -0.5))
-	box.box("kettle", iron, Vector3(0.02, 1.04, -5.0), Vector3(0.14, 0.014, 0.02), false)
+	box.box("kettle", enamel, Vector3(-0.28, 0.91, -5.0), Vector3(0.15, 0.13, 0.15), false)
+	box.box("kettle", enamel, Vector3(-0.28, 0.985, -5.0), Vector3(0.09, 0.03, 0.09), false)
+	box.box("kettle", enamel, Vector3(-0.38, 0.93, -5.0), Vector3(0.08, 0.025, 0.025), false, Vector3(0, 0, -0.5))
+	box.box("kettle", iron, Vector3(-0.28, 1.04, -5.0), Vector3(0.14, 0.014, 0.02), false)
 	box.finish()
 
 
@@ -232,10 +239,10 @@ func _build_stove() -> void:
 func _build_walls() -> void:
 	var box := DKGreybox.new(self, LAYER)
 	var wood := DKGreybox.paint(Color(0.36, 0.23, 0.14))
-	box.box("shelf", wood, Vector3(-0.66, 1.5, BACK - 0.09), Vector3(0.96, 0.025, 0.18), false)
-	for x in [-1.05, -0.28]:
+	box.box("shelf", wood, Vector3(-0.96, 1.5, BACK - 0.09), Vector3(0.96, 0.025, 0.18), false)
+	for x in [-1.35, -0.58]:
 		box.box("shelf", wood, Vector3(x, 1.44, BACK - 0.05), Vector3(0.025, 0.1, 0.1), false)
-	var x := -1.1
+	var x := -1.4
 	var spines := [Color(0.42, 0.14, 0.12), Color(0.2, 0.3, 0.28), Color(0.5, 0.4, 0.22), Color(0.2, 0.24, 0.34), Color(0.36, 0.2, 0.13), Color(0.5, 0.48, 0.42), Color(0.42, 0.14, 0.12)]
 	for i in spines.size():
 		var wide: float = [0.03, 0.04, 0.026, 0.036, 0.045, 0.03, 0.034][i]
@@ -243,26 +250,26 @@ func _build_walls() -> void:
 		box.box("books", DKGreybox.paint(spines[i]), Vector3(x + wide * 0.5, 1.5125 + tall * 0.5, BACK - 0.08), Vector3(wide, tall, 0.13), false)
 		x += wide + 0.003
 	# Saksıda sardunya ve küçük oyuncak tren
-	box.box("pot", DKGreybox.paint(Color(0.52, 0.27, 0.17)), Vector3(-0.68, 1.565, BACK - 0.09), Vector3(0.1, 0.1, 0.1), false)
+	box.box("pot", DKGreybox.paint(Color(0.52, 0.27, 0.17)), Vector3(-0.98, 1.565, BACK - 0.09), Vector3(0.1, 0.1, 0.1), false)
 	var leaf := DKGreybox.paint(Color(0.22, 0.36, 0.2), 0.08)
 	for i in 6:
 		var angle := TAU * i / 6.0
-		box.box("pot", leaf, Vector3(-0.68 + cos(angle) * 0.045, 1.66 + (i % 2) * 0.03, BACK - 0.09 + sin(angle) * 0.04), Vector3(0.05, 0.03, 0.05), false, Vector3(0.4 * sin(angle), angle, -0.4 * cos(angle)))
+		box.box("pot", leaf, Vector3(-0.98 + cos(angle) * 0.045, 1.66 + (i % 2) * 0.03, BACK - 0.09 + sin(angle) * 0.04), Vector3(0.05, 0.03, 0.05), false, Vector3(0.4 * sin(angle), angle, -0.4 * cos(angle)))
 	for i in 3:
-		box.box("pot", DKGreybox.paint(Color(0.62, 0.16, 0.14)), Vector3(-0.7 + i * 0.025, 1.73 + (i % 2) * 0.02, BACK - 0.09), Vector3(0.03, 0.025, 0.03), false)
+		box.box("pot", DKGreybox.paint(Color(0.62, 0.16, 0.14)), Vector3(-1.0 + i * 0.025, 1.73 + (i % 2) * 0.02, BACK - 0.09), Vector3(0.03, 0.025, 0.03), false)
 	var red := DKGreybox.paint(Color(0.58, 0.13, 0.11))
-	box.box("toy", red, Vector3(-0.42, 1.548, BACK - 0.1), Vector3(0.14, 0.04, 0.055), false)
-	box.box("toy", red, Vector3(-0.375, 1.588, BACK - 0.1), Vector3(0.05, 0.05, 0.05), false)
-	box.box("toy", DKGreybox.paint(DKTrainCar.DARK), Vector3(-0.46, 1.585, BACK - 0.1), Vector3(0.02, 0.035, 0.02), false)
+	box.box("toy", red, Vector3(-0.72, 1.548, BACK - 0.1), Vector3(0.14, 0.04, 0.055), false)
+	box.box("toy", red, Vector3(-0.675, 1.588, BACK - 0.1), Vector3(0.05, 0.05, 0.05), false)
+	box.box("toy", DKGreybox.paint(DKTrainCar.DARK), Vector3(-0.76, 1.585, BACK - 0.1), Vector3(0.02, 0.035, 0.02), false)
 	for i in 3:
-		box.box("toy", DKGreybox.paint(DKTrainCar.BRASS, 0.03, 0.01), Vector3(-0.47 + i * 0.05, 1.526, BACK - 0.131), Vector3(0.028, 0.028, 0.008), false)
+		box.box("toy", DKGreybox.paint(DKTrainCar.BRASS, 0.03, 0.01), Vector3(-0.77 + i * 0.05, 1.526, BACK - 0.131), Vector3(0.028, 0.028, 0.008), false)
 	# Perdeler: iki yana toplanmış
 	var cloth := DKGreybox.paint(Color(0.46, 0.2, 0.16))
 	var rail := DKGreybox.paint(DKTrainCar.BRASS, 0.03, 0.01)
-	box.box("curtain", rail, Vector3(-1.34, 1.93, -5.5), Vector3(0.02, 0.02, 1.3), false)
+	box.box("curtain", rail, Vector3(-1.64, 1.93, -5.5), Vector3(0.02, 0.02, 1.3), false)
 	for side in [-1, 1]:
 		for i in 4:
-			box.box("curtain", cloth if i % 2 == 0 else DKGreybox.paint(Color(0.39, 0.16, 0.13)), Vector3(-1.345 + (i % 2) * 0.02, 1.52, -5.5 + side * (0.6 - i * 0.045)), Vector3(0.03, 0.8, 0.05), false)
+			box.box("curtain", cloth if i % 2 == 0 else DKGreybox.paint(Color(0.39, 0.16, 0.13)), Vector3(-1.645 + (i % 2) * 0.02, 1.52, -5.5 + side * (0.6 - i * 0.045)), Vector3(0.03, 0.8, 0.05), false)
 	# Askı: palto gardıropta, kasket ve atkı elin altında
 	box.box("coat", wood, Vector3(EAST - 0.012, 1.66, -5.36), Vector3(0.024, 0.06, 0.44), false)
 	box.box("coat", DKGreybox.paint(Color(0.13, 0.16, 0.22)), Vector3(EAST - 0.09, 1.68, -5.48), Vector3(0.15, 0.07, 0.2), false)
@@ -270,4 +277,75 @@ func _build_walls() -> void:
 	box.box("coat", DKGreybox.paint(Color(0.5, 0.36, 0.2)), Vector3(EAST - 0.035, 1.3, -5.24), Vector3(0.05, 0.7, 0.11), false)
 	box.finish()
 	# Çocuğun çizdiği resim, yatağın başucunda
-	DKPoster.hang(self, "cocuk_cizimi", Vector3(-0.98, 1.24, BACK), PI, 0.24, LAYER)
+	DKPoster.hang(self, "cocuk_cizimi", Vector3(-1.28, 1.24, BACK), PI, 0.24, LAYER)
+
+
+# --- Duvardaki kâğıtlar ve satın alınan eşya ---
+
+## Biniş kapısının karşısı: tahtaya iliştirilmiş görev kâğıdı ve altında posta gözü.
+func _build_board() -> void:
+	var x := DKTrainCar.PARTITION_X + 0.03
+	var box := DKGreybox.new(self, LAYER)
+	var wood := DKGreybox.paint(Color(0.36, 0.23, 0.14))
+	box.box("board", wood, Vector3(x + 0.008, 1.52, BOARD_Z), Vector3(0.016, 0.42, 0.3), false)
+	box.box("board", DKGreybox.paint(Color(0.86, 0.82, 0.7)), Vector3(x + 0.019, 1.5, BOARD_Z), Vector3(0.004, 0.33, 0.23), false)
+	box.box("board", DKGreybox.paint(DKTrainCar.BRASS, 0.03, 0.01), Vector3(x + 0.024, 1.67, BOARD_Z), Vector3(0.02, 0.035, 0.1), false)
+	for i in 6:
+		box.box("board", DKGreybox.paint(Color(0.3, 0.28, 0.26)), Vector3(x + 0.0225, 1.6 - i * 0.035, BOARD_Z - 0.01 * (i % 2)), Vector3(0.002, 0.007, 0.17 - 0.02 * (i % 2)), false)
+	box.box("post", wood, Vector3(x + 0.045, 1.08, BOARD_Z), Vector3(0.09, 0.18, 0.28), false)
+	box.box("post", DKGreybox.paint(Color(0.24, 0.15, 0.1)), Vector3(x + 0.045, 1.172, BOARD_Z), Vector3(0.06, 0.006, 0.25), false)
+	box.finish()
+	_letter = Node3D.new()
+	add_child(_letter)
+	var paper := DKGreybox.new(_letter, LAYER)
+	paper.box("letter", DKGreybox.paint(Color(0.9, 0.87, 0.78)), Vector3(x + 0.05, 1.2, BOARD_Z), Vector3(0.008, 0.15, 0.21), false, Vector3(0.06, 0, -0.1))
+	paper.box("letter", DKGreybox.paint(Color(0.66, 0.18, 0.15)), Vector3(x + 0.051, 1.245, BOARD_Z - 0.075), Vector3(0.012, 0.035, 0.03), false, Vector3(0.06, 0, -0.1))
+	paper.finish()
+	_letter.visible = false
+	var order := DKInteractable.create(self, Vector3(x + 0.02, 1.52, BOARD_Z), Vector3(0.06, 0.42, 0.32), func() -> String: return order_prompt.call())
+	order.used.connect(func(_steps: int) -> void: order_used.emit())
+	var post := DKInteractable.create(self, Vector3(x + 0.05, 1.14, BOARD_Z), Vector3(0.12, 0.3, 0.32), func() -> String:
+		return "Köyden mektup: oku" if _letter.visible else "Posta gözü: boş")
+	post.used.connect(func(_steps: int) -> void:
+		if _letter.visible:
+			letter_used.emit())
+	for item in [order, post]:
+		item.collision_layer = DKInteractable.TALK_LAYER
+
+
+func show_letter(value: bool) -> void:
+	_letter.visible = value
+
+
+## Şehirden alınan eşya kabinde yerini alır.
+func place(id: String) -> void:
+	if has_node("Item_" + id):
+		return
+	var root := Node3D.new()
+	root.name = "Item_" + id
+	add_child(root)
+	var box := DKGreybox.new(root, LAYER)
+	match id:
+		"blanket":
+			for i in 8:
+				var wool := DKGreybox.paint([Color(0.72, 0.3, 0.2), Color(0.85, 0.74, 0.5), Color(0.3, 0.42, 0.46), Color(0.85, 0.74, 0.5)][i % 4], 0.1)
+				box.box("wool", wool, Vector3(BED.x, 0.556, -6.23 + i * 0.085), Vector3(0.69, 0.035, 0.083), false)
+				box.box("wool", wool, Vector3(BED.x + 0.352, 0.44, -6.23 + i * 0.085), Vector3(0.018, 0.24, 0.083), false)
+		"novel":
+			box.box("novel", DKGreybox.paint(Color(0.16, 0.36, 0.5)), Vector3(-1.12, 1.61, BACK - 0.08), Vector3(0.036, 0.195, 0.13), false, Vector3(0, 0, 0.13))
+			box.box("novel", DKGreybox.paint(Color(0.86, 0.76, 0.42)), Vector3(-1.12, 1.65, BACK - 0.147), Vector3(0.028, 0.03, 0.004), false, Vector3(0, 0, 0.13))
+		"postcard":
+			var at := Vector3(-1.0, 1.28, BACK - 0.004)
+			box.box("card", DKGreybox.paint(Color(0.93, 0.9, 0.82)), at, Vector3(0.17, 0.12, 0.004), false)
+			box.box("card", DKGreybox.paint(Color(0.45, 0.72, 0.9)), at + Vector3(0, 0.018, -0.003), Vector3(0.15, 0.064, 0.003), false)
+			box.box("card", DKGreybox.paint(Color(0.14, 0.42, 0.62)), at + Vector3(0, -0.02, -0.003), Vector3(0.15, 0.02, 0.003), false)
+			box.box("card", DKGreybox.paint(Color(0.92, 0.78, 0.48)), at + Vector3(0, -0.04, -0.003), Vector3(0.15, 0.02, 0.003), false)
+			box.box("card", DKGreybox.paint(Color(1.0, 0.86, 0.3)), at + Vector3(-0.04, 0.03, -0.005), Vector3(0.022, 0.022, 0.003), false)
+	box.finish()
+
+
+func clear_items() -> void:
+	for child in get_children():
+		if child.name.begins_with("Item_"):
+			remove_child(child)
+			child.queue_free()

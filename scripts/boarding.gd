@@ -9,8 +9,8 @@ signal queue_finished
 
 const DOOR_Z := -5.55
 const FLOOR := DKStationBuilder.PLATFORM
-const STAND := Vector3(2.62, FLOOR, DOOR_Z)
-const LINE_START := Vector3(3.5, FLOOR, DOOR_Z + 1.0)
+const STAND := Vector3(2.92, FLOOR, DOOR_Z)
+const LINE_START := Vector3(3.8, FLOOR, DOOR_Z + 1.0)
 const EXIT := Vector3(8.0, FLOOR, DOOR_Z + 13.0)
 const ORIGIN_CHANCE := 0.3     ## temiz yolcunun da geldiği köyü söyleme olasılığı
 const WOMEN_SHARE := 0.45      ## her garda binenlerin en az bu kadarı kadındır
@@ -217,7 +217,7 @@ func _on_decided(passenger: Dictionary, decision: String) -> void:
 		# Vagonun yanından geçip gözden kaybolur, kompartımanında belirir
 		_stepping_in.append(entry)
 		figure.arrived.connect(func() -> void: _seat(entry), CONNECT_ONE_SHOT)
-		figure.go_to([Vector3(2.15, FLOOR, DOOR_Z + 2.4)])
+		figure.go_to([Vector3(2.45, FLOOR, DOOR_Z + 2.4)])
 	else:
 		figure.arrived.connect(figure.queue_free, CONNECT_ONE_SHOT)
 		figure.go_to([STAND + Vector3(1.9, 0, -1.2), EXIT])

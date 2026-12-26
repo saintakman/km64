@@ -1,0 +1,268 @@
+{
+ "meta": {
+  "schema_version": "1.0",
+  "notes": "Yaşam sisteminin ilk tam günü (GDD v4.3). Sabah, vardiya, maaş, Korvan akşamı, uyku ve gazete. scripts/life_day.gd oynatır. at: garın düzeninde metre (x doğu, y sokaktan, z güney). minutes: harcanan oyun dakikası. item: kabine konan eşya (scripts/train_home.gd place). Fiyatlar tek günlüktür: hepsi birden alınamaz."
+ },
+ "plan": {
+  "notes": "GDD v4.3 §5 ve §10. Gün 1 dışında henüz oynanmıyor; sonraki günler buradan kurulur.",
+  "day_parts": ["sabah", "vardiya", "akşam", "gece"],
+  "shift_minutes": [12, 18],
+  "clock_stops_at": "00:00",
+  "spending": ["kişisel", "aile", "tren", "sosyal"],
+  "services": ["kuzey", "güney", "mekik", "bölge", "özel"],
+  "gambling": { "max_loss_per_night": 20, "max_debt": 60, "odds_shown": true, "build_last": true },
+  "nightlife": { "implied_only": true, "mandatory": false, "gives_power": false, "build_last": true },
+  "towns": [
+   { "code": "KORVAN", "character": "başkent", "order": 1 },
+   { "code": "TEMRA-2", "character": "küçük kasaba", "order": 2 },
+   { "code": "SEVRAK-6", "character": "sanayi", "order": 3 },
+   { "code": "TAYGA-9", "character": "orman", "order": 3 },
+   { "code": "KRASNA-7", "character": "maden", "order": 3 },
+   { "code": "GORNY-3", "character": "dağ", "order": 3 },
+   { "code": "SEKTÖR-9", "character": "kapalı bölge", "order": 3 }
+  ],
+  "phases": ["zaman", "ekonomi", "kişisel yaşam", "kasabalar", "sosyal", "kampanya"]
+ },
+ "day": 1,
+ "wake": "07:10",
+ "evening": "17:40",
+ "home": "KORVAN",
+ "start_money": 12,
+ "salary": {
+  "base_ref": "economy_defaults.base_shift_salary",
+  "clean_bonus": 5,
+  "wrong_decision": -8
+ },
+ "letter": {
+  "title": "KÖYDEN MEKTUP",
+  "from": "Vera · 4 Şubat",
+  "body": [
+   "Haberi aldık, komşulara iki kere anlattım. Annen kasketini sordu, ütülü mü diye.",
+   "Buralar aynı. Kar pencerenin yarısında. Misha okulda tren çizmiş, içinde sen varsın, boyun vagondan uzun.",
+   "Soba borusu yine tütüyor. Usta 30 R istedi, bahara kadar idare ederiz. Sen önce kendine bir battaniye al.",
+   "Yazmazsan kızmam. Yazarsan sevinirim."
+  ]
+ },
+ "goals": {
+  "letter": "Kapının karşısındaki mektubu oku",
+  "board": "Kapıyı aç, yolcuları al",
+  "depart": "08:00: Temra-2'ye kalk",
+  "drive": "Temra-2'ye sür",
+  "unload": "Temra-2: kapıyı aç, yolcular insin",
+  "sign": "Kapının karşısındaki görev kâğıdını imzala",
+  "evening": "Akşam senin. Şehir garın arkasında. Günü bitirmek için yat."
+ },
+ "places": [
+  {
+   "id": "post",
+   "name": "Postane",
+   "at": [
+    49.75,
+    1.4,
+    -25.0
+   ],
+   "size": [
+    0.3,
+    2.4,
+    4.0
+   ],
+   "text": "Havale fişi hazır: köye, Vera'ya. Memur kalemi uzatıyor, yüzüne bakmıyor.",
+   "offers": [
+    {
+     "id": "send10",
+     "name": "10 R gönder",
+     "cost": 10,
+     "minutes": 15,
+     "send": 10,
+     "line": "Havale yazıldı. Köye üç günde varır."
+    },
+    {
+     "id": "send20",
+     "name": "20 R gönder",
+     "cost": 20,
+     "minutes": 15,
+     "send": 20,
+     "line": "Havale yazıldı. Köye üç günde varır."
+    },
+    {
+     "id": "send30",
+     "name": "30 R gönder (soba borusu)",
+     "cost": 30,
+     "minutes": 15,
+     "send": 30,
+     "line": "Havale yazıldı. Soba borusunun parası tamam."
+    }
+   ]
+  },
+  {
+   "id": "tea",
+   "name": "Çay evi",
+   "at": [
+    49.75,
+    1.4,
+    37.0
+   ],
+   "size": [
+    0.3,
+    2.4,
+    3.2
+   ],
+   "text": "Cam buğulu, içerisi sıcak. Kimse kimseye soru sormuyor.",
+   "offers": [
+    {
+     "id": "tea",
+     "name": "Çay iç",
+     "cost": 2,
+     "minutes": 25,
+     "line": "Yan masadaki makasçı: “Senden öncekini tanırdım.” Sonra çayına baktı: “Tanımazdım.”"
+    },
+    {
+     "id": "soup",
+     "name": "Sıcak çorba",
+     "cost": 6,
+     "minutes": 30,
+     "meal": true,
+     "line": "Lahana çorbası. Yedi aydır ilk kez dibini görmeden doydun."
+    }
+   ]
+  },
+  {
+   "id": "bread",
+   "name": "Ekmekçi",
+   "at": [
+    31.2,
+    1.4,
+    -19.8
+   ],
+   "size": [
+    3.2,
+    2.4,
+    0.3
+   ],
+   "text": "Kuyruk memura yol veriyor. Kasketin işe yarıyor.",
+   "offers": [
+    {
+     "id": "bun",
+     "name": "Lahanalı çörek",
+     "cost": 3,
+     "minutes": 10,
+     "meal": true,
+     "line": "Çörek dünün, ama sıcak."
+    }
+   ]
+  },
+  {
+   "id": "books",
+   "name": "Kitapçı",
+   "at": [
+    49.75,
+    1.4,
+    22.0
+   ],
+   "size": [
+    0.3,
+    2.4,
+    3.2
+   ],
+   "text": "Bütün kitapların üstünde izin damgası var. Birkaçının içinde sayfa yok.",
+   "offers": [
+    {
+     "id": "novel",
+     "name": "Roman: Buzun Altındaki Irmak",
+     "cost": 14,
+     "minutes": 20,
+     "item": "novel",
+     "line": "Romanı aldın. Kabinde, komodinin yanındaki rafta duracak."
+    },
+    {
+     "id": "postcard",
+     "name": "Kartpostal: güneşli sahil",
+     "cost": 4,
+     "minutes": 10,
+     "item": "postcard",
+     "line": "Kartpostalı aldın. Yatağının başına asılacak."
+    }
+   ]
+  },
+  {
+   "id": "wool",
+   "name": "Yüncü tezgâhı",
+   "at": [
+    25.4,
+    1.05,
+    31.5
+   ],
+   "size": [
+    1.0,
+    0.5,
+    2.5
+   ],
+   "text": "“O ceketle kuzeye mi gidiyorsun?”",
+   "offers": [
+    {
+     "id": "blanket",
+     "name": "Örgü battaniye",
+     "cost": 26,
+     "minutes": 10,
+     "item": "blanket",
+     "line": "Battaniyeyi aldın. Yatağının üstüne serilecek."
+    }
+   ]
+  },
+  {
+   "id": "cinema",
+   "name": "Yıldız Sineması",
+   "at": [
+    32.5,
+    1.5,
+    21.6
+   ],
+   "size": [
+    4.6,
+    3.0,
+    0.3
+   ],
+   "text": "Tek film: “Zamanında Gelen”. Afişteki güneş elle boyanmış.",
+   "offers": [
+    {
+     "id": "film",
+     "name": "Bilet al",
+     "cost": 8,
+     "minutes": 95,
+     "line": "Filmde bütün trenler zamanında geldi. Salonda kimse alkışlamadı, sonra hep birlikte alkışladılar."
+    }
+   ]
+  }
+ ],
+ "briefs": {
+  "money": "Posta: Korvan'dan köylere giden havaleler dün rekor kırdı. Devlet, yurttaşın cebini yurttaştan iyi bilir.",
+  "cinema": "Kültür: “Zamanında Gelen” dün akşam kapalı gişe oynandı. Boş koltuklar da doluydu.",
+  "quiet": "Asayiş: Korvan'da akşam sakin geçti. Sakin geçmeyen yerler bildirilmedi."
+ },
+ "newspaper": {
+  "notes": "Gazetenin değişmeyen köşeleri. stories: günün manşetine göre alt başlık ve ikinci paragraf. Fotoğraf: tools/gazete_fotografi.py.",
+  "photo": "res://assets/newspaper/korvan.png",
+  "caption": "Korvan Garı, dün sabah. Sefer 761 zamanında.",
+  "shorts": [
+   ["Fırın kuyruğu kaldırıldı", "Merkez Fırın önündeki kuyruk dün sona erdi. Fırın kapatılmıştır."],
+   ["Baraj", "Temra barajı yıl hedefini şubatta aştı. Hedef martta açıklanacak."],
+   ["Kayıp eşya", "Garda bir eldiven bulundu. Teki aranmıyor."]
+  ],
+  "strip": {
+   "left": ["Satranç", "Beyaz oynar, kazanır. Siyahın itiraz süresi dolmuştur."],
+   "slogan": ["UYANIK YURTTAŞ UYUMAZ", "Komşunuz uyuyor mu? Yazın."],
+   "right": ["Yıldız Sineması", "“Güneşin Hattı”, üçüncü yılında. Çıkışta alkış zorunlu değildir, sayılır."]
+  },
+  "stories": {
+   "day1_wrong": { "subhead": "İdare: “Yurttaş peronda kalmayı kendi seçti”", "more": "Belgelerin eksiksiz olduğu, bunun ise şüphe uyandırdığı öğrenildi. Sefer 761 saatinde kalktı. Boş kalan ranza da saatinde kalktı." },
+   "day1_clean": { "subhead": "İdare: “Teşekkür edilmeyecektir”", "more": "Memurun adı, başka memurların da aynısını yapabileceği düşünülmesin diye yazılmamıştır. Yolcular memnuniyetlerini Temra-2'de imzaladı." },
+   "other": { "subhead": "İdare: “Haber budur”", "more": "Sefer 761 Korvan'dan kalktı ve Temra-2'ye vardı. Aradaki yol hakkında bilgi verilmemiştir." }
+  }
+ },
+ "day_end": {
+  "slept_hungry": "Aç yattın.",
+  "ate": "Karnın tok yattın.",
+  "sent": "Vera'ya %d R yolda.",
+  "not_sent": "Köye bu akşam para gitmedi. Vera sormayacak."
+ }
+}

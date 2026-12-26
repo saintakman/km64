@@ -7,7 +7,7 @@ tags: [km64, tasarim, gorsel]
 PS1 low-poly, nearest-neighbor dokular, düşük iç çözünürlük (`SubViewport`), Bayer dithering. Genel teknik referans: doku çözünürlüğü, sis, vertex jitter, tek bir oyuna yaslanmadan.
 
 ## Yazılar
-Piksel fontlar kalktı. Menü, tabela ve kitapçık ince IBM Plex Sans Condensed, belgeler daktilo gibi IBM Plex Mono, el yazıları Caveat. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
+Piksel fontlar kalktı. Menü, tabela ve kitapçık ince IBM Plex Sans Condensed, belgeler daktilo gibi IBM Plex Mono, el yazıları Caveat, gazete Old Standard. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
 
 ## İç mekân
 Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma lambaları, laminat kaplama.

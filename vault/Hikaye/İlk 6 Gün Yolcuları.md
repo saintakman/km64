@@ -15,11 +15,14 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 | 5 | Km 64 Donmuş Makas #12 onarımı ve ilk örtbas maddesi. | Yuri Demski |
 | 6 | Kırık makas işareti ve ilk rüşvet teklifi. | Mila Orska |
 
-**Gün 1 yolcuları:** Toplam 5 kişi: Korvan'da 4, Temra-2'de 1. En az biri kadındır.
+**Gün 1 yolcuları:** Korvan'da 5 kişi, hepsi Temra-2'de iner. En az biri kadındır.
 **Gün 1 kuralları:** Yol Fişi + İkamet Karnesi zorunlu. Tarih, isim veya güzergâh uyuşmayan alınmaz. Yolcular inmeden önce uyandırılır.
 **Gün 5 örtbas maddesi:** Km 64 kulübesindeki ışıklar deftere işlenmeyecek. Bkz. [[Örtbas Maddeleri]].
 
-## Tarife (Bölüm 1)
+**Önceki makinist:** gazetenin "Düzeltme" köşesi böyle birinin hiç olmadığını yazar. Örgüt ya da köy ipliği açmaz.
+**Gün 1 akışı:** [[Yaşam Sistemi]].
+
+## Tarife (Bölüm 1, Gün 2'den itibaren)
 | İstasyon / nokta | Km | Saat |
 | :-- | :-- | :-- |
 | Korvan | 0 | 22:00 |
@@ -31,13 +34,13 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 ## Yolcular
 | Yolcu | Gün | Rol | Biniş → İniş | Ranza | Not |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| Oleg Brodek | 1 | İşçi, öğretici | Korvan → Sevrak-6 | 2/1 | Temiz. Vagonda açılır, Km 38'i anlatır. "Eskiden bir köy vardı" sözü tek cümlelik bir söylenti, oyuncudan bir şey istemez. Kuyu 2 — Havalandırma Ekibi, 07.11.1941. |
+| Oleg Brodek | 1 | İşçi, öğretici | Korvan → Temra-2 | 2/1 | Temiz. Vagonda açılır, Km 38'i anlatır. "Eskiden bir köy vardı" sözü tek cümlelik bir söylenti, oyuncudan bir şey istemez. Kuyu 2 — Havalandırma Ekibi, 07.11.1941. |
 | Nadia Kova | 2 | Vicdan testi | Korvan → Temra-2 | 3/1 | Fiş dünün tarihine kesilmiş. |
 | Viktor Salov | 4 | Yetki aşımı tuzağı | Korvan → Sevrak-6 | 1/1 | Bakanlık Kartı B. *"Çayın fena değil memur. Bunu kimseye söyleme."* |
 | Mila Orska | 6 | Kuzey Hattı | Temra-2 → Sevrak-6 | 3/2 | Fişte `ORSKO M.`, arkasında kırık makas. Rüşvet 150 R. |
 | Yuri Demski | 5 | Silinen köy | Temra-2 → Sevrak-6 | 2/2 | Karnede `KM64-YRL`. Gün 21'e kadar bu kod için kural yok. |
 
 ## Sığınak anları
-Gün 1'de Korvan'da ilk nefes, Gün 2'de çay turu, Gün 5'te Temra-2'den sonra kabinde yalnız kalınan sakin dakika.
+Gün 1 akşamı ilk battaniye ve ilk uyku, Gün 2'de çay turu, Gün 5'te Temra-2'den sonra kabinde yalnız kalınan sakin dakika.
 
 Bağlantılar: [[Yuri Demski]] · [[Vardiya Döngüsü]] · [[Hat Haritası]]

@@ -1,0 +1,75 @@
+---
+tags: [km64, oynanis, yasam]
+---
+# Yaşam Sistemi
+
+GDD v4.3. Oyuncu yalnızca bir treni işletmemeli; o trenin içinde kendisine ait bir hayat kurmalıdır.
+
+## Bir gün
+| Parça | Ne olur | Süre |
+| :-- | :-- | :-- |
+| Sabah | Uyanma, mektup, görev kâğıdı, çay | istediği kadar |
+| Vardiya | Belge, sürüş, yolcular → [[Vardiya Döngüsü]] | 12–18 dk |
+| Akşam | Maaş, kasaba, alışveriş, aileye para | istediği kadar |
+| Gece | Kabin, okuma, radyo, uyku | istediği kadar |
+
+- Gün, oyuncu uyuyunca biter. Saat 00.00'da durur.
+- Hiçbir şey yapmadan geçirilen akşam da geçerlidir.
+- Gazete gün sonunda gelir ve o günün kararını yazar.
+- Gün mesai kartıyla kapanır.
+
+## Gün 1 (oynanıyor)
+07:10 uyanma, Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza → 17:40 Korvan, maaş → akşam şehirde → yatak → gazete → mesai kartı.
+
+**2. gün kapalıdır.** Eğlenceliyse genişletilir.
+
+| Yer | Ne var |
+| :-- | :-- |
+| Postane | Köye 10, 20 ya da 30 R (soba borusu 30 R) |
+| Çay evi | Çay 2 R, çorba 6 R |
+| Ekmekçi | Lahanalı çörek 3 R |
+| Kitapçı | Roman 14 R, kartpostal 4 R |
+| Yüncü tezgâhı | Örgü battaniye 26 R |
+| Yıldız Sineması | Bilet 8 R |
+
+Battaniye, roman ve kartpostal kabinde görünür. Kaynak: `data/life.json`, kod: `scripts/life_day.gd`, test: `tests/life_test.gd`.
+
+## Gün sonu
+1. **Kuzeyin Sesi:** klasik devlet gazetesi. Tek satır manşet, noktalı baskılı fotoğraf, düzeltme kutusu, küçük haberler, altta slogan. Metin: `data/newspapers.json` ve `data/life.json` (`newspaper`). Kod: `scripts/newspaper_sheet.gd`. Fotoğraf: `tools/gazete_fotografi.py`.
+2. **Mesai kartı:** günün kararları ve parası. Oyuncu kartı basar, 35 kutudan bugünkü delinir, kırmızı "GÜN 1 KAPANDI" damgası iner. Kod: `scripts/shift_card.gd`.
+
+## Aile
+Eş Vera, çocuk Misha ve anne köyde. Her mektup para istemez, çoğu sıradan haberdir. Gönderilen ve gönderilmeyen paranın sonucu sonraki mektuplarda görünür, kimse suçlamaz.
+
+## Kasabalar
+| Kasaba | Karakter | Sıra |
+| :-- | :-- | :-- |
+| Korvan | Başkent | 1 (açık) |
+| Temra-2 | Küçük kasaba | 2 |
+| Sevrak-6 | Sanayi | sonra |
+| Tayga-9 | Orman | sonra |
+| Krasna-7 | Maden | sonra |
+| Gorny-3 | Dağ | sonra |
+| Sektör-9 | Kapalı bölge | sonra |
+
+## Sınırlar
+- **Kumar:** bahsi oyuncu koyar, ihtimal yazar, bir gecede en çok 20 R kaybedilir, borç en çok 60 R.
+- **Gece hayatı:** yalnızca ima edilir, zorunlu değildir, güç vermez.
+- İkisi de yaş sınırını yükseltir: en sona kalır, gerekirse çıkar.
+
+## On kural
+1. Oyuncu bir trenin değil, bir hayatın sahibidir.
+2. Kabin evdir.
+3. Gün uykuyla biter, saatle değil.
+4. Boş akşam da bir akşamdır.
+5. Para hiçbir gün her şeye yetmez, ama oyuncuyu ezmez.
+6. Her harcama bir seçimdir.
+7. Aile bir sayaç değil, insandır.
+8. Her kasaba başka bir yerdir.
+9. Sosyal hayat ödül makinesi değildir.
+10. Ana olay sabit, gerisi kaçırılabilir.
+
+## Fazlar
+Zaman → ekonomi → kişisel yaşam → kasabalar → sosyal → kampanya. En büyük risk kapsam.
+
+Bağlantılar: [[Ekonomi ve Yükseltmeler]] · [[Vardiya Döngüsü]] · [[Garlar]] · [[Oynanış]]

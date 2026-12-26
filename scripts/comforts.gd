@@ -18,10 +18,11 @@ const TAKEN: Array[Rect2] = [                        ## defter, bardaklık, kol,
 	Rect2(0.64, -8.19, 0.46, 0.32), Rect2(-1.26, -8.08, 0.16, 0.16), Rect2(0.24, -8.2, 0.22, 0.34), Rect2(-0.98, -8.24, 0.8, 0.42)]
 const ITEM_SIZE := {"ashtray": 0.08, "pack": 0.045, "lighter": 0.035}   ## yarıçap
 const CHAIR := Vector3(-0.58, 0, -7.32)
-const TOILET := Vector3(-0.85, 0, -4.2)
-const SINK := Vector3(-0.95, 0, -3.14)
-const POTS := {"kahve": Vector3(-1.12, 0.945, -2.48), "çay": Vector3(-1.12, 0.945, -2.12)}
-const WALL_MAP := Vector3(-0.5, 1.45, 2.765)
+const SEATED_EYE := 1.4              ## sandalye yüksekçedir: göstergelerin üstünden ray görünür
+const TOILET := Vector3(-1.15, 0, -4.2)
+const SINK := Vector3(-1.25, 0, -3.14)
+const POTS := {"kahve": Vector3(-1.42, 0.945, -2.48), "çay": Vector3(-1.42, 0.945, -2.12)}
+const WALL_MAP := Vector3(-0.8, 1.45, 2.765)
 const WALL_MAP_SIZE := Vector2(1.6, 0.9)
 const RELIEF_PER_SECOND := 0.16
 const LAYER := DKTrainCar.INSIDE
@@ -144,7 +145,7 @@ func _build_chair() -> void:
 
 
 func sit_down() -> void:
-	_player.sit(Vector3(CHAIR.x, 0.02, CHAIR.z + 0.02), 0.0, 1.27, Vector3(0.6, 0.02, CHAIR.z))
+	_player.sit(Vector3(CHAIR.x, 0.02, CHAIR.z + 0.02), 0.0, SEATED_EYE, Vector3(0.6, 0.02, CHAIR.z))
 
 
 func _build_mug(mug_print: Texture2D) -> void:
@@ -543,7 +544,7 @@ func _build_toilet() -> void:
 	box.box("tank", metal, TOILET + Vector3(0, 0.95, -0.33), Vector3(0.035, 1.12, 0.035), false)
 	box.box("chain", metal, TOILET + Vector3(0.24, 1.42, -0.24), Vector3(0.01, 0.42, 0.01), false)
 	box.box("chain", wood, TOILET + Vector3(0.24, 1.18, -0.24), Vector3(0.03, 0.08, 0.03), false)
-	box.box("roll", DKGreybox.paint(Color(0.8, 0.77, 0.7)), Vector3(-1.38, 0.8, -3.85), Vector3(0.1, 0.11, 0.12), false)
+	box.box("roll", DKGreybox.paint(Color(0.8, 0.77, 0.7)), Vector3(-1.68, 0.8, -3.85), Vector3(0.1, 0.11, 0.12), false)
 	# Lavabo, musluk, ayna
 	box.box("sink", china, SINK + Vector3(0, 0.82, 0), Vector3(0.46, 0.05, 0.22), false)
 	for x in [-0.21, 0.21]:
@@ -573,7 +574,7 @@ func use_toilet() -> void:
 		return
 	on_toilet = true
 	_relieved = false
-	_player.sit(Vector3(TOILET.x, 0.02, TOILET.z + 0.02), PI, 1.15, Vector3(-0.1, 0.02, -3.75))
+	_player.sit(Vector3(TOILET.x, 0.02, TOILET.z + 0.02), PI, 1.15, Vector3(-0.4, 0.02, -3.75))
 	_use_water(_stream_sound, TOILET)
 
 

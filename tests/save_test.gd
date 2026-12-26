@@ -116,7 +116,7 @@ func _check_outside_key(scene: Node3D) -> void:
 ## Yatağa kabinden bakılır; kart açılır, boş yuva hemen, dolu yuva ikinci tıkta yazılır.
 func _check_bed(scene: Node3D) -> void:
 	var player: DKPlayerController = scene.player
-	player.position = Vector3(-0.35, 0.02, -5.6)
+	player.position = Vector3(-0.65, 0.02, -5.6)
 	player.rotation.y = PI * 0.5
 	player.camera.rotation.x = -0.9
 	for i in 10:

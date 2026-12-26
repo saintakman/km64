@@ -5,9 +5,15 @@ tags: [km64, oynanis, ekonomi]
 
 **Para birimi:** R. **Yakıt:** mazot.
 
+**Dört harcama alanı:** kişisel, aile, tren ve yaşam alanı, sosyal. Bkz. [[Yaşam Sistemi]].
+
+**Denge:** 35 günlük maaş 2100 R, bütün yükseltmeler 2210 R. Aile ve kişisel harcamayla birlikte oyuncu yükseltmelerin yaklaşık yarısını alabilir. Maaş dar geçindirir; rüşvet ve karaborsa rahatlatır ama şüphe getirir ([[Şüphe ve İstatistikler]]). Fiyatlar ikinci gün kodlanırken yeniden tartılacak.
+
 | Kalem | Değer |
 | :-- | :-- |
 | Maaş | +60 R (gün sonu) |
+| Hatasız gün primi (Gün 1) | +5 R |
+| Yanlış karar (Gün 1) | −8 R |
 | Rötar cezası | −15 R |
 | Uyandırmama cezası | −20 R |
 | Rüşvet | Yolcuya göre (ör. Mila Orska 150 R) |

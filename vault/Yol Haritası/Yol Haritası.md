@@ -6,7 +6,7 @@ tags: [km64, roadmap]
 Depo: https://github.com/saintakman/km64
 
 ## Sürüm
-Şu anki sürüm **v0.05**. Yalnızca saintakman söyleyince 0.01 artar: v0.02, v0.03... Numara `project.godot` içinde (`config/version`) ve Esc menüsünde görünür. Sürümlerin içeriği: [[Sürümler]].
+Şu anki sürüm **v0.06**. Yalnızca saintakman söyleyince 0.01 artar: v0.02, v0.03... Numara `project.godot` içinde (`config/version`) ve Esc menüsünde görünür. Sürümlerin içeriği: [[Sürümler]].
 
 ## Fazlar
 - [ ] **Faz 0 — Greybox.** Çekirdeğin keyifli olup olmadığını test eder.
@@ -17,6 +17,7 @@ Depo: https://github.com/saintakman/km64
   - [ ] Üç vagon, makinistin eşyaları ve harita → [[MV-761]], [[Sığınak ve Ses]], [[Hat Haritası]] (ilk taslak hazır)
   - [ ] Seyir defteri ile tek bir karanlık köy ve `ERR_ORIGIN_CLAIM` → [[Seyir Defteri]] (ilk hali hazır, sorgu kartları yok)
 - [ ] **Faz 1 — Görsel ve ses kimliği.** → [[Görsel Dil]]
+- [ ] **Yaşam sistemi (GDD v4.3).** Önce tek tam gün (oynanıyor, v0.06), eğlenceliyse 2. gün → [[Yaşam Sistemi]]
 - [ ] **Faz 2 — Gün 1 Vertical Slice.** → [[İlk 6 Gün Yolcuları]]
 - [ ] **Faz 3 — A katmanı (Bölüm 1–2), sonra B katmanı (Bölüm 3–4).** → [[Kampanya Haftaları]]
 - [ ] **Faz 4 — Cila, Steam demosu (Gün 1–3).**
