@@ -153,6 +153,7 @@ func furnish(shop: DKShop) -> void:
 		var turn: float = shop.rotation.y + float(one["yaw"])
 		var figure := _person(one["role"], shop.transform * (one["at"] as Vector3), turn, one["mode"], said.get("lines", []), DKShop.LAYER, true, one["look"], str(said.get("name", "")))
 		figure.avoids = false
+		figure.set_meta("key", one["key"])
 		shop.add_person(figure)
 	for exhibit in shop.exhibits:
 		_exhibit({"id": exhibit["id"], "at": shop.transform * (exhibit["at"] as Vector3), "size": (shop.basis * (exhibit["size"] as Vector3)).abs()}, words.get("exhibits", {}))

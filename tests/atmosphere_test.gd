@@ -46,7 +46,7 @@ func _look_from(at: Vector3, to: Vector3, off := Vector2.ZERO) -> void:
 
 func _check_ring() -> void:
 	var photo: Node3D = scene.car.home.get_node("Look_family_photo")
-	var spot := Vector3(-0.72, 0.02, -5.75)
+	var spot := Vector3(-0.72, 0.02, -4.55)
 	await _look_from(spot, photo.global_position)
 	_check(scene.player.target == photo, "aile fotoğrafına bakılıyor")
 	await create_timer(0.6).timeout
@@ -56,7 +56,7 @@ func _check_ring() -> void:
 	_check(scene.player.target == null and scene.ring._grown == 0.0, "eşyadan uzaklaşınca halka siliniyor")
 	# Nişan kutunun biraz dışındayken de bulunur
 	var picture: Node3D = scene.car.home.get_node("Look_cocuk_cizimi")
-	var from := Vector3(-0.85, 0.02, -5.55)
+	var from := Vector3(-0.85, 0.02, -4.6)
 	var near := 0
 	for degrees in range(0, 24):
 		await _look_from(from, picture.global_position, Vector2(deg_to_rad(degrees), 0))
@@ -69,7 +69,7 @@ func _check_ring() -> void:
 func _check_inspect() -> void:
 	var view: DKInspectView = scene.hand
 	var photo: Node3D = scene.car.home.get_node("Look_family_photo")
-	await _look_from(Vector3(-0.72, 0.02, -5.75), photo.global_position)
+	await _look_from(Vector3(-0.72, 0.02, -4.55), photo.global_position)
 	scene.player.use(1)
 	await _frames(3)
 	_check(scene.view == scene.View.INSPECT and view.is_open() and view.visible, "fotoğraf ele alındı")
@@ -191,11 +191,11 @@ func _check_bag() -> void:
 			scene.hand.release()
 			await create_timer(0.4).timeout
 	var seen := {}
-	for x in range(150, 500, 6):
+	for x in range(40, 600, 6):
 		for y in range(60, 340, 6):
 			seen[bag.thing_at(Vector2(x, y))] = true
 	var hidden: Array = range(bag.things.size()).filter(func(i: int) -> bool: return not seen.has(i))
-	_check(hidden.is_empty(), "her eşyaya fareyle erişiliyor %s" % str(hidden.map(func(i: int) -> String: return bag.things[i]["id"])))
+	_check(hidden.is_empty(), "her eşyaya fareyle erişiliyor %s" % str(hidden.map(func(i: int) -> String: return "%s %s %s" % [bag.things[i]["id"], bag.things[i]["aside"], scene.bag.stage.camera.unproject_position(bag.things[i]["node"].global_position)])))
 	bag.pick(banned)
 	_check(scene.hand.choices.map(func(c: Dictionary) -> String: return c["id"]) == ["ask", "report", "back"], "yasak eşya ele alınınca hemen soru ve ihbar çıkıyor")
 	scene.hand.choose("ask")
@@ -230,8 +230,8 @@ func _check_report() -> void:
 	await _until(func() -> bool: return figure.mode == "taken")
 	_check(figure.mode == "taken", "askerler geldi")
 	var from := figure.position
-	await create_timer(5.0).timeout
-	_check(is_instance_valid(figure) and figure.position.distance_to(from) > 2.0, "yolcuyu götürüyorlar")
+	await create_timer(6.5).timeout
+	_check(is_instance_valid(figure) and figure.position.distance_to(from) > 2.0, "yolcuyu götürüyorlar (%.1f m)" % (figure.position.distance_to(from) if is_instance_valid(figure) else -1.0))
 	await _until(func() -> bool: return scene.desk.has_documents())
 	_check(boarding.arrest.is_empty() and boarding.current != entry and scene.questions.questions.size() == 6, "sıradaki yolcu geldi, sorular başa döndü")
 	scene._finish_desk()

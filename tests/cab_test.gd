@@ -33,8 +33,15 @@ func _run() -> void:
 
 
 func _check_layout() -> void:
-	var half := DKTrainCar.GAUGE_SIZE * 0.5
-	_check(DKTrainCar.GAUGE_Y - half > 0.9 and DKTrainCar.GAUGE_Y + half < 1.19, "kadranlar panonun içinde")
+	_check(DKCabConsole.SPEED_SIZE < DKCabConsole.DIALS_DEPTH, "göstergeler konsolun yüzüne sığıyor")
+	# Oturan gözden konsolun üstünden geçen çizgi yere nerede iner? Raylar 1,2 metre aşağıdadır.
+	var back := DKComforts.CHAIR.z - DKCabConsole.WALL
+	var ahead := back * (DKComforts.SEATED_EYE + 1.2) / (DKComforts.SEATED_EYE - DKCabConsole.top())
+	_check(ahead < 14.0, "oturunca ray %.1f metreden sonra görünüyor" % ahead)
+	_check(DKCabPanel.GROUPS.size() == 4 and DKCabPanel.GROUPS.all(func(g: Array) -> bool: return g[1].size() == 3), "tuşlar dört öbekte")
+	# Sandalyede oturan makinist radyoya uzanabilir
+	var eye := DKComforts.CHAIR + Vector3(0, DKComforts.SEATED_EYE, 0)
+	_check(eye.distance_to(scene.radio.position + Vector3(0, 0.1, 0)) < DKPlayerController.REACH, "radyo otururken el altında")
 	for i in 2:
 		var wagon: Vector2 = DKTrainCar.WAGONS[i + 1]
 		var last: float = scene.car.compartment_z(i * 4 + 3) + DKTrainCar.COMPARTMENT_LENGTH
@@ -45,7 +52,7 @@ func _check_layout() -> void:
 
 func _check_radio() -> void:
 	var radio: DKCabRadio = scene.radio
-	await _look_at(Vector3(0.95, 0.02, -7.5), radio.position + Vector3(0, 0.12, 0.05))
+	await _look_at(Vector3(0.5, 0.02, -7.45), radio.position + Vector3(0, 0.12, 0.05))
 	_check(_prompt() == "Radyo: aç", "radyo bulunuyor: %s" % _prompt())
 	player.use(1)
 	_check(radio.is_tuning() and radio._static.playing and not radio.is_playing(), "önce cızırtı duyuluyor")
@@ -80,15 +87,15 @@ func _check_panel() -> void:
 
 func _check_items() -> void:
 	var comforts: DKComforts = scene.comforts
-	await _look_at(Vector3(0.0, 0.02, -7.5), DKComforts.ASHTRAY + Vector3(0, 0.03, 0))
+	await _look_at(Vector3(0.5, 0.02, -7.45), DKComforts.ASHTRAY + Vector3(0, 0.03, 0))
 	_check(_prompt().contains("yerini değiştir"), "küllük bulunuyor: %s" % _prompt())
 	player.use(-1)
 	_check(comforts.is_moving(), "sağ tık küllüğü kaldırıyor")
-	var goal := Vector3(0.55, 0.9, -8.02)
+	var goal := Vector3(1.48, 0.9, -8.05)
 	await _aim(goal)
 	player.use(1)
 	_check(not comforts.is_moving() and comforts.item_position("ashtray").distance_to(goal) < 0.06, "küllük yeni yerinde: %s" % comforts.item_position("ashtray"))
-	await _look_at(Vector3(0.6, 0.02, -7.5), goal + Vector3(0, 0.03, 0))
+	await _look_at(Vector3(1.1, 0.02, -7.45), goal + Vector3(0, 0.03, 0))
 	_check(_prompt().contains("Küllük"), "yeni yerinde kullanılıyor")
 	player.use(-1)
 	await _aim(DKComforts.HOLDER)
@@ -96,7 +103,7 @@ func _check_items() -> void:
 	_check(comforts.is_free("ashtray", Vector2(comforts.item_position("ashtray").x, comforts.item_position("ashtray").z)), "bardaklığın üstüne konmuyor")
 	var kept := comforts.item_position("ashtray")
 	comforts.lift("ashtray")
-	await _aim(Vector3(0.05, 0.9, -8.2))
+	await _aim(Vector3(0.45, 0.9, -7.95))
 	player.use(-1)
 	_check(comforts.item_position("ashtray").is_equal_approx(kept), "sağ tık vazgeçiyor")
 	var file := ConfigFile.new()

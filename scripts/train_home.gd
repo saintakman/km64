@@ -6,6 +6,7 @@ signal bed_used
 signal notice(text: String)
 signal letter_used
 signal order_used
+signal notebook_used
 
 const LAYER := DKTrainCar.INSIDE
 const BED := DKTrainCar.BED
@@ -211,8 +212,8 @@ func _build_wardrobe() -> void:
 		for y in [0.52, 1.34]:
 			leaf.box("leaf", light_wood, Vector3(-0.0095, y, 0), Vector3(0.004, 0.66, half - 0.1), false)
 		# Parmak yuvası: gömme pirinç, öteki kanada takılmaz
-		leaf.box("leaf", brass, Vector3(-0.0095, 0.95, -way * (half * 0.5 - 0.03)), Vector3(0.005, 0.13, 0.026), false)
-		leaf.box("leaf", inside, Vector3(-0.0115, 0.95, -way * (half * 0.5 - 0.03)), Vector3(0.003, 0.1, 0.014), false)
+		leaf.box("leaf", brass, Vector3(-0.0115, 0.95, -way * (half * 0.5 - 0.03)), Vector3(0.005, 0.13, 0.026), false)
+		leaf.box("leaf", inside, Vector3(-0.0145, 0.95, -way * (half * 0.5 - 0.03)), Vector3(0.003, 0.1, 0.014), false)
 		leaf.finish()
 		var spot := DKInteractable.create(root, Vector3(0, 0.915, 0), Vector3(0.022, 1.656, half + 0.02), func() -> String:
 			return "Gardırop: kapat" if _wardrobe_open == i else "Gardırop: aç")
@@ -391,6 +392,17 @@ func place(id: String) -> void:
 			box.box("novel", DKGreybox.paint(Color(0.16, 0.36, 0.5)), Vector3(-1.12, 1.61, BACK - 0.08), Vector3(0.036, 0.195, 0.13), false, Vector3(0, 0, 0.13))
 			box.box("novel", DKGreybox.paint(Color(0.86, 0.76, 0.42)), Vector3(-1.12, 1.65, BACK - 0.147), Vector3(0.028, 0.03, 0.004), false, Vector3(0, 0, 0.13))
 			DKInspectView.offer_look(root, "home", "novel", Vector3(-1.12, 1.61, BACK - 0.09), Vector3(0.05, 0.2, 0.17))
+		"notebook":
+			# Yazı masasında: siyah kapaklı, lastikli, kenarı yağlı
+			var at := TABLE + Vector3(0.1, 0.0, -0.1)
+			var turn := Vector3(0, 0.25, 0)
+			box.box("book", DKGreybox.paint(Color(0.1, 0.1, 0.11)), at + Vector3(0, 0.756, 0), Vector3(0.15, 0.008, 0.21), false, turn)
+			box.box("book", DKGreybox.paint(Color(0.78, 0.73, 0.6)), at + Vector3(0, 0.768, 0), Vector3(0.142, 0.016, 0.202), false, turn)
+			box.box("book", DKGreybox.paint(Color(0.1, 0.1, 0.11)), at + Vector3(0, 0.78, 0), Vector3(0.15, 0.008, 0.21), false, turn)
+			box.box("book", DKGreybox.paint(Color(0.46, 0.13, 0.12)), at + Vector3(0.05, 0.786, 0).rotated(Vector3.UP, 0.25), Vector3(0.008, 0.004, 0.212), false, turn)
+			var read := DKInteractable.create(root, at + Vector3(0, 0.79, 0), Vector3(0.2, 0.09, 0.25), func() -> String: return "Önceki makinistin defteri: oku")
+			read.collision_layer = DKInteractable.TALK_LAYER
+			read.used.connect(func(_steps: int) -> void: notebook_used.emit())
 		"postcard":
 			var at := Vector3(-1.0, 1.28, BACK - 0.004)
 			box.box("card", DKGreybox.paint(Color(0.93, 0.9, 0.82)), at, Vector3(0.17, 0.12, 0.004), false)

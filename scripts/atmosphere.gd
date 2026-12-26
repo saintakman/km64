@@ -12,7 +12,7 @@ const DOOR_AT := Vector3(1.75, 0.9, DKBoarding.DOOR_Z)
 const HUSH := 1.9                      ## kapının bu kadar yakınına gelince içeridekiler susar (m)
 const LISTEN := 5.0                    ## sustuktan sonra kıpırdamadan bu kadar beklenirse bir söz duyulur (sn)
 const WATCHER_X := 4.0       ## Kalabalıktan ayrı, sarı çizginin yanında: siste tek başına seçilir
-const PRINTS := 13                     ## kardaki ayak izi
+const STRIDE := 0.38                   ## kardaki ayak izlerinin arası (m)
 
 var watcher: DKFigure                  ## perondaki adam; gidince null
 var knock_step := 0                    ## 0 bekliyor, 1 kapı kapandı, 2 vuruldu, 3 kapı açıldı ve kimse yok
@@ -90,6 +90,7 @@ func state() -> Dictionary:
 func restore(saved: Dictionary) -> void:
 	arrests = saved.get("arrests", 0)
 	knock_step = saved.get("knock", 0)
+	_was_out = knock_step > 0
 
 
 # --- Gar ---
@@ -181,16 +182,18 @@ func _night(delta: float) -> void:
 				_wait = -1000.0
 
 
-## Kapının önünden garın kapısına giden tek sıra iz.
+## Kapının önünden garın salonuna, oradan şehre ve makasçının lojmanına giden tek sıra iz. Salonun içinde ıslaktır.
 func _lay_prints() -> void:
 	_clear_prints()
 	_prints = Node3D.new()
 	add_child(_prints)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.1, 0.12, 0.17, 0.62)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.roughness = 1.0
-	material.render_priority = 1
+	var start := Vector3(2.75, DKStationBuilder.PLATFORM, DKBoarding.DOOR_Z)
+	var way: Array = [start, start + Vector3(4.7, 0, -0.65)]
+	var station: DKStation = _scene.world.station(_scene._last_station) if _scene._last_station != "" else null
+	var lodge := station.shop(DKEncounters.LODGE) if station != null else null
+	if lodge != null:
+		way = [start] + station.route(start, lodge.to_global(lodge.doorstep()))
+	var first := (way[1] as Vector3) - start
 	# Kapının önüne taze kar yağmış; çiğnenmiş peronda iz ancak böyle seçilir
 	var fade := Gradient.new()
 	fade.colors = [Color(0.58, 0.61, 0.68, 1), Color(0.58, 0.61, 0.68, 0.9), Color(0.58, 0.61, 0.68, 0)]
@@ -206,28 +209,50 @@ func _lay_prints() -> void:
 	fresh.roughness = 1.0
 	var patch := MeshInstance3D.new()
 	var sheet := PlaneMesh.new()
-	sheet.size = Vector2(PRINTS * 0.36 + 1.4, 1.5)
+	sheet.size = Vector2(6.0, 1.5)
 	patch.mesh = sheet
 	patch.material_override = fresh
 	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	patch.position = Vector3(2.75 + PRINTS * 0.18, DKStationBuilder.PLATFORM + 0.013, DKBoarding.DOOR_Z - PRINTS * 0.025)
-	patch.rotation.y = 0.14
+	patch.rotation.y = atan2(-first.z, first.x)
+	patch.position = start + Vector3(0, 0.013, 0) + first.normalized() * 2.4
 	_prints.add_child(patch)
+	var steps := {false: [], true: []}      # karda, salonun zemininde
+	var side := 1.0
+	var left := 0.0
+	for i in way.size() - 1:
+		var from: Vector3 = way[i]
+		var along: Vector3 = way[i + 1] - from
+		var heading := Basis(Vector3.UP, atan2(along.x, along.z))
+		while left < along.length():
+			var at := from + along.normalized() * left + heading * Vector3(0.1 * side, 0.018, 0)
+			steps[station != null and station.is_in_hall(at)].append(Transform3D(heading * Basis(Vector3.UP, 0.12 * side) * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1, 1, 0.05)), at))
+			side = -side
+			left += STRIDE
+		left -= along.length()
 	var sole := CapsuleMesh.new()
 	sole.radius = 0.05
 	sole.height = 0.29
 	sole.radial_segments = 10
 	sole.rings = 3
-	for i in PRINTS:
-		var mark := MeshInstance3D.new()
-		mark.mesh = sole
-		mark.material_override = material
-		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var side := 0.1 if i % 2 == 0 else -0.1
-		mark.position = Vector3(2.75 + i * 0.36, DKStationBuilder.PLATFORM + 0.018, DKBoarding.DOOR_Z + side - i * 0.05)
-		mark.rotation = Vector3(0, 0.14 + side * 0.8, PI * 0.5)
-		mark.scale = Vector3(0.05, 1, 1)      # ince: yalnızca iz
-		_prints.add_child(mark)
+	for wet in steps:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.05, 0.05, 0.06, 0.5) if wet else Color(0.1, 0.12, 0.17, 0.62)
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.roughness = 0.15 if wet else 1.0
+		material.render_priority = 1
+		var trail := MultiMesh.new()
+		trail.transform_format = MultiMesh.TRANSFORM_3D
+		trail.mesh = sole
+		trail.instance_count = steps[wet].size()
+		for i in steps[wet].size():
+			trail.set_instance_transform(i, steps[wet][i])
+		var marks := MultiMeshInstance3D.new()
+		marks.name = "Wet" if wet else "Snow"
+		marks.multimesh = trail
+		marks.material_override = material
+		marks.layers = DKStationHall.LAYER if wet else 1
+		marks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_prints.add_child(marks)
 
 
 func _clear_prints() -> void:

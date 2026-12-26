@@ -41,7 +41,7 @@ func _run() -> void:
 
 	# Duvara bakınca görülmez, ışıklı köy kayda geçmez
 	book.restart(scene.day)
-	player.position = Vector3(0.95, 0.02, -2.75)
+	player.position = Vector3(0.95, 0.02, -2.25)
 	await create_timer(1.4).timeout
 	_check(book.pending.is_empty(), "duvarın arkası görülmüyor")
 	scene.jump_to(57.0)

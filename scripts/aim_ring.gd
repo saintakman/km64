@@ -53,8 +53,9 @@ static func split(text: String) -> PackedStringArray:
 			clean = clean.trim_prefix(key)
 			clean = clean.left(1).to_upper() + clean.substr(1)
 	var dot := clean.find(" · ")
-	var colon := clean.find(": ")
-	if colon >= 0 and (dot < 0 or colon < dot):
+	var head := clean.left(dot) if dot >= 0 else clean
+	var colon := head.rfind(": ")          # adın içinde de iki nokta olabilir, eylem sonuncudan sonradır
+	if colon >= 0:
 		return [clean.left(colon), clean.substr(colon + 2)]
 	if dot >= 0:
 		return [clean.left(dot), clean.substr(dot + 3)]

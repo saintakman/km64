@@ -23,6 +23,7 @@ var travelled := 0.0
 var _data: DKDataLoader
 var _meters_per_km := 100.0
 var _chunks := {}
+var _turned_at := -1.0
 var _stale := false                ## yerler silindi, yeniden kurulmalı
 var _places: Array = []            ## {"m", "build", "node"}
 var _trees: Array[ArrayMesh] = []
@@ -153,7 +154,7 @@ func sights() -> Array:
 		if sight["id"] == "OBS_KM64_HUT_LIGHT" and not hut_lit:
 			continue
 		var box: AABB = sight["box"]
-		out.append({"id": sight["id"], "place": sight["place"], "km": roundi(place["m"] / _meters_per_km),
+		out.append({"id": sight["id"], "place": sight["place"], "km": roundi(place["km"]),
 			"box": AABB(box.position + Vector3(0, 0, place["node"].position.z), box.size)})
 	return out
 
@@ -163,7 +164,27 @@ func visible_places() -> int:
 
 
 func _add_place(km: float, build: Callable, sight := {}) -> void:
-	_places.append({"m": km * _meters_per_km, "build": build, "node": null, "sight": sight})
+	_places.append({"km": km, "m": km * _meters_per_km, "build": build, "node": null, "sight": sight})
+
+
+## Dönüş yolunda hattı at_km'den geriye çevirir; -1 eski hâline getirir. Yola eklenen misafirler silinir.
+func turn(at_km: float) -> void:
+	for place in _places:
+		if place["node"] != null:
+			place["node"].free()
+			place["node"] = null
+		place["m"] = (at_km - place["km"] if at_km >= 0.0 else place["km"]) * _meters_per_km
+	_places = _places.filter(func(p: Dictionary) -> bool: return not p.get("guest", false))
+	_turned_at = at_km
+	_stale = true
+
+
+## Hat boyunda bekleyen biri: yalnızca bu seferde kurulur. build(kök) çağrılır.
+func add_guest(km: float, build: Callable) -> void:
+	_add_place(km, build)
+	_places.back()["guest"] = true
+	_places.back()["m"] = (_turned_at - km if _turned_at >= 0.0 else km) * _meters_per_km
+	_stale = true
 
 
 func _biome_at(meters: float) -> String:

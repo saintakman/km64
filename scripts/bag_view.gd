@@ -148,6 +148,7 @@ func _pack(contents: Dictionary) -> void:
 		var place := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.08, 0.08)), Vector3(side * (DKBagModel.INSIDE.x * 0.5 - box.size.x * 0.5), high + 0.002 + 0.02 * (i / 2), 0))
 		covers[i]["home"] = place
 		covers[i]["side"] = side
+		covers[i]["row"] = i / 2
 		covers[i]["node"].transform = place
 	# Daha önce kenara konmuş giysiler kenarda bekler
 	for thing in covers:
@@ -168,7 +169,8 @@ func _take_slot(slots: Array, side: float, rng: RandomNumberGenerator) -> int:
 
 func _aside(thing: Dictionary) -> Transform3D:
 	var side: float = thing.get("side", 1.0)
-	return Transform3D(Basis(Vector3.UP, side * 0.35).scaled(Vector3.ONE * 0.86), Vector3(side * (DKBagModel.INSIDE.x * 0.5 + REACH_ASIDE * 0.55), 0.002, 0.13))
+	var row: int = thing.get("row", 0)      # aynı yana ikinci giysi: alttakinin ucu görünür kalsın
+	return Transform3D(Basis(Vector3.UP, side * 0.35).scaled(Vector3.ONE * 0.86), Vector3(side * (DKBagModel.INSIDE.x * 0.5 + REACH_ASIDE * 0.55), 0.002 + 0.03 * row, 0.13 - 0.16 * row))
 
 
 func close() -> void:

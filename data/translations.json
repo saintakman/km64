@@ -2214,5 +2214,289 @@
  "Eski gezi kâğıdı": {
   "en": "Old travel papers",
   "de": "Alter Reisepass"
+ },
+ "IŞIK": {
+  "en": "LIGHTS",
+  "de": "LICHT"
+ },
+ "ÖN FAR": {
+  "en": "HEADLIGHT",
+  "de": "SCHEINWERFER"
+ },
+ "SİLECEK": {
+  "en": "WIPER",
+  "de": "WISCHER"
+ },
+ "VANTİLATÖR": {
+  "en": "FAN",
+  "de": "LÜFTER"
+ },
+ "KOMPRESÖR": {
+  "en": "COMPRESSOR",
+  "de": "KOMPRESSOR"
+ },
+ "KÜREYİCİ": {
+  "en": "PLOUGH",
+  "de": "PFLUG"
+ },
+ "KİLİT": {
+  "en": "LOCK",
+  "de": "SPERRE"
+ },
+ "ZİL": {
+  "en": "BELL",
+  "de": "GLOCKE"
+ },
+ "GECE SEFERİ KAPANIŞI": {
+  "en": "NIGHT RUN CLOSED",
+  "de": "NACHTFAHRT BEENDET"
+ },
+ "İmzala, akşama çık": {
+  "en": "Sign, go out for the evening",
+  "de": "Unterschreiben und in den Abend"
+ },
+ "Yolcular indi. Tren Korvan'a dönecek.": {
+  "en": "The passengers are off. The train goes back to Korvan.",
+  "de": "Die Fahrgäste sind ausgestiegen. Der Zug fährt zurück nach Korvan."
+ },
+ "Yatarsan yedek makinist götürür, akşama Korvan'da uyanırsın. Beklersen gece seferini kendin sürersin: birkaç yolcu, boş bir hat ve %d R prim.": {
+  "en": "Lie down and the relief driver takes her back; you wake in Korvan this evening. Wait and you drive the night run yourself: a few passengers, an empty line and a %d R bonus.",
+  "de": "Legst du dich hin, fährt der Ersatzfahrer und du wachst abends in Korvan auf. Wartest du, fährst du die Nachtfahrt selbst: ein paar Fahrgäste, eine leere Strecke und %d R Prämie."
+ },
+ "İmzala, gece seferini sen sür · +%d R": {
+  "en": "Sign, drive the night run yourself · +%d R",
+  "de": "Unterschreiben, Nachtfahrt selbst fahren · +%d R"
+ },
+ "İmzala, yatağa uzan": {
+  "en": "Sign, lie down",
+  "de": "Unterschreiben, hinlegen"
+ },
+ "Gece seferi primi": {
+  "en": "Night run bonus",
+  "de": "Prämie Nachtfahrt"
+ },
+ "%s: alışveriş": {
+  "en": "%s: buy something",
+  "de": "%s: einkaufen"
+ },
+ "Yedek makinist arka vagonda uyukluyor. Yatarsan treni Korvan'a o götürür, prim de onun olur.": {
+  "en": "The relief driver is dozing in the rear car. Lie down and he takes the train to Korvan, and the bonus with it.",
+  "de": "Der Ersatzfahrer döst im hinteren Wagen. Legst du dich hin, fährt er den Zug nach Korvan und bekommt die Prämie."
+ },
+ "Kaçak yolcu": {
+  "en": "Stowaway",
+  "de": "Blinder Passagier"
+ },
+ "Fenerli kadın": {
+  "en": "Woman with a lantern",
+  "de": "Frau mit Laterne"
+ },
+ "Telsiz · Merkez": {
+  "en": "Radio · Control",
+  "de": "Funk · Zentrale"
+ },
+ "Durmak için: ŞİMDİ FREN": {
+  "en": "To stop: BRAKE NOW",
+  "de": "Zum Halten: JETZT BREMSEN"
+ },
+ "Fenere %d m": {
+  "en": "Lantern in %d m",
+  "de": "Laterne in %d m"
+ },
+ "Kapı kilitli, içerisi karanlık": {
+  "en": "The door is locked, dark inside",
+  "de": "Die Tür ist zu, drinnen ist es dunkel"
+ },
+ "Kadın": {
+  "en": "Woman",
+  "de": "Frau"
+ },
+ "Müdire": {
+  "en": "Manageress",
+  "de": "Leiterin"
+ },
+ "Önceki makinistin defteri: oku": {
+  "en": "The previous driver's notebook: read",
+  "de": "Heft des früheren Lokführers: lesen"
+ },
+ "Dönüş seferindesin. Yol Korvan'a.": {
+  "en": "You are on the return run. The line leads to Korvan.",
+  "de": "Du bist auf der Rückfahrt. Die Strecke führt nach Korvan."
+ },
+ "Karda taze iz var, gara doğru. İzlemek senin bileceğin iş.": {
+  "en": "Fresh tracks in the snow, towards the station. Following them is up to you.",
+  "de": "Frische Spuren im Schnee, Richtung Bahnhof. Ob du ihnen folgst, ist deine Sache."
+ },
+ "Temra-2: kapıyı aç, gece yolcularını al": {
+  "en": "Temra-2: open the door, board the night passengers",
+  "de": "Temra-2: Tür öffnen, Nachtfahrgäste einlassen"
+ },
+ "Korvan'a kalk. Yatarsan yolu yedek makinist sürer.": {
+  "en": "Depart for Korvan. Lie down and the relief driver takes over.",
+  "de": "Abfahrt nach Korvan. Legst du dich hin, fährt der Ersatzfahrer."
+ },
+ "Korvan'a sür": {
+  "en": "Drive to Korvan",
+  "de": "Fahr nach Korvan"
+ },
+ "Korvan: kapıyı aç, yolcular insin": {
+  "en": "Korvan: open the door, let the passengers off",
+  "de": "Korvan: Tür öffnen, Fahrgäste aussteigen lassen"
+ },
+ "Görev kâğıdını imzala, primini al": {
+  "en": "Sign the duty sheet, collect your bonus",
+  "de": "Dienstzettel unterschreiben, Prämie abholen"
+ },
+ "Yatağının yanında sana ait olmayan bir defter var.": {
+  "en": "There is a notebook by your bed that is not yours.",
+  "de": "Neben deinem Bett liegt ein Heft, das dir nicht gehört."
+ },
+ "Km 22'de bir fener vardı. Durmadın.": {
+  "en": "There was a lantern at Km 22. You did not stop.",
+  "de": "Bei Km 22 war eine Laterne. Du hast nicht gehalten."
+ },
+ "Km 22'deki kadın sabah trenini bekliyor.": {
+  "en": "The woman at Km 22 is waiting for the morning train.",
+  "de": "Die Frau bei Km 22 wartet auf den Morgenzug."
+ },
+ "Bir hemşire doğuma yetişti. Kâğıdı hâlâ yarım.": {
+  "en": "A nurse made it to a birth. Her paper is still half missing.",
+  "de": "Eine Schwester kam rechtzeitig zu einer Geburt. Ihr Papier ist noch immer halb."
+ },
+ "Arka kompartımanda kimse yoktu. Sorarlarsa.": {
+  "en": "There was no one in the rear compartment. If they ask.",
+  "de": "Im hinteren Abteil war niemand. Falls jemand fragt."
+ },
+ "Çay demli, şeker tek. Çaycı bardağı koyarken eğildi: “Yan masadaki makasçı seninkini tanırdı. Tanımazdı yani.”": {
+  "en": "Strong tea, one lump of sugar. The tea man leaned in: “The switchman at the next table knew yours. I mean he didn't.”",
+  "de": "Starker Tee, ein Stück Zucker. Der Teemann beugte sich vor: „Der Weichensteller am Nebentisch kannte deinen. Also, er kannte ihn nicht.“"
+ },
+ "Kasketini görünce kuyruk yarım adım geri çekiliyor. Fırıncı sana bakıyor, ötekiler ekmeğe.": {
+  "en": "The queue shrinks back half a step at the sight of your cap. The baker looks at you, the others at the bread.",
+  "de": "Beim Anblick deiner Mütze weicht die Schlange einen halben Schritt zurück. Der Bäcker sieht dich an, die anderen das Brot."
+ },
+ "Birahane": {
+  "en": "Beer hall",
+  "de": "Bierhalle"
+ },
+ "“Ne içiyorsun memur? Bira var, votka var, su yok. Su isteyeni döverler.”": {
+  "en": "“What'll it be, officer? There's beer, there's vodka, there's no water. People who ask for water get hit.”",
+  "de": "„Was trinkst du, Beamter? Bier gibt's, Wodka gibt's, Wasser nicht. Wer Wasser will, kriegt Prügel.“"
+ },
+ "Bira": {
+  "en": "Beer",
+  "de": "Bier"
+ },
+ "Sosisli lahana": {
+  "en": "Cabbage with sausage",
+  "de": "Kohl mit Wurst"
+ },
+ "Sosis neyin sosisi, sorma. Sordun: “Sosis ulan işte.” Doydun.": {
+  "en": "Don't ask what's in the sausage. You asked: “It's bloody sausage.” You are full.",
+  "de": "Frag nicht, was in der Wurst ist. Du hast gefragt: „Wurst halt, verdammt.“ Du bist satt."
+ },
+ "Arka masa": {
+  "en": "Back table",
+  "de": "Hinterer Tisch"
+ },
+ "“Burada kumar oynanmaz memur. Beş koy, tutturursan on al. Üçte biri senin, gerisi memleketin.” Kapıdan çıkarken cebinde yirmi rubleden fazlasını kaybetmene izin vermiyorlar; ölü müşteri borç ödemez.": {
+  "en": "“No gambling here, officer. Put down five, hit it and take ten. One in three is yours, the rest is the nation's.” They won't let you lose more than twenty roubles a night; a dead customer pays no debts.",
+  "de": "„Hier wird nicht gespielt, Beamter. Leg fünf hin, triffst du, nimm zehn. Ein Drittel gehört dir, der Rest dem Land.“ Mehr als zwanzig Rubel am Abend lassen sie dich nicht verlieren; ein toter Gast zahlt keine Schulden."
+ },
+ "Bir el oyna (şansın üçte bir)": {
+  "en": "Play a hand (one in three)",
+  "de": "Eine Runde spielen (Chance eins zu drei)"
+ },
+ "Yalnızca çay iç": {
+  "en": "Just have tea",
+  "de": "Nur Tee trinken"
+ },
+ "Çayını içip seyrettin. Kimse kazanmadı, para yine de azaldı.": {
+  "en": "You drank your tea and watched. Nobody won, yet there was less money.",
+  "de": "Du hast Tee getrunken und zugesehen. Niemand gewann, das Geld wurde trotzdem weniger."
+ },
+ "Dinlenme Evi No. 4": {
+  "en": "Rest House No. 4",
+  "de": "Erholungsheim Nr. 4"
+ },
+ "Müdire defteri çeviriyor: “Adın, vardiyan, şikâyetin. Yarım saat yirmi beş ruble. Devlet fişi keserim, karına gösterme.”": {
+  "en": "The manageress turns the ledger: “Name, shift, complaint. Half an hour, twenty-five roubles. I issue a state receipt; don't show your wife.”",
+  "de": "Die Leiterin dreht das Buch um: „Name, Schicht, Beschwerde. Halbe Stunde fünfundzwanzig Rubel. Ich stelle einen Staatsbeleg aus, zeig ihn nicht deiner Frau.“"
+ },
+ "Votka ısmarla": {
+  "en": "Buy a round of vodka",
+  "de": "Wodka ausgeben"
+ },
+ "Perdenin ardı, yarım saat": {
+  "en": "Behind the curtain, half an hour",
+  "de": "Hinter dem Vorhang, halbe Stunde"
+ },
+ "Otuzuncu dakikada zil çaldı. Müdire fişi uzattı: “Hizmet alınmıştır, memnuniyet zorunludur.” Duvarda yazı: YORGUN İŞÇİ EKSİK ÜRETİR.": {
+  "en": "At minute thirty the bell rang. The manageress handed you the receipt: “Service received, satisfaction is compulsory.” On the wall: A TIRED WORKER PRODUCES LESS.",
+  "de": "In der dreißigsten Minute klingelte es. Die Leiterin reichte dir den Beleg: „Leistung erhalten, Zufriedenheit ist Pflicht.“ An der Wand: MÜDE ARBEITER PRODUZIEREN WENIGER."
+ },
+ "Kimse yok. Karda tek sıra ayak izi, gara doğru. Taze.": {
+  "en": "No one. A single line of footprints in the snow, towards the station. Fresh.",
+  "de": "Niemand. Eine einzelne Fußspur im Schnee, Richtung Bahnhof. Frisch."
+ },
+ "Bira ılık, köpüğü sahte, kupası dünden. Güzel bok. Bir daha içersin.": {
+  "en": "Warm beer, fake froth, yesterday's mug. Lovely shit. You'll have another.",
+  "de": "Warmes Bier, falscher Schaum, Krug von gestern. Schöne Scheiße. Du trinkst noch eins."
+ },
+ "İkinci kupada masadaki madenci omzuna vurdu: “Trenin ışığını görünce anlıyoruz ki dünya hâlâ duruyor, amına koyayım.”": {
+  "en": "On the second mug a miner slapped your shoulder: “When we see your train's light we know the fucking world's still there.”",
+  "de": "Beim zweiten Krug schlug dir ein Bergmann auf die Schulter: „Sehen wir dein Zuglicht, wissen wir: die Scheißwelt steht noch.“"
+ },
+ "Üçüncüde herkes haklı, herkes kardeş. Yalnız adam hâlâ içmiyor.": {
+  "en": "On the third everyone is right and everyone is a brother. The man on his own still isn't drinking.",
+  "de": "Beim dritten hat jeder recht und jeder ist ein Bruder. Der Mann allein trinkt noch immer nicht."
+ },
+ "Boğazından aşağı bir tren geçti. Rötarsız.": {
+  "en": "A train went down your throat. No delay.",
+  "de": "Ein Zug fuhr dir durch die Kehle. Ohne Verspätung."
+ },
+ "Barmen bardağı doldurdu: “Senden önceki içmezdi. İçmeyene güvenme derler. Ona güvenirdim lan.”": {
+  "en": "The barman filled the glass: “The one before you never drank. Never trust a man who doesn't drink, they say. Damn it, I trusted him.”",
+  "de": "Der Wirt füllte das Glas: „Der vor dir trank nicht. Trau keinem, der nicht trinkt, heißt es. Verdammt, dem hab ich getraut.“"
+ },
+ "Papaz geldi. %d R kazandın. Masadaki kimse tebrik etmedi, biri tükürdü.": {
+  "en": "The king turned up. You won %d R. Nobody congratulated you, someone spat.",
+  "de": "Der König kam. Du gewinnst %d R. Keiner gratulierte, einer spuckte aus."
+ },
+ "Kâğıt bok gibiydi. %d R masada kaldı. “Bir el daha?”": {
+  "en": "A shit hand. %d R stayed on the table. “Another?”",
+  "de": "Ein Scheißblatt. %d R blieben auf dem Tisch. „Noch eine?“"
+ },
+ "Nadya bardağı kaldırdı: “Dinlenmeye! Yani çalışmaya. Benimki çalışma, seninki dinlenme, aynı yatak.”": {
+  "en": "Nadya raised her glass: “To rest! I mean to work. Mine is work, yours is rest, same bed.”",
+  "de": "Nadja hob das Glas: „Auf die Erholung! Also auf die Arbeit. Meins ist Arbeit, deins Erholung, dasselbe Bett.“"
+ },
+ "İrina boş bardağa bakıyor: “Eskiden öğretmendim. Müfettiş gelirdi, korkardım. Şimdi de müfettiş geliyor, para ödüyor.”": {
+  "en": "Irina looks into the empty glass: “I used to be a teacher. The inspector would come and I'd be afraid. The inspector still comes. Now he pays.”",
+  "de": "Irina schaut ins leere Glas: „Früher war ich Lehrerin. Der Inspektor kam, ich hatte Angst. Er kommt immer noch. Jetzt zahlt er.“"
+ },
+ "Katya fısıldadı: “Subaylar hep aynı şeyi sayıklıyor uykuda. Altmış dört, altmış dört. Koyun mu sayıyor bunlar?”": {
+  "en": "Katya whispered: “The officers all mumble the same thing asleep. Sixty-four, sixty-four. Are they counting sheep?”",
+  "de": "Katja flüsterte: „Die Offiziere murmeln im Schlaf alle dasselbe. Vierundsechzig, vierundsechzig. Zählen die Schafe?“"
+ },
+ "Akşam 19:20. Tren döndürüldü, üç yolcu bekliyor. Yatarsan yolu yedek makinist sürer.": {
+  "en": "19:20. The train has been turned, three passengers are waiting. Lie down and the relief driver takes over.",
+  "de": "19:20 Uhr. Der Zug ist gewendet, drei Fahrgäste warten. Legst du dich hin, fährt der Ersatzfahrer."
+ },
+ "Arka vagondan bir tıkırtı geldi. O kompartıman boş olmalıydı.": {
+  "en": "A rattle from the rear car. That compartment should be empty.",
+  "de": "Ein Klappern aus dem hinteren Wagen. Das Abteil müsste leer sein."
+ },
+ "İleride hat boyunda biri fener sallıyor. Duracaksan şimdi fren yap.": {
+  "en": "Someone is waving a lantern by the line ahead. If you mean to stop, brake now.",
+  "de": "Vorn schwenkt jemand eine Laterne an der Strecke. Willst du halten, brems jetzt."
+ },
+ "Fener ışığı kapıya yaklaşıyor. Kapıyı açabilirsin.": {
+  "en": "The lantern is coming to the door. You can open it.",
+  "de": "Die Laterne nähert sich der Tür. Du kannst öffnen."
+ },
+ "Fener arkada küçüldü, sonra söndü.": {
+  "en": "The lantern grew small behind you, then went out.",
+  "de": "Die Laterne wurde hinter dir kleiner, dann erlosch sie."
  }
 }

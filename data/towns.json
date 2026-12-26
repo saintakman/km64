@@ -23,6 +23,8 @@
         "faces": {"w": {"shops": [{"id": "books", "at": 4.0, "sign": "KİTAP", "color": "#5a3040", "inside": "books"}, {"id": "barber", "at": 9.0, "sign": "BERBER", "color": "#3c5660", "inside": "barber"}, {"id": "tea", "at": 19.0, "sign": "ÇAY EVİ", "color": "#7a4326", "inside": "tea", "width": 4.2, "depth": 6.0}], "door": [14.0]}, "n": {}}},
       {"id": "birahane_blok", "at": [28.3, -43.1, 37.7, -34.3], "height": 5.4, "floors": 1, "wall": "tugla", "low": "tas", "tint": "#d8b89c", "window": "pencere", "blank": true,
         "faces": {"e": {"shops": [{"id": "pub", "at": 4.4, "sign": "BİRAHANE · ÜÇÜNCÜ VARDİYA", "color": "#6a3c1c", "inside": "pub", "width": 8.2, "depth": 7.6}]}}},
+      {"id": "lojman", "at": [19.9, 37.4, 25.1, 43.1], "height": 4.4, "floors": 1, "wall": "tugla", "low": "tas", "tint": "#c2a690", "window": "pencere", "blank": true,
+       "faces": {"n": {"shops": [{"id": "lodge", "at": 2.5, "sign": "GAR LOJMANI", "color": "#3a4438", "inside": "lodge", "width": 4.4, "depth": 5.0}]}}},
       {"id": "dinlenme_evi", "at": [27.3, 36.3, 37.7, 43.1], "height": 6.4, "floors": 1, "wall": "siva", "low": "tugla", "tint": "#b98f84", "window": "pencere", "blank": true,
         "faces": {"e": {"shops": [{"id": "rest", "at": 3.4, "sign": "DİNLENME EVİ No. 4", "color": "#5a1c1e", "inside": "rest", "width": 6.4, "depth": 7.0}]}}}
     ],
@@ -93,6 +95,19 @@
       "soldier": ["Meydanda durulmaz.", "Trenin kalkmadan dön memur."]
     },
     "rooms": {
+     "lodge": {
+      "people": {
+       "switchman": {
+        "name": "Makasçı",
+        "lines": [
+         "Kapıyı kapat, soğuk giriyor."
+        ]
+       }
+      },
+      "exhibits": {
+       "lodge_boots": ["Islak çizmeler", "Kar daha erimemiş. Tabanındaki iz, peronda izlediğin iz."]
+      }
+     },
      "bread": {
       "people": {
        "vendor": {
@@ -284,7 +299,7 @@
         ]
        },
        "makasci": {
-        "name": "Makasçı",
+        "name": "Ateşçi",
         "lines": [
          "Senden önceki şu taburede otururdu. İçmezdi. Yazardı.",
          "“Altmış dördüncü kilometre” derdi, sonra susardı. Bok vardı da dedi zaten."

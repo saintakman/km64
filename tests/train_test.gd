@@ -35,9 +35,9 @@ func _run() -> void:
 	# Kol: bakıp kullanınca hareket ediyor
 	scene.jump_to(20.0)
 	drive.lever = DKTrainDrive.COAST
-	player.position = Vector3(0.35, 0.02, -7.4)
+	player.position = Vector3(0.24, 0.02, -7.45)
 	player.rotation.y = 0.0
-	player.camera.rotation.x = -0.75
+	player.camera.rotation.x = -0.72
 	await _physics(5)
 	_check(player.target != null and player.target.prompt.call().contains("Hız kolu"), "kola bakınca adı görünüyor")
 	for _i in 3:

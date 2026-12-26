@@ -5,8 +5,8 @@ extends SceneTree
 
 const SCREENS := ["train_test_scene", "comforts", "hand_items", "train_car", "cab_radio", "cab_panel", "sidearm", "pause_menu", "settings", "settings_card",
 	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel", "train_home", "train_systems", "line_scenery", "life_day", "life_card", "shift_card", "quiet_hud", "save_card",
-	"aim_ring", "bag_view", "inspect_view", "atmosphere"]
-const IN_WORLD := ["Sol tık: ", "Sayı %d", "%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe", "TÜNEL · 300 m", "GÜZEL MANZARA\\n→", "ŞUBAT\\n1977"]
+	"aim_ring", "bag_view", "inspect_view", "atmosphere", "curtain", "shop", "encounters", "return_trip"]
+const IN_WORLD := ["Sol tık: ", "Sayı %d", "%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe", "TÜNEL · 300 m", "Memur bey! Soban yanıyor mu? Benimki söndü.", "Korvan'a daha var mı?", "Ellerimi ısıtıyorum. Orada lazım olacaklar.", "GÜZEL MANZARA\\n→", "ŞUBAT\\n1977"]
 
 var _failures: int = 0
 
@@ -45,7 +45,13 @@ func _initialize() -> void:
 		needed[text] = "life.json"
 	for place in life["places"]:
 		for text in [place["name"], place["text"]] + place["offers"].map(func(o: Dictionary) -> String: return o["name"]) + place["offers"].map(func(o: Dictionary) -> String: return o["line"]):
-			needed[text] = "life.json"
+			if text != "":
+				needed[text] = "life.json"
+		for offer in place["offers"]:
+			for text in offer.get("lines", []) + [offer["wager"]["won"], offer["wager"]["lost"]] if offer.has("wager") else offer.get("lines", []):
+				needed[text] = "life.json"
+	for key in ["waited", "noise", "seen", "stopped", "passed"]:
+		needed[life["return"][key]] = "life.json"
 	for step in _json("tutorial")["steps"]:
 		needed[step["title"]] = "tutorial.json"
 		needed[step["text"]] = "tutorial.json"

@@ -8,6 +8,7 @@ const WOOD := Color(0.4, 0.27, 0.16)
 const DARK := Color(0.22, 0.15, 0.1)
 const BRASS := Color(0.7, 0.54, 0.24)
 const IRON := Color(0.24, 0.24, 0.26)
+const SWITCHMAN := {"model": "sofor", "dye": Color(0.7, 0.72, 0.9)}      ## çay evinde de lojmanda da aynı adam
 const WHITE := Color(0.78, 0.76, 0.7)
 
 var shop: DKShop
@@ -429,10 +430,59 @@ func _room_tea() -> void:
 	_lamp(Vector3(-1.2, 2.4, -1.4), Color(1.0, 0.72, 0.42), 1.6, 5.0, Color(0.5, 0.16, 0.12))
 	_lamp(Vector3(0.0, 2.3, -3.6), Color(1.0, 0.72, 0.42), 1.5, 5.0, Color(0.5, 0.16, 0.12))
 	_who("buffet", Vector3(-0.4, 0, bar - 0.55), 0.0, "vendor")
-	_who("railwayman", spots[1] + Vector3(0, 0, -0.62), 0.0, "sit", "makasci")
+	_who("railwayman", spots[1] + Vector3(0, 0, -0.62), 0.0, "sit", "makasci", SWITCHMAN)
 	_who("elder", spots[0] + Vector3(0, 0, -0.62), 0.0, "sit")
 	_who("driver", spots[0] + Vector3(0, 0, 0.62), PI, "sit")
 	_who("student", spots[2] + Vector3(0, 0, -0.62), 0.0, "read")
+
+
+## Gar lojmanı: makasçının tek odası. Yatak, soba, masa, duvarda fenerler ve kurutulan çizmeler.
+func _room_lodge() -> void:
+	_shell(Color(0.5, 0.47, 0.38), Color(0.3, 0.34, 0.3), Color(0.38, 0.28, 0.2), 1.0)
+	# Demir karyola ve asker battaniyesi
+	var bed := Vector3(-w + 0.5, 0, -d + 1.1)
+	_b(IRON, bed + Vector3(0, 0.34, 0), Vector3(0.84, 0.05, 1.94))
+	for z in [-0.98, 0.98]:
+		for x in [-0.4, 0.4]:
+			_tube(IRON, bed + Vector3(x, 0, z), 0.02, 0.86)
+		_b(IRON, bed + Vector3(0, 0.84, z), Vector3(0.8, 0.03, 0.03))
+		_b(IRON, bed + Vector3(0, 0.62, z), Vector3(0.8, 0.02, 0.02))
+	_b(Color(0.6, 0.57, 0.5), bed + Vector3(0, 0.42, 0), Vector3(0.8, 0.12, 1.88))
+	_b(Color(0.3, 0.33, 0.27), bed + Vector3(0, 0.49, 0.3), Vector3(0.83, 0.05, 1.3))
+	_b(Color(0.44, 0.16, 0.14), bed + Vector3(0, 0.518, 0.78), Vector3(0.83, 0.012, 0.09))
+	_b(Color(0.66, 0.64, 0.58), bed + Vector3(0, 0.52, -0.68), Vector3(0.6, 0.11, 0.36), false, Vector3(0.1, 0, 0))
+	_stop(bed + Vector3(0, 0.3, 0), Vector3(0.86, 0.6, 2.0))
+	_stove(Vector3(w - 0.45, 0, -d + 0.5))
+	# Sobanın yanında ıslak çizmeler ve altındaki su
+	_b(Color(0.24, 0.2, 0.17), Vector3(w - 1.15, 0.008, -d + 0.62), Vector3(0.5, 0.004, 0.4))
+	for i in 2:
+		_b(DARK, Vector3(w - 1.25 + i * 0.18, 0.06, -d + 0.62), Vector3(0.11, 0.1, 0.28), false, Vector3(0, 0.2 * i, 0))
+		_b(DARK, Vector3(w - 1.25 + i * 0.18, 0.22, -d + 0.54), Vector3(0.11, 0.3, 0.12), false, Vector3(0, 0.2 * i, 0))
+	# Masa: lamba, çay, ekmek, yarım mektup
+	var table := Vector3(0.35, 0, -d + 1.75)
+	_table(table, Vector3(1.0, 0.74, 0.66))
+	_chair(table + Vector3(-0.1, 0, -0.62), 0.0)
+	_stool(table + Vector3(0.15, 0, 0.6))
+	_tea_glass(table + Vector3(-0.28, 0.745, 0.06))
+	_loaf(table + Vector3(0.3, 0.74, -0.1), Color(0.5, 0.3, 0.14), 0.26, 0.4)
+	_b(Color(0.84, 0.8, 0.68), table + Vector3(0.05, 0.745, 0.12), Vector3(0.18, 0.004, 0.24), false, Vector3(0, 0.3, 0))
+	# Duvarda makasçının fenerleri: kırmızı, yeşil, beyaz
+	_b(WOOD, Vector3(w - 0.04, 1.82, -2.0), Vector3(0.05, 0.07, 1.3))
+	var glass := [Color(0.7, 0.12, 0.1), Color(0.14, 0.42, 0.2), Color(0.8, 0.74, 0.6)]
+	for i in 3:
+		var at := Vector3(w - 0.13, 1.5, -2.42 + i * 0.42)
+		_b(IRON, at + Vector3(0, 0.28, 0), Vector3(0.015, 0.16, 0.015))
+		_tube(IRON, at + Vector3(0, 0.16, 0), 0.08, 0.05, 0.03)
+		_tube(glass[i], at, 0.06, 0.16)
+		_tube(IRON, at + Vector3(0, -0.04, 0), 0.08, 0.04)
+	# Kapının yanında makas anahtarı ve levye
+	_tube(IRON, Vector3(-w + 0.12, 0, -0.5), 0.02, 1.35, -1.0, Vector3(0.06, 0, -0.06), 6)
+	_b(IRON, Vector3(-w + 0.16, 0.6, -0.72), Vector3(0.05, 1.2, 0.03), false, Vector3(0.05, 0, -0.08))
+	_poster("makas", Vector3(-w + 0.03, 1.75, -1.6), PI * 0.5)
+	_placard("LOJMANDA MİSAFİR\nDEFTERE YAZILIR", Vector3(0.1, 2.3, -d + 0.02), Vector2(1.3, 0.42), 0.0)
+	_lamp(table + Vector3(0, 1.95, 0), Color(1.0, 0.72, 0.42), 1.6, 4.6)
+	_look_at("lodge_boots", Vector3(w - 1.16, 0.2, -d + 0.58), Vector3(0.4, 0.42, 0.42))
+	_who("railwayman", table + Vector3(-0.1, 0, -0.62), 0.0, "sit", "switchman", SWITCHMAN)
 
 
 ## Birahane: uzun bar, fıçılar, boş şişeler ve küfreden bir vardiya.

@@ -58,7 +58,7 @@ func refresh(delta: float) -> void:
 	var minutes := _drive.clock_seconds / 60.0
 	_minute.rotation.z = -TAU * fmod(minutes, 60.0) / 60.0
 	_hour.rotation.z = -TAU * fmod(minutes / 60.0, 12.0) / 12.0
-	_counter.text = "%05.1f" % maxf(_drive.km, 0.0)
+	_counter.text = "%05.1f" % maxf(_drive.line_km(), 0.0)
 	_lever.rotation.x = lerp_angle(_lever.rotation.x, lean_of(_drive.lever), 1.0 - exp(-14.0 * delta))
 
 
@@ -125,7 +125,7 @@ func _build_body() -> void:
 		for x in [UNIT.x, UNIT.y]:
 			var cheek: Array[Vector2] = []
 			for corner in outline:
-				cheek.append(corner + Vector2(0, 0.012 if corner.y > DESK else 0.0))
+				cheek.append(corner + Vector2(-0.004 if corner.x == knee.x else 0.004 if is_equal_approx(corner.x, WALL) else 0.0, 0.012 if corner.y > DESK else -0.005))
 			box.add_mesh("unit", shade, slab(cheek, x - 0.014, x + 0.014), Transform3D.IDENTITY)
 	var face := dials_face()
 	var middle := DIALS_DEPTH * 0.5
@@ -253,7 +253,7 @@ func _build_lever() -> void:
 	var slot := CylinderMesh.new()
 	slot.top_radius = DRUM - 0.012
 	slot.bottom_radius = DRUM - 0.012
-	slot.height = 0.03
+	slot.height = 0.024
 	slot.radial_segments = 40
 	slot.rings = 1
 	box.add_mesh("slot", dark, slot, Transform3D(turned, axle))
@@ -286,7 +286,8 @@ func _build_lever() -> void:
 		arm.add_mesh("grip", part[0], piece, Transform3D(turned, Vector3(part[4], 0.226, 0)))
 	arm.box("grip", brass, Vector3(0, 0.222, 0.026), Vector3(0.05, 0.008, 0.012), false, Vector3(0.3, 0, 0))   # avuç içi mandal
 	arm.finish()
-	var handle := DKInteractable.create(self, LEVER + Vector3(0, 0.15, 0), Vector3(0.2, 0.3, 0.4), func() -> String:
+	# Kolla birlikte yatar: arkasındaki küllüğe ve pakete de bakılabilsin
+	var handle := DKInteractable.create(_lever, Vector3(0, 0.14, 0), Vector3(0.18, 0.26, 0.11), func() -> String:
 		return tr("Hız kolu: %s · tekerlek ya da sol / sağ tık") % tr(_drive.lever_label()))
 	handle.name = "Lever"
 	handle.used.connect(func(steps: int) -> void: _drive.move_lever(steps))

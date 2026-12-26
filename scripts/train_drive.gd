@@ -16,6 +16,7 @@ var km := 0.0
 var speed_kmh := 0.0
 var lever := COAST
 var clock_seconds := 0.0    ## gece 22:00'den beri değil, gün başından beri saniye
+var turned_at := -1.0       ## dönüş yolunda hattın ters çevrildiği kilometre; -1 ise tren kuzeye gider
 var end_km := INF           ## burada zorunlu durulur
 var brake_force := 1.0      ## hava basıncı ve kum: 1 tam fren
 var notches: Array = []     ## kolun tuttuğu hızlar, [0] fren ve [1] boş dahil
@@ -36,6 +37,16 @@ func _init(data: DKDataLoader) -> void:
 
 func meters_per_km() -> float:
 	return 1000.0 / _time_scale
+
+
+## Hattın kilometresini trenin yoluna çevirir. Dönüşte tren yine ileri gider, kilometreler geriye sayar.
+func on_track(at_km: float) -> float:
+	return turned_at - at_km if turned_at >= 0.0 else at_km
+
+
+## Kilometre direklerinde yazan yer.
+func line_km() -> float:
+	return on_track(km)
 
 
 ## Manzaranın kaydığı yol (metre).

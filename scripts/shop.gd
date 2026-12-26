@@ -23,6 +23,8 @@ var cast: Array = []                       ## içeridekiler: {"role", "at", "yaw
 var exhibits: Array = []                   ## {"id", "at", "size"}
 var people: Array[DKFigure] = []
 var furnished := false
+var locked := false:                       ## kilitliyse kapı açılmaz, içerisi karanlıktır
+	set = _set_locked
 var stirring: Array[Callable] = []         ## her karede saniye ile çağrılanlar
 
 var _inside := Node3D.new()
@@ -30,6 +32,7 @@ var _blind: MeshInstance3D                 ## uzaktan görünen parlak cam
 var _leaf := Node3D.new()
 var _door_x := 0.0
 var _open := 0.0
+var _bar: DKInteractable                   ## kilitli kapının önündeki engel
 var _shown := true
 var _bell := AudioStreamPlayer3D.new()
 
@@ -137,6 +140,24 @@ func _show_inside(on: bool) -> void:
 		figure.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
+func _set_locked(value: bool) -> void:
+	locked = value
+	if _bar != null:
+		_bar.queue_free()
+		_bar = null
+	_blind.material_override = DKGreybox.paint(Color(0.07, 0.08, 0.1)) if value else DKDaylight.lamp(Color(0.8, 0.56, 0.28), Color(0.34, 0.33, 0.3))
+	if value:
+		_bar = DKInteractable.create(self, Vector3(_door_x, DOOR.y * 0.5, 0.0), Vector3(DOOR.x, DOOR.y, 0.12), func() -> String: return "Kapı kilitli, içerisi karanlık")
+
+
+## cast içindeki key ile anılan kişi; içi kurulmadıysa ya da yoksa null.
+func person(key: String) -> DKFigure:
+	for figure in people:
+		if is_instance_valid(figure) and figure.get_meta("key", "") == key:
+			return figure
+	return null
+
+
 func add_person(figure: DKFigure) -> void:
 	people.append(figure)
 	figure.visible = _shown
@@ -145,7 +166,7 @@ func add_person(figure: DKFigure) -> void:
 
 ## viewer: kamera, dükkânın koordinatında.
 func update(viewer: Vector3, time: float, delta: float) -> void:
-	_show_inside(furnished and Vector2(viewer.x, viewer.z).length() < NEAR + maxf(wide, deep) * 0.5)
+	_show_inside(furnished and not locked and Vector2(viewer.x, viewer.z).length() < NEAR + maxf(wide, deep) * 0.5)
 	if not _shown:
 		return
 	for act in stirring:

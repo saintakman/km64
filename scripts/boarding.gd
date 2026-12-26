@@ -13,6 +13,8 @@ const DOOR_Z := -5.55
 const FLOOR := DKStationBuilder.PLATFORM
 const STAND := Vector3(2.92, FLOOR, DOOR_Z)
 const LINE_START := Vector3(3.8, FLOOR, DOOR_Z + 1.0)
+const BESIDE := 2.62           ## vagonun yanından yürünen çizgi: sıranın dışında
+const JOINT_Z := 3.2           ## yönetim vagonuyla ilk yataklı vagonun arası
 const EXIT := Vector3(8.0, FLOOR, DOOR_Z + 13.0)
 const ORIGIN_CHANCE := 0.3     ## temiz yolcunun da geldiği köyü söyleme olasılığı
 const WOMEN_SHARE := 0.45      ## her garda binenlerin en az bu kadarı kadındır
@@ -50,6 +52,7 @@ var atmosphere: DKAtmosphere          ## kompartımandaki yolcunun ne diyeceğin
 var log_book: DKLogBook               ## karanlık köy kayıtları yolcunun yalanını kurar
 var dark_settlements: Array = []
 var station: DKStation               ## trenin durduğu gar; inenler ve geri çevrilenler onun kapılarından çıkar
+var crowd := -1                       ## gece dönüşünde binecek yolcu; -1 ise günün ayarı
 var _visited := ""                     ## sırası kurulmuş gar
 var _open := false
 
@@ -159,7 +162,7 @@ func close_desk() -> void:
 
 func _passengers_for(code: String, day: int, next_calls: Array) -> Array:
 	var out: Array = []
-	for passenger in _data.get_story_day(day).get("passengers", []):
+	for passenger in _data.get_story_day(day).get("passengers", []) if crowd < 0 else []:
 		if passenger["board_station"] == code:
 			out.append(passenger)
 	var week := _data.get_week_for_day(day)
@@ -168,6 +171,8 @@ func _passengers_for(code: String, day: int, next_calls: Array) -> Array:
 	var count := ceili(float(limits[1]) / 2.0) if next_calls.size() > 1 else floori(float(limits[1]) / 2.0)
 	if week.has("boarding_split"):
 		count = int(week["boarding_split"][0 if next_calls.size() > 1 else 1])
+	if crowd >= 0:
+		count = crowd
 	count = mini(maxi(count, 1), _car.seat_count() - aboard.size())
 	var women := out.filter(func(p: Dictionary) -> bool: return DKFigure.is_woman(p["visuals"])).size()
 	while out.size() < count:
@@ -231,10 +236,10 @@ func _on_decided(passenger: Dictionary, decision: String) -> void:
 	spoke.emit(name_of(passenger), inspection.pick(passenger, said[mood], mood))
 	figure.mode = "idle"
 	if approved:
-		# Vagonun yanından geçip gözden kaybolur, kompartımanında belirir
+		# Yataklı vagonun kapısına yürür; vagonların arasında gözden kaybolunca kompartımanında belirir
 		_stepping_in.append(entry)
 		figure.arrived.connect(func() -> void: _seat(entry), CONNECT_ONE_SHOT)
-		figure.go_to([Vector3(2.45, FLOOR, DOOR_Z + 2.4)])
+		figure.go_to([Vector3(BESIDE, FLOOR, DOOR_Z - 0.75), Vector3(BESIDE, FLOOR, JOINT_Z), Vector3(1.5, FLOOR, JOINT_Z)])
 	else:
 		# Bir an inanamaz, sonra gider
 		figure.mode = "plead"

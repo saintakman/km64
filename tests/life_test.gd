@@ -93,15 +93,18 @@ func _check_evening() -> void:
 	life.card.press("close")
 	var station: DKStation = scene.world.station("KORVAN")
 	await _frames(3)
-	_check(station.has_node("Life") and station.get_node("Life").get_child_count() == life.config["places"].size(), "şehirde %d kapı açık" % life.config["places"].size())
+	for shop in station._builder.town.shops:
+		station.furnish(shop)
+	await _frames(4)
+	_check(station.has_node("Life") and life.config["places"].all(func(p: Dictionary) -> bool: return station.has_node("Life/Place_" + p["id"])), "şehirde %d yer açık" % life.config["places"].size())
 	scene.car._use_door(1)
 	await create_timer(1.0).timeout
 	_check(scene.boarding.waiting.is_empty(), "akşam kimse binmiyor")
 	# Her kapıya yürünebilen bir yerden bakılıyor
-	for place in life.config["places"]:
+	for place in life.config["places"].filter(func(p: Dictionary) -> bool: return not p.has("shop")):
 		var door: DKInteractable = station.get_node("Life/Place_" + place["id"])
 		var size: Array = place["size"]
-		var out := Vector3(-1.4, 0, 0) if size[0] < size[2] else Vector3(0, 0, 1.4 if place["id"] == "bread" else -1.4)
+		var out := Vector3(-1.4, 0, 0) if size[0] < size[2] else Vector3(0, 0, -1.4)
 		var player: DKPlayerController = scene.player
 		player.position = Vector3(door.global_position.x, DKStationBuilder.GROUND + 0.05, door.global_position.z) + out
 		if place["id"] == "cinema":

@@ -95,6 +95,9 @@ func _exit() -> void:
 	if best == -INF:
 		return      # DKStationBuilder perona geçit koyar
 	claim(chosen[0], chosen[1], size.y * 0.5, size)
+	if chosen[0] != "back" and float(chosen[1]) > space.size.x - size.x:
+		# Kapı köşedeyse yandaki duvarın ucuna da resim asılmaz: kasası önünü keser
+		claim("back", space.position.z + 0.6 if chosen[0] == "left" else space.end.z - 0.6, size.y * 0.5, Vector2(1.2, size.y))
 	exit = DKDoorway.create(root, spot, Color(str((config["surface"] as Dictionary).get("trim", "#47331f"))).lightened(0.18), "NÖBETÇİ" if config.has("town_door") else "ŞEHİR", LAYER)
 
 
