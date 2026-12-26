@@ -97,8 +97,8 @@ func _check_tutorial() -> void:
 		var answer: String = scene.boarding.inspection.answer(passenger, question["id"])
 		_check(answer != "" and not answer.contains("{"), "%s → %s" % [question["text"], answer])
 	scene.questions.asked.emit("open_bag")
-	_check(papers.showing == "bag" and not papers.items.is_empty(), "bavul açılıyor: %s" % str(papers.items))
-	papers.close()
+	_check(scene.bag.is_open() and not scene.bag.things.is_empty(), "bavul açılıyor: %d eşya" % scene.bag.things.size())
+	scene.bag.close()
 	await _step("stamp")
 
 	while scene.boarding.waiting.size() > 0 or not scene.boarding.current.is_empty():
@@ -189,10 +189,12 @@ func _check_contraband() -> void:
 		found += 1
 		early += int(day < 3)
 		honest = honest and passenger["bag"]["nervous"] and passenger["errors"].size() == 1 and passenger["errors"][0]["error_id"] == "ERR_CONTRABAND" and inspection.can_search(passenger)
-	_check(found > 5 and early == 0, "yasak eşya 3. günden sonra çıkıyor (%d)" % found)
+	_check(found > 5 and early == 0, "rastgele yasak eşya 3. günden sonra çıkıyor (%d)" % found)
 	_check(honest, "yasak eşya taşıyan hep ipucu veriyor ve aranabiliyor")
 	for id in inspection.config["items"]:
-		_check(DKDeskPapers.ICON_ORDER.has(id), "simgesi var: %s" % id)
+		_check(DKItemModels.has_model(id) and inspection.config["notes"].has(id), "üç boyutlu modeli ve cümlesi var: %s" % id)
+	for id in inspection.config["banned"]:
+		_check(inspection.config["contraband"]["lines"].get(id, []).size() == 2, "sorulunca iki cevabı var: %s" % id)
 
 
 func _check_sidearm() -> void:

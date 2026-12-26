@@ -348,7 +348,7 @@ Eş Vera, çocuk Misha ve anne köydedir. Mektuplar posta gözüne gelir.
    - Belgeyi eline alınca ekranın sağında iki halka belirir: **1 Onay**, **2 Red**. Seçtiğin kaşe eline gelir, bastıktan sonra yerine döner.
    - *Onay:* Yol Fişine yeşil ONAY damgasını basarsın.
    - *Red:* Yol Fişine kırmızı RED damgasını basarsın.
-   - *İhbar:* Fişe kırmızı kalemle çarpı atar, peron muhafızına el sallarsın.
+   - *İhbar:* Yasak eşyayı eline aldığın an seçenek çıkar, iki basışta kesinleşir. Yolcu bir cümle söyler, subay ve asker gelip onu götürür, bavulu karda kalır, sıradaki yolcu bunu görmüştür.
    - *Rüşvet:* Belgelerin arasında para görünür; alırsan cebine girer.
 5. **Yerleştirme:** Yolcuya pirinç bir ranza fişi verir, numarasını Yol Fişine yazarsın. Koridordaki **manifesto panosunda** kompartıman yuvasına isim kartı takarsın.
 6. **Kalkış:** Kapıyı kapat (ilk nefes), kabine dön, yeşil feneri göster.
@@ -383,14 +383,25 @@ Kaynak: `data/documents.json`. Bir yolcu en fazla 4 belge taşır.
 **12 hata türü** (`error_excuses.json`): tarih, isim, yanlış sefer (759/763), süresi dolmuş sevk kâğıdı, tesis uyuşmazlığı, sahte mühür (yalnızca UV varsa), fotoğraf, sözlü varış, **geldiği yer** (`ERR_ORIGIN_CLAIM`, §7), eski form (`ERR_OBSOLETE_FORM`, Gün 17+), yabancının izinli istasyonu (`ERR_FOREIGN_STATION`, Gün 9+) ve Bölge Giriş İzni tarihi (`ERR_ZONE_DATE`, Gün 28+).
 
 
-13. tür **yasak eşyadır** (`ERR_CONTRABAND`, Gün 3+), belgede değil bavuldadır (§6C).
+13. tür **yasak eşyadır** (`ERR_CONTRABAND`; Gün 1'de bir kez, rastgele Gün 3+), belgede değil bavuldadır (§6C).
 
 ### C. Kitapçık, Sorular ve Bavul (`inspection.json`)
 - **Kural kitapçığı:** Masadaki kırmızı kitapçık ya da **K**. O gün geçerli belgeleri, neye bakılacağını ve yasak eşyaları yazar. Günler ilerledikçe sayfaları değişir.
 - **Sorular:** Belgeler masadayken sorular yolcunun iki yanında durur, belge ele alınınca sola toplanır: nereye, nereden, neden, doğum yılı, bavul var mı, bavulu aç. Hatalı yolcunun cevabı hatasını ele verir.
-- **Bavul:** Açtırınca içindekiler masaya serilir. Yasaklar: el telsizi, yabancı para, boş mühür, işaretli hat haritası, basılı bildiri, fişek, etiketsiz ilaç. Bakanlık Muafiyet Kartı taşıyanın çantası aranmaz.
+- **Bavul:** Açtırınca gerçek bavul masaya gelir, kapağı kalkar, içinde üç boyutlu eşya durur (30 model). Üstte giysi serilidir; giysi kaldırılıp kenara konur, yasak eşya çoğu kez onun altında, bazen kapağın astarında çıkar. Yasaklar: el telsizi, yabancı para, boş mühür, işaretli hat haritası, basılı bildiri, fişek, etiketsiz ilaç, yasak roman. Bakanlık Muafiyet Kartı taşıyanın çantası aranmaz.
+- **Ele alma:** Tıklanan şey ele alınır: arka plan flulaşır, sağında adı ve tek cümlesi yazar, sürükleyince döner. Yasak eşyada hemen **Bunu sor**, **Askerlere haber ver** ve **Yerine koy** çıkar. Bavul kapansa da iki soru listede kalır. İlk cevap kaçamak, ikincisi doğruya yakındır.
+- **İlk bulgu:** Gün 1'de Korvan sırasında tam bir yolcu yasak roman, etiketsiz ilaç ya da yabancı para taşır; böylece bavul, soru ve ihbar ilk günden öğrenilir. Rastgele yasak eşya yine Gün 3'te başlar.
 - **Adil ipucu:** Yasak eşya taşıyan yolcu bavul sorusunda her zaman tedirgin cevap verir. Bazı masum yolcular da tedirgindir.
-- **Sonuç:** Yasak eşyalı yolcuyu onaylamak −50 R ve +1 şüphe, reddetmek +30 R.
+- **Sonuç:** Yasak eşyalı yolcuyu onaylamak −50 R ve +1 şüphe, reddetmek +30 R. İhbar Gün 1 maaşına yolcu başına 15 R prim ekler (kampanya değeri +45 R). Bedeli paradan başka yerde görünür: gazete olayı yazar, gün sonu notu primi aileye söylemediğini hatırlatır, vagondaki yolcular korkar.
+- **Yolcu tepkisi:** Yolcu karara söz ve hareketle karşılık verir: sevinir, korkar, yalvarır. Trende oturan yolcuyla konuşulur; o seferde biri götürüldüyse kompartımanlar korkuludur, yasak eşyasıyla alınan yolcu ise bunu unutmaz.
+
+### C2. Bakmak ve Tedirginlik
+- **Nişan halkası:** Nişan eşyanın üstüne ya da çok yakınına gelince çevresinde ince bir halka çizilir, yanında adı ve yapılacak iş yazar.
+- **İncele:** Aile fotoğrafı, çalar saat, oyuncak tren, kitaplar, Misha'nın resmi ve trendeki bütün afiş ve tablolar ele alınıp bakılır (`data/inspectables.json`).
+- **Yumuşak hareket:** Yürüyüş yavaş başlar, kayarak durur; bakış fareye akarak yetişir; ray ekinde kamera hafifçe sallanır. Ayarlardan *Kamera sallanması* kapatılır.
+- **Ses:** tahtada ve karda ayrı ayak sesi, ray takırtısı, dışarıda ve içeride değişen rüzgâr, gövde gıcırtısı, hoparlör anonsu, dolu kompartımandan gelen mırıltı. Kapıya yaklaşınca mırıltı kesilir; sessizce beklenirse bir söz duyulur.
+- **Peronda izleyen:** Kalabalıktan ayrı duran bir adam oyuncuya bakar, yanına gelinince gider.
+- **Akşam vurulan kapı:** Şehirden dönünce rüzgâr kapıyı kapatır, kapı vurulur, açınca kimse yoktur, yalnızca gara giden tek sıra iz vardır. Bir kez olur. Doğaüstü değildir (açıklaması vault, *Sığınak ve Ses*); üç belirsiz anın dışındadır. Ayar: `data/atmosphere.json`.
 
 ### D. Vagonda Yolcular
 Binen yolcular oturur, kitap okur, yatar ya da pencereden bakar; durdukları yerde zaman zaman değiştirirler. Aynı kompartımanda duruşlar çakışmaz.

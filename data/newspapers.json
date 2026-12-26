@@ -14,6 +14,13 @@
       "body": "Hattın yeni memuru ilk seferini kusursuz tamamladı. Yolcuların hepsi doğru yerde indi. İdare, kusursuzluğun bundan böyle asgari ölçü olduğunu bildirir."
     },
     {
+      "id": "NEWS_MAIN_DAY1_REPORT",
+      "priority": 62,
+      "trigger_flag": "day1_report",
+      "headline": "UYANIK MEMUR, KISA SORUŞTURMA",
+      "body": "{last_name} {first_name} adlı yurttaş dün sabah Korvan peronundan kendi isteğiyle ayrıldı. Bavulundan çıkan eşya, okurun iyiliği için yazılmamıştır."
+    },
+    {
       "id": "NEWS_MAIN_DAY1_WRONG",
       "priority": 61,
       "trigger_flag": "day1_wrong",

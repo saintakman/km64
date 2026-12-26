@@ -1,5 +1,14 @@
 # Değişiklik Günlüğü
 
+## Yayımlanmamış
+- **Bavul:** üç boyutlu bavul, 30 eşya modeli, giysinin altı ve kapağın astarı (`scripts/bag_view.gd`, `bag_model.gd`, `item_models.gd`). Eski düz simge resmi kalktı.
+- **Ele alma ve İncele:** arka plan flu, sağda ad ve cümle, fareyle çevirme (`scripts/inspect_view.gd`, `blur.gdshader`, `data/inspectables.json`).
+- **İhbar:** yasak eşya bulununca soru ve ihbar, askerler yolcuyu götürür (`scripts/boarding.gd` `report()`). Prim, gazete ve gün sonu notu buna göre değişir. Gün 1'de kesin bir yasak eşya vardır.
+- **Nişan halkası** eski istem yazısının yerine geçti (`scripts/aim_ring.gd`).
+- **Yumuşak hareket** ve *Kamera sallanması* ayarı (`scripts/player_controller.gd`).
+- **Atmosfer:** ayak sesi, rüzgâr, gıcırtı, mırıltı, izleyen adam, vurulan kapı, yolcu tepkileri ve vagonda konuşma (`scripts/atmosphere.gd`, `data/atmosphere.json`, `tools/tren_sesleri.py`).
+- **Testler:** `atmosphere_test`.
+
 ## v0.06
 - **GDD v4.3:** yaşam simülasyonu ve yeni ekonomi (§5, §10).
 - **İlk tam gün:** sabah mektubu, vardiya, maaş, Korvan'da altı dükkân, aileye para, uyku, gün sonu gazetesi (`scripts/life_day.gd`, `scripts/life_card.gd`, `data/life.json`). 2. güne geçiş bilerek kapalı.

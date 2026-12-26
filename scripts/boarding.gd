@@ -6,6 +6,8 @@ extends Node3D
 signal called(passenger: Dictionary, line: String)   ## yolcu kapıya vardı ve konuştu
 signal judged(text: String)
 signal queue_finished
+signal spoke(who: String, line: String)              ## karardan sonra yolcu, sıradakiler ya da askerler
+signal reported(passenger: Dictionary, item: String) ## yolcu yasak eşyayla askerlere bildirildi
 
 const DOOR_Z := -5.55
 const FLOOR := DKStationBuilder.PLATFORM
@@ -16,6 +18,9 @@ const ORIGIN_CHANCE := 0.3     ## temiz yolcunun da geldiği köyü söyleme ola
 const WOMEN_SHARE := 0.45      ## her garda binenlerin en az bu kadarı kadındır
 const SEATS_PER_ROOM := 2
 const RESTLESS := 0.4          ## yolcunun gardan kalkarken duruş değiştirme olasılığı
+const ARREST_FROM := [Vector3(5.6, FLOOR, DOOR_Z - 7.5), Vector3(6.4, FLOOR, DOOR_Z - 8.3)]   ## askerler buradan gelir
+const ARREST_BY := [Vector3(3.62, FLOOR, DOOR_Z - 0.62), Vector3(3.7, FLOOR, DOOR_Z + 0.5)]   ## yolcunun iki yanı
+const TAKEN_TO := Vector3(7.6, FLOOR, DOOR_Z - 12.0)
 const ERROR_NAMES := {
 	"ERR_DATE_EXPIRED": "fişin tarihi geçmiş",
 	"ERR_NAME_TYPO": "fişteki ad belgeyle uyuşmuyor",
@@ -35,12 +40,14 @@ var waiting: Array[Dictionary] = []    ## {"passenger", "figure"}
 var aboard: Array[Dictionary] = []     ## {"passenger", "figure", "seat"}
 var current: Dictionary = {}
 var inspection := DKInspection.new()
+var arrest: Dictionary = {}            ## askerlerin götürmekte olduğu yolcu
 
 var _stepping_in: Array[Dictionary] = []   ## onaylandı, henüz oturmadı
 var _data: DKDataLoader
 var _generator: DKPassengerGenerator
 var _desk: DKDoorDesk
 var _car: DKTrainCar
+var atmosphere: DKAtmosphere          ## kompartımandaki yolcunun ne diyeceğini bilir
 var log_book: DKLogBook               ## karanlık köy kayıtları yolcunun yalanını kurar
 var dark_settlements: Array = []
 var _visited := ""                     ## sırası kurulmuş gar
@@ -62,6 +69,7 @@ func clear() -> void:
 	_stepping_in.clear()
 	aboard.clear()
 	current = {}
+	arrest = {}
 	_visited = ""
 
 
@@ -104,8 +112,11 @@ func open_doors(code: String, day: int, next_calls: Array) -> int:
 			left += 1
 	if next_calls.is_empty():
 		return left
-	for passenger in _passengers_for(code, day, next_calls):
+	var boarders := _passengers_for(code, day, next_calls)
+	for passenger in boarders:
 		inspection.prepare(passenger, day)
+	inspection.plant_first_find(boarders, day, code)
+	for passenger in boarders:
 		var figure := _figure(passenger, Vector3(randf_range(6.0, 8.0), FLOOR, DOOR_Z + randf_range(5.0, 14.0)))
 		waiting.append({"passenger": passenger, "figure": figure})
 	_close_ranks()
@@ -115,6 +126,7 @@ func open_doors(code: String, day: int, next_calls: Array) -> int:
 ## Tren gardan ayrıldı: peronda kalanlar silinir, onaylanıp kapıya yürüyenler yerine oturur.
 func depart() -> void:
 	waiting.clear()
+	arrest = {}
 	for entry in _stepping_in.duplicate():
 		_seat(entry)
 	# Her kalkışta bazıları duruş değiştirir
@@ -173,7 +185,7 @@ func _passengers_for(code: String, day: int, next_calls: Array) -> Array:
 
 
 func _call_next() -> void:
-	if not _open or not current.is_empty():
+	if not _open or not current.is_empty() or not arrest.is_empty():
 		return
 	if waiting.is_empty():
 		queue_finished.emit()
@@ -194,6 +206,8 @@ func _on_arrived(entry: Dictionary) -> void:
 	create_tween().tween_property(figure, "rotation:y", wrapf(-PI * 0.5, figure.rotation.y - PI, figure.rotation.y + PI), 0.2)
 	_desk.drop_documents()
 	var passenger: Dictionary = entry["passenger"]
+	if passenger["bag"]["nervous"]:
+		figure.mode = "nervous"
 	var line: String = passenger.get("dialogue", {}).get("platform_ask_destination", "")
 	if line == "":
 		line = "%s, lütfen." % passenger.get("spoken_destination", passenger["exit_station"])
@@ -213,16 +227,115 @@ func _on_decided(passenger: Dictionary, decision: String) -> void:
 		problem = ERROR_NAMES.get(error["error_id"], str(error["error_id"]))
 	judged.emit("%s: %s" % [tr("Doğru karar") if approved == (problem == "") else tr("Yanlış karar"), tr(problem if problem != "" else "belgeleri ve bavulu temizdi")])
 	var figure: DKFigure = entry["figure"]
+	var said: Dictionary = inspection.config["reactions"]
+	var mood := ("approve" if approved else "reject") + ("_guilty" if problem != "" else "")
+	spoke.emit(name_of(passenger), inspection.pick(passenger, said[mood], mood))
+	figure.mode = "idle"
 	if approved:
 		# Vagonun yanından geçip gözden kaybolur, kompartımanında belirir
 		_stepping_in.append(entry)
 		figure.arrived.connect(func() -> void: _seat(entry), CONNECT_ONE_SHOT)
 		figure.go_to([Vector3(2.45, FLOOR, DOOR_Z + 2.4)])
 	else:
+		# Bir an inanamaz, sonra gider
+		figure.mode = "plead"
+		await _wait(1.5)
+		if not is_instance_valid(figure):
+			return
+		figure.mode = "idle"
+		figure.speed = 1.15
 		figure.arrived.connect(figure.queue_free, CONNECT_ONE_SHOT)
 		figure.go_to([STAND + Vector3(1.9, 0, -1.2), EXIT])
-	await get_tree().create_timer(0.9, false).timeout
+	await _wait(0.9)
 	_call_next()
+
+
+## Yolcunun adı; kâğıdında yazmıyorsa "Yolcu".
+static func name_of(passenger: Dictionary) -> String:
+	for key in ["residence_card", "foreign_permit"]:
+		if passenger.has(key) and passenger[key].has("first_name"):
+			return str(passenger[key]["first_name"])
+	return "Yolcu"
+
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds, false).timeout
+
+
+## Kapıdaki yolcuyu askerlere bildirir: belgeleri masadan kalkar, iki asker gelir, yolcu bavulunu bırakıp onlarla gider.
+## Götürülünceye kadar sıradaki yolcu gelmez.
+func report(item: String) -> void:
+	if current.is_empty() or not arrest.is_empty():
+		return
+	var entry := current
+	current = {}
+	arrest = entry
+	var passenger: Dictionary = entry["passenger"]
+	var figure: DKFigure = entry["figure"]
+	_desk.present_passenger({})
+	reported.emit(passenger, item)
+	judged.emit(tr("Askerlere haber verildi. Geliyorlar."))
+	var words: Dictionary = inspection.config["arrest"]
+	figure.mode = "plead"
+	spoke.emit(name_of(passenger), inspection.pick(passenger, inspection.config["contraband"]["plea"], "plea"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(passenger["id"])
+	var guards: Array[DKFigure] = []
+	for i in 2:
+		var guard := DKFigure.create(DKFigure.role_look("officer" if i == 0 else "soldier", rng), "idle")
+		guard.position = ARREST_FROM[i]
+		guard.speed = 2.1
+		add_child(guard)
+		guard.go_to([Vector3(4.6, FLOOR, DOOR_Z - 2.6 + i * 0.5), ARREST_BY[i]])
+		guards.append(guard)
+	await guards[1].arrived
+	if arrest != entry:
+		return
+	for i in 2:
+		_face(guards[i], figure.position)
+	spoke.emit(tr("Subay"), inspection.pick(passenger, words["soldiers"], "soldiers"))
+	figure.mode = "taken"
+	await _wait(1.7)
+	if arrest != entry:
+		return
+	var left := figure.drop_bag()
+	_face(figure, ARREST_BY[0])
+	if not waiting.is_empty():
+		waiting[0]["figure"].mode = "nervous"
+	await _wait(1.1)
+	if arrest != entry:
+		return
+	spoke.emit(name_of(passenger), inspection.pick(passenger, words["last"], "last"))
+	# Subay önde, yolcu ortada, asker arkada bavulla
+	guards[0].speed = 1.2
+	guards[1].speed = 1.2
+	figure.speed = 1.15
+	guards[0].go_to([TAKEN_TO])
+	figure.go_to([Vector3(4.3, FLOOR, DOOR_Z - 1.6), TAKEN_TO + Vector3(0.2, 0, 0.2)])
+	await _wait(0.9)
+	if arrest != entry:
+		return
+	if left != null:
+		left.queue_free()
+	guards[1].go_to([Vector3(4.2, FLOOR, DOOR_Z - 0.9), TAKEN_TO + Vector3(0.4, 0, 0.6)])
+	for walker in [guards[0], guards[1], figure]:
+		walker.arrived.connect(walker.queue_free, CONNECT_ONE_SHOT)
+	await _wait(3.2)
+	if arrest != entry:
+		return
+	if not waiting.is_empty():
+		var witness: Dictionary = waiting[0]
+		spoke.emit(name_of(witness["passenger"]), inspection.pick(witness["passenger"], words["queue"], "queue"))
+	await _wait(2.6)
+	if arrest != entry:
+		return
+	arrest = {}
+	_call_next()
+
+
+func _face(figure: DKFigure, at: Vector3) -> void:
+	var to := at - figure.position
+	create_tween().tween_property(figure, "rotation:y", figure.rotation.y + angle_difference(figure.rotation.y, atan2(to.x, to.z)), 0.4).set_trans(Tween.TRANS_SINE)
 
 
 func _seat(entry: Dictionary) -> void:
@@ -256,6 +369,20 @@ func _settle(entry: Dictionary, pose := "") -> void:
 	add_child(figure)
 	entry["figure"] = figure
 	entry["pose"] = pose
+	_let_talk(entry)
+
+
+## Kompartımandaki yolcuyla konuşulabilir. Yatan yolcunun kutusu gövdesi boyuncadır.
+func _let_talk(entry: Dictionary) -> void:
+	var figure: DKFigure = entry["figure"]
+	var tall: bool = entry["pose"] in ["lie", "window"]
+	var talk := DKInteractable.create(figure, Vector3(0, 0.9 if tall else DKFigure.HIP + 0.36, 0.05 if tall else 0.14), Vector3(0.5, 1.7 if tall else 0.86, 0.42 if tall else 0.6), func() -> String:
+		return tr("%s: konuş") % name_of(entry["passenger"]))
+	talk.collision_layer = DKInteractable.TALK_LAYER
+	talk.used.connect(func(_steps: int) -> void:
+		if atmosphere != null:
+			entry["said"] = int(entry.get("said", -1)) + 1
+			spoke.emit(name_of(entry["passenger"]), atmosphere.rider_line(entry["passenger"], entry["said"])))
 
 
 ## İki yolcu aynı ranzanın kenarını paylaşır: biri orada oturuyorken öteki alt ranzaya yatamaz, biri yatıyorken öteki oraya oturamaz.

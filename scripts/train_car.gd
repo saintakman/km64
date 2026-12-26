@@ -740,7 +740,7 @@ func _sliding_door(from: float, title: String, sign_text: String) -> void:
 	handle.used.connect(func(_steps: int) -> void:
 		state["open"] = not state["open"]
 		var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-		tween.tween_property(door, "position:z", -DOOR_TRAVEL if state["open"] else 0.0, 0.45).set_trans(Tween.TRANS_SINE))
+		tween.tween_property(door, "position:z", -DOOR_TRAVEL if state["open"] else 0.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT))
 
 
 # --- İdare vagonu ---
@@ -909,20 +909,26 @@ func _use_door(steps: int) -> void:
 ## Afişler koridorda ve kabinde, tablolar kompartımanlarda ve idarededir. Aynı resim yan yana gelmez.
 func _hang_pictures() -> void:
 	var east := HALF - 0.025
-	DKPoster.hang(self, "goz", Vector3(-east, 1.5, -6.6), PI * 0.5, 0.4, INSIDE)
-	DKPoster.hang(self, "kagit", Vector3(PARTITION_X + 0.03, 1.5, -5.55), PI * 0.5, 0.42, INSIDE)
-	DKPoster.hang(self, "cay", Vector3(-0.65, 1.5, OFFICE.x - 0.025), PI, 0.38, INSIDE)
-	DKPoster.hang(self, "baskan", Vector3(-east, 1.62, -0.72), PI * 0.5, 0.34, INSIDE)
-	DKPoster.hang(self, "tarife", Vector3(east, 1.45, 2.15), -PI * 0.5, 0.42, INSIDE)
-	DKPoster.hang(self, "viyaduk", Vector3(east, 1.5, -0.85), -PI * 0.5, 0.52, INSIDE)
+	_picture("goz", Vector3(-east, 1.5, -6.6), PI * 0.5, 0.4)
+	_picture("kagit", Vector3(PARTITION_X + 0.03, 1.5, -5.55), PI * 0.5, 0.42)
+	_picture("cay", Vector3(-0.65, 1.5, OFFICE.x - 0.025), PI, 0.38)
+	_picture("baskan", Vector3(-east, 1.62, -0.72), PI * 0.5, 0.34)
+	_picture("tarife", Vector3(east, 1.45, 2.15), -PI * 0.5, 0.42)
+	_picture("viyaduk", Vector3(east, 1.5, -0.85), -PI * 0.5, 0.52)
 	for i in COMPARTMENTS:
 		var z := compartment_z(i)
 		if i % 2 == 0:
-			DKPoster.hang(self, CORRIDOR_POSTERS[i / 2 % CORRIDOR_POSTERS.size()], Vector3(PARTITION_X + 0.025, 1.36, z + 0.31), PI * 0.5, 0.34, INSIDE)
+			_picture(CORRIDOR_POSTERS[i / 2 % CORRIDOR_POSTERS.size()], Vector3(PARTITION_X + 0.025, 1.36, z + 0.31), PI * 0.5, 0.34)
 		if i % ROOMS_PER_WAGON < ROOMS_PER_WAGON - 1:
 			var id: String = DKPoster.PAINTINGS[i % 3] if i % 2 == 1 else ROOM_POSTERS[i / 2 % ROOM_POSTERS.size()]
-			DKPoster.hang(self, id, Vector3(east, 1.42, z + COMPARTMENT_LENGTH), -PI * 0.5, 0.5 if i % 2 == 1 else 0.38, INSIDE)
-		DKPoster.hang(self, DKPoster.PAINTINGS[(i * 2 + 1) % 4], Vector3(-0.92, 1.36, z + COMPARTMENT_LENGTH - 0.025), PI, 0.44, INSIDE)
+			_picture(id, Vector3(east, 1.42, z + COMPARTMENT_LENGTH), -PI * 0.5, 0.5 if i % 2 == 1 else 0.38)
+		_picture(DKPoster.PAINTINGS[(i * 2 + 1) % 4], Vector3(-0.92, 1.36, z + COMPARTMENT_LENGTH - 0.025), PI, 0.44)
+
+
+func _picture(id: String, at: Vector3, yaw: float, width: float) -> void:
+	DKPoster.hang(self, id, at, yaw, width, INSIDE)
+	var size := DKPoster.size_of(id, width)
+	DKInspectView.offer_look(self, "pictures", id, at, Vector3(size.x, size.y, 0.05), yaw)
 
 
 func _build_lights() -> void:

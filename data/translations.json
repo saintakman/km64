@@ -103,10 +103,6 @@
   "en": "Family photo",
   "de": "Familienfoto"
  },
- "Aile fotoğrafı: bak": {
-  "en": "Family photo: look",
-  "de": "Familienfoto: ansehen"
- },
  "Akşam kimse binmiyor. Kapı senin için açık.": {
   "en": "Nobody boards in the evening. The door is open for you.",
   "de": "Abends steigt niemand ein. Die Tür ist für dich offen."
@@ -347,10 +343,6 @@
   "en": "Window heating",
   "de": "Scheibenheizung"
  },
- "Camını kolunla siliyorsun. Sefer uzun, resim yerinde duruyor.": {
-  "en": "You wipe the glass with your sleeve. The run is long, the picture stays put.",
-  "de": "Du wischst das Glas mit dem Ärmel ab. Die Fahrt ist lang, das Bild bleibt stehen."
- },
  "Cebinde %d R": {
   "en": "You have %d R",
   "de": "Du hast %d R"
@@ -470,10 +462,6 @@
  "Evrak dosyası": {
   "en": "Paper folder",
   "de": "Aktenmappe"
- },
- "Eşyanın üstüne gel: adı · Sağ tık: kapat": {
-  "en": "Hover an item: its name · Right click: close",
-  "de": "Über Gegenstand fahren: Name · Rechtsklick: schließen"
  },
  "FREN": {
   "en": "BRAKE",
@@ -958,10 +946,6 @@
  "Kürsü": {
   "en": "Lectern",
   "de": "Rednerpult"
- },
- "Küçüğün beresi o gün yeniydi. Çıkarmak istememişti.": {
-  "en": "The little one's beret was new that day and would not come off.",
-  "de": "Die Mütze der Kleinen war an dem Tag neu. Sie wollte sie nicht abnehmen."
  },
  "Kırmızı sigara paketi": {
   "en": "Red cigarette packet",
@@ -1835,10 +1819,6 @@
   "en": "Click again to overwrite.",
   "de": "Zum Überschreiben nochmal klicken."
  },
- "Üçümüz, Korvan'da bir fotoğrafçı dükkânında. Arkasında tarih var: Mayıs 1984.": {
-  "en": "The three of us, at a photographer's in Korvan. Dated on the back: May 1984.",
-  "de": "Wir drei, bei einem Fotografen in Korvan. Auf der Rückseite: Mai 1984."
- },
  "çay": {
   "en": "tea",
   "de": "Tee"
@@ -1974,5 +1954,185 @@
  "Sefer 761, 1987 kışı": {
   "en": "Train 761, winter 1987",
   "de": "Zug 761, Winter 1987"
+ },
+ "Kapının ardından": {
+  "en": "Behind the door",
+  "de": "Hinter der Tür"
+ },
+ "Tık: eline al · Sağ tık ya da Esc: kapat": {
+  "en": "Click: pick up · Right click or Esc: close",
+  "de": "Klick: aufnehmen · Rechtsklick oder Esc: schließen"
+ },
+ "Astarın altı boş.": {
+  "en": "Nothing under the lining.",
+  "de": "Unter dem Futter ist nichts."
+ },
+ "Astar: yokla": {
+  "en": "Lining: feel it",
+  "de": "Futter: abtasten"
+ },
+ "Askerlere haber verildi. Geliyorlar.": {
+  "en": "The soldiers have been told. They are coming.",
+  "de": "Die Soldaten sind verständigt. Sie kommen."
+ },
+ "Sürükle: çevir · Tekerlek: yaklaştır · Esc: yerine koy": {
+  "en": "Drag: turn · Wheel: zoom · Esc: put back",
+  "de": "Ziehen: drehen · Mausrad: näher · Esc: zurücklegen"
+ },
+ "İhbar primi: %d": {
+  "en": "Reporting bonus: %d",
+  "de": "Meldeprämie: %d"
+ },
+ "Kamera sallanması": {
+  "en": "Camera sway",
+  "de": "Kameraschwanken"
+ },
+ "Bu eşya ne?": {
+  "en": "What is this item?",
+  "de": "Was ist das hier?"
+ },
+ "İhbar primi cebinde. Vera'ya nereden geldiğini yazmadın.": {
+  "en": "The reporting bonus is in your pocket. You did not write to Vera where it came from.",
+  "de": "Die Meldeprämie steckt in deiner Tasche. Woher sie kommt, hast du Vera nicht geschrieben."
+ },
+ "Çalar saat": {
+  "en": "Alarm clock",
+  "de": "Wecker"
+ },
+ "Oyuncak tren": {
+  "en": "Toy train",
+  "de": "Spielzeugzug"
+ },
+ "Eski kitaplar": {
+  "en": "Old books",
+  "de": "Alte Bücher"
+ },
+ "Buzun Altındaki Irmak": {
+  "en": "The River Under the Ice",
+  "de": "Der Fluss unter dem Eis"
+ },
+ "Kartpostal": {
+  "en": "Postcard",
+  "de": "Postkarte"
+ },
+ "Çocuk resmi": {
+  "en": "Child's drawing",
+  "de": "Kinderzeichnung"
+ },
+ "Afiş: göz": {
+  "en": "Poster: the eye",
+  "de": "Plakat: das Auge"
+ },
+ "Afiş: kâğıt": {
+  "en": "Poster: papers",
+  "de": "Plakat: Papiere"
+ },
+ "Afiş: sıcak çay": {
+  "en": "Poster: hot tea",
+  "de": "Plakat: heißer Tee"
+ },
+ "Afiş: tarife": {
+  "en": "Poster: timetable",
+  "de": "Plakat: Fahrplan"
+ },
+ "Afiş: omuz omuza": {
+  "en": "Poster: shoulder to shoulder",
+  "de": "Plakat: Schulter an Schulter"
+ },
+ "Afiş: komşunu tanı": {
+  "en": "Poster: know your neighbour",
+  "de": "Plakat: Kenne deinen Nachbarn"
+ },
+ "Afiş: ekmek": {
+  "en": "Poster: bread",
+  "de": "Plakat: Brot"
+ },
+ "Afiş: gece de yol açık": {
+  "en": "Poster: the line is open at night too",
+  "de": "Plakat: Auch nachts ist die Strecke frei"
+ },
+ "Afiş: fısıltı": {
+  "en": "Poster: the whisper",
+  "de": "Plakat: das Flüstern"
+ },
+ "Afiş: tek hat": {
+  "en": "Poster: one line",
+  "de": "Plakat: eine Strecke"
+ },
+ "Afiş: küçük makinist": {
+  "en": "Poster: the little engine driver",
+  "de": "Plakat: der kleine Lokführer"
+ },
+ "Afiş: başkenti dinle": {
+  "en": "Poster: listen to the capital",
+  "de": "Plakat: Hör die Hauptstadt"
+ },
+ "Başkan'ın portresi": {
+  "en": "Portrait of the President",
+  "de": "Porträt des Präsidenten"
+ },
+ "Tablo: huşlar": {
+  "en": "Painting: birches",
+  "de": "Gemälde: Birken"
+ },
+ "Tablo: donmuş göl": {
+  "en": "Painting: frozen lake",
+  "de": "Gemälde: zugefrorener See"
+ },
+ "Tablo: viyadük": {
+  "en": "Painting: viaduct",
+  "de": "Gemälde: Viadukt"
+ },
+ "Tablo: semaver": {
+  "en": "Painting: samovar",
+  "de": "Gemälde: Samowar"
+ },
+ "Rüzgâr kapıyı kapattı.": {
+  "en": "The wind shut the door.",
+  "de": "Der Wind hat die Tür zugeschlagen."
+ },
+ "Kapı vuruluyor.": {
+  "en": "Someone is knocking.",
+  "de": "Es klopft."
+ },
+ "Kimse yok. Karda tek sıra ayak izi, gara doğru.": {
+  "en": "No one there. A single line of footprints in the snow, towards the station.",
+  "de": "Niemand da. Eine einzelne Fußspur im Schnee, zum Bahnhof hin."
+ },
+ "Gömlek": {
+  "en": "Shirt",
+  "de": "Hemd"
+ },
+ "Çocuk ayakkabısı": {
+  "en": "Child's shoes",
+  "de": "Kinderschuhe"
+ },
+ "Yasak roman": {
+  "en": "Banned novel",
+  "de": "Verbotener Roman"
+ },
+ "Yasak eşya bulursan sor, geri çevir ya da askerlere haber ver.": {
+  "en": "If you find a banned item: ask, refuse, or report it to the soldiers.",
+  "de": "Findest du etwas Verbotenes: frag nach, weise ab oder melde es den Soldaten."
+ },
+ "Askerlere haber ver": {
+  "en": "Report to the soldiers",
+  "de": "Den Soldaten melden"
+ },
+ "Bunu sor": {
+  "en": "Ask about this",
+  "de": "Danach fragen"
+ },
+ "Eminsen bir daha bas": {
+  "en": "Press again if you are sure",
+  "de": "Noch einmal drücken, wenn du sicher bist"
+ },
+ "Yerine koy": {
+  "en": "Put it back",
+  "de": "Zurücklegen"
+ },
+ "%s: incele": {
+  "en": "%s: look closer",
+  "de": "%s: ansehen"
  }
 }

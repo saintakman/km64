@@ -13,7 +13,7 @@ Biniş mekaniği. Karar aletle verilir.
    - Belgeyi eline alınca ekranın sağında iki halka belirir: **1 Onay**, **2 Red**. Seçtiğin kaşe eline gelir, bastıktan sonra yerine döner.
    - **Onay:** Yol Fişine yeşil ONAY damgasını basarsın.
    - **Red:** Yol Fişine kırmızı RED damgasını basarsın.
-   - **İhbar:** Fişe kırmızı kalemle çarpı atar, peron muhafızına el sallarsın.
+   - **İhbar:** Yasak eşyayı eline aldığın an seçenek çıkar, iki basışta kesinleşir. Yolcu bir cümle söyler, subay ve asker gelip onu götürür, bavulu karda kalır, sıradaki yolcu bunu görmüştür.
    - **Rüşvet:** Belgelerin arasında para görünür, alırsan cebine girer.
 5. **Yerleştirme:** Yolcuya pirinç bir ranza fişi verir, numarasını Yol Fişine yazarsın. Koridordaki **manifesto panosunda** kompartıman yuvasına isim kartı takarsın.
 6. **Kalkış:** Kapıyı kapat (**ilk nefes**), kabine dön, yeşil feneri göster.
@@ -21,11 +21,15 @@ Biniş mekaniği. Karar aletle verilir.
 ## Kitapçık, sorular, bavul
 - **Kural kitapçığı:** masadaki kırmızı kitapçık ya da K. O günün belgeleri, kontrol listesi, yasak eşyalar.
 - **Sorular:** yolcunun iki yanında durur, belge ele alınınca sola toplanır: nereye, nereden, neden, doğum yılı, bavul var mı, bavulu aç. Hatalı yolcunun cevabı hatasını ele verir.
-- **Bavul:** içindekiler masaya serilir. Yasak eşya kuralları: [[Belgeler ve Hatalar]].
-- Kaynak: `data/inspection.json`. Kod: `scripts/inspection.gd`, `question_menu.gd`, `desk_papers.gd`.
+- **Bavul:** Açtırınca gerçek bavul masaya gelir, kapağı kalkar, içinde üç boyutlu eşya durur (30 model). Üstte giysi serilidir; giysi kaldırılıp kenara konur, yasak eşya çoğu kez onun altında, bazen kapağın astarında çıkar.
+- **Ele alma:** Tıklanan şey ele alınır: arka plan flulaşır, sağında adı ve tek cümlesi yazar, sürükleyince döner. Yasak eşyada hemen **Bunu sor**, **Askerlere haber ver** ve **Yerine koy** çıkar. Bavul kapansa da iki soru listede kalır. İlk cevap kaçamak, ikincisi doğruya yakındır.
+- **İlk bulgu:** Gün 1'de Korvan sırasında tam bir yolcu yasak roman, etiketsiz ilaç ya da yabancı para taşır; böylece bavul, soru ve ihbar ilk günden öğrenilir. Rastgele yasak eşya yine Gün 3'te başlar.
+- **Yolcu tepkisi:** Yolcu karara söz ve hareketle karşılık verir: sevinir, korkar, yalvarır. Trende oturan yolcuyla konuşulur; o seferde biri götürüldüyse kompartımanlar korkuludur, yasak eşyasıyla alınan yolcu ise bunu unutmaz.
+- Yasak eşya kuralları: [[Belgeler ve Hatalar]].
+- Kaynak: `data/inspection.json`. Kod: `scripts/inspection.gd`, `question_menu.gd`, `desk_papers.gd`, `bag_view.gd`, `bag_model.gd`, `item_models.gd`, `inspect_view.gd`, `boarding.gd` (`report()`).
 
 ## Durum (Faz 0)
-`scenes/TrainTest.tscn` içinde, garda denenir (F5). Var: sahne atlamadan masaya geçiş, sıra, inen ve binen yolcular, belgelerin masaya düşmesi, taşıma, çevirme, iki belgeyi karşılaştırma, Onay ve Red halkaları, kural kitapçığı, sorular, bavul arama, ONAY ve RED kaşeleri, geri verme. Yok: kalkış saati, UV, kalemle daire, ihbar, rüşvet, ranza fişi.
+`scenes/TrainTest.tscn` içinde, garda denenir (F5). Var: sahne atlamadan masaya geçiş, sıra, inen ve binen yolcular, belgelerin masaya düşmesi, taşıma, çevirme, iki belgeyi karşılaştırma, Onay ve Red halkaları, kural kitapçığı, sorular, üç boyutlu bavul arama, ihbar ve askerlerin yolcuyu götürmesi, ONAY ve RED kaşeleri, geri verme. Yok: kalkış saati, UV, kalemle daire, rüşvet, ranza fişi.
 
 ## Ranza
 8 kompartımanda 16 ranza. Devlet 4. Kompartımana el koyduğu gecelerde (Gün 15+) 14, Gün 29+ askerler 1. Kompartımana yerleşince 14, ikisi aynı geceye denk gelirse 12 ranza. `allocate_berth(occupied, blocked)`.

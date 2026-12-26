@@ -15,11 +15,6 @@ const STAND := Vector3(-0.8, 0, -4.83)          ## komodin
 const BOARD_Z := -4.98                         ## görev kâğıdı ve posta gözü: biniş kapısının karşısı
 const WARDROBE := Vector3(-0.1, 0, -6.02)
 const FAMILY := preload("res://assets/items/aile.png")
-const PHOTO_WORDS := [
-	"Üçümüz, Korvan'da bir fotoğrafçı dükkânında. Arkasında tarih var: Mayıs 1984.",
-	"Küçüğün beresi o gün yeniydi. Çıkarmak istememişti.",
-	"Camını kolunla siliyorsun. Sefer uzun, resim yerinde duruyor.",
-]
 
 var lamp_on := true
 var bed_prompt := func() -> String: return "Yatak: oyunu kaydet"
@@ -28,7 +23,6 @@ var order_prompt := func() -> String: return "Görev kâğıdı: bak"
 var _lamp: OmniLight3D
 var _shade: MeshInstance3D
 var _wardrobe_open := false
-var _looks := 0
 var _letter: Node3D
 
 
@@ -118,6 +112,7 @@ func _build_nightstand() -> void:
 	switch.used.connect(func(_steps: int) -> void:
 		lamp_on = not lamp_on
 		_show_lamp())
+	DKInspectView.offer_look(self, "home", "clock", STAND + Vector3(0.14, 0.72, 0.05), Vector3(0.12, 0.15, 0.09))
 	_build_photo(STAND + Vector3(0.0, 0.61, -0.09))
 
 
@@ -155,11 +150,7 @@ func _build_photo(at: Vector3) -> void:
 		box.box("frame", wood, Vector3(side * (size.x + 0.014) * 0.5, 0, 0.005), Vector3(0.015, size.y, 0.016), false)
 	box.box("frame", wood, Vector3(0, -0.02, -0.035), Vector3(0.03, 0.1, 0.008), false, Vector3(0.5, 0, 0))
 	box.finish()
-	var look := DKInteractable.create(self, stand.position, Vector3(0.22, 0.17, 0.08), func() -> String: return "Aile fotoğrafı: bak")
-	look.collision_layer = DKInteractable.TALK_LAYER
-	look.used.connect(func(_steps: int) -> void:
-		notice.emit(PHOTO_WORDS[_looks % PHOTO_WORDS.size()])
-		_looks += 1)
+	DKInspectView.offer_look(self, "home", "family_photo", stand.position, Vector3(0.22, 0.17, 0.08))
 
 
 ## İki kanatlı gardırop; kapıları açılır, içinde yedek üniforma ve çamaşır var. Üstünde bavul.
@@ -278,6 +269,9 @@ func _build_walls() -> void:
 	box.finish()
 	# Çocuğun çizdiği resim, yatağın başucunda
 	DKPoster.hang(self, "cocuk_cizimi", Vector3(-1.28, 1.24, BACK), PI, 0.24, LAYER)
+	DKInspectView.offer_look(self, "pictures", "cocuk_cizimi", Vector3(-1.28, 1.24, BACK), Vector3(0.24, 0.19, 0.05))
+	DKInspectView.offer_look(self, "home", "home_train", Vector3(-0.72, 1.565, BACK - 0.1), Vector3(0.17, 0.12, 0.1))
+	DKInspectView.offer_look(self, "home", "old_books", Vector3(-1.27, 1.61, BACK - 0.08), Vector3(0.27, 0.2, 0.15))
 
 
 # --- Duvardaki kâğıtlar ve satın alınan eşya ---
@@ -334,6 +328,7 @@ func place(id: String) -> void:
 		"novel":
 			box.box("novel", DKGreybox.paint(Color(0.16, 0.36, 0.5)), Vector3(-1.12, 1.61, BACK - 0.08), Vector3(0.036, 0.195, 0.13), false, Vector3(0, 0, 0.13))
 			box.box("novel", DKGreybox.paint(Color(0.86, 0.76, 0.42)), Vector3(-1.12, 1.65, BACK - 0.147), Vector3(0.028, 0.03, 0.004), false, Vector3(0, 0, 0.13))
+			DKInspectView.offer_look(root, "home", "novel", Vector3(-1.12, 1.61, BACK - 0.09), Vector3(0.05, 0.2, 0.17))
 		"postcard":
 			var at := Vector3(-1.0, 1.28, BACK - 0.004)
 			box.box("card", DKGreybox.paint(Color(0.93, 0.9, 0.82)), at, Vector3(0.17, 0.12, 0.004), false)
@@ -341,6 +336,7 @@ func place(id: String) -> void:
 			box.box("card", DKGreybox.paint(Color(0.14, 0.42, 0.62)), at + Vector3(0, -0.02, -0.003), Vector3(0.15, 0.02, 0.003), false)
 			box.box("card", DKGreybox.paint(Color(0.92, 0.78, 0.48)), at + Vector3(0, -0.04, -0.003), Vector3(0.15, 0.02, 0.003), false)
 			box.box("card", DKGreybox.paint(Color(1.0, 0.86, 0.3)), at + Vector3(-0.04, 0.03, -0.005), Vector3(0.022, 0.022, 0.003), false)
+			DKInspectView.offer_look(root, "home", "postcard", at, Vector3(0.18, 0.13, 0.04))
 	box.finish()
 
 

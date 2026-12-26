@@ -57,13 +57,22 @@ func _check_shift() -> void:
 	var line: int = scene.boarding.waiting.size()
 	_check(line == 5, "Korvan'da %d kişi biniyor" % line)
 	var generator := DKPassengerGenerator.new(scene.data, 5)
+	var carriers := 0
+	var wronged: Dictionary = scene.boarding.waiting.filter(func(e: Dictionary) -> bool: return e["passenger"]["errors"].is_empty())[0]
 	for i in line:
 		var entry: Dictionary = scene.boarding.waiting.pop_front()
-		life._on_decided(entry["passenger"], "reject" if i == 1 else "approve")
-		if i != 1:
+		var item: String = scene.boarding.inspection.contraband_of(entry["passenger"])
+		carriers += int(item != "")
+		if item != "":
+			life._on_reported(entry["passenger"], item)
+			entry["figure"].queue_free()
+			continue
+		life._on_decided(entry["passenger"], "reject" if entry == wronged else "approve")
+		if entry != wronged:
 			scene.boarding._take_seat(entry["passenger"])
 		else:
 			entry["figure"].queue_free()
+	_check(carriers == 1 and life.reports == 1 and life.taken["last_name"] != "", "Korvan'da tam bir kişi yasak eşya taşıyor, askerlere verildi: %s" % life.taken)
 	_check(life.right == 4 and life.wrong == 1 and life.turned_away["last_name"] != "", "bir yolcu haksız geri çevrildi: %s" % life.turned_away)
 	_check(generator != null and life.goal() == life.config["goals"]["depart"], "sıradaki iş kalkmak")
 	scene.car.close_door()
@@ -80,7 +89,7 @@ func _check_shift() -> void:
 
 func _check_evening() -> void:
 	_check(life.phase == "evening" and scene.station_here() == "KORVAN" and scene.drive.clock_text() == "17:40" and not DKDaylight.is_day, "akşam 17:40, Korvan, hava karardı")
-	_check(life.earned == 52 and life.money() == 64, "maaş 60 - 8 = %d R, cepte %d R" % [life.earned, life.money()])
+	_check(life.earned == 67 and life.money() == 79, "maaş 60 - 8 + 15 ihbar primi = %d R, cepte %d R" % [life.earned, life.money()])
 	life.card.press("close")
 	var station: DKStation = scene.world.station("KORVAN")
 	await _frames(3)
@@ -104,7 +113,7 @@ func _check_evening() -> void:
 		_check(player.target == door, "%s: bakılıyor (%s)" % [place["name"], player.target.prompt.call() if player.target != null else "hiçbir şey"])
 	life.visit("wool")
 	life.card.press("blanket")
-	_check(life.money() == 38 and scene.car.home.has_node("Item_blanket"), "battaniye alındı, yatağa serildi")
+	_check(life.money() == 53 and scene.car.home.has_node("Item_blanket"), "battaniye alındı, yatağa serildi")
 	_check(not life.card.has_button("blanket"), "aynı battaniye ikinci kez alınamıyor")
 	life.card.press("close")
 	life.visit("tea")
@@ -112,13 +121,13 @@ func _check_evening() -> void:
 	life.card.press("close")
 	life.visit("post")
 	life.card.press("send30")
-	_check(life.sent == 30 and life.money() == 2 and not life.card.has_button("send10"), "köye 30 R gitti, 2 R kaldı, fazlası gönderilemiyor")
+	_check(life.sent == 30 and life.money() == 17 and not life.card.has_button("send20"), "köye 30 R gitti, 17 R kaldı, fazlası gönderilemiyor")
 	life.card.press("close")
 	var total := 0
 	for place in life.config["places"]:
 		for offer in place["offers"]:
 			total += int(offer["cost"])
-	_check(total > 77, "her şey bir akşamda alınamıyor (%d R)" % total)
+	_check(total > 79, "her şey bir akşamda alınamıyor (%d R)" % total)
 	scene._jump_next()
 	_check(scene.day == 1 and life.phase == "evening", "N tuşu 2. güne geçirmiyor")
 	scene.drive.clock_seconds = 86390.0
@@ -134,7 +143,7 @@ func _check_save() -> void:
 	await _frames(4)
 	scene = current_scene
 	life = scene.life
-	_check(life.phase == "evening" and life.money() == 2 and life.sent == 30 and scene.car.home.has_node("Item_blanket"), "akşam kayıttan aynen dönüyor")
+	_check(life.phase == "evening" and life.money() == 17 and life.reports == 1 and life.sent == 30 and scene.car.home.has_node("Item_blanket"), "akşam kayıttan aynen dönüyor")
 	_check(scene.calls == ["KORVAN"] and scene.station_here() == "KORVAN", "tren Korvan'da kalıyor")
 
 
@@ -148,7 +157,11 @@ func _check_night() -> void:
 	life.card.press("sleep")
 	await create_timer(2.4).timeout
 	var issue: Dictionary = life.card.shown.get("issue", {})
-	_check(issue.get("main_headline", "") == "BELGESİ TAMDI, TRENE ALINMADI" and not str(issue["main_body"]).contains("{"), "gazete o günün kararını yazıyor: %s" % issue.get("main_body", ""))
+	_check(issue.get("main_headline", "") == "UYANIK MEMUR, KISA SORUŞTURMA" and not str(issue["main_body"]).contains("{"), "gazete o günün kararını yazıyor: %s" % issue.get("main_body", ""))
+	var kept := life.taken
+	life.taken = {}
+	_check(life.newspaper()["main_headline"] == "BELGESİ TAMDI, TRENE ALINMADI", "ihbar yoksa haksız geri çevrilen yazılıyor")
+	life.taken = kept
 	_check(str(issue["side_body"]).contains("Böyle biri hiç olmamıştır"), "eski makinist gazetede siliniyor")
 	_check(str(issue["brief"]).contains("havale"), "havale gazeteye geçiyor")
 	_check_pages(issue)
@@ -167,7 +180,7 @@ func _check_night() -> void:
 ## Hangi haber çıkarsa çıksın yazılar sayfaya sığmalı.
 func _check_pages(issue: Dictionary) -> void:
 	var lowest := 0.0
-	for entry in scene.data.newspapers["main_headlines"].filter(func(e: Dictionary) -> bool: return str(e.get("trigger_flag", "")) in ["day1_clean", "day1_wrong", "<null>"]):
+	for entry in scene.data.newspapers["main_headlines"].filter(func(e: Dictionary) -> bool: return str(e.get("trigger_flag", "")) in ["day1_clean", "day1_wrong", "day1_report", "<null>"]):
 		for kind in life.config["newspaper"]["stories"].values():
 			for brief in life.config["briefs"].values():
 				for weather in scene.data.newspapers["weather_reports_by_biome"]["steppe"]:

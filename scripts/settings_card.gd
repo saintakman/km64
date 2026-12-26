@@ -51,8 +51,8 @@ func _build() -> void:
 		_values[id] = DKMenuStyle.words(self, "", Rect2(176, y, 76, 20), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_CENTER)
 		_values[id].auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		DKMenuStyle.link(self, "+", Rect2(252, y - 2.0, 24, 20), 16).pressed.connect(step.bind(id, 1))
-		y += 24.0
-	_back = DKMenuStyle.link(self, "Geri", Rect2(EDGE, 192, 60, 20), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
+		y += 22.0
+	_back = DKMenuStyle.link(self, "Geri", Rect2(EDGE, 197, 60, 20), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
 	_back.pressed.connect(close)
 
 

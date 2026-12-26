@@ -23,6 +23,12 @@ Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabel
 ## Ekran arayüzü (Sessiz)
 Kutu ve çerçeve yok, sahnenin üstünde ince beyaz yazı var. Ekranda sürekli yalnızca saat durur. **Tab** günü, görevi, parayı ve tuşları açar; görev ya da para değişince kendiliğinden kısa süre görünür. Sürerken hız, kol ve sıradaki garın çizgisi eklenir. Konuşma, üstünde konuşanın adıyla altyazı gibi çıkar. Seçili satırın altı çizilir. Kâğıtlar (mektup, görev kâğıdı, pusula) gerçek kâğıt gibi durur. Kod: `scripts/quiet_hud.gd`, `scripts/quiet_button.gd`, `scripts/menu_style.gd`.
 
+- **Nişan halkası:** nişan eşyanın üstüne ya da çok yakınına gelince ince bir halka çizilir, çizgisinin ucunda ad ve iş yazar (`scripts/aim_ring.gd`).
+- **Ele alınan eşya:** arka plan flu, eşya ortada, adı ve cümlesi sağda; kutu yok (`scripts/inspect_view.gd`).
+
+## Hareket
+Ekrandaki ve dünyadaki hareketler yavaş başlar, yavaş biter: yürüyüş, bakış, kapılar, bavul kapağı, ele alma. Kamera sallanması ayardan kapatılır.
+
 ## Açılış ekranı ve ikon
 Gündüz, sisin içinde karlı çamlar ve aralarından gelen tren; üstte ince **Km 64**, altında "Sefer 761, 1987 kışı". Menü altta tek sıradır. Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Üstünde ana menü durur → [[Oyunun Girişi]]. İkon aynı burnun piksel çizimidir.
 

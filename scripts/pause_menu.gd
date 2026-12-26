@@ -102,6 +102,7 @@ func _ask(id: String) -> void:
 
 func _apply() -> void:
 	_player.look_scale = DKSettings.values["mouse_speed"] / 100.0
+	_player.motion = DKSettings.values["camera_motion"] / 100.0
 	_player.camera.fov = DKSettings.values["fov"]
 
 
