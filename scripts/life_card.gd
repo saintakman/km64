@@ -8,6 +8,7 @@ signal picked(id: String)
 const WIDTH := 344.0
 const MARGIN := 18.0
 const ROW := 26.0
+const TEXT_SIZE := 12
 
 var shown := {}
 var shift: DKShiftCard         ## açık mesai kartı
@@ -89,32 +90,45 @@ func _unhandled_input(event: InputEvent) -> void:
 		picked.emit("close")
 
 
+## Kâğıtlar ("paper") krem zeminli ve daktilo yazılıdır, düğmeleri altında durur. Dükkân ve yatak ekranın kendi sessiz yazısıyla sorar.
 func _draw_card() -> void:
+	var paper: bool = shown.get("paper", false)
 	var inner := WIDTH - MARGIN * 2.0
-	var buttons: Array = shown.get("buttons", [])
-	var panel := DKMenuStyle.card(_root, Rect2(0, 0, WIDTH, 100))
-	DKMenuStyle.label(panel, shown["title"], Rect2(MARGIN, 10, inner, 20), DKMenuStyle.RED, 16)
-	var y := 34.0
+	var ink := DKMenuStyle.INK if paper else DKMenuStyle.WHITE
+	var soft := DKMenuStyle.FADED if paper else DKMenuStyle.SOFT
+	var font: Font = DKType.TYPED if paper else DKType.TEXT
+	var panel := DKMenuStyle.sheet(_root, Rect2(0, 0, WIDTH, 100)) if paper else DKMenuStyle.glass(_root, Rect2(0, 0, WIDTH, 100))
+	var title := DKMenuStyle.label(panel, shown["title"], Rect2(MARGIN, 13, inner, 22), DKMenuStyle.RED if paper else ink, 16 if paper else 19, HORIZONTAL_ALIGNMENT_LEFT)
+	title.add_theme_font_override("font", DKType.TYPED_BOLD if paper else DKType.LARGE)
+	var y := 40.0
 	if shown.has("sub"):
-		DKMenuStyle.label(panel, shown["sub"], Rect2(MARGIN, y - 4.0, inner, 16), DKMenuStyle.FADED)
-		y += 16.0
+		DKMenuStyle.label(panel, shown["sub"], Rect2(MARGIN, y - 4.0, inner, 16), soft, TEXT_SIZE, HORIZONTAL_ALIGNMENT_LEFT).add_theme_font_override("font", font)
+		y += 19.0
 	for line in shown.get("body", []):
-		y += _paragraph(panel, tr(line), Rect2(MARGIN, y, inner, 0), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT) + 6.0
+		y += _paragraph(panel, tr(line), Rect2(MARGIN, y, inner, 0), TEXT_SIZE, HORIZONTAL_ALIGNMENT_LEFT, ink, font) + 7.0
 	# İki sütunlu satırlar: hesap pusulası
 	for row in shown.get("rows", []):
 		var last: bool = row == shown["rows"].back()
 		if last:
 			_rule(panel, Rect2(MARGIN, y + 1.0, inner, 1))
 			y += 5.0
-		DKMenuStyle.label(panel, row[0], Rect2(MARGIN, y, inner, 16), DKMenuStyle.INK, DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
-		DKMenuStyle.label(panel, row[1], Rect2(MARGIN, y, inner, 16), DKMenuStyle.INK, DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
+		for side in 2:
+			DKMenuStyle.label(panel, row[side], Rect2(MARGIN, y, inner, 16), ink, TEXT_SIZE, HORIZONTAL_ALIGNMENT_RIGHT if side == 1 else HORIZONTAL_ALIGNMENT_LEFT) \
+				.add_theme_font_override("font", DKType.TYPED_BOLD if last else font)
 		y += 18.0
-	y += 4.0
+	y += 5.0
+	var buttons: Array = shown.get("buttons", [])
+	var foot := 0.0
+	if paper:
+		panel.size.y = y + 8.0
+		y = panel.size.y + 8.0
+		foot = 8.0 + ROW * buttons.size()
 	for entry in buttons:
-		_button(panel, entry, Rect2(MARGIN, y, inner, ROW - 4.0))
+		_button(panel, entry, Rect2(MARGIN, y, inner, ROW - 4.0), HORIZONTAL_ALIGNMENT_CENTER if paper else HORIZONTAL_ALIGNMENT_LEFT)
 		y += ROW
-	panel.size.y = y + 10.0
-	panel.position = ((Vector2(640, 360) - panel.size) * 0.5).round()
+	if not paper:
+		panel.size.y = y + 8.0
+	panel.position = ((Vector2(640, 360 - foot) - panel.size) * 0.5).round()
 
 
 ## Gazete ve mesai kartı ekranın ortasında durur, düğme sağ yanda kalır.
@@ -123,13 +137,14 @@ func _draw_sheet(sheet: Control, room: Vector2) -> void:
 	sheet.position = ((Vector2(640, 360) - sheet.size) * 0.5).round()
 	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR      # eğik damga ve ince çizgi pürüzsüz kalsın
 	_root.add_child(sheet)
-	_paragraph(_root, tr(shown.get("lead", "")), Rect2(8, 14, sheet.position.x - 20.0, 0), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT, Color(0.8, 0.78, 0.71))
+	_paragraph(_root, tr(shown.get("lead", "")), Rect2(8, 14, sheet.position.x - 20.0, 0), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT, DKMenuStyle.WHITE, DKType.TEXT)
 	var x := sheet.position.x + sheet.size.x + 10.0
 	_button(_root, shown["buttons"][0], Rect2(x, 326, minf(632.0 - x, 120.0), 22))
 
 
-func _paragraph(parent: Node, words: String, at: Rect2, font_size: int, align: HorizontalAlignment, color := DKMenuStyle.INK) -> float:
+func _paragraph(parent: Node, words: String, at: Rect2, font_size: int, align: HorizontalAlignment, color: Color, font: Font) -> float:
 	var label := DKMenuStyle.label(parent, words, at, color, font_size, align)
+	label.add_theme_font_override("font", font)
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_constant_override("line_spacing", -1)
@@ -148,8 +163,8 @@ func _rule(parent: Node, rect: Rect2) -> void:
 	parent.add_child(line)
 
 
-func _button(parent: Node, entry: Dictionary, rect: Rect2) -> void:
-	var button := DKMenuStyle.button(parent, entry["text"], rect)
+func _button(parent: Node, entry: Dictionary, rect: Rect2, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	var button := DKMenuStyle.link(parent, entry["text"], rect, 14, align)
 	var id: String = entry["id"]
 	button.disabled = entry.get("off", false)
 	button.pressed.connect(func() -> void: picked.emit(id))

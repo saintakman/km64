@@ -7,7 +7,7 @@ tags: [km64, tasarim, gorsel]
 PS1 low-poly, nearest-neighbor dokular, düşük iç çözünürlük (`SubViewport`), Bayer dithering. Genel teknik referans: doku çözünürlüğü, sis, vertex jitter, tek bir oyuna yaslanmadan.
 
 ## Yazılar
-Piksel fontlar kalktı. Menü, tabela ve kitapçık ince IBM Plex Sans Condensed, belgeler daktilo gibi IBM Plex Mono, el yazıları Caveat, gazete Old Standard. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
+Piksel fontlar kalktı. Menü, tabela ve kitapçık ve bütün ekran yazıları Barlow; mektup, karne, yol fişi, görev kâğıdı ve pusula daktilo gibi Courier Prime, el yazıları Caveat, gazete Old Standard. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
 
 ## İç mekân
 Krem-okra bakalit kabin, mavi-gri linolyum, pirinç kenar şeridi, turuncu okuma lambaları, laminat kaplama.
@@ -20,8 +20,11 @@ Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabel
 
 **Gündüz seferleri:** Güneşsiz, düz gri gök, yoğun sis, sönük lambalar, soluk renkler. Tek sıcak renk yine vagonun içidir. Günler: [[Kampanya Haftaları]].
 
+## Ekran arayüzü (Sessiz)
+Kutu ve çerçeve yok, sahnenin üstünde ince beyaz yazı var. Ekranda sürekli yalnızca saat durur. **Tab** günü, görevi, parayı ve tuşları açar; görev ya da para değişince kendiliğinden kısa süre görünür. Sürerken hız, kol ve sıradaki garın çizgisi eklenir. Konuşma, üstünde konuşanın adıyla altyazı gibi çıkar. Seçili satırın altı çizilir. Kâğıtlar (mektup, görev kâğıdı, pusula) gerçek kâğıt gibi durur. Kod: `scripts/quiet_hud.gd`, `scripts/quiet_button.gd`, `scripts/menu_style.gd`.
+
 ## Açılış ekranı ve ikon
-Gece, karlı çamlar arasında trenin burnu; solda büyük piksel harflerle **KM 64**, altında turuncu "Sefer 761 · 1987 Kışı". Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Üstünde ana menü durur → [[Oyunun Girişi]]. İkon aynı burnun piksel çizimidir.
+Gündüz, sisin içinde karlı çamlar ve aralarından gelen tren; üstte ince **Km 64**, altında "Sefer 761, 1987 kışı". Menü altta tek sıradır. Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Üstünde ana menü durur → [[Oyunun Girişi]]. İkon aynı burnun piksel çizimidir.
 
 ## Tablolar ve afişler
 Trende, gar cephelerinde ve salonlarda devlet afişleri, manzara tabloları, genelgeler. Hepsi bizim çizimimiz (`tools/afisler.py`, `scripts/poster.gd`). Gerçek afiş ya da amblem kopyalanmaz. 22 afiş, 5 tablo; trende aynı afiş iki kez asılmaz.

@@ -14,6 +14,7 @@ const LETTERS_PER_SECOND := 34.0
 const LONGEST_FRAME := 0.1                 ## takılan bir kare yazıyı ve çekimi yutmasın
 const PAPER := Color(0.93, 0.92, 0.86)
 const LOOKS := {"static": 0, "home": 1, "land": 2, "real": 3}
+const ORDER_SIZE := 12         ## görev emrinin daktilo boyu
 const LINE := 21.0                         ## görev emrinin satır aralığı
 
 static var requested := false              ## ana menüden "Yeni oyun" seçildi
@@ -243,8 +244,8 @@ func _draw_order(shot: Dictionary) -> void:
 	_card.draw_rect(sheet, Color(0.88, 0.84, 0.72))
 	_card.draw_rect(sheet.grow(-8), Color(0.4, 0.34, 0.26), false, 1.0)
 	var ink := Color(0.13, 0.12, 0.11)
-	_card.draw_string(DKMenuStyle.BIG, Vector2(sheet.position.x, 50), tr(shot["title"]), HORIZONTAL_ALIGNMENT_CENTER, sheet.size.x, 26, ink)
-	_card.draw_string(DKMenuStyle.BIG, Vector2(sheet.position.x, 68), tr(shot["office"]), HORIZONTAL_ALIGNMENT_CENTER, sheet.size.x, 11, Color(0.4, 0.34, 0.26))
+	_card.draw_string(DKType.TYPED_BOLD, Vector2(sheet.position.x, 50), tr(shot["title"]), HORIZONTAL_ALIGNMENT_CENTER, sheet.size.x, 24, ink)
+	_card.draw_string(DKType.TYPED, Vector2(sheet.position.x, 68), tr(shot["office"]), HORIZONTAL_ALIGNMENT_CENTER, sheet.size.x, 11, Color(0.4, 0.34, 0.26))
 	_card.draw_line(Vector2(sheet.position.x + 24, 78), Vector2(sheet.end.x - 24, 78), ink, 1.0)
 	var letters := int(_time * 40.0)
 	var y := 98.0
@@ -254,7 +255,7 @@ func _draw_order(shot: Dictionary) -> void:
 			break
 		var box := _wrap(words.left(letters), sheet.size.x - 56.0)
 		for line in box:
-			_card.draw_string(DKMenuStyle.SMALL, Vector2(sheet.position.x + 28, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, ink)
+			_card.draw_string(DKType.TYPED, Vector2(sheet.position.x + 28, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, ORDER_SIZE, ink)
 			y += LINE - 4.0
 		y += 7.0
 		letters -= words.length()
@@ -264,7 +265,7 @@ func _draw_order(shot: Dictionary) -> void:
 		_card.draw_set_transform(Vector2(400, 300), -0.14, Vector2.ONE * size)
 		var red := Color(0.72, 0.1, 0.08, 0.85)
 		_card.draw_rect(Rect2(-74, -19, 148, 38), red, false, 3.0)
-		_card.draw_string(DKMenuStyle.BIG, Vector2(-74, 8), tr(shot["stamp"]), HORIZONTAL_ALIGNMENT_CENTER, 148, 20, red)
+		_card.draw_string(DKType.SIGN, Vector2(-74, 8), tr(shot["stamp"]), HORIZONTAL_ALIGNMENT_CENTER, 148, 20, red)
 		_card.draw_set_transform(Vector2.ZERO)
 
 
@@ -273,7 +274,7 @@ func _wrap(words: String, wide: float) -> PackedStringArray:
 	var line := ""
 	for word in words.split(" "):
 		var longer := word if line == "" else line + " " + word
-		if DKMenuStyle.SMALL.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x > wide and line != "":
+		if DKType.TYPED.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, ORDER_SIZE).x > wide and line != "":
 			out.append(line)
 			line = word
 		else:

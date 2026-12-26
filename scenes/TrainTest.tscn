@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="4_player"]
 [ext_resource type="Shader" path="res://scripts/ps1_dither.gdshader" id="5_dither"]
 [ext_resource type="Script" path="res://scripts/retro_screen.gd" id="10_retro"]
-[ext_resource type="FontFile" path="res://assets/fonts/IBMPlexSansCondensed-Regular.ttf" id="6_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/Barlow-Medium.ttf" id="6_font"]
 
 [ext_resource type="PackedScene" path="res://scenes/DoorDesk.tscn" id="7_desk"]
 [ext_resource type="Script" path="res://scripts/boarding.gd" id="8_boarding"]
@@ -142,39 +142,28 @@ offset_top = -1.0
 offset_right = 1.0
 offset_bottom = 1.0
 mouse_filter = 2
-color = Color(1, 0.95, 0.8, 0.8)
-
-[node name="Status" type="Label" parent="Hud"]
-offset_left = 8.0
-offset_top = 4.0
-offset_right = 632.0
-offset_bottom = 22.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 13
+color = Color(1, 1, 1, 0.9)
 
 [node name="Notice" type="Label" parent="Hud"]
-anchor_right = 1.0
-offset_top = 22.0
-offset_bottom = 38.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
+offset_left = 100.0
+offset_top = 308.0
+offset_right = 540.0
+offset_bottom = 340.0
+theme_override_constants/line_spacing = -1
 theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 2
 
 [node name="Speech" type="Label" parent="Hud"]
-anchor_right = 1.0
-offset_left = 40.0
-offset_top = 40.0
-offset_right = -40.0
-offset_bottom = 72.0
-theme_override_colors/font_color = Color(0.96, 0.86, 0.66, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
+offset_left = 100.0
+offset_top = 275.0
+offset_right = 540.0
+offset_bottom = 313.0
+theme_override_constants/line_spacing = -1
 theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -184,8 +173,6 @@ anchor_right = 1.0
 anchor_bottom = 0.5
 offset_top = 14.0
 offset_bottom = 48.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("6_font")
 theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
@@ -196,10 +183,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -20.0
 offset_bottom = -2.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("6_font")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 10
 horizontal_alignment = 1
 
 [node name="Hum" type="AudioStreamPlayer" parent="."]

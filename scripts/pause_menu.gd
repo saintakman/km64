@@ -18,7 +18,7 @@ var _mouse_before := Input.MOUSE_MODE_CAPTURED
 var _buttons: Dictionary = {}
 var _asked := ""               ## onay bekleyen düğme
 var _note: Label
-var _card: Panel
+var _card := Control.new()
 
 
 func setup(player: DKPlayerController) -> void:
@@ -111,15 +111,17 @@ func _build() -> void:
 	shade.color = Color(0.02, 0.03, 0.05, 0.72)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	_card = DKMenuStyle.card(self, Rect2(245, 82, 150, 196))
-	DKMenuStyle.label(_card, "KM 64", Rect2(0, 6, 150, 24), DKMenuStyle.INK, 20)
-	DKMenuStyle.label(_card, "MOLA · SEFER 761 BEKLİYOR", Rect2(0, 30, 150, 14), DKMenuStyle.RED, 10)
-	var y := 50.0
+	_card.size = Vector2(640, 360)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_card)
+	DKMenuStyle.words(_card, "Km 64", Rect2(0, 34, 640, 60), 52, HORIZONTAL_ALIGNMENT_CENTER)
+	DKMenuStyle.words(_card, "Mola, sefer 761 bekliyor", Rect2(0, 96, 640, 16), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.SOFT)
+	var y := 128.0
 	for id in LABELS:
-		var button := DKMenuStyle.button(_card, LABELS[id], Rect2(10, y, 130, 20))
+		var button := DKMenuStyle.link(_card, LABELS[id], Rect2(210, y, 220, 24), 16)
 		button.pressed.connect(press.bind(id))
 		_buttons[id] = button
-		y += 23.0
+		y += 28.0
 	settings = DKSettingsCard.create(self, Vector2(170, 64))
 	settings.changed.connect(_apply)
 	settings.closed.connect(func() -> void:
@@ -135,4 +137,4 @@ func _build() -> void:
 		_card.visible = true
 		if visible:
 			_buttons["load"].grab_focus())
-	_note = DKMenuStyle.label(self, "", Rect2(0, 284, 640, 16), DKMenuStyle.PAPER)
+	_note = DKMenuStyle.words(self, "", Rect2(0, 306, 640, 16), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.ROSE)

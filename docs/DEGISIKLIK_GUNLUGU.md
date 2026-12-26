@@ -15,7 +15,8 @@
 - **Konsol ve korna:** on iki tuşun hepsi iş görür, korna **H** (`scripts/train_systems.gd`, `data/train_systems.json`).
 - **Memurun köşesi:** gardırop, komodin, gece lambası, üç kişilik aile fotoğrafı (`scripts/train_home.gd`).
 - **Kompartıman kapıları** duvarın içine girmez, rayda görünür kalır.
-- **Yazılar:** ince ve okunur fontlar (`assets/fonts/README.md`), küçük kural kitapçığı, okunan kupa.
+- **Arayüz (Sessiz):** kutusuz ince yazı, ekranda yalnızca saat, **Tab** ile gün, görev, para ve tuşlar; yeni ana menü, soru ve damga düzeni (`scripts/quiet_hud.gd`, `scripts/quiet_button.gd`).
+- **Yazılar:** Barlow ve Courier Prime (`assets/fonts/README.md`), küçük kural kitapçığı, okunan kupa.
 - **Tabela ve tablolar:** duvara, saçağa ve direğe girenler taşındı; `clipping_test` hepsini ölçer.
 - **Testler:** `route_test`, `clipping_test`.
 - **Haritadan ışınlanma:** M haritasında gara tıklayınca tren o garda durur, oyuncu peronda belirir (`travel_to()`, `scripts/train_test_scene.gd`).

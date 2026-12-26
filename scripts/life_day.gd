@@ -26,23 +26,15 @@ var card := DKLifeCard.new()
 
 var _scene: Node3D
 var _place := {}                   ## açık dükkân
-var _goal: Label
-var _purse: Label
 var _curtain := ColorRect.new()    ## dönüş yolu ve uyku için kararan ekran
 var _told_midnight := false
 
 
-func setup(scene: Node3D, hud: Node) -> void:
+func setup(scene: Node3D) -> void:
 	_scene = scene
 	config = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	add_child(card)
 	card.picked.connect(_on_picked)
-	_goal = DKMenuStyle.label(hud, "", Rect2(212, 322, 420, 16), Color8(238, 231, 214), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
-	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_purse = DKMenuStyle.label(hud, "", Rect2(212, 306, 420, 16), Color8(222, 190, 110), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
-	for label in [_goal, _purse]:
-		label.add_theme_constant_override("outline_size", 3)
-		label.add_theme_color_override("font_outline_color", Color.BLACK)
 	var above := CanvasLayer.new()
 	above.layer = 7
 	add_child(above)
@@ -119,12 +111,8 @@ func restore(saved: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
-	_goal.visible = is_active() and _scene.view != _scene.View.DESK
-	_purse.visible = _goal.visible
 	if not is_active():
 		return
-	_goal.text = tr(goal())
-	_purse.text = tr("Cebinde %d R") % money()
 	if phase == "evening":
 		if _scene.drive.clock_seconds >= MIDNIGHT:
 			_scene.drive.clock_seconds = MIDNIGHT
@@ -134,7 +122,7 @@ func _process(_delta: float) -> void:
 		_open_town()
 
 
-## Sıradaki iş; sağ üstte yazar.
+## Sıradaki iş; değişince ve Tab ile saatin altında yazar.
 func goal() -> String:
 	return config["goals"][_step()]
 
@@ -166,15 +154,15 @@ func can_sign() -> bool:
 func read_letter() -> void:
 	flags["letter"] = true
 	var letter: Dictionary = config["letter"]
-	_show({"title": letter["title"], "sub": letter["from"], "body": letter["body"], "buttons": [{"id": "close", "text": "Katla, cebine koy"}]})
+	_show({"title": letter["title"], "sub": letter["from"], "body": letter["body"], "paper": true, "buttons": [{"id": "close", "text": "Katla, cebine koy"}]})
 
 
 func use_order() -> void:
 	if can_sign():
-		_show({"title": "VARDİYA KAPANIŞI", "body": ["Yolcular indi. Tren Korvan'a boş dönecek; dönüş yolunu görmezsin, akşama Korvan'dasın."],
+		_show({"title": "VARDİYA KAPANIŞI", "paper": true, "body": ["Yolcular indi. Tren Korvan'a boş dönecek; dönüş yolunu görmezsin, akşama Korvan'dasın."],
 			"buttons": [{"id": "sign", "text": "İmzala, Korvan'a dön"}, {"id": "close", "text": "Biraz daha kal"}]})
 	elif is_active():
-		_show({"title": "GÖREV KÂĞIDI", "sub": tr("Sefer 761 · %s") % DKCampaignCalendar.date_for_day(_scene.data.days_config, _scene.day),
+		_show({"title": "GÖREV KÂĞIDI", "paper": true, "sub": tr("Sefer 761 · %s") % DKCampaignCalendar.date_for_day(_scene.data.days_config, _scene.day),
 			"body": [goal()], "buttons": [{"id": "close", "text": "Tamam"}]})
 	else:
 		_scene.notify("Bu seferin görev kâğıdı henüz gelmedi.")
@@ -206,7 +194,7 @@ func finish_shift() -> void:
 	_scene.begin_evening(config["home"], _seconds(config["evening"]))
 	_curtain.color.a = 1.0
 	create_tween().tween_property(_curtain, "color:a", 0.0, 1.6)
-	_show({"title": "MAAŞ PUSULASI", "sub": tr("Korvan · %s") % _scene.drive.clock_text(), "rows": [
+	_show({"title": "MAAŞ PUSULASI", "paper": true, "sub": tr("Korvan · %s") % _scene.drive.clock_text(), "rows": [
 		[tr("Vardiya ücreti"), "%d R" % base], [tr("Doğru karar: %d") % right, "+%d R" % bonus], [tr("Yanlış karar: %d") % wrong, "%d R" % cut],
 		[tr("Rötar: ilk gün yazılmaz"), "0 R"], [tr("Eline geçen"), "%d R" % earned]], "buttons": [{"id": "close", "text": "Zarfı al"}]})
 
@@ -275,7 +263,7 @@ func buy(id: String) -> void:
 func ask_bed() -> bool:
 	if phase != "evening":
 		return false
-	_show({"title": "YATAK", "body": ["Soba yanıyor. Dışarıda Korvan'ın lambaları tek tek sönüyor."],
+	_show({"title": "Yatak", "body": ["Soba yanıyor. Dışarıda Korvan'ın lambaları tek tek sönüyor."],
 		"buttons": [{"id": "sleep", "text": "Uyu, günü bitir"}, {"id": "save", "text": "Oyunu kaydet"}, {"id": "close", "text": "Daha yatma"}]})
 	return true
 
