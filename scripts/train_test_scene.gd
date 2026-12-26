@@ -55,6 +55,7 @@ var papers := DKDeskPapers.new()       ## kural kitapçığı
 var hand := DKInspectView.new()        ## ele alınıp incelenen eşya
 var bag := DKBagView.new()             ## masada açılan bavul
 var atmosphere := DKAtmosphere.new()   ## sesler, izleyen adam, vurulan kapı
+var messages := DKMessages.new()       ## olay yazıları ve telsiz
 var ring := DKAimRing.new()            ## nişan ve çevresinde beliren halka
 var questions := DKQuestionMenu.new()
 var tutorial := DKTutorial.new()
@@ -66,7 +67,6 @@ var saves: DKSaveCard              ## yatakta açılan kayıt yuvaları
 
 var _hall := AudioStreamPlayer.new()   ## gar salonunun uğultusu
 var _orbit := Vector2(0.75, 0.16)
-var _notice_time := 0.0
 var _speech_time := 0.0
 var _joint := 0.0
 var _desk_blend := 0.0           ## 0 oyuncunun gözü, 1 masa başı
@@ -103,6 +103,8 @@ var _saved_time := 0.0
 
 func _ready() -> void:
 	data = get_node("/root/DataLoader")
+	add_child(messages)
+	messages.setup(self)
 	drive = DKTrainDrive.new(data)
 	drive.cruise_released.connect(func(zone: Dictionary) -> void:
 		notify(tr("Kol bıraktı: Km %d'den sonra sınır %d km/s. Fren yap.") % [zone["km_range"][0], zone["limit_kmh"]]))
@@ -131,7 +133,7 @@ func _ready() -> void:
 	systems.setup(car, panel, drive)
 	systems.notice.connect(notify)
 	systems.spoke.connect(say)
-	_notice_time = 0.0
+	messages.clear()
 	add_child(sidearm)
 	sidearm.setup(player, comforts.hands)
 	sidearm.notice.connect(notify)
@@ -283,7 +285,7 @@ func begin_new_game() -> void:
 	start_day(int(life.config["day"]))
 	view = View.WALK
 	$Hud.visible = true
-	_notice_time = 0.0
+	messages.clear()
 	_speech_time = 0.0
 	player.stand_up()
 	player.camera.make_current()
@@ -352,15 +354,29 @@ func jump_to(km: float) -> void:
 	world.set_travelled(drive.distance_m())
 
 
+## Oyunun anlattığı olay: italik, daktiloyla yazılır.
 func notify(text: String) -> void:
-	_notice.text = text
-	_notice_time = 7.0
+	messages.tell(text)
+	_show_notice(text, true)
+
+
+## Merkez'den ya da başka bir yerden telsizle gelen söz.
+func hq(line: String, who := "") -> void:
+	messages.radio(line, who)
 
 
 func say(who: String, line: String) -> void:
 	_speaker.text = who
+	_speaker.add_theme_color_override("font_color", DKMenuStyle.SOFT)
 	_speech.text = line
-	_speech_time = 6.0
+	_speech_time = maxf(6.0, line.length() * 0.075)
+
+
+## Olay yazısı italik ve harf harf, sürüş uyarısı düzdür.
+func _show_notice(text: String, told: bool) -> void:
+	_notice.text = text
+	_notice.add_theme_font_override("font", DKType.ITALIC if told else DKType.TEXT)
+	_notice.visible_characters = messages.letters() if told else -1
 
 
 ## Tren bir garda duruyorsa kodu, yoksa "".
@@ -700,7 +716,7 @@ func close_desk() -> void:
 		notify("Önce kapıdaki yolcunun belgelerini geri ver.")
 		return
 	desk.active = false
-	_notice_time = 0.0
+	messages.clear()
 	boarding.close_desk()
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "_desk_blend", 0.0, 0.6).set_trans(Tween.TRANS_SINE)
@@ -885,15 +901,14 @@ func _jump_next() -> void:
 # --- Görüntü ve ses ---
 
 func _update_hud(delta: float) -> void:
-	_notice_time -= delta
-	_speech_time -= delta
+	var playing := view in [View.WALK, View.DESK, View.OUTSIDE]
+	if playing:
+		_speech_time -= delta
 	if _speech_time <= 0.0 and (view != View.DESK or not desk.has_documents()):
 		_speech.text = ""
-	if _notice_time <= 0.0:
-		_notice.text = ""
+	messages.refresh(delta, playing, _speech_time > 0.0)
 	var hint := _driving_hint()
-	if hint != "":
-		_notice.text = hint
+	_show_notice(hint if hint != "" else messages.told, hint == "")
 	ring.visible = view == View.WALK
 	ring.aim(tr(player.target.prompt.call()) if player.target != null and view == View.WALK else "")
 	_help.text = HELP[view] if papers.showing == "" and not bag.is_open() else ""
@@ -956,7 +971,7 @@ func _driving_hint() -> String:
 	if drive.is_speeding():
 		return "Makas bölgesinde sınırı aşıyorsun."
 	var lantern := trip.hint(_brake_distance())
-	if lantern != "" and _notice_time <= 2.0:
+	if lantern != "" and messages.told_time <= 2.0:
 		return lantern
 	var next := next_call()
 	if next == "" or drive.speed_kmh < 1.0:

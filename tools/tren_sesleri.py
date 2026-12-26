@@ -1,8 +1,9 @@
-"""Trenin ve yolun seslerini üretir (assets/audio/train/*.ogg): adım, tahta gıcırtısı, ray, rüzgâr, kapı ardı mırıltısı, hoparlör anonsu.
+"""Trenin ve yolun seslerini üretir (assets/audio/train/*.ogg): adım, tahta gıcırtısı, ray, rüzgâr, kapı ardı mırıltısı, hoparlör anonsu, telsiz ve daktilo.
 Gerekenler: python3, numpy, ffmpeg. Çalıştırma (proje kökünden): python3 tools/tren_sesleri.py, ardından godot --headless --import.
 Düz gürültü kullanılmaz: her ses, vurulan ya da sürtünen cismin kendi titreşim perdelerinden kurulur."""
 import os
 import subprocess
+import sys
 import wave
 
 import numpy as np
@@ -20,6 +21,13 @@ def modes(seconds, tones):
     out = np.zeros_like(t)
     for pitch, decay, gain in tones:
         out += np.sin(2 * np.pi * pitch * t + rng.uniform(0, 6.28)) * np.exp(-t / decay) * gain
+    return out * np.minimum(t * 900, 1)
+
+
+def modes_by(source, seconds, tones):
+    """modes ile aynıdır, rastgeleliği ayrı kaynaktan alır; öteki seslerin üretimi değişmez."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    out = sum(np.sin(2 * np.pi * pitch * t + source.uniform(0, 6.28)) * np.exp(-t / decay) * gain for pitch, decay, gain in tones)
     return out * np.minimum(t * 900, 1)
 
 
@@ -49,15 +57,77 @@ def step_wood(pitch):
     return out
 
 
-def step_snow():
-    """Karda adım: ezilen yüzlerce tanecik, her biri kısa bir tıkırtı; altında yumuşak bir çöküş."""
-    out = np.zeros(int(0.45 * RATE))
-    for _ in range(230):
-        x = rng.beta(1.6, 2.6)
-        pitch = rng.uniform(620, 2300) * (1.15 - 0.4 * x)
-        add(out, 0.02 + x * 0.3, modes(0.03, [(pitch, rng.uniform(0.0015, 0.005), 1.0)]), rng.uniform(0.05, 0.3) * np.sin(np.pi * min(x * 1.3 + 0.1, 1)))
-    add(out, 0.02, modes(0.3, [(74, 0.06, 1.0), (128, 0.04, 0.4)]), 0.8)
+def step_snow(snow):
+    """Karda adım: yumuşak karın bastırılması. Önce topuk, sonra taban; her biri alçak perdeli, yavaş başlayan sıkışmalardır.
+    Tiz çıtırtı yoktur, 900 Hz üstü süzülür."""
+    out = np.zeros(int(0.5 * RATE))
+    lean = snow.uniform(0.92, 1.08)
+    for start, long, force, count in ((0.02, 0.1, 0.8, 26), (0.1 + snow.uniform(0, 0.03), 0.17, 1.0, 44)):
+        for x in np.sort(snow.beta(1.8, 2.4, count)):
+            pitch = snow.uniform(150, 430) * lean * (1.1 - 0.35 * x)
+            decay = snow.uniform(0.012, 0.03)
+            t = np.arange(int(decay * 7 * RATE)) / RATE
+            grain = np.sin(2 * np.pi * pitch * (t - 1.2 * t * t) + snow.uniform(0, 6.28)) * np.exp(-t / decay) * (1 - np.exp(-t / 0.004))
+            add(out, start + x * long, grain, force * np.sin(np.pi * min(x + 0.08, 1)) * snow.uniform(0.2, 0.6))
+    t = np.arange(int(0.3 * RATE)) / RATE
+    add(out, 0.03, np.sin(2 * np.pi * 66 * lean * t) * np.exp(-t / 0.05) * (1 - np.exp(-t / 0.008)), 1.1)
+    freq = np.fft.rfftfreq(len(out), 1 / RATE)
+    return np.fft.irfft(np.fft.rfft(out) / np.sqrt(1 + (freq / 900) ** 6), len(out))
+
+
+def radio_voice(words, talk):
+    """Telsiz: mandal tıkı, iki kısa bip, dar banda sıkışmış anlaşılmaz bir ses, kapanış bipi ve tıkı."""
+    rate = gar.RATE
+    out = np.zeros(int(7.0 * rate))
+
+    def put(at, sound, gain):
+        start = int(at * rate)
+        size = min(len(sound), len(out) - start)
+        out[start:start + size] += sound[:size] * gain
+
+    def beep(pitch, long):
+        t = np.arange(int(long * rate)) / rate
+        return np.sin(2 * np.pi * pitch * t) * np.minimum(np.minimum(t, long - t) * 180, 1)
+
+    def click():
+        t = np.arange(int(0.03 * rate)) / rate
+        return (np.sin(2 * np.pi * 1250 * t) + 0.8 * np.sin(2 * np.pi * 340 * t)) * np.exp(-t / 0.004)
+
+    put(0.0, click(), 0.8)
+    put(0.07, beep(988, 0.07), 0.34)
+    put(0.17, beep(1319, 0.09), 0.34)
+    at = 0.38
+    speech = np.zeros_like(out)
+    pitch = talk.uniform(112, 128)
+    for count in words:
+        for i in range(count):
+            long = talk.uniform(0.08, 0.16)
+            sound = gar.syllable(pitch * (1.12 - 0.2 * i / count), long, gar.VOWELS[talk.integers(len(gar.VOWELS))], -0.04)
+            start = int(at * rate)
+            speech[start:start + len(sound)] += sound
+            at += long * 1.08
+        at += 0.2
+    freq = np.fft.rfftfreq(len(out), 1 / rate)
+    band = (1 - np.exp(-(freq / 520) ** 4)) / np.sqrt(1 + (freq / 2300) ** 10)
+    speech = np.tanh(np.fft.irfft(np.fft.rfft(speech) * band, len(out)) * 1.5)
+    out += speech / np.max(np.abs(speech)) * 0.42
+    put(at, beep(784, 0.08), 0.3)
+    put(at + 0.1, click(), 0.7)
+    return out[:int((at + 0.2) * rate)]
+
+
+def typewriter(key):
+    """Daktilo tuşu, keçe altında: kolun kâğıda değişi ve silindirin tok sesi. Hafif ve kısadır."""
+    out = np.zeros(int(0.13 * RATE))
+    lean = key.uniform(0.94, 1.07)
+    add(out, 0.004, modes_by(key, 0.09, [(1480 * lean, 0.0035, 0.5), (760 * lean, 0.007, 0.8), (212 * lean, 0.016, 1.0), (118, 0.02, 0.5)]))
+    add(out, 0.05, modes_by(key, 0.06, [(980 * lean, 0.003, 0.22), (300, 0.006, 0.2)]))
     return out
+
+
+def carriage(key):
+    """Satır sonu: şaryonun küçük çanı."""
+    return modes_by(key, 0.9, [(1760, 0.22, 0.6), (3520, 0.1, 0.16), (4690, 0.05, 0.06)])
 
 
 def creak(low, seconds):
@@ -126,11 +196,26 @@ def announcement():
     return np.tanh(np.fft.irfft(np.fft.rfft(out) * band, len(out)) * 1.6)
 
 
+def small_sounds():
+    """Karda adım, telsiz ve daktilo. Yalnızca bunları üretmek için: python3 tools/tren_sesleri.py kucuk"""
+    snow = np.random.default_rng(64)
+    for i in range(6):
+        save("adim_kar%d" % (i + 1), step_snow(snow), 0.5)
+    talk = np.random.default_rng(761)
+    for i, words in enumerate(((4, 6), (7, 5), (5, 8, 4))):
+        save("telsiz%d" % (i + 1), radio_voice(words, talk), 0.6, 3, gar.RATE)
+    key = np.random.default_rng(1987)
+    for i in range(4):
+        save("daktilo%d" % (i + 1), typewriter(key), 0.6)
+    save("daktilo_can", carriage(key), 0.4)
+
+
 if __name__ == "__main__":
+    small_sounds()
+    if sys.argv[1:] == ["kucuk"]:
+        sys.exit()
     for i, pitch in enumerate((104, 112, 97, 118)):
         save("adim_tahta%d" % (i + 1), step_wood(pitch))
-    for i in range(4):
-        save("adim_kar%d" % (i + 1), step_snow())
     for i, (low, seconds) in enumerate(((46, 0.9), (62, 0.55), (38, 1.3))):
         save("gicirti%d" % (i + 1), creak(low, seconds))
     save("ray", rail())

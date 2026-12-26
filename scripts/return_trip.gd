@@ -157,7 +157,7 @@ func _process(_delta: float) -> void:
 	var flags: Dictionary = _scene.life.flags
 	if not done.has("order") and km <= float(_words["order_km"]):
 		done["order"] = true
-		_scene.say(tr("Telsiz · Merkez"), _words["order"])
+		_scene.hq(_words["order"])
 	if not done.has("noise") and km <= float(_words["noise_km"]):
 		done["noise"] = true
 		_scene.notify(_words["noise"])

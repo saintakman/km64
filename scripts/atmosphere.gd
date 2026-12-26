@@ -43,6 +43,7 @@ func setup(scene: Node3D) -> void:
 	_config = JSON.parse_string(FileAccess.get_file_as_string("res://data/atmosphere.json"))
 	for i in 4:
 		_wood.append(load(SOUNDS + "adim_tahta%d.ogg" % (i + 1)))
+	for i in 6:
 		_snow.append(load(SOUNDS + "adim_kar%d.ogg" % (i + 1)))
 	for i in 3:
 		_creaks.append(load(SOUNDS + "gicirti%d.ogg" % (i + 1)))
@@ -313,7 +314,7 @@ func _step(running: bool) -> void:
 	var indoors: bool = outside and station != null and (station.is_in_hall(at) or station.is_in_shop(at))
 	_feet.stream = (_snow if outside and not indoors else _wood).pick_random()
 	_feet.pitch_scale = randf_range(0.94, 1.06) * (1.25 if indoors else 1.0)
-	_feet.volume_db = (-15.0 if outside and not indoors else -17.0) + (4.0 if running else 0.0)
+	_feet.volume_db = (randf_range(-25.0, -22.0) if outside and not indoors else -17.0) + (3.0 if running else 0.0)
 	_feet.play()
 
 
