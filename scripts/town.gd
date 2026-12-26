@@ -61,6 +61,10 @@ func _init(root: Node3D, config: Dictionary, door_z: float, rear: float, station
 		_block(_at(spot[0], 1.5, spot[1]), Vector3(0.4, 3.0, 0.4))
 	for thing in config["things"]:
 		call("_thing_" + str(thing["thing"]), thing)
+	for spot in config.get("flags", []):
+		DKFlag.pole(_root, _at(spot[0], 0, spot[1]), spot[2], spot[2] * 0.36, PI * 0.5)
+	for spot in config.get("arms", []):
+		DKFlag.plaque(_root, _at(spot[0], spot[1], spot[2]), spot[3], spot[4])
 	_far(config["far"])
 	_kit.finish()
 	_box.finish()

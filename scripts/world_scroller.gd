@@ -19,6 +19,7 @@ signal someone_spoke(who: String, line: String)
 var dark_settlements: Array = []   ## ışığı yanmayan köyler
 var hut_lit := false               ## bu gece Km 64 makas kulübesinde ışık var mı
 var travelled := 0.0
+var day := 1                       ## yol kenarındaki insanlar gün gün değişir
 
 var _data: DKDataLoader
 var _meters_per_km := 100.0
@@ -33,6 +34,7 @@ var _ground: MeshInstance3D
 var _valley_material: ShaderMaterial
 var _viaduct := Vector2.ZERO       ## [başladığı, bittiği metre]
 var _tunnel := Vector2.ZERO
+var _roadside := {}                ## DKRoadside.plan: parça numarası -> sahne
 var _walkable: StaticBody3D         ## yalnızca gar dışında inilince kurulan zemin ve ağaç gövdeleri
 
 
@@ -61,6 +63,16 @@ func setup(data: DKDataLoader, meters_per_km: float) -> void:
 				_viaduct = Vector2(mark["km_range"][0], mark["km_range"][1]) * meters_per_km
 			"LM_TUNNEL":
 				_tunnel = Vector2(mark["km_range"][0], mark["km_range"][1]) * meters_per_km
+	_roadside = DKRoadside.plan(ceili(float(data.route_map["stations"].back()["km"]) * meters_per_km / CHUNK), CHUNK / meters_per_km,
+		func(index: int) -> String: return _biome_at(index * CHUNK), _is_open)
+
+
+## Yol kenarı sahnesi kurulabilecek parça: köy, gar, köprü ve tünelden uzak.
+func _is_open(index: int) -> bool:
+	var start := index * CHUNK
+	if start + CHUNK > _viaduct.x and start < _viaduct.y or start + CHUNK > _tunnel.x and start < _tunnel.y:
+		return false
+	return not _near_place(start) and not _near_place(start + CHUNK * 0.5) and not _near_place(start + CHUNK)
 
 
 ## metre cinsinden trenin yolu. Sıçramalar da güvenlidir.
@@ -159,6 +171,15 @@ func sights() -> Array:
 	return out
 
 
+## Yeni gün: yol kenarındaki insanlar değişir.
+func set_day(new_day: int) -> void:
+	day = new_day
+	for index in _chunks.keys():
+		_chunks[index].free()
+	_chunks.clear()
+	_stale = true
+
+
 func visible_places() -> int:
 	return _places.filter(func(p: Dictionary) -> bool: return p["node"] != null).size()
 
@@ -243,6 +264,8 @@ func _build_chunk(index: int) -> Node3D:
 		var turn := rng.randf() * TAU
 		if (side > 0.0 or x > -14.0) and _near_place(start + z):
 			continue
+		if _roadside.has(index) and DKRoadside.covers(_roadside[index], x, z):
+			continue
 		if start >= _tunnel.x and start < _tunnel.y:
 			continue
 		if start >= _viaduct.x and start < _viaduct.y:
@@ -281,8 +304,9 @@ func _build_chunk(index: int) -> Node3D:
 		if start + CHUNK > _viaduct.x - AHEAD - BEHIND - CHUNK * 4.0 and start < _viaduct.y + AHEAD + BEHIND + CHUNK * 4.0:
 			DKLineScenery.land(chunk, _ground_material)
 		scenery.ridge(biome, rng)
-		if not _near_place(start + CHUNK * 0.5) and not _near_place(start) and not _near_place(start + CHUNK) and rng.randf() < 0.55:
-			scenery.roadside(biome, rng)
+		scenery.said = _spoken
+		if _roadside.has(index) and _is_open(index):
+			DKRoadside.new(scenery, _roadside[index], index, day)
 	scenery.finish()
 	if bridge or bored:
 		return chunk
@@ -344,14 +368,19 @@ func _build_settlement(root: Node3D, settlement: String) -> void:
 		if str(s["name"]) == settlement:
 			biome = str(s["biome"])
 	var scenery := DKLineScenery.new(root)
-	for chimney in scenery.settlement(settlement, biome, lit):
+	scenery.said = _spoken
+	for chimney in scenery.settlement(settlement, biome, lit, day):
 		_chimney_smoke(root, chimney)
 	scenery.finish()
 
 
+func _spoken(who: String, line: String) -> void:
+	someone_spoke.emit(who, line)
+
+
 func _build_stop(root: Node3D, stop: Dictionary) -> void:
 	var scenery := DKLineScenery.new(root)
-	scenery.said = func(title: String, line: String) -> void: someone_spoke.emit(title, line)
+	scenery.said = _spoken
 	scenery.stop(str(stop["id"]), str(stop["sign"]), str(stop["line"]))
 	scenery.finish()
 
@@ -429,7 +458,7 @@ func _build_blue_lamp(root: Node3D) -> void:
 	for stop in _data.route_map["optional_stops"]:
 		if stop["id"] == "STOP_KM38_BLUE_LAMP":
 			var scenery := DKLineScenery.new(root)
-			scenery.said = func(title: String, line: String) -> void: someone_spoke.emit(title, line)
+			scenery.said = _spoken
 			scenery.look_at(Vector3(10.0, GROUND_Y + 1.3, 0.9), Vector3(1.0, 1.4, 1.0), str(stop["sign"]), str(stop["line"]))
 			scenery.finish()
 

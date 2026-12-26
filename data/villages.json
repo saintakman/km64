@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "notes": "Hat boyundaki yerleşkelerin planı (scripts/village.gd kurar). Koordinatlar [x doğu, z güney], metre; ray x = 0. lanes: karda ezilmiş yollar, her biri nokta dizisi; evler bu yolların iki yanına düzensiz aralıklarla, yola dönük dizilir, aralarında avlu, kümes, odunluk ve çit vardır. homes: ev sayısı. west: hattın batısındaki evler. things: elle konan yapılar [ad, x, z, yön]. folk: dışarıdakiler [rol, x, z, yön, iş, [sözler]]; iş: idle, chop, well, walk, wave, sit. Sözler ipucu taşımaz, yerin hâlini anlatır."
+  },
+  "Varnitsa": {
+    "look": "Memurun köyü. Korvan'a bağlı küçük demiryolu kasabası: hızarhane, bakım atölyesi, tek katlı okul. Vera ve Misha burada.",
+    "homes": 17, "west": 3,
+    "lanes": [[[8, 15], [17, 11], [26, 1], [39, -4], [54, -17], [78, -22]], [[26, 1], [23, -16], [31, -33], [27, -58]], [[17, 11], [25, 24], [22, 41], [35, 60]], [[39, -4], [46, 14], [62, 24]]],
+    "things": [["mill", 40, 36, 0.3], ["workshop", 15, -40, 0.12], ["school", 47, 4, -0.5], ["halt", 5.4, 13, 0], ["water_tower", 34, -46, 0.4]],
+    "folk": [["mother", 12.5, 8.5, -1.2, "idle", ["Vera'yı sorarsan postanede sırada. Mektup varmış.", "Trenin sesini Misha herkesten önce duyar."]], ["child", 9.6, 10.6, -1.57, "wave", ["Misha'nın babası sen misin? Düdüğü o öğretti bize!"]], ["elder", 19.5, 5.0, 0.8, "walk", ["Hızar eskiden üç vardiyaydı. Şimdi sesini özlüyoruz."]], ["worker", 20.0, -38.0, 1.2, "chop", ["Atölyede iş var, parça yok. Yakıyoruz işte."]]]
+  },
+  "Lomka": {
+    "look": "Altı yedi evlik bir çiftlik. Pencereleri kimi gece hiç yanmaz.",
+    "homes": 7, "west": 1,
+    "lanes": [[[9, -12], [20, -6], [28, 6], [24, 24], [37, 38]], [[28, 6], [46, 3]]],
+    "things": [["barn", 41, -14, 0.7], ["barn", 14, 30, -0.3], ["well", 19, 4, 0.2]],
+    "folk": [["elder", 16.8, 5.5, 1.3, "idle", ["Işık yakınca sayıyorlar. Yakmayınca da."]]]
+  },
+  "Sedovo": {
+    "look": "Kolhoz merkezi: ahırlar, kültür evi, meydanda bozuk hoparlör.",
+    "homes": 13, "west": 4,
+    "lanes": [[[8, -22], [18, -19], [33, -24], [58, -14]], [[18, -19], [21, 0], [14, 19], [22, 36], [19, 60]], [[21, 0], [40, 6], [52, 21]]],
+    "things": [["club", 31, -10, -0.9], ["barn", 58, 2, 0.4], ["barn", 63, 14, 0.55], ["water_tower", 48, -32, 0], ["well", 24, 12, 0.6], ["halt", 5.4, -20, 0]],
+    "folk": [["mother", 23.0, 13.6, 0.4, "well", ["Su donmasın diye her saat çekiyoruz.", "Süt var. Ama yazılı süt, içilmiyor."]], ["driver", 12.0, -20.0, -1.0, "idle", ["Kamyon geçen perşembeden beri ısınıyor."]], ["child", 16.0, 22.0, 2.0, "walk", ["Kültür evinde film var! Aynı film."]]]
+  },
+  "Kedrovka": {
+    "look": "Oduncu köyü: evler ağaçların arasında, yolu tomruk kızakları açmış.",
+    "homes": 11, "west": 3,
+    "lanes": [[[8, 4], [15, 9], [22, 24], [38, 31], [47, 52]], [[15, 9], [27, -2], [33, -21], [50, -30]]],
+    "things": [["mill", 20, -24, 0.9], ["well", 24, 9, 0], ["barn", 44, 14, -0.4]],
+    "folk": [["logger", 12.8, 14.0, -0.6, "chop", ["Günde yüz tomruk. Yüz birinciyi eve götürüyoruz, yazma."]], ["hunter", 9.6, -6.0, -1.57, "idle", ["İz çok, hayvan az. İzler bizim olabilir."]]]
+  },
+  "Ust-Belo": {
+    "look": "Nehir ağzında balıkçı köyü; kayıklar karada ters dönmüş.",
+    "homes": 10, "west": 2,
+    "lanes": [[[8, 24], [19, 18], [24, 3], [17, -14], [26, -32], [22, -54]], [[24, 3], [41, 9]]],
+    "things": [["boats", 12, -4, 0.3], ["boats", 38, -18, 1.2], ["barn", 34, 24, 0.2], ["well", 27, -8, 0]],
+    "folk": [["fisher", 12.6, 0.5, 0.9, "idle", ["Kayık karada durursa çürür, suda durursa sorulur."]], ["mother", 20.5, 8.0, -0.5, "idle", ["Kocam nehre indi. Akşama gelir. Hep akşama."]]]
+  },
+  "Zarechye": {
+    "look": "Çayın iki yanına dağılmış eski köy; okulun camları tahtayla kapatılmış.",
+    "homes": 12, "west": 5,
+    "lanes": [[[8, -4], [16, -8], [29, -3], [36, 13], [55, 18]], [[16, -8], [19, -29], [12, -47]], [[36, 13], [29, 33], [38, 55]]],
+    "things": [["school", 23, 11, 0.7], ["barn", 47, -8, -0.6], ["well", 20, -14, 0.4], ["boats", 44, 34, 0.8]],
+    "folk": [["teacher", 20.0, 4.0, -0.9, "idle", ["Okul tatil. Tatil iki yıldır sürüyor."]], ["child", 11.0, -10.0, -1.57, "wave", ["Trende yatak varmış, doğru mu?"]], ["elder", 24.0, -5.8, 0.2, "sit", ["Burada kimse yabancıya yabancı demezdi eskiden."]]]
+  },
+  "Kamenets": {
+    "look": "Yamaca tırmanan taşçı köyü; en üstteki evler boş.",
+    "homes": 10, "west": 1,
+    "lanes": [[[8, 10], [16, 2], [30, 6], [37, -8], [52, -9]], [[16, 2], [13, -18], [24, -30], [21, -50]]],
+    "things": [["barn", 26, 20, 0.5], ["stones", 40, 18, 0], ["stones", 15, -36, 1.0], ["well", 21, -3, 0.2]],
+    "folk": [["mason", 14.5, 5.0, -0.8, "chop", ["Her taşın bir numarası var. Bizim de."]], ["mother", 18.4, -12.0, -1.3, "idle", ["Kâğıtta “gönüllü” yazıyor. Gönüllünün çantasını kim toplar bilir misin?"]]]
+  },
+  "Vysoka": {
+    "look": "Uçurumun başında, tünelden önceki son köy. Rüzgâr yüzünden evler birbirine sokulmuş.",
+    "homes": 9, "west": 0,
+    "lanes": [[[8, -9], [15, -4], [19, 10], [30, 18], [28, 36]], [[19, 10], [34, 2], [40, -14]]],
+    "things": [["barn", 24, -14, -0.4], ["stones", 13, 24, 0.4], ["well", 23, 14, 0]],
+    "folk": [["elder", 12.0, -3.5, -1.2, "idle", ["Tünelden sonra radyo çekmez. İnsan kendi sesini duyar."]], ["child", 16.0, 14.0, 0.4, "walk", ["Yankıya adımı söyledim, geri vermedi!"]]]
+  },
+  "Baraka-3": {
+    "look": "İşçi barakaları: planlı kurulmuş, sonra herkes kendi odunluğunu eklemiş.",
+    "homes": 9, "west": 2,
+    "lanes": [[[8, 6], [21, 7], [40, 3], [57, 6]], [[21, 7], [19, -14], [23, -37]], [[40, 3], [43, 24], [37, 45]]],
+    "things": [["workshop", 30, 20, 0.05], ["water_tower", 14, 34, 0], ["chimney", 60, -22, 0]],
+    "folk": [["worker", 13.0, 3.0, -1.2, "idle", ["Barakada dokuz kişiyiz, listede yedi. İkimiz sıcak duruyoruz."]], ["driver", 12.0, 11.0, -0.6, "idle", ["Yol var, izin yok. İzin olsa yol yok."]]]
+  },
+  "Kolonya 11": {
+    "look": "Hattın son yerleşkesi. Tel örgü dışarıya mı, içeriye mi bakıyor belli değil.",
+    "homes": 8, "west": 0,
+    "lanes": [[[8, -6], [19, -3], [35, -9], [50, -4]], [[19, -3], [24, 18], [18, 37]]],
+    "things": [["workshop", 33, 8, -0.1], ["fence", 9.5, 0, 0], ["chimney", 52, 22, 0]],
+    "folk": [["soldier", 10.8, -8.0, -1.57, "idle", ["Durma burada makinist. Bakma da."]], ["elder", 21.5, 6.0, -1.0, "idle", ["Beni buraya “geçici” getirdiler. On üç yıl oldu."]]]
+  }
+}

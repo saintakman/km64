@@ -1,7 +1,7 @@
 """Afişleri ve tabloları (assets/posters/*.png) çizer.
 Çalıştırma (proje kökünden): python3 tools/afisler.py, ardından godot --headless --import. Gereken: python3, Pillow, numpy.
 Çizimler 96x136 birimlik kâğıtta düşünülür, kalem() hepsini K kat büyük ve yumuşak kenarlı basar.
-Bütün çizimler bu oyun içindir. Resmî afişlerde kırık makas (Kuzey Hattı işareti) ve üçgen amblem kullanılmaz."""
+Bütün çizimler bu oyun içindir. Başkan portresi, atlas haritası, birlik ve kapilar afişleri tools/devlet/devlet.py içindedir. Resmî afişlerde kırık makas (Kuzey Hattı işareti) ve üçgen amblem kullanılmaz."""
 import math
 import random
 
@@ -412,16 +412,6 @@ def semaver():
     return im
 
 
-def baskan():
-    im, d = sky((W, H), (74, 58, 50), (112, 86, 66))
-    d.polygon([(6, 136), (12, 96), (36, 82), (60, 82), (84, 96), (90, 136)], fill=(48, 50, 56)); d.polygon([(38, 82), (58, 82), (48, 108)], fill=(222, 214, 196)); d.polygon([(45, 88), (51, 88), (50, 116), (46, 116)], fill=RED)
-    d.polygon([(28, 36), (34, 24), (62, 24), (68, 36), (66, 64), (56, 82), (40, 82), (30, 64)], fill=(200, 158, 126)); d.polygon([(26, 42), (28, 18), (48, 12), (66, 16), (70, 42), (66, 30), (48, 24), (32, 28)], fill=(152, 148, 142))
-    d.rectangle([34, 44, 44, 47], fill=(70, 56, 50)); d.rectangle([52, 44, 62, 47], fill=(70, 56, 50)); d.rectangle([37, 49, 41, 52], fill=INK); d.rectangle([55, 49, 59, 52], fill=INK)
-    d.polygon([(46, 50), (50, 50), (53, 62), (44, 62)], fill=(178, 132, 104)); d.rectangle([38, 67, 58, 70], fill=(138, 134, 128)); d.rectangle([42, 72, 54, 73], fill=(130, 80, 66))
-    d.ellipse([66, 104, 74, 112], fill=OCHRE)
-    return im
-
-
 def cocuk_cizimi():
     """Memurun çocuğundan: tren, ev, güneş ve el ele üç kişi. Boya kalemi."""
     im, d = sheet((144, 108), (226, 220, 202)); rng = random.Random(12)
@@ -453,5 +443,5 @@ if __name__ == "__main__":
         aged(make(), index).save("assets/posters/%s.png" % make.__name__)
     for index, make in enumerate([omuz, fisilti, sicak, makas, cocuk, yildiz, ekmek, bavul, telsiz, kar, ihbar, maden]):
         aged(make(), 10 + index).save("assets/posters/%s.png" % make.__name__)
-    for index, make in enumerate([huslar, gol, viyaduk, semaver, baskan, cocuk_cizimi]):
-        aged(make(), 50 + index, 5).save("assets/posters/%s.png" % make.__name__)
+    for index, make in enumerate([huslar, gol, viyaduk, semaver, cocuk_cizimi]):
+        aged(make(), 50 + index + (index == 4), 5).save("assets/posters/%s.png" % make.__name__)

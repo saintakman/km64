@@ -5,13 +5,15 @@ extends RefCounted
 
 const FOLDER := "res://assets/posters/"
 const POSTERS := ["tarife", "kagit", "goz", "baraj", "komur", "rapor", "harita", "kuzey", "cay", "memur",
-	"omuz", "fisilti", "sicak", "makas", "cocuk", "yildiz", "ekmek", "bavul", "telsiz", "kar", "ihbar", "maden"]
-const PAINTINGS := ["huslar", "gol", "viyaduk", "semaver", "baskan"]
+	"omuz", "fisilti", "sicak", "makas", "cocuk", "yildiz", "ekmek", "bavul", "telsiz", "kar", "ihbar", "maden", "birlik", "kapilar"]
+const PAINTINGS := ["huslar", "gol", "viyaduk", "semaver", "baskan", "atlas"]
 
 static var _materials := {}
 
 
 static func size_of(id: String, width: float) -> Vector2:
+	if id == "arma":
+		return Vector2(width, width)
 	var texture: Texture2D = load(FOLDER + id + ".png")
 	var size := Vector2(width, width * texture.get_height() / texture.get_width())
 	return size * (1.14 if PAINTINGS.has(id) else 1.0)      # çerçeveyle
@@ -19,6 +21,8 @@ static func size_of(id: String, width: float) -> Vector2:
 
 ## at: resmin ortası, duvarın yüzünde. yaw 0 iken +Z'ye bakar. width metre, boy resmin oranından çıkar.
 static func hang(root: Node3D, id: String, at: Vector3, yaw: float, width: float, layers: int) -> Node3D:
+	if id == "arma":
+		return DKFlag.plaque(root, at + Basis(Vector3.UP, yaw) * Vector3(0, 0, 0.014), yaw, width, layers)
 	var texture: Texture2D = load(FOLDER + id + ".png")
 	var size := Vector2(width, width * texture.get_height() / texture.get_width())
 	var holder := Node3D.new()

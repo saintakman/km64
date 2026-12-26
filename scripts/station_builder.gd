@@ -69,6 +69,8 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	if config.has("hall") and hall.exit == null:
 		_side_gate()
 	_signs()
+	# Her garda devletin bayrağı: peronun kuzey ucunda, tren girerken ilk görülen şey
+	DKFlag.pole(root, Vector3(8.2, PLATFORM, -38.5), 7.4, 2.8, PI * 0.5 + 0.8)
 	if not town_config.is_empty():
 		_town(town_config, stalls)
 	if _kit != null:
@@ -851,10 +853,7 @@ func _feature_canopy() -> void:
 
 func _feature_banners() -> void:
 	for z in [-17.0, 24.0, 37.0]:
-		_box.box("banner", _paint(DARK), Vector3(8.4, PLATFORM + 2.3, z), Vector3(0.1, 4.6, 0.1), false)
-		_box.box("banner", _paint(Color(0.5, 0.12, 0.1)), Vector3(8.35, PLATFORM + 3.3, z - 0.6), Vector3(0.05, 2.2, 1.0), false)
-		_box.box("banner", _paint(Color(0.72, 0.58, 0.26)), Vector3(8.32, PLATFORM + 3.5, z - 0.6), Vector3(0.03, 0.5, 0.12), false, Vector3(0.6, 0, 0))
-		_box.box("banner", _paint(Color(0.72, 0.58, 0.26)), Vector3(8.32, PLATFORM + 3.5, z - 0.6), Vector3(0.03, 0.5, 0.12), false, Vector3(-0.6, 0, 0))
+		DKFlag.pole(root, Vector3(8.4, PLATFORM, z), 4.6, 1.7, PI * 0.5)
 
 
 ## Şehir silueti: aynı kalıptan çıkmış apartman blokları.

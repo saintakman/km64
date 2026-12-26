@@ -260,6 +260,7 @@ func start_day(new_day: int) -> void:
 	var departure: PackedStringArray = str(DKDaylight.timetable(data, day)["dep"]).split(":")
 	drive.clock_seconds = (int(departure[0]) * 60 + int(departure[1]) - BOARDING_MINUTES) * 60.0
 	radio.day = day
+	world.set_day(day)
 	world.hut_lit = day % 2 == 1
 	set_daylight(DKDaylight.is_day_service(data.days_config, day))
 	stop_at(str(calls[0]))
