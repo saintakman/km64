@@ -1,6 +1,6 @@
 class_name DKTitleScreen
 extends Control
-## Ana menü: gece treni, oyunun adı, düğmeler ve menü müziği. Motorun açılış resmi (assets/title/acilis.png) bu ekranın
+## Ana menü: sisin içindeki tren, ortada oyunun adı, altta tek sıra düğme ve menü müziği. Motorun açılış resmi (assets/title/acilis.png) bu ekranın
 ## menüsüz hâlidir, geçiş görünmez. Tren sahnesi arkada yüklenir. Resimler tools/acilis_gorseli.gd ile oyunun içinden çekilir.
 
 const GAME := "res://scenes/TrainTest.tscn"
@@ -12,7 +12,7 @@ const CREDITS := [
 	["KM 64", "tantotasto · saintakman"],
 	["Menü ve sinematik müziği", "Bu oyun için ElevenLabs Music ile üretildi"],
 	["Radyo", "E. Satie (1888), J. S. Bach (1722), üç özgün parça"],
-	["Yazı tipleri", "IBM Plex, Caveat (SIL OFL 1.1)"],
+	["Yazı tipleri", "Barlow, Courier Prime, Old Standard, Caveat (SIL OFL 1.1)"],
 	["Motor", "Godot Engine (MIT)"],
 ]
 
@@ -121,56 +121,49 @@ func _build() -> void:
 	_menu.size = Vector2(640, 360)
 	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_menu)
-	var y := 168.0
+	var row := HBoxContainer.new()
+	row.position = Vector2(30, 306)
+	row.size = Vector2(580, 28)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 0)
+	_menu.add_child(row)
 	for id in ENTRIES:
-		var button := _entry(ENTRIES[id], Rect2(36, y, 170, 24))
-		button.pressed.connect(press.bind(id))
-		_buttons[id] = button
-		y += 28.0
+		if not _buttons.is_empty():
+			var gap := Control.new()
+			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(gap)
+		_buttons[id] = _entry(row, ENTRIES[id])
+		_buttons[id].pressed.connect(press.bind(id))
 	var empty := DKSaveSlots.latest() == ""
 	for id in ["continue", "load"]:
 		_buttons[id].disabled = empty
 		_buttons[id].focus_mode = Control.FOCUS_NONE if empty else Control.FOCUS_ALL
 	_buttons["new" if empty else "continue"].grab_focus()
-	_note = DKMenuStyle.label(_menu, "", Rect2(216, y - 132, 400, 16), DKMenuStyle.PAPER, DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
-	saves = DKSaveCard.create(self, Vector2(160, 126))
+	_note = DKMenuStyle.words(_menu, "", Rect2(0, 284, 640, 16), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.ROSE)
+	saves = DKSaveCard.create(self, Vector2(160, 134))
 	saves.picked.connect(load_slot)
 	saves.closed.connect(func() -> void:
 		_menu.visible = true
 		_buttons["load"].grab_focus())
-	settings = DKSettingsCard.create(self, Vector2(170, 118))
+	settings = DKSettingsCard.create(self, Vector2(170, 130))
 	settings.closed.connect(func() -> void:
 		_menu.visible = true
 		_buttons["settings"].grab_focus())
-	credits = DKMenuStyle.card(self, Rect2(110, 124, 420, 214))
+	credits = DKMenuStyle.glass(self, Rect2(110, 132, 420, 222))
 	credits.visible = false
-	DKMenuStyle.label(credits, "EMEĞİ GEÇENLER", Rect2(0, 8, 420, 16), DKMenuStyle.RED)
+	DKMenuStyle.words(credits, "Emeği geçenler", Rect2(24, 8, 300, 24), 19)
 	for i in CREDITS.size():
-		DKMenuStyle.label(credits, CREDITS[i][0], Rect2(0, 30 + i * 30, 420, 14), DKMenuStyle.FADED)
-		DKMenuStyle.label(credits, CREDITS[i][1], Rect2(0, 43 + i * 30, 420, 14))
-	var back := DKMenuStyle.button(credits, "Geri", Rect2(160, 184, 100, 22))
+		DKMenuStyle.words(credits, CREDITS[i][0], Rect2(24, 40 + i * 30, 372, 13), 11, HORIZONTAL_ALIGNMENT_LEFT, DKMenuStyle.SOFT)
+		DKMenuStyle.words(credits, CREDITS[i][1], Rect2(24, 52 + i * 30, 372, 15))
+	var back := DKMenuStyle.link(credits, "Geri", Rect2(24, 195, 60, 20), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
 	back.name = "Back"
 	back.pressed.connect(_close_credits)
 	move_child(_shade, -1)
 
 
-## Zeminsiz menü satırı. Üstüne gelince ve seçilince solunda kırmızı çizgi belirir.
-func _entry(text: String, rect: Rect2) -> Button:
-	var button := DKMenuStyle.button(_menu, text, rect)
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.add_theme_font_override("font", DKMenuStyle.BIG)
-	button.add_theme_font_size_override("font_size", 16)
-	button.add_theme_color_override("font_color", Color8(226, 217, 190))
-	button.add_theme_color_override("font_disabled_color", Color8(112, 114, 120))
-	for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, Color8(255, 246, 220))
-	for state in ["normal", "disabled", "hover", "pressed", "focus"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0, 0, 0, 0.0 if state in ["focus", "disabled", "normal"] else 0.35)
-		box.border_color = Color8(214, 74, 40)
-		box.border_width_left = 3 if state in ["hover", "pressed", "focus"] else 0
-		box.content_margin_left = 12
-		button.add_theme_stylebox_override(state, box)
+func _entry(row: Control, text: String) -> Button:
+	var button := DKMenuStyle.link(row, text, Rect2(0, 0, 0, 28), 15)
 	button.mouse_entered.connect(func() -> void:
 		if not button.disabled:
 			button.grab_focus())

@@ -1,10 +1,12 @@
 class_name DKTutorial
 extends CanvasLayer
-## Yeni oyunun başında, sol üstte duran öğretici kâğıdı. Her adım oyuncu işi gerçekten yapınca biter; metinler data/tutorial.json içindedir.
+## Yeni oyunun başında, saatin altında duran öğretici. Her adım oyuncu işi gerçekten yapınca biter; metinler data/tutorial.json içindedir.
 ## Enter adımı, Backspace öğreticinin tümünü geçer, T gizler ve gösterir. Uzun metin ok tuşlarıyla kayar. Oyuncunun hiçbir hareketini kilitlemez.
 
-const AT := Vector2(8, 62)
-const WIDTH := 172.0
+const AT := Vector2(22, 76)
+const AT_DESK := Vector2(16, 178)      ## masada, belgelerin solunda
+const AT_HELD := Vector2(440, 8)       ## elde belge varken sağ üstte
+const WIDTH := 176.0
 const MARGIN := 8.0
 const FONT_SIZE := 11
 const HINT_SIZE := 9
@@ -35,17 +37,18 @@ func start(scene: Node3D, step := 0) -> void:
 	_scene = scene
 	layer = 6
 	steps = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial.json"))["steps"]
-	_card = DKMenuStyle.card(self, Rect2(AT, Vector2(WIDTH, 80)))
+	_card = DKMenuStyle.glass(self, Rect2(AT, Vector2(WIDTH, 80)))
+	_card.self_modulate.a = 0.62
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title = DKMenuStyle.label(_card, "", Rect2(MARGIN, 4, 124, 14), DKMenuStyle.RED, FONT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
-	_count = DKMenuStyle.label(_card, "", Rect2(WIDTH - MARGIN - 40, 4, 40, 14), DKMenuStyle.FADED, FONT_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
+	_title = DKMenuStyle.label(_card, "", Rect2(MARGIN, 4, 124, 14), DKMenuStyle.WHITE, FONT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
+	_count = DKMenuStyle.label(_card, "", Rect2(WIDTH - MARGIN - 40, 4, 40, 14), DKMenuStyle.SOFT, FONT_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
 	_window = Control.new()
 	_window.position = Vector2(MARGIN, TEXT_TOP)
 	_window.clip_contents = true
 	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.add_child(_window)
-	_hint = DKMenuStyle.label(_card, "", Rect2(MARGIN, 0, WIDTH - MARGIN * 2.0, 12), DKMenuStyle.FADED, HINT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
-	_text = DKMenuStyle.label(_window, "", Rect2(0, 0, WIDTH - MARGIN * 2.0, 20), DKMenuStyle.INK, FONT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
+	_hint = DKMenuStyle.label(_card, "", Rect2(MARGIN, 0, WIDTH - MARGIN * 2.0, 12), DKMenuStyle.SOFT, HINT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
+	_text = DKMenuStyle.label(_window, "", Rect2(0, 0, WIDTH - MARGIN * 2.0, 20), DKMenuStyle.WHITE, FONT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_constant_override("line_spacing", -2)
 	visible = true
@@ -100,6 +103,9 @@ func _fit() -> void:
 	if lines > MAX_LINES:
 		_hint.text = tr("Ok tuşları: kaydır") + " (%d/%d)\n" % [_scrolled + shown, lines] + _hint.text
 	_hint.position.y = TEXT_TOP + shown * line + 3.0
+	var at_desk: bool = _scene.view == _scene.View.DESK
+	_card.position = AT if not at_desk else AT_DESK if _scene.desk.held.is_empty() else AT_HELD
+	_card.visible = at_desk or _scene.view in [_scene.View.WALK, _scene.View.OUTSIDE]
 	_card.size = Vector2(WIDTH, _hint.position.y + (25.0 if lines > MAX_LINES else 13.0) + 4.0)
 
 

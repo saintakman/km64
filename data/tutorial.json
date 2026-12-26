@@ -37,12 +37,12 @@
     {
       "id": "question",
       "title": "Sorular",
-      "text": "Soldaki SORULAR'ı aç ve bir şey sor. Şüphelenirsen bavulunu açtır."
+      "text": "Yolcunun iki yanındaki sorulardan birine tıkla. Şüphelenirsen bavulunu açtır."
     },
     {
       "id": "stamp",
       "title": "Damga",
-      "text": "Yol Fişini eline al. Sağdaki DAMGALAR'dan ONAY ya da RED seç, fişin ön yüzüne bas."
+      "text": "Yol Fişini eline al. Sağdan Onay ya da Red seç (1, 2), fişin ön yüzüne bas."
     },
     {
       "id": "return",

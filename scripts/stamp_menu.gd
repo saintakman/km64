@@ -1,122 +1,83 @@
 class_name DKStampMenu
 extends Control
-## Ekranın sağındaki damga menüsü. Belge ele alınınca başlığı belirir, başlığa tıklanınca ONAY ve RED kaşeleri açılır.
+## Sağdaki damga seçimi: iki ince halka, 1 Onay ve 2 Red. Belge ele alınınca belirir.
 ## Yalnızca seçimi bildirir, kaşeyi ele alan ve basan DKDoorDesk'tir.
 
 signal stamp_chosen(decision: String)
 
-const FONT := DKType.TEXT
-const FONT_SIZE := 16
-const WIDTH := 92.0
-const HEADER_HEIGHT := 26.0
-const SLOT_HEIGHT := 78.0
-const TOP := 0.36              ## ekran yüksekliğine oran
 const ORDER := ["approve", "reject"]
-const PANEL := Color8(62, 44, 31)
-const PANEL_DARK := Color8(38, 27, 20)
-const BRASS := Color8(176, 136, 66)
-const PAPER := Color8(226, 212, 178)
-const WOOD := Color8(134, 84, 46)
+const NAMES := {"approve": "Onay", "reject": "Red"}
+const FILLS := {"approve": Color8(47, 143, 85), "reject": Color8(200, 50, 42)}
+const X := 562.0               ## halkaların ortası
+const TOP := 172.0
+const GAP := 40.0
+const RADIUS := 14.0
+const FONT_SIZE := 16
+const NAME_ROOM := 51.0        ## adın sığacağı yer; uzun çeviri küçülür
+const REACH := 74.0            ## halkadan sağa tıklanabilen yer
 
-var shown := false             ## başlık görünsün mü
-var open := false
-var empty_slot := ""           ## eldeki kaşenin yeri boş çizilir
+var shown := false
+var empty_slot := ""           ## eldeki kaşenin yeri soluk çizilir
 
-var _slide := 0.0              ## 0 ekran dışında, 1 yerinde
-var _unfold := 0.0             ## 0 kapalı, 1 açık
+var _fade := 0.0
 var _hover := ""
 
 
 func _ready() -> void:
+	size = Vector2(640, 360)
+	modulate.a = 0.0
 	mouse_exited.connect(func() -> void: _hover = "")
-	_layout()
 
 
-func close() -> void:
-	open = false
-
-
-## Kaşenin menüdeki yeri (ekran pikseli). Menü kapalıyken başlığın olduğu yer.
+## Kaşenin menüdeki yeri (ekran pikseli).
 func slot_center(decision: String) -> Vector2:
-	var y := HEADER_HEIGHT * 0.5
-	if open:
-		y = HEADER_HEIGHT + SLOT_HEIGHT * (ORDER.find(decision) + 0.4)
-	var screen := get_viewport_rect().size
-	return Vector2(screen.x - WIDTH * 0.5, floorf(screen.y * TOP) + y)
+	return Vector2(X, TOP + GAP * ORDER.find(decision))
 
 
-func header_center() -> Vector2:
-	return get_global_rect().position + Vector2(WIDTH, HEADER_HEIGHT) * 0.5
+func _part_at(point: Vector2) -> String:
+	for decision in ORDER:
+		var center := slot_center(decision)
+		if Rect2(center - Vector2(RADIUS + 4, GAP * 0.5), Vector2(RADIUS + 4 + REACH, GAP)).has_point(point):
+			return decision
+	return ""
+
+
+func _has_point(point: Vector2) -> bool:
+	return shown and _part_at(point) != ""
 
 
 func _process(delta: float) -> void:
-	if not shown:
-		open = false
-	_slide = move_toward(_slide, 1.0 if shown else 0.0, delta * 6.0)
-	_unfold = move_toward(_unfold, 1.0 if open else 0.0, delta * 6.0)
-	_layout()
+	_fade = move_toward(_fade, 1.0 if shown else 0.0, delta * 6.0)
+	modulate.a = _fade
+	visible = _fade > 0.0
 	queue_redraw()
-
-
-func _layout() -> void:
-	var screen := get_viewport_rect().size
-	visible = _slide > 0.0
-	size = Vector2(WIDTH, HEADER_HEIGHT + roundf(SLOT_HEIGHT * ORDER.size() * _unfold))
-	position = Vector2(roundf(screen.x - WIDTH * _slide), floorf(screen.y * TOP))
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		_hover = _part_at(event.position)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var part := _part_at(event.position)
-		if part == "header":
-			open = not open
-		elif open and part != "" and part != empty_slot:
-			stamp_chosen.emit(part)
+		if _hover != "" and _hover != empty_slot:
+			stamp_chosen.emit(_hover)
 		accept_event()
 
 
-func _part_at(at: Vector2) -> String:
-	if at.y < HEADER_HEIGHT:
-		return "header"
-	var index := int((at.y - HEADER_HEIGHT) / SLOT_HEIGHT)
-	return ORDER[index] if index < ORDER.size() else ""
-
-
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), PANEL_DARK)
-	var header := PANEL.lightened(0.12) if _hover == "header" else PANEL
-	draw_rect(Rect2(2, 2, WIDTH - 2, HEADER_HEIGHT - 4), header)
-	_text(HEADER_HEIGHT - 8, tr("DAMGALAR"), PAPER)
 	for i in ORDER.size():
-		var top := HEADER_HEIGHT + SLOT_HEIGHT * i
-		if top + SLOT_HEIGHT <= size.y + 1.0:
-			_draw_slot(ORDER[i], top)
-	draw_rect(Rect2(0, 0, 2, size.y), BRASS)
-	draw_rect(Rect2(0, 0, WIDTH, 2), BRASS)
-	draw_rect(Rect2(0, size.y - 2, WIDTH, 2), BRASS)
+		var decision: String = ORDER[i]
+		var center := slot_center(decision)
+		var color := Color(1, 1, 1, 0.4 if empty_slot == decision else 1.0)
+		draw_circle(center, RADIUS, FILLS[decision] if _hover == decision or empty_slot == decision else Color(0, 0, 0, 0.25), true, -1.0, true)
+		draw_arc(center, RADIUS, 0.0, TAU, 48, color, 1.25, true)
+		_text(Vector2(center.x - RADIUS, center.y + 4.5), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, RADIUS * 2.0, 12, color)
+		var title := tr(NAMES[decision])
+		var title_size := FONT_SIZE
+		while title_size > 11 and DKType.width(DKMenuStyle.font_for(title_size), title, title_size) > NAME_ROOM:
+			title_size -= 1
+		_text(Vector2(center.x + RADIUS + 9.0, center.y + 5.5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, color)
 
 
-func _draw_slot(decision: String, top: float) -> void:
-	var style: Dictionary = DKDocumentFace.DECISIONS[decision]
-	var ink: Color = style["ink"]
-	draw_rect(Rect2(4, top + 1, WIDTH - 6, SLOT_HEIGHT - 4), PANEL.lightened(0.12) if _hover == decision else PANEL)
-	if empty_slot == decision:
-		draw_rect(Rect2(18, top + 46, WIDTH - 36, 4), PANEL_DARK)
-	else:
-		# Yandan görünen ahşap saplı kaşe
-		var x := WIDTH * 0.5
-		draw_rect(Rect2(x - 9, top + 7, 18, 10), WOOD.lightened(0.1))
-		draw_rect(Rect2(x - 7, top + 5, 14, 14), WOOD.lightened(0.1))
-		draw_rect(Rect2(x - 4, top + 19, 8, 9), WOOD.darkened(0.15))
-		draw_rect(Rect2(x - 8, top + 28, 16, 4), WOOD)
-		draw_rect(Rect2(x - 28, top + 32, 56, 13), WOOD)
-		draw_rect(Rect2(x - 28, top + 32, 56, 2), WOOD.lightened(0.2))
-		draw_rect(Rect2(x - 27, top + 45, 54, 5), ink)
-	draw_rect(Rect2(14, top + 55, WIDTH - 26, 17), PAPER)
-	_text(top + 69, str(style["text"]), ink)
-
-
-func _text(y: float, text: String, color: Color) -> void:
-	draw_string(FONT, Vector2(2, y), text, HORIZONTAL_ALIGNMENT_CENTER, WIDTH - 2, FONT_SIZE, color)
+func _text(at: Vector2, text: String, align: HorizontalAlignment, wide: float, font_size: int, color: Color) -> void:
+	var font := DKMenuStyle.font_for(font_size)
+	draw_string_outline(font, at + Vector2(0, 1), text, align, wide, font_size, 5, Color(0, 0, 0, 0.4 * color.a))
+	draw_string(font, at, text, align, wide, font_size, color)

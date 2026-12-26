@@ -33,7 +33,7 @@ func fill(issue: Dictionary) -> void:
 	_rule(Rect2(EDGE, 57, inner, 0.5))
 	# Manşet tek satıra sığana kadar küçülür
 	var head := 23
-	while head > 14 and DKType.width(DKType.NEWS_BOLD, issue["main_headline"], head) > inner:
+	while head > 10 and DKType.width(DKType.NEWS_BOLD, issue["main_headline"], head) > inner:
 		head -= 1
 	_line(issue["main_headline"], Rect2(EDGE, 58, inner, 27), head, HORIZONTAL_ALIGNMENT_CENTER, true)
 	_line(issue["subhead"], Rect2(EDGE, 83, inner, 12), 9, HORIZONTAL_ALIGNMENT_CENTER)

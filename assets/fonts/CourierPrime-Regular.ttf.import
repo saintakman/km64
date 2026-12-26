@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://crhdjhljaa1nh"
-path="res://.godot/imported/IBMPlexSansCondensed-Medium.ttf-b002f6f04f657c9bed91bbe7f71fccf4.fontdata"
+uid="uid://c0gmu71r0lbm8"
+path="res://.godot/imported/CourierPrime-Regular.ttf-54402e9929ac5857dac75d764efd223b.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/IBMPlexSansCondensed-Medium.ttf"
-dest_files=["res://.godot/imported/IBMPlexSansCondensed-Medium.ttf-b002f6f04f657c9bed91bbe7f71fccf4.fontdata"]
+source_file="res://assets/fonts/CourierPrime-Regular.ttf"
+dest_files=["res://.godot/imported/CourierPrime-Regular.ttf-54402e9929ac5857dac75d764efd223b.fontdata"]
 
 [params]
 

@@ -19,7 +19,7 @@ func _run() -> void:
 	await process_frame
 	await _check_tutorial()
 	await _check_travel()
-	_check_menu()
+	await _check_menu()
 	print("Işınlanma denetimi: %s" % ("TAMAM" if _failures == 0 else "%d HATA" % _failures))
 	quit(0 if _failures == 0 else 1)
 
@@ -102,14 +102,17 @@ func _check_travel() -> void:
 
 func _check_menu() -> void:
 	scene.menu.open()
-	var card: Panel = scene.menu._card
-	_check(card.size.x <= 160.0 and card.size.y <= 200.0, "Esc menüsü küçük")
-	for label in card.find_children("*", "Label", false, false):
-		_check(label.position.x >= 0.0 and label.position.x + label.size.x <= card.size.x, "Esc yazısı kutunun içinde: %s" % label.text)
-	var spilled := PackedStringArray()
-	for id in scene.menu._buttons:
-		var button: Button = scene.menu._buttons[id]
-		if button.position.y + button.size.y > card.size.y - 4.0 or button.get_combined_minimum_size().x > 131.0:
-			spilled.append(id)
-	_check(spilled.is_empty(), "Esc düğmeleri sığıyor %s" % spilled)
+	var before := TranslationServer.get_locale()
+	for language in ["tr", "en", "de"]:
+		TranslationServer.set_locale(language)
+		await process_frame
+		var spilled := PackedStringArray()
+		var bottom := 0.0
+		for id in scene.menu._buttons:
+			var button: Button = scene.menu._buttons[id]
+			if button.position.y < bottom or button.position.y + button.size.y > 360.0 or button.get_combined_minimum_size().x > button.size.x + 0.5:
+				spilled.append(id)
+			bottom = button.position.y + button.size.y
+		_check(spilled.is_empty(), "Esc menüsü %s: satırlar sığıyor, üst üste binmiyor %s" % [language, spilled])
+	TranslationServer.set_locale(before)
 	scene.menu.close()

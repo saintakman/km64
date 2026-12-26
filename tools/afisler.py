@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 K = 4
-FACE = "assets/fonts/IBMPlexSansCondensed-Medium.ttf"
+FACE = "assets/fonts/Barlow-SemiBold.ttf"
 FONT = ImageFont.truetype(FACE, 14 * K)
 SMALL = ImageFont.truetype(FACE, 12 * K)
 CREAM, RED, INK = (232, 220, 190), (172, 34, 28), (34, 32, 34)
