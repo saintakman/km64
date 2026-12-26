@@ -21,6 +21,8 @@ var wrong := 0
 var earned := 0
 var spent := 0
 var sent := 0
+var reports := 0                   ## askerlere bildirilen yolcu
+var taken := {}                    ## ihbar edilip götürülen ilk yolcu: {"first_name", "last_name", "item"}
 var turned_away := {}              ## haksız yere geri çevrilen ilk yolcunun adı
 var card := DKLifeCard.new()
 
@@ -48,6 +50,7 @@ func setup(scene: Node3D) -> void:
 	home.bed_prompt = func() -> String: return "Yatak: uyu ya da kaydet" if phase == "evening" else "Yatak: oyunu kaydet"
 	home.order_prompt = func() -> String: return "Görev kâğıdı: imzala, vardiyayı bitir" if can_sign() else "Görev kâğıdı: bak"
 	scene.desk.decided.connect(_on_decided)
+	scene.boarding.reported.connect(_on_reported)
 
 
 func is_active() -> bool:
@@ -74,6 +77,8 @@ func stop() -> void:
 	flags.clear()
 	items.clear()
 	turned_away.clear()
+	taken.clear()
+	reports = 0
 	right = 0
 	wrong = 0
 	earned = 0
@@ -90,7 +95,7 @@ func state() -> Dictionary:
 	if not is_active():
 		return {}
 	return {"phase": phase, "stats": campaign.stats.duplicate(), "flags": flags.duplicate(), "items": items.duplicate(), "right": right, "wrong": wrong,
-		"earned": earned, "spent": spent, "sent": sent, "turned_away": turned_away.duplicate()}
+		"earned": earned, "spent": spent, "sent": sent, "turned_away": turned_away.duplicate(), "reports": reports, "taken": taken.duplicate()}
 
 
 func restore(saved: Dictionary) -> void:
@@ -103,6 +108,8 @@ func restore(saved: Dictionary) -> void:
 	flags = saved["flags"].duplicate()
 	items = saved["items"].duplicate()
 	turned_away = saved["turned_away"].duplicate()
+	taken = saved.get("taken", {}).duplicate()
+	reports = saved.get("reports", 0)
 	for key in ["right", "wrong", "earned", "spent", "sent"]:
 		set(key, saved[key])
 	_scene.car.home.show_letter(not flags.has("letter"))
@@ -177,8 +184,23 @@ func _on_decided(passenger: Dictionary, decision: String) -> void:
 		return
 	wrong += 1
 	if clean and turned_away.is_empty():
-		var paper: Dictionary = passenger.get("residence_card", passenger.get("foreign_permit", {}))
-		turned_away = {"first_name": str(paper.get("first_name", "")), "last_name": str(paper.get("last_name", "")).to_upper()}
+		turned_away = _full_name(passenger)
+
+
+## İhbar doğru karardır ve primi vardır; gazete ve gün sonu bunu unutmaz.
+func _on_reported(passenger: Dictionary, item: String) -> void:
+	if phase != "shift":
+		return
+	right += 1
+	reports += 1
+	if taken.is_empty():
+		taken = _full_name(passenger)
+		taken["item"] = item
+
+
+func _full_name(passenger: Dictionary) -> Dictionary:
+	var paper: Dictionary = passenger.get("residence_card", passenger.get("foreign_permit", {}))
+	return {"first_name": str(paper.get("first_name", "")), "last_name": str(paper.get("last_name", "")).to_upper()}
 
 
 # --- Akşam ---
@@ -189,14 +211,15 @@ func finish_shift() -> void:
 	var base := int(_scene.data.get_ref(config["salary"]["base_ref"]))
 	var bonus := int(config["salary"]["clean_bonus"]) if wrong == 0 and right > 0 else 0
 	var cut := wrong * int(config["salary"]["wrong_decision"])
-	earned = base + bonus + cut
+	var prize := reports * int(config["salary"]["report_bonus"])
+	earned = base + bonus + cut + prize
 	campaign.apply_outcome({"money": earned})
 	_scene.begin_evening(config["home"], _seconds(config["evening"]))
 	_curtain.color.a = 1.0
 	create_tween().tween_property(_curtain, "color:a", 0.0, 1.6)
 	_show({"title": "MAAŞ PUSULASI", "paper": true, "sub": tr("Korvan · %s") % _scene.drive.clock_text(), "rows": [
 		[tr("Vardiya ücreti"), "%d R" % base], [tr("Doğru karar: %d") % right, "+%d R" % bonus], [tr("Yanlış karar: %d") % wrong, "%d R" % cut],
-		[tr("Rötar: ilk gün yazılmaz"), "0 R"], [tr("Eline geçen"), "%d R" % earned]], "buttons": [{"id": "close", "text": "Zarfı al"}]})
+		[tr("İhbar primi: %d") % reports, "+%d R" % prize], [tr("Rötar: ilk gün yazılmaz"), "0 R"], [tr("Eline geçen"), "%d R" % earned]], "buttons": [{"id": "close", "text": "Zarfı al"}]})
 
 
 ## Şehirdeki kapılar. Gar yeniden kurulunca (gece, gündüz) yeniden takılır.
@@ -288,8 +311,8 @@ func _show_newspaper() -> void:
 
 ## Bugün ne yaptıysan yarın sabahın gazetesi onu devletin ağzıyla yazar.
 func newspaper() -> Dictionary:
-	var news: Array = ["day1_wrong" if not turned_away.is_empty() else "day1_clean"] if right + wrong > 0 and (wrong == 0 or not turned_away.is_empty()) else []
-	var issue := DKPassengerGenerator.new(_scene.data).build_newspaper_issue(_scene.day, "steppe", news, turned_away)
+	var news: Array = ["day1_report"] if not taken.is_empty() else ["day1_wrong" if not turned_away.is_empty() else "day1_clean"] if right + wrong > 0 and (wrong == 0 or not turned_away.is_empty()) else []
+	var issue := DKPassengerGenerator.new(_scene.data).build_newspaper_issue(_scene.day, "steppe", news, taken if not taken.is_empty() else turned_away)
 	var page: Dictionary = config["newspaper"]
 	issue.merge({"photo": page["photo"], "caption": page["caption"], "shorts": page["shorts"], "strip": page["strip"]})
 	issue.merge(page["stories"][news[0] if not news.is_empty() else "other"])
@@ -304,7 +327,7 @@ func _show_sum() -> void:
 		"rows": [[tr("Sefer"), "%s-%s" % [table["dep"], table["arr"]]], [tr("Doğru karar"), str(right)], [tr("Yanlış karar"), str(wrong)],
 			[tr("Sabah cebinde"), "%d R" % int(config["start_money"])], [tr("Maaş"), "+%d R" % earned], [tr("Şehirde harcanan"), "-%d R" % spent],
 			[tr("Köye gönderilen"), "-%d R" % sent], [tr("Kalan"), "%d R" % money()]],
-		"notes": [tr(words["ate"] if flags.has("meal") else words["slept_hungry"]), tr(words["sent"]) % sent if sent > 0 else tr(words["not_sent"])]},
+		"notes": [tr(words["ate"] if flags.has("meal") else words["slept_hungry"]), tr(words["sent"]) % sent if sent > 0 else tr(words["not_sent"])] + ([tr(words["reported"])] if reports > 0 else [])},
 		"buttons": [{"id": "punch", "text": "Kartı bas"}]})
 
 

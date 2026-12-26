@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema_version": "1.0",
-    "notes": "Kapı masasında yolcuya sorulan sorular, cevaplar, bavul içleri ve kural kitapçığının sabit sayfaları. Hatalı yolcunun cevabı hatasını ele verir (fotoğraf uyuşmuyorsa doğum yılını şaşırır). Yasak eşya taşıyan yolcu bavul sorusunda her zaman bir ipucu verir. {…} alanları yolcudan doldurulur."
+    "notes": "Kapı masasında yolcuya sorulan sorular, cevaplar, bavul içleri ve kural kitapçığının sabit sayfaları. notes: eşya ele alınınca adının altında okunan cümle. covers: bavulun üstüne serilen giysi. contraband.lines: eşya sorulunca sırayla verilen iki cevap, plea: ihbardan sonra söylenen. first_find: Gün 1'de Korvan sırasında kesin çıkan kaçak eşya. reactions: yolcunun karardan sonraki sözü. Hatalı yolcunun cevabı hatasını ele verir (fotoğraf uyuşmuyorsa doğum yılını şaşırır). Yasak eşya taşıyan yolcu bavul sorusunda her zaman bir ipucu verir. {…} alanları yolcudan doldurulur."
   },
   "questions": [
     { "id": "destination", "text": "Nereye gidiyorsunuz?" },
@@ -46,16 +46,46 @@
   "items": {
     "kazak": "Yün kazak", "corap": "Çorap", "ekmek": "Ekmek", "konserve": "Konserve", "kitap": "Kitap", "termos": "Termos", "fotograf": "Aile fotoğrafı",
     "sabun": "Sabun", "oyuncak": "Tahta oyuncak", "alet": "Anahtar takımı", "cay": "Çay paketi", "iplik": "Yün yumağı", "dosya": "Evrak dosyası", "vida": "Vida kutusu", "gazete": "Kuzeyin Sesi",
-    "telsiz": "El telsizi", "doviz": "Yabancı para", "muhur": "Boş mühür", "harita": "İşaretli hat haritası", "bildiri": "Basılı bildiri", "fisek": "Fişek kutusu", "ilac": "Etiketsiz ilaç"
+    "gomlek": "Gömlek", "ayakkabi": "Çocuk ayakkabısı", "mektup": "Mektup",
+    "telsiz": "El telsizi", "doviz": "Yabancı para", "muhur": "Boş mühür", "harita": "İşaretli hat haritası", "bildiri": "Basılı bildiri", "fisek": "Fişek kutusu", "ilac": "Etiketsiz ilaç", "yasak_kitap": "Yasak roman"
+  },
+  "notes": {
+    "kazak": "Dirseği yamalı. Yama kazaktan yeni.",
+    "gomlek": "Yakası çevrilip yeniden dikilmiş.",
+    "corap": "Topukları iki kere örülmüş.",
+    "iplik": "Şişler üstünde duruyor. Yarım kalmış bir işin başı.",
+    "ayakkabi": "Tek çift, yeni boyanmış. Tabanı hiç yere değmemiş.",
+    "ekmek": "Bugünün ekmeği. Ucundan bir lokma koparılmış.",
+    "konserve": "Balık. Etiketin altında başka bir etiket var.",
+    "termos": "Hâlâ ılık. Kapağında bir isim kazılı, silinmiş.",
+    "sabun": "Hiç kullanılmamış. Hediye gibi sarılmış.",
+    "cay": "Yarısı içilmiş, ağzı iple bağlanmış.",
+    "alet": "Her anahtar kendi gözünde. Biri eksik.",
+    "vida": "Boy boy ayrılmış. Sahibi titiz.",
+    "oyuncak": "Elle oyulmuş bir lokomotif. Tekerlekleri dönüyor.",
+    "kitap": "İzin damgası ilk sayfada. Kırk iki ile kırk beş arası yok.",
+    "mektup": "Zarf açılmamış. Üstünde “varınca oku” yazıyor.",
+    "dosya": "Kapağında “gizli değildir” yazıyor.",
+    "gazete": "Dünün gazetesi. Bulmacası çözülmüş, bir soru boş.",
+    "fotograf": "Sahibi soldaki. Öbürünün yüzü tanıdık gelmiyor.",
+    "telsiz": "Avuç içi kadar, pili yeni. Frekansı resmî değil.",
+    "doviz": "Kırmızı bantlı bir deste. Bu ülkede harcanmaz.",
+    "muhur": "Yüzü boş. Üstüne ne istersen kazırsın.",
+    "harita": "Hattın haritası. 64. kilometreye elle bir nokta konmuş.",
+    "bildiri": "Mürekkebi parmağına geçiyor. Bu sabah basılmış.",
+    "fisek": "On sekizlik kutu. Üç yuva boş.",
+    "ilac": "Etiketi kazınmış. Reçetesi yok, ismi yok.",
+    "yasak_kitap": "Kapağı arıcılık diyor. İçi bir roman, adı “Köyün Adı”."
   },
   "packing": {
-    "citizen": ["kazak", "corap", "ekmek", "kitap", "fotograf", "sabun", "oyuncak", "cay", "iplik", "gazete"],
-    "worker": ["alet", "vida", "konserve", "ekmek", "termos", "corap", "sabun", "gazete", "cay"],
-    "smuggler": ["kazak", "corap", "konserve", "cay", "sabun", "gazete", "termos"],
-    "agent": ["dosya", "gazete", "termos", "kazak"],
+    "citizen": ["corap", "ekmek", "kitap", "fotograf", "sabun", "oyuncak", "cay", "iplik", "gazete", "ayakkabi", "mektup"],
+    "worker": ["alet", "vida", "konserve", "ekmek", "termos", "corap", "sabun", "gazete", "cay", "fotograf"],
+    "smuggler": ["corap", "konserve", "cay", "sabun", "gazete", "termos", "mektup"],
+    "agent": ["dosya", "gazete", "termos", "kitap"],
     "diplomat": ["dosya", "gazete", "kitap"]
   },
-  "banned": ["telsiz", "doviz", "muhur", "harita", "bildiri", "fisek", "ilac"],
+  "covers": { "items": ["kazak", "gomlek"], "chance_of_second": 0.45, "bare": ["metal_lunchbox", "leather_folio", "locked_briefcase_green"] },
+  "banned": ["telsiz", "doviz", "muhur", "harita", "bildiri", "fisek", "ilac", "yasak_kitap"],
   "contraband": {
     "error_id": "ERR_CONTRABAND",
     "min_day": 3,
@@ -64,8 +94,34 @@
     "penalty_if_approved": -50,
     "reward_if_rejected": 30,
     "suspicion_if_approved": 1,
+    "reward_if_reported": 45,
+    "hidden_chance": 0.35,
     "question": "Bavulunuzda yasak eşya var.",
-    "excuse": "Onu ben koymadım. Yemin ederim."
+    "excuse": "Onu ben koymadım. Yemin ederim.",
+    "lines": {
+      "telsiz": ["Oğlumun oyuncağı. …Hayır. Değil.", "Dağda sinyal çekmiyor diye taşıyorum. Kimseyle konuşmadım. Dinledim yalnızca."],
+      "doviz": ["Tarlayı sattım. Alıcı başka para vermedi.", "Sınırın öte yanında kardeşim var. Ona ilaç alacaktım."],
+      "muhur": ["Boş o. Üstünde bir şey yazmıyor ki.", "Kızımın kâğıdı üç yıldır mühür bekliyor. Üç yıl."],
+      "harita": ["Yolu bilmek için.", "Nokta babamın evi. Yerinde ne var, bir bakacaktım."],
+      "bildiri": ["Yerde buldum, sobaya atacaktım.", "Okuduysanız siz de taşıyorsunuz artık. Ben bir şey demedim."],
+      "fisek": ["Avcıyım ben. Tüfek köyde.", "Üçü kurda gitti. Kalanı da kurda."],
+      "ilac": ["Annemin. Reçetesi… reçetesi yok.", "Reçeteyi yazacak doktoru aldılar. Hastalık kaldı."],
+      "yasak_kitap": ["Arıcılık kitabı. Kapağında yazıyor.", "İçinde bizim köyün adı geçiyor. Başka hiçbir yerde geçmiyor."]
+    },
+    "plea": ["Yazmasanız olmaz mı? Görmedim deseniz.", "Akşama bekleyenim var. Kapıyı kilitlemez o.", "Adımı sorarlarsa… neyse. Sormazlar."]
+  },
+  "first_find": { "day": 1, "station": "KORVAN", "place": 2, "items": ["yasak_kitap", "ilac", "doviz"] },
+  "arrest": {
+    "soldiers": ["Bizimle geleceksiniz. Bavul kalsın.", "Yürüyün. Sorular içeride.", "Eller arkada. Uzun sürmez."],
+    "last": ["Trenin saati geçiyor… Benim trenimdi o.", "Bir şey yapmadım. Siz biliyorsunuz.", "Eve haber verin. Lütfen, biri haber versin."],
+    "queue": ["Bakma. Önüne bak.", "Ben onu tanımıyorum. Yan yana durduk, o kadar.", "Bavulumu evde mi bıraksaydım…"],
+    "thanks": "Kaydı aldık memur. Primin pusulana yazılır."
+  },
+  "reactions": {
+    "approve": ["Sağ olun.", "Eksik olmayın. Ayaklarım dondu.", "Oldu mu? Oldu. Peki.", "Bir an olmayacak sandım.", "Cam kenarı var mı?"],
+    "approve_guilty": ["…Sağ olun. Çok sağ olun.", "Hiçbir şey sormayacak mısınız? Peki. Peki."],
+    "reject": ["Ama kâğıdım tamam. Bir daha bakın.", "Çocuk bekliyor orada. Ne diyeyim ben ona?", "Yarın da gelsem aynı kâğıt bu.", "Olmaz mı? …Olmaz. Anladım.", "Bu trene binmem lazımdı."],
+    "reject_guilty": ["Anladım. Bir şey demedim sayın.", "Peki. Görmediniz beni.", "Bunu sizden saklamadım ki. Sormadınız."]
   },
   "rulebook": {
     "checks": [
@@ -81,6 +137,7 @@
       "Belgeler masadayken soldaki SORULAR'ı aç.",
       "Cevabı kâğıtla karşılaştır. Doğum yılını şaşıran, fotoğraftaki kişi olmayabilir.",
       "Bavulu hakkında lafı dolandırana bavulunu açtır.",
+      "Yasak eşya bulursan sor, geri çevir ya da askerlere haber ver.",
       "Bakanlık Muafiyet Kartı taşıyanın çantası aranmaz."
     ],
     "motto": "Şüphe yorgunluk değildir. Görevdir."

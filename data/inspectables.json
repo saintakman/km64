@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "notes": "Trende eline alıp incelenen şeyler. [ad, cümle, cümle…]: birden çok cümle varsa her bakışta sıradaki okunur. Adlar data/translations.json içinde çevrilir, cümleler Türkçe kalır. pictures: assets/posters içindeki resimler; home: scripts/item_models.gd içindeki eşya."
+  },
+  "home": {
+    "family_photo": ["Aile fotoğrafı", "Üçünüz, Korvan'da bir fotoğrafçı dükkânında. Arkasında tarih var: Mayıs 1984.", "Misha'nın beresi o gün yeniydi. Çıkarmak istememişti.", "Vera gülmüyor. Fotoğrafçı “ciddi” demişti, bir tek o dinlemiş."],
+    "clock": ["Çalar saat", "Babandan kaldı. Günde iki dakika ileri gider; geç kalmaktan iyidir.", "Arkasında iki harf kazılı. Senin harflerin değil."],
+    "home_train": ["Oyuncak tren", "Misha verdi. “Sen büyüğünü sürersin” dedi.", "Tekerleğinden biri dönmüyor. Hangisi olduğunu bilen tek kişi köyde."],
+    "old_books": ["Eski kitaplar", "Önceki makinistten kalmış. Yönetmeliğin altmış dördüncü sayfası yırtık.", "Kış Masalları'nın içinde kuru bir yaprak. Bu hatta çınar yetişmez."],
+    "novel": ["Buzun Altındaki Irmak", "İlk cümle: “Irmak donunca susmaz, yalnızca duyulmaz.”"],
+    "postcard": ["Kartpostal", "Güneşli bir sahil. Arkasına “bir gün” yazmak geldi içinden, yazmadın."]
+  },
+  "pictures": {
+    "cocuk_cizimi": ["Çocuk resmi", "Misha çizmiş. Üç kişi ele ele, tren duruyor. Boyun vagondan uzun."],
+    "goz": ["Afiş: göz", "Işık nereden gelirse gelsin, göz yatağa bakıyor."],
+    "kagit": ["Afiş: kâğıt", "Eldeki kâğıdın satırları düz çizgi. Ne yazdığını ressam da sormamış."],
+    "cay": ["Afiş: sıcak çay", "Bardak demirden. Çayı ısıtır, eli yakar."],
+    "tarife": ["Afiş: tarife", "Saat on. Bu tarifede saat onda kalkan tren yok."],
+    "omuz": ["Afiş: omuz omuza", "Üçü de önüne bakıyor. Arkadaki iki kişi sonradan boyanmış."],
+    "ihbar": ["Afiş: komşunu tanı", "Kapıdaki gölgenin yüzü yok. Ya da herkesinki."],
+    "ekmek": ["Afiş: ekmek", "Başaklar altın sarısı. Ekmek çizimde bile dilimlenmiş."],
+    "yildiz": ["Afiş: gece de yol açık", "Yeşil lamba yanıyor. Rayın ucu karın içinde bitiyor."],
+    "fisilti": ["Afiş: fısıltı", "Kulak ağızdan büyük çizilmiş."],
+    "makas": ["Afiş: tek hat", "Makas kolu var, ikinci hat yok. Kol neyi çeviriyor?"],
+    "cocuk": ["Afiş: küçük makinist", "Çocuk treni havaya kaldırmış. Trende kimse yok."],
+    "telsiz": ["Afiş: başkenti dinle", "Dalgalar tek yöne gidiyor: dışarıya."],
+    "baskan": ["Başkan'ın portresi", "Çerçevenin altında başka bir çerçevenin izi var. Biraz daha genişmiş."],
+    "huslar": ["Tablo: huşlar", "Altmış dört ağaç. Saymaya üşenmeyen biri kenara yazmış."],
+    "gol": ["Tablo: donmuş göl", "Balıkçı deliğin başında bekliyor. Evlerin ışığı yanıyor. İmza kazınmış."],
+    "viyaduk": ["Tablo: viyadük", "Köprüden geçen tren bu tren. Pencerelerin hepsi aydınlık, içi boş."],
+    "semaver": ["Tablo: semaver", "Tek bardak, tek elma. Masanın öbür yanı çizilmemiş."]
+  }
+}

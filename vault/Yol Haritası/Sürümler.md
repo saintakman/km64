@@ -5,6 +5,11 @@ tags: [km64, surum]
 
 Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.07**.
 
+## Sıradaki sürüme girecekler
+- [[Kapı Masası]]: üç boyutlu bavul, eşyayı ele alma, soru, ihbar ve askerler
+- [[Sığınak ve Ses]]: yeni sesler, izleyen adam, vurulan kapı, konuşan yolcular
+- [[Görsel Dil]]: nişan halkası, incele, yumuşak hareket
+
 ## v0.06 (26.12.2026)
 Windows dosyası: depoda `surumler/Km64-v0.06.exe`.
 

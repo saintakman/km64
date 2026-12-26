@@ -2,7 +2,7 @@ extends Node3D
 ## Oynanabilir deneme sahnesi (F5): garda biniş, sürüş ve akan hat tek sahnede. Gün 3 gündüz seferiyle Korvan'da başlar.
 ## Kapı yalnızca garda açılır. Açık kapıda katlanır masa kurulur, kamera masaya kayar; sahne değişmez.
 
-enum View { WALK, DESK, OUTSIDE, MAP, LOG, FILM, SAVE, LIFE }
+enum View { WALK, DESK, OUTSIDE, MAP, LOG, FILM, SAVE, LIFE, INSPECT }
 
 const START_DAY := 3
 const BOARDING_MINUTES := 10.0   ## kalkıştan önce garda geçen süre
@@ -32,6 +32,7 @@ const HELP := {
 	View.FILM: "",
 	View.SAVE: "",
 	View.LIFE: "",
+	View.INSPECT: "",
 	View.OUTSIDE: "Fare: çevir · V: içeri dön · N: sonraki gar · G: gündüz/gece",
 }
 const HELP_AFOOT := "WASD, Shift: koş · Tık: kullan · M: harita · N: gar · G: gece · Esc"   ## trenin dışında yürürken
@@ -50,7 +51,11 @@ var systems := DKTrainSystems.new()
 var log_book := DKLogBook.new()
 var log_menu := DKLogMenu.new()
 var sidearm := DKSidearm.new()
-var papers := DKDeskPapers.new()       ## kural kitapçığı ve bavul
+var papers := DKDeskPapers.new()       ## kural kitapçığı
+var hand := DKInspectView.new()        ## ele alınıp incelenen eşya
+var bag := DKBagView.new()             ## masada açılan bavul
+var atmosphere := DKAtmosphere.new()   ## sesler, izleyen adam, vurulan kapı
+var ring := DKAimRing.new()            ## nişan ve çevresinde beliren halka
 var questions := DKQuestionMenu.new()
 var tutorial := DKTutorial.new()
 var film: DKNewsreel
@@ -69,6 +74,8 @@ var _lean := 0.0
 var _last_station := ""
 var _in_town := false
 var _in_tunnel := false
+var _found := ""                 ## kapıdaki yolcunun bavulunda bulunan yasak eşya
+var _was_kmh := 0.0
 var _autosaved := ""             ## son otomatik kaydın günü ve garı
 var _saved_note: Label
 var _speaker: Label
@@ -149,6 +156,9 @@ func _ready() -> void:
 	_speaker = DKMenuStyle.words($Hud, "", Rect2(0, 0, 640, 14), 11, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.SOFT)
 	for part in [_notice, _speech, _prompt, _help]:
 		DKMenuStyle.shade(part)
+	$Hud/Crosshair.visible = false
+	_prompt.visible = false
+	$Hud.add_child(ring)
 	$Hud.add_child(hud)
 	$Hud.move_child(hud, 0)
 	_desk_view = desk.camera.transform
@@ -159,6 +169,8 @@ func _ready() -> void:
 	boarding.setup(data, desk, car)
 	boarding.called.connect(func(passenger: Dictionary, line: String) -> void:
 		questions.reset()
+		_found = boarding.inspection.contraband_of(passenger) if passenger["bag"].get("found", false) else ""
+		_list_questions()
 		say(_name_of(passenger), line))
 	boarding.judged.connect(func(text: String) -> void:
 		_speech_time = 0.0
@@ -167,7 +179,21 @@ func _ready() -> void:
 	papers.setup(data, boarding.inspection.config)
 	add_child(papers)
 	papers.closed.connect(func() -> void: desk.active = view == View.DESK)
-	questions.questions = boarding.inspection.config["questions"]
+	add_child(hand)
+	hand.opened.connect(_on_inspect)
+	hand.put_back.connect(_on_put_back)
+	bag.setup(boarding.inspection.config, hand)
+	add_child(bag)
+	bag.closed.connect(func() -> void: desk.active = view == View.DESK)
+	bag.found.connect(func(item: String) -> void:
+		_found = item
+		_list_questions())
+	bag.asked.connect(func(item: String) -> void:
+		var passenger: Dictionary = bag.passenger
+		hand.reply(_name_of(passenger), boarding.inspection.ask_about(passenger, item)))
+	bag.reported.connect(boarding.report)
+	boarding.spoke.connect(say)
+	_list_questions()
 	desk.get_node("Interface").add_child(questions)
 	questions.asked.connect(ask)
 	desk.rule_book_requested.connect(open_rule_book)
@@ -175,8 +201,12 @@ func _ready() -> void:
 	add_child(life)
 	life.setup(self)
 	life.ended.connect(func() -> void: get_tree().change_scene_to_file(DKPauseMenu.TITLE))
+	add_child(atmosphere)
+	atmosphere.setup(self)
+	atmosphere.heard.connect(say)
+	atmosphere.noticed.connect(notify)
 	_hum.stream = DKPlaceholderSounds.hum()
-	_clack.stream = DKPlaceholderSounds.clack()
+	_clack.stream = preload("res://assets/audio/train/ray.ogg")
 	_crowd.stream = PLATFORM_SOUND
 	_crowd.stream.loop = true
 	_hall.stream = HALL_SOUND
@@ -212,6 +242,7 @@ func start_day(new_day: int) -> void:
 			calls = service["calls"]
 	calls = data.get_week_for_day(day).get("calls", calls)
 	boarding.clear()
+	atmosphere.reset()
 	desk.present_passenger({})
 	var departure: PackedStringArray = str(DKDaylight.timetable(data, day)["dep"]).split(":")
 	drive.clock_seconds = (int(departure[0]) * 60 + int(departure[1]) - BOARDING_MINUTES) * 60.0
@@ -248,6 +279,7 @@ func begin_new_game() -> void:
 	player.rotation.y = WAKE_YAW
 	player.camera.rotation.x = -0.1
 	player.position = INSIDE_SPOT
+	player.settle()
 	_enable_player(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	tutorial.start(self)
@@ -262,6 +294,7 @@ func begin_evening(code: String, seconds: float) -> void:
 	stop_at(code)
 	player.stand_up()
 	player.position = INSIDE_SPOT
+	player.settle()
 
 
 ## Yaşam gününün kâğıtlarından biri açılırken ve kapanırken.
@@ -348,8 +381,11 @@ func _process(delta: float) -> void:
 		_update_snow()
 		return
 	questions.aside = not desk.held.is_empty() or desk.stamp_in_hand != ""
-	questions.shown = view == View.DESK and desk.has_documents() and papers.showing == ""
+	questions.shown = view == View.DESK and desk.has_documents() and papers.showing == "" and not bag.is_open()
 	player.sway = clampf(drive.speed_kmh / 80.0, 0.0, 1.0)
+	var pull := (drive.speed_kmh - _was_kmh) / 3.6 / maxf(delta, 0.001)
+	_was_kmh = drive.speed_kmh
+	player.push = lerpf(player.push, clampf(pull, -2.0, 2.0), 1.0 - exp(-3.0 * delta))
 	_track_station()
 	_update_sound(delta)
 	_update_snow()
@@ -363,6 +399,7 @@ func _process(delta: float) -> void:
 	_update_hud(delta)
 	if player.position.y < -4.0:
 		player.position = INSIDE_SPOT
+		player.settle()
 	if car.field:
 		_keep_near_train()
 
@@ -387,6 +424,7 @@ func _track_station() -> void:
 		_last_station = here
 		var station := world.station(here)
 		_chime.play()
+		atmosphere.arrive()
 		var lines: Array = station.announcements() if station != null else []
 		if not lines.is_empty():
 			say("Hoparlör", lines[0])
@@ -408,10 +446,12 @@ func _leave_station() -> void:
 	car.set_field(false)
 	world.set_walkable(false)
 	comforts.leave_outside()
+	atmosphere.leave_station()
 	boarding.depart()
 	_last_station = ""
 	if is_afoot():
 		player.position = INSIDE_SPOT
+		player.settle()
 
 
 ## Oyuncu trenin dışında: peronda, gar salonunda ya da karda.
@@ -449,6 +489,7 @@ func _restart_day() -> void:
 	tutorial.stop()
 	start_day(day)
 	player.position = INSIDE_SPOT
+	player.settle()
 	notify(tr("Gün %d baştan başladı.") % day)
 
 
@@ -462,7 +503,7 @@ func state() -> Dictionary:
 		"player": INSIDE_SPOT if is_afoot() else player.position, "yaw": player.rotation.y, "pitch": player.camera.rotation.x,
 		"in_chair": player.seated and not comforts.on_toilet,
 		"boarding": boarding.state(), "comforts": comforts.state(), "log": log_book.state(), "marks": marks.items,
-		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index, "life": life.state()}
+		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index, "life": life.state(), "atmosphere": atmosphere.state()}
 
 
 func restore(saved: Dictionary) -> void:
@@ -474,6 +515,7 @@ func restore(saved: Dictionary) -> void:
 	drive.lever = saved["lever"]
 	drive.clock_seconds = saved["seconds"]
 	life.restore(saved.get("life", {}))
+	atmosphere.restore(saved.get("atmosphere", {}))
 	jump_to(saved["km"])
 	_last_station = saved["place"]
 	_autosaved = "%d/%s" % [day, _last_station]
@@ -489,6 +531,7 @@ func restore(saved: Dictionary) -> void:
 		radio.tune(saved["radio"])
 	# v0.05 kayıtlarında vagon dardı: oyuncu güvenli bir yere konur
 	player.position = saved["player"] if saved.has("life") else INSIDE_SPOT
+	player.settle()
 	player.rotation.y = saved["yaw"]
 	player.camera.rotation.x = saved["pitch"]
 	if saved["in_chair"]:
@@ -564,6 +607,7 @@ func travel_to(code: String) -> void:
 	stop_at(code)
 	player.position = ARRIVAL_SPOT if car.open_door() else INSIDE_SPOT
 	player.velocity = Vector3.ZERO
+	player.settle()
 	player.rotation.y = -PI * 0.5
 	player.camera.rotation.x = 0.0
 
@@ -623,15 +667,43 @@ func close_desk() -> void:
 			_finish_desk())
 
 
+## Yasak eşya bir kez bulununca bavul kapalıyken de sorulabilir ve ihbar edilebilir.
+func _list_questions() -> void:
+	var list: Array = boarding.inspection.config["questions"].duplicate()
+	if _found != "":
+		list.append_array([{"id": "contraband", "text": "Bu eşya ne?"}, {"id": "report", "text": "Askerlere haber ver"}])
+	questions.questions = list
+
+
+func _on_inspect() -> void:
+	if view != View.WALK:
+		return
+	view = View.INSPECT
+	_enable_player(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_put_back() -> void:
+	if view == View.INSPECT:
+		_on_map_closed()
+
+
 ## Kapıdaki yolcuya soru. "Bavulu açın" sorusu, yolcu izin verirse bavulu açar.
 func ask(question: String) -> void:
 	if boarding.current.is_empty() or not desk.has_documents():
 		return
 	var passenger: Dictionary = boarding.current["passenger"]
+	match question:
+		"contraband":
+			say(_name_of(passenger), boarding.inspection.ask_about(passenger, _found))
+			return
+		"report":
+			boarding.report(_found)
+			return
 	say(_name_of(passenger), boarding.inspection.answer(passenger, question))
 	if question == "open_bag" and boarding.inspection.can_search(passenger):
 		desk.active = false
-		papers.open_bag(passenger["bag"]["items"])
+		bag.open(passenger)
 
 
 func open_rule_book() -> void:
@@ -642,6 +714,7 @@ func open_rule_book() -> void:
 
 func _finish_desk() -> void:
 	papers.close()
+	bag.close()
 	desk.active = false
 	desk.unfolded = 0.0
 	desk.take_stamp("")
@@ -678,7 +751,7 @@ func _enable_player(value: bool) -> void:
 # --- Girdi ---
 
 func _unhandled_input(event: InputEvent) -> void:
-	if view in [View.FILM, View.LIFE]:
+	if view in [View.FILM, View.LIFE, View.INSPECT]:
 		return
 	if view == View.SAVE:
 		if event.is_action_pressed("ui_cancel"):
@@ -778,9 +851,9 @@ func _update_hud(delta: float) -> void:
 	var hint := _driving_hint()
 	if hint != "":
 		_notice.text = hint
-	_prompt.text = player.target.prompt.call() if player.target != null and view == View.WALK else ""
-	$Hud/Crosshair.visible = view == View.WALK
-	_help.text = HELP[view] if papers.showing == "" else ""
+	ring.visible = view == View.WALK
+	ring.aim(tr(player.target.prompt.call()) if player.target != null and view == View.WALK else "")
+	_help.text = HELP[view] if papers.showing == "" and not bag.is_open() else ""
 	if view == View.WALK and is_afoot():
 		_help.text = HELP_AFOOT
 	_help.visible = hud.open or view in [View.DESK, View.OUTSIDE]
@@ -851,10 +924,7 @@ func _driving_hint() -> String:
 
 
 func _name_of(passenger: Dictionary) -> String:
-	for key in ["residence_card", "foreign_permit"]:
-		if passenger.has(key) and passenger[key].has("first_name"):
-			return str(passenger[key]["first_name"])
-	return "Yolcu"
+	return DKBoarding.name_of(passenger)
 
 
 func _update_snow() -> void:
@@ -909,3 +979,4 @@ func _update_sound(delta: float) -> void:
 		_clack.volume_db = lerpf(-22.0, -10.0, ratio)
 		_clack.pitch_scale = randf_range(0.94, 1.06)
 		_clack.play()
+		player.jolt(0.05 * ratio)

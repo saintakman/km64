@@ -15,7 +15,8 @@ GDD v4.3. Oyuncu yalnızca bir treni işletmemeli; o trenin içinde kendisine ai
 
 - Gün, oyuncu uyuyunca biter. Saat 00.00'da durur.
 - Hiçbir şey yapmadan geçirilen akşam da geçerlidir.
-- Gazete gün sonunda gelir ve o günün kararını yazar.
+- Gazete gün sonunda gelir ve o günün kararını yazar. O gün ihbar varsa manşet odur.
+- İhbar primi (yolcu başına 15 R) maaş kartında ayrı satırdır; gün sonu notu bunu hatırlatır. Bkz. [[Kapı Masası]].
 - Gün mesai kartıyla kapanır.
 
 ## Gün 1 (oynanıyor)

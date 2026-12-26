@@ -20,23 +20,6 @@ static func hum() -> AudioStreamWAV:
 	return stream
 
 
-## Ray ek yeri vuruşu.
-static func clack() -> AudioStreamWAV:
-	var rate := 22050
-	var samples := PackedFloat32Array()
-	var noise := RandomNumberGenerator.new()
-	noise.seed = 64
-	for i in int(rate * 0.35):
-		var t := float(i) / rate
-		var value := 0.0
-		for hit in [0.0, 0.11]:
-			if t >= hit:
-				var u: float = t - hit
-				value += (sin(TAU * 88.0 * u) * 0.8 + noise.randf_range(-1, 1) * 0.35) * exp(-u * 45.0)
-		samples.append(value)
-	return _to_wav(samples, rate)
-
-
 ## Gar hoparlörünün üç notalı uyarısı.
 static func chime() -> AudioStreamWAV:
 	var rate := 22050

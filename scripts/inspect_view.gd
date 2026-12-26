@@ -6,6 +6,7 @@ extends CanvasLayer
 
 signal chosen(id: String)
 signal put_back
+signal opened
 
 const ROSE := Color8(255, 179, 170)
 const REST := Vector3(-0.012, 0, 0)     ## eşya ortanın biraz solunda durur, yazıya yer kalır
@@ -18,7 +19,9 @@ const TEXT_WIDE := 178.0
 const ROW := 25.0
 const PAUSE_BEFORE_CLICK := 0.25        ## eşyayı alan tık, onu hemen yerine koymasın
 
-static var current: DKInspectView       ## oyunun açık sahnesindeki görünüm; duvardaki resimler bunu kullanır
+static var current: DKInspectView       ## oyunun açık sahnesindeki görünüm; kabindeki eşya ve duvardaki resimler bunu kullanır
+static var _words := {}                 ## data/inspectables.json
+static var _looks := {}                 ## her şeye kaç kez bakıldı
 
 var hand: Node3D                        ## eşyanın asıldığı düğüm
 var stage: DKItemStage
@@ -83,6 +86,34 @@ func _exit_tree() -> void:
 		current = null
 
 
+## İncelenebilen şeyin adı ve cümleleri: "pictures" ya da "home".
+static func words_of(group: String, id: String) -> Array:
+	if _words.is_empty():
+		_words = JSON.parse_string(FileAccess.get_file_as_string("res://data/inspectables.json"))
+	return _words[group].get(id, [])
+
+
+## Bakınca "Ad: incele" yazan, tıklanınca ele alınan şey. at, size ve yaw üst düğüme göredir.
+static func offer_look(parent: Node3D, group: String, id: String, at: Vector3, box: Vector3, yaw := 0.0) -> DKInteractable:
+	var title: String = words_of(group, id)[0]
+	var item := DKInteractable.create(parent, at, box, func() -> String: return TranslationServer.translate("%s: incele") % TranslationServer.translate(title))
+	item.name = "Look_" + id
+	item.rotation.y = yaw
+	item.collision_layer = DKInteractable.TALK_LAYER
+	item.used.connect(func(_steps: int) -> void: look_at_thing(group, id))
+	return item
+
+
+static func look_at_thing(group: String, id: String) -> void:
+	if current == null or current.is_open():
+		return
+	var said := words_of(group, id)
+	var seen: int = _looks.get(id, 0)
+	_looks[id] = seen + 1
+	var model := DKItemModels.picture_sheet(id, current.hand) if group == "pictures" else DKItemModels.build(id, current.hand)
+	current.hold(model, said[0], said[1 + seen % (said.size() - 1)], [], 0.0 if group == "pictures" else 0.2)
+
+
 func is_open() -> bool:
 	return _open
 
@@ -113,6 +144,7 @@ func hold(model: Node3D, title: String, line: String, options: Array = [], tilt 
 	_open = true
 	visible = true
 	offer(options)
+	opened.emit()
 
 
 func offer(options: Array) -> void:

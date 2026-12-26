@@ -1,6 +1,6 @@
 class_name DKDeskPapers
 extends CanvasLayer
-## Masada açılan iki şey: kural kitapçığı ve yolcunun bavulu. Açıkken masanın kendisi tıklanmaz.
+## Masada açılan kural kitapçığı. Açıkken masanın kendisi tıklanmaz. Bavul DKBagView içindedir.
 ## Kitapçık günün kurallarını documents.json, hikâye günleri ve inspection.json'dan yazar; yasak eşyayı bavulda oyuncu kendisi bulur.
 
 signal closed
@@ -10,26 +10,15 @@ const BOOK_TEXT := 11
 const BOOK_TITLE := 14
 const BOOK_LEADING := 4.0
 const BOOK_MARGIN := 18.0
-const BAG := Rect2(160, 70, 320, 216)
-const LEATHER := Color8(104, 66, 40)
-const BRASS := Color8(176, 136, 66)
-const LINING := Color8(150, 132, 104)
-const ICONS := preload("res://assets/items/esyalar.png")
-const ICON := 96
-## assets/items/esyalar.png içindeki sıra (tools/afisler.py)
-const ICON_ORDER := ["kazak", "corap", "ekmek", "konserve", "kitap", "termos", "fotograf", "sabun", "oyuncak", "alet", "cay", "iplik", "dosya", "vida", "gazete",
-	"telsiz", "doviz", "muhur", "harita", "bildiri", "fisek", "ilac"]
 
-var showing := ""              ## "", "book" ya da "bag"
+var showing := ""              ## "" ya da "book"
 var spread := 0                ## kitapçığın açık yaprağı
-var items: Array = []
 
 var _data: DKDataLoader
 var _config: Dictionary
 var _day := 1
 var _canvas := Control.new()
 var _pages: Array = []         ## {"title", "lines"}
-var _mouse := Vector2.ZERO
 
 
 func setup(data: DKDataLoader, config: Dictionary) -> void:
@@ -50,11 +39,6 @@ func open_book(day: int) -> void:
 	_show("book")
 
 
-func open_bag(contents: Array) -> void:
-	items = contents
-	_show("bag")
-
-
 func close() -> void:
 	if showing != "":
 		showing = ""
@@ -70,10 +54,6 @@ func turn(direction: int) -> void:
 ## Kitapçıktaki bütün satırlar, test için.
 func book_text() -> String:
 	return "\n".join(_pages.map(func(p: Dictionary) -> String: return p["title"] + "\n" + "\n".join(p["lines"])))
-
-
-func item_rect(index: int) -> Rect2:
-	return Rect2(BAG.position + Vector2(24 + (index % 4) * 70, 62 + (index / 4) * 68), Vector2(62, 60))
 
 
 func _show(what: String) -> void:
@@ -137,10 +117,7 @@ func _line_height(line: String) -> float:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event is InputEventMouseMotion:
-		_mouse = event.position
-		_canvas.queue_redraw()
-	elif event is InputEventMouseButton:
+	if event is InputEventMouseButton:
 		get_viewport().set_input_as_handled()
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_click(event.position)
@@ -159,10 +136,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _click(at: Vector2) -> void:
-	var area := BOOK if showing == "book" else BAG
-	if not area.has_point(at):
+	if not BOOK.has_point(at):
 		close()
-	elif showing == "book":
+	else:
 		turn(1 if at.x > BOOK.get_center().x else -1)
 
 
@@ -170,8 +146,6 @@ func _draw_canvas() -> void:
 	_canvas.draw_rect(Rect2(0, 0, 640, 360), Color(0, 0, 0, 0.45))
 	if showing == "book":
 		_draw_book()
-	elif showing == "bag":
-		_draw_bag()
 
 
 func _draw_book() -> void:
@@ -196,24 +170,6 @@ func _draw_book() -> void:
 			y += _line_height(line)
 		_canvas.draw_string(DKMenuStyle.SMALL, Vector2(x, BOOK.end.y - 11), str(index + 1), HORIZONTAL_ALIGNMENT_RIGHT if side == 1 else HORIZONTAL_ALIGNMENT_LEFT, width, 10, DKMenuStyle.FADED)
 	_footer(tr("Sayfaya tıkla: çevir · K: kapat"), BOOK.end.y + 22)
-
-
-func _draw_bag() -> void:
-	# Açık kapak, sonra gövde ve kumaş astar
-	_canvas.draw_rect(Rect2(BAG.position + Vector2(6, -26), Vector2(BAG.size.x - 12, 60)), LEATHER.darkened(0.3))
-	_canvas.draw_rect(Rect2(BAG.position + Vector2(14, -18), Vector2(BAG.size.x - 28, 50)), LINING.darkened(0.35))
-	_canvas.draw_rect(Rect2(BAG.position + Vector2(0, 36), BAG.size - Vector2(0, 36)), LEATHER)
-	_canvas.draw_rect(Rect2(BAG.position + Vector2(10, 46), BAG.size - Vector2(20, 56)), LINING)
-	for x in [40.0, BAG.size.x - 58.0]:
-		_canvas.draw_rect(Rect2(BAG.position + Vector2(x, 34), Vector2(18, 12)), BRASS)
-	var hovered := ""
-	for i in items.size():
-		var rect := item_rect(i)
-		if rect.has_point(_mouse):
-			hovered = items[i]
-			_canvas.draw_rect(rect, LINING.lightened(0.18))
-		_canvas.draw_texture_rect_region(ICONS, Rect2(rect.position + Vector2(7, 6), Vector2(48, 48)), Rect2(ICON_ORDER.find(items[i]) * ICON, 0, ICON, ICON))
-	_footer(tr(_config["items"][hovered]) if hovered != "" else tr("Eşyanın üstüne gel: adı · Sağ tık: kapat"), BAG.end.y + 22)
 
 
 func _footer(text: String, y: float) -> void:

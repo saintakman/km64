@@ -105,11 +105,12 @@ def save(name, sound):
     print(name, "rms %.3f tepe %.2f" % (np.sqrt((sound ** 2).mean()), np.abs(sound).max()))
 
 
-# Peron: rüzgâr önde, ayak sesleri ortada, konuşma uzakta
-platform = level(wind(260), 0.05) + level(room(steps(9, 0.15), 0.6, 0.2), 0.022)
-platform += level(shape(room(murmur(7), 0.9, 0.5), low_pass(850, 2)), 0.02)
-save("peron", platform)
-# Bekleme salonu: rüzgâr yok, yankılı mırıltı ve taş zeminde adımlar
-hall = level(shape(room(murmur(16), 1.9, 0.75), low_pass(1100, 2)), 0.06) + level(room(steps(8, 0.5), 1.6, 0.5), 0.03)
-hall += level(wind(110), 0.012)
-save("salon", hall)
+if __name__ == "__main__":
+    # Peron: rüzgâr önde, ayak sesleri ortada, konuşma uzakta
+    platform = level(wind(260), 0.05) + level(room(steps(9, 0.15), 0.6, 0.2), 0.022)
+    platform += level(shape(room(murmur(7), 0.9, 0.5), low_pass(850, 2)), 0.02)
+    save("peron", platform)
+    # Bekleme salonu: rüzgâr yok, yankılı mırıltı ve taş zeminde adımlar
+    hall = level(shape(room(murmur(16), 1.9, 0.75), low_pass(1100, 2)), 0.06) + level(room(steps(8, 0.5), 1.6, 0.5), 0.03)
+    hall += level(wind(110), 0.012)
+    save("salon", hall)

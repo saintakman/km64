@@ -35,7 +35,7 @@ Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer
 - Hiçbiri puan ya da güç vermez. Ayar: `days_config.train.comforts`. Kod: `scripts/comforts.gd`, `scripts/hand_items.gd`.
 
 ## Memurun ailesi
-Komodinin üstünde üç kişilik aile fotoğrafı durur, bakınca bir cümle düşünülür. Kabini eve benzeten köşe budur → [[MV-761]].
+Komodinin üstünde üç kişilik aile fotoğrafı durur, ele alınıp incelenir, her bakışta başka bir cümle okunur. Saat, oyuncak tren, kitaplar, Misha'nın resmi ve duvardaki bütün afiş ve tablolar da incelenir (`data/inspectables.json`). Kabini eve benzeten köşe budur → [[MV-761]].
 
 ## Kabini kişiselleştirme
 Kasabadan alınan eşya kabinde görünür. Şimdilik battaniye, roman ve kartpostal; sırada yastık, lamba, saat, perde, semaver. Bazılarının tek işi duygusaldır. Gün 33'teki eşya yasağı bunları da kapsar.
@@ -53,6 +53,16 @@ Arada bir yayın kısa süre zayıflar. Gün 25'ten itibaren müzik yok, yalnız
 
 ## Menü ve film müziği
 İki özgün parça: `menu.ogg` (ağır, marş gibi) ve `sinematik.ogg` (açılış filminin devlet bölümü; evde Satie çalar). ElevenLabs Music ile üretildi, var olan bir parça örnek verilmedi.
+
+## Trenin ve peronun sesi
+Ayak sesi tahtada ve karda ayrıdır. Ray takırtısı hızla sıklaşır, rüzgâr kapı kapanınca boğulur, gövde ara sıra gıcırdar. Garda hoparlör konuşur. Hepsi `tools/tren_sesleri.py` ile perdeli tınılardan üretilir, düz gürültü yoktur. Kod: `scripts/atmosphere.gd`.
+
+## Tedirginlik
+Her olayın dünyada bir açıklaması vardır, oyunda söylenmez. [[Belirsiz Anlar]] sayısına eklenmez.
+- **Peronda izleyen adam:** kalabalıktan ayrı durur, oyuncuya bakar, yanına gelinince gider. *Açıklama:* sivil polis; önceki makinistin yerine geleni izliyor.
+- **Kompartıman kapısı:** içeride mırıltı vardır, yaklaşınca kesilir. Kapıda kıpırdamadan beklenirse bir söz duyulur.
+- **Akşam vurulan kapı:** rüzgâr kapıyı kapatır, kapı vurulur, açınca kimse yoktur, karda gara giden tek sıra iz vardır. *Açıklama:* önceki makinistin arkadaşı makasçı; onun hâlâ trende olup olmadığına bakmaya geldi, yeni memuru görünce çekindi.
+- Ayar ve sözler: `data/atmosphere.json`.
 
 ## Korna
 Üç sesli bir akor, kodla üretilir. Açık arazide yankısı döner.

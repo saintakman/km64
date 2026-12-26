@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "notes": "Trenin ve peronun tedirginliği. overheard: kompartıman kapısının önünde kıpırdamadan durunca duyulan sözler. riders: kompartımandaki yolcuyla konuşma; calm sıradan sefer, afraid o seferde biri askerlere verildiyse, spared yasak eşyasıyla trene alınan yolcu. watcher: peronda izleyen adam, yanına yaklaşınca gider. night_knock: akşam trendeyken kapı vurulur; vuran önceki makinistin arkadaşı makasçıdır, izi garın lojmanına gider, metinde söylenmez (vault: Sığınak ve Ses)."
+  },
+  "overheard": [
+    "Sus. Biri durdu kapıda.",
+    "…yalnızca sorarlarsa söyle. Sormazlarsa söyleme.",
+    "Işığı söndürme. Karanlıkta daha çok bakıyorlar.",
+    "Bu memur yeni. Eskisi kapıyı çalardı.",
+    "Uyuyor numarası yap."
+  ],
+  "overheard_afraid": [
+    "Aldılar. Gördün işte, aldılar.",
+    "Bavulu peronda kaldı mı? Kaldı. Bakma.",
+    "Bu memur haber verdi. Güler yüzlüydü hâlbuki."
+  ],
+  "riders": {
+    "calm": [
+      "Isıtıcı çalışıyor mu? Ayaklarım bir türlü ısınmadı.",
+      "Pencereden bakınca hep aynı ağaç. Belki de aynı ağaçtır.",
+      "Kardeşim karşılayacak. Üç yıl oldu. Tanır mı bilmem.",
+      "Uyumam ben trende. Gözümü kapatırım, o kadar.",
+      "Bir şey mi vardı memur? …Yok. İyi.",
+      "Eskiden bu hatta şarkı söylenirdi. Yavaş söylenirdi."
+    ],
+    "afraid": [
+      "Kâğıdım burada. Bir daha bakın isterseniz. Bakın.",
+      "Ben bir şey görmedim peronda. Kar vardı.",
+      "Adı neydi onun? …Yok, sormadım. Sormadım sayın.",
+      "Bavulum açık duruyor. Kapatmadım. Siz görün diye.",
+      "Bizi de mi yazacaksınız?"
+    ],
+    "spared": [
+      "Neden bir şey demediniz? …Neyse. Demeyin yine.",
+      "Görmediniz, biliyorum. Ben de sizi görmedim.",
+      "Bunu unutmam. Unutmamam ikimiz için de kötü."
+    ]
+  },
+  "watcher": { "from_door": 17.0, "leaves_at": 6.5 },
+  "night_knock": {
+    "inside_seconds": 9.0,
+    "door_slam": "Rüzgâr kapıyı kapattı.",
+    "knock": "Kapı vuruluyor.",
+    "nobody": "Kimse yok. Karda tek sıra ayak izi, gara doğru."
+  }
+}

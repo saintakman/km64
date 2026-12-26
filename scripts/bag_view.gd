@@ -56,7 +56,7 @@ func _ready() -> void:
 	stage = DKItemStage.new(38.0, true)
 	add_child(stage)
 	stage.camera.look_at_from_position(Vector3(0, 0.86, 0.6), Vector3(0, 0.055, 0.0))
-	stage.lamp(Vector3(-0.42, 0.85, 0.32), Color(1.0, 0.83, 0.6), 1.9, 2.4, true)
+	stage.lamp(Vector3(-0.42, 0.85, 0.32), Color(1.0, 0.83, 0.6), 1.25, 2.6, true)
 	stage.lamp(Vector3(0.7, 0.5, 0.3), Color(0.6, 0.72, 1.0), 0.45, 1.8)
 	var table := Node3D.new()
 	stage.add_child(table)
@@ -113,7 +113,11 @@ func _pack(contents: Dictionary) -> void:
 	var hidden := str(contents.get("hidden", ""))
 	var high := bag.floor_y
 	var covers: Array = []
-	for id in contents["items"]:
+	var count: int = contents["items"].filter(func(id: String) -> bool: return DKItemModels.COVERS.has(id)).size()
+	var first := -1.0 if rng.randf() < 0.5 else 1.0
+	var order: Array = contents["items"].duplicate()
+	order.sort_custom(func(a: String, b: String) -> bool: return is_banned(a) and not is_banned(b))
+	for id in order:
 		var node := DKItemModels.build(id, bag, passenger)
 		var box := DKItemModels.bounds(node)
 		var cover: bool = DKItemModels.COVERS.has(id)
@@ -126,13 +130,13 @@ func _pack(contents: Dictionary) -> void:
 			node.visible = false
 			thing["home"] = Transform3D(Basis.IDENTITY, Vector3.ZERO)
 			continue
-		var place := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), bag.slot(slots.pop_at(rng.randi() % slots.size())))
+		var place := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), bag.slot(_take_slot(slots, first if count > 0 and is_banned(id) else 0.0, rng)))
 		if box.size.y > 0.115:
 			# Uzun eşya yatırılır
 			place.basis = place.basis * Basis(Vector3.RIGHT, -PI * 0.5)
 		var room := minf(1.0, 0.148 / maxf(box.size.x, box.size.z if box.size.y <= 0.115 else box.size.y))
 		place.basis = place.basis.scaled(Vector3.ONE * room)
-		var turned := place.basis * box
+		var turned := Transform3D(place.basis, Vector3.ZERO) * box
 		place.origin -= Vector3(turned.get_center().x, turned.position.y, turned.get_center().z)
 		node.transform = place
 		thing["home"] = place
@@ -140,7 +144,7 @@ func _pack(contents: Dictionary) -> void:
 	# Giysiler en üste serilir; bir tanesi bavulun yarısını örter
 	for i in covers.size():
 		var box: AABB = covers[i]["box"]
-		var side := (-1.0 if rng.randf() < 0.5 else 1.0) if covers.size() == 1 else (-1.0 if i % 2 == 0 else 1.0)
+		var side := first if i % 2 == 0 else -first
 		var place := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.08, 0.08)), Vector3(side * (DKBagModel.INSIDE.x * 0.5 - box.size.x * 0.5), high + 0.002 + 0.02 * (i / 2), 0))
 		covers[i]["home"] = place
 		covers[i]["side"] = side
@@ -150,6 +154,16 @@ func _pack(contents: Dictionary) -> void:
 		if contents.get("aside", []).has(thing["id"]):
 			thing["aside"] = true
 			thing["node"].transform = _aside(thing)
+
+
+## side verilirse o yandaki boş göz seçilir: yasak eşya giysinin altında kalır.
+func _take_slot(slots: Array, side: float, rng: RandomNumberGenerator) -> int:
+	var able := slots.filter(func(i: int) -> bool: return side == 0.0 or signf(i % 3 - 1.0) == side)
+	if able.is_empty():
+		able = slots
+	var out: int = able[rng.randi() % able.size()]
+	slots.erase(out)
+	return out
 
 
 func _aside(thing: Dictionary) -> Transform3D:
@@ -193,6 +207,7 @@ func pick(index: int) -> void:
 	var flat := box.size.y < minf(box.size.x, box.size.z) * 0.6
 	var options: Array = []
 	if is_banned(id):
+		passenger["bag"]["found"] = true
 		found.emit(id)
 		options = _options()
 	hand.hold(model, _config["items"][id], _config["notes"].get(id, ""), options, 1.05 if flat else 0.25)

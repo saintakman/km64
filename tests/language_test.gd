@@ -4,8 +4,9 @@ extends SceneTree
 ## Çalıştırma: godot --headless --script res://tests/language_test.gd
 
 const SCREENS := ["train_test_scene", "comforts", "hand_items", "train_car", "cab_radio", "cab_panel", "sidearm", "pause_menu", "settings", "settings_card",
-	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel", "train_home", "train_systems", "line_scenery", "life_day", "life_card", "shift_card", "quiet_hud", "save_card"]
-const IN_WORLD := ["Sayı %d", "%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe", "TÜNEL · 300 m", "GÜZEL MANZARA\\n→", "ŞUBAT\\n1977"]
+	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel", "train_home", "train_systems", "line_scenery", "life_day", "life_card", "shift_card", "quiet_hud", "save_card",
+	"aim_ring", "bag_view", "inspect_view", "atmosphere"]
+const IN_WORLD := ["Sol tık: ", "Sayı %d", "%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe", "TÜNEL · 300 m", "GÜZEL MANZARA\\n→", "ŞUBAT\\n1977"]
 
 var _failures: int = 0
 
@@ -53,6 +54,12 @@ func _initialize() -> void:
 	for place in halls + [_json("towns")["KORVAN"]]:
 		for exhibit in place.get("exhibits", {}).values():
 			needed[exhibit[0]] = "bakılan"
+	for group in ["home", "pictures"]:
+		for thing in _json("inspectables")[group].values():
+			needed[thing[0]] = "inspectables.json"
+	var knock: Dictionary = _json("atmosphere")["night_knock"]
+	for key in ["door_slam", "knock", "nobody"]:
+		needed[knock[key]] = "atmosphere.json"
 	for place in _json("route_map")["optional_stops"] + _json("route_map")["landmarks"]:
 		if place.has("sign"):
 			needed[place["sign"]] = "durak"

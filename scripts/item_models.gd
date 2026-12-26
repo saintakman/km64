@@ -450,7 +450,7 @@ func _telsiz() -> void:
 	for i in 6:
 		block(INK, Vector3(0, 0.0355, 0.03 + i * 0.0068), Vector3(0.046, 0.0014, 0.0032), 0.0006)
 	block(Color(0.72, 0.62, 0.32), Vector3(0, 0.0353, -0.024), Vector3(0.046, 0.0014, 0.02), 0.0006)
-	words("4.625 MHz", Vector3(0, 0.0364, -0.024), 0.0085, INK, Vector3(-PI * 0.5, 0, 0), DKType.TYPED)
+	words("4.625", Vector3(0, 0.0364, -0.024), 0.0085, INK, Vector3(-PI * 0.5, 0, 0), DKType.TYPED)
 	tube(RED, Vector3(-0.022, 0.036, 0.004), 0.0052, 0.004)
 	block(INK, Vector3(0.035, 0.018, 0.0), Vector3(0.004, 0.014, 0.03), 0.0018)
 
@@ -576,6 +576,19 @@ func _old_books() -> void:
 			block(spines[i], Vector3(0, y + edge, 0), Vector3(0.12, 0.003, 0.154), 0.0012, turn)
 		block(spines[i].darkened(0.1), Vector3(0, y + 0.013, 0) + Basis.from_euler(turn) * Vector3(0, 0, 0.076), Vector3(0.12, 0.026, 0.004), 0.0016, turn)
 		words(["YÖNETMELİK 1979", "SİNYALLER", "KIŞ MASALLARI"][i], Vector3(0, y + 0.013, 0) + Basis.from_euler(turn) * Vector3(0, 0, 0.0788), 0.0105, BRASS.lightened(0.2), turn)
+
+
+func _novel() -> void:
+	_book_shape(Color(0.16, 0.36, 0.5), Vector3(0.13, 0.034, 0.195), "BUZUN ALTINDAKİ\nIRMAK", Color(0.86, 0.76, 0.42))
+
+
+func _postcard() -> void:
+	block(Color(0.93, 0.9, 0.82), Vector3(0, 0.001, 0), Vector3(0.17, 0.002, 0.12), 0.001)
+	block(Color(0.45, 0.72, 0.9), Vector3(0, 0.002, -0.018), Vector3(0.15, 0.002, 0.064), 0.0005)
+	block(Color(0.14, 0.42, 0.62), Vector3(0, 0.002, 0.02), Vector3(0.15, 0.002, 0.02), 0.0005)
+	block(Color(0.92, 0.78, 0.48), Vector3(0, 0.002, 0.04), Vector3(0.15, 0.002, 0.02), 0.0005)
+	tube(Color(1.0, 0.86, 0.3), Vector3(-0.04, 0.0032, -0.03), 0.011, 0.001)
+	words("GÜNEŞLİ SAHİL", Vector3(0.02, 0.0036, 0.041), 0.011, INK)
 
 
 ## Duvardan alınmış afiş ya da resim: dik durur.

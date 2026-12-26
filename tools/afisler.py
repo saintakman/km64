@@ -1,4 +1,4 @@
-"""Afişleri, tabloları (assets/posters/*.png) ve bavul eşyalarının ikonlarını (assets/items/esyalar.png) çizer.
+"""Afişleri ve tabloları (assets/posters/*.png) çizer.
 Çalıştırma (proje kökünden): python3 tools/afisler.py, ardından godot --headless --import. Gereken: python3, Pillow, numpy.
 Çizimler 96x136 birimlik kâğıtta düşünülür, kalem() hepsini K kat büyük ve yumuşak kenarlı basar.
 Bütün çizimler bu oyun içindir. Resmî afişlerde kırık makas (Kuzey Hattı işareti) ve üçgen amblem kullanılmaz."""
@@ -448,39 +448,6 @@ def cocuk_cizimi():
     return im
 
 
-# --- Bavul eşyaları: 24x24 birimlik ikonlar, tek sıra ---
-
-ITEMS = ["kazak", "corap", "ekmek", "konserve", "kitap", "termos", "fotograf", "sabun", "oyuncak", "alet", "cay", "iplik", "dosya", "vida",
-         "gazete", "telsiz", "doviz", "muhur", "harita", "bildiri", "fisek", "ilac"]
-
-
-def icon(name):
-    im, d = sheet((24, 24), (0, 0, 0, 0), "RGBA"); r, e, p = d.rectangle, d.ellipse, d.polygon
-    if name == "kazak": p([(6, 4), (18, 4), (23, 9), (20, 13), (18, 11), (18, 21), (6, 21), (6, 11), (4, 13), (1, 9)], fill=(110, 58, 62)); r([6, 13, 18, 15], fill=CREAM)
-    elif name == "corap": p([(5, 3), (12, 3), (12, 14), (20, 17), (20, 21), (5, 21)], fill=GREY); r([5, 3, 12, 6], fill=RED)
-    elif name == "ekmek": e([2, 7, 22, 20], fill=(176, 116, 56)); [d.line([7 + i * 4, 9, 9 + i * 4, 13], fill=(222, 178, 112), width=2) for i in range(3)]
-    elif name == "konserve": r([5, 5, 19, 20], fill=GREY); r([5, 9, 19, 16], fill=OCHRE); e([5, 3, 19, 8], fill=(190, 188, 180))
-    elif name == "kitap": r([4, 4, 20, 21], fill=TEAL); r([6, 18, 20, 20], fill=CREAM); r([8, 8, 16, 10], fill=OCHRE)
-    elif name == "termos": r([8, 6, 16, 22], fill=(70, 88, 70)); r([9, 2, 15, 6], fill=GREY); r([8, 10, 16, 11], fill=CREAM)
-    elif name == "fotograf": r([3, 4, 21, 20], fill=CREAM); r([5, 6, 19, 17], fill=(120, 104, 84)); e([7, 8, 11, 12], fill=CREAM); e([13, 9, 17, 13], fill=CREAM); r([7, 13, 17, 17], fill=(70, 60, 52))
-    elif name == "sabun": r([4, 9, 20, 18], fill=(206, 214, 190)); d.text((6, 5), "TS", fill=TEAL, font=SMALL.font_variant(size=9 * K))
-    elif name == "oyuncak": r([4, 10, 18, 17], fill=RED); r([13, 5, 18, 10], fill=RED); r([6, 6, 9, 10], fill=INK); [e([4 + i * 6, 15, 8 + i * 6, 20], fill=OCHRE) for i in range(3)]
-    elif name == "alet": d.line([5, 19, 16, 8], fill=GREY, width=4); e([13, 2, 22, 11], fill=GREY); e([16, 3, 22, 8], fill=(0, 0, 0, 0))
-    elif name == "cay": r([4, 6, 20, 20], fill=(140, 70, 40)); r([6, 10, 18, 16], fill=CREAM); d.text((9, 5), "Ç", fill=INK, font=SMALL.font_variant(size=9 * K))
-    elif name == "iplik": e([3, 6, 15, 18], fill=(170, 74, 66)); d.arc([5, 8, 13, 16], 0, 300, fill=CREAM); d.line([14, 14, 22, 20], fill=(170, 74, 66)); d.line([10, 2, 20, 12], fill=GREY, width=2)
-    elif name == "dosya": r([4, 3, 19, 21], fill=(196, 168, 112)); r([6, 5, 17, 19], fill=CREAM); [d.line([8, 8 + i * 3, 15, 8 + i * 3], fill=GREY) for i in range(4)]
-    elif name == "vida": [(e([3 + (i % 3) * 7, 4 + i // 3 * 9, 8 + (i % 3) * 7, 9 + i // 3 * 9], fill=GREY), d.line([5 + (i % 3) * 7, 8 + i // 3 * 9, 5 + (i % 3) * 7, 12 + i // 3 * 9], fill=GREY, width=2)) for i in range(6)]
-    elif name == "gazete": r([2, 5, 22, 20], fill=(224, 220, 208)); r([4, 7, 20, 10], fill=NAVY); [d.line([4, 12 + i * 2, 11, 12 + i * 2], fill=GREY) for i in range(4)]; r([13, 12, 20, 18], fill=GREY)
-    elif name == "telsiz": r([3, 9, 21, 20], fill=(58, 62, 56)); d.line([18, 9, 21, 1], fill=GREY, width=1); e([5, 11, 12, 18], fill=GREY); r([14, 11, 19, 13], fill=OCHRE)
-    elif name == "doviz": r([2, 7, 20, 17], fill=(120, 150, 118)); r([4, 9, 22, 19], fill=(146, 176, 140)); e([10, 11, 16, 17], fill=(88, 116, 88)); r([11, 7, 14, 19], fill=CREAM)
-    elif name == "muhur": e([7, 2, 17, 10], fill=(134, 84, 46)); r([10, 9, 14, 14], fill=(110, 66, 36)); r([4, 14, 20, 18], fill=(134, 84, 46)); r([5, 18, 19, 20], fill=RED)
-    elif name == "harita": p([(2, 6), (9, 3), (15, 6), (22, 3), (22, 18), (15, 21), (9, 18), (2, 21)], fill=(196, 206, 178)); d.line([4, 16, 9, 10, 15, 14, 20, 7], fill=RED, width=2)
-    elif name == "bildiri": [r([3 + i * 2, 3 + i * 2, 16 + i * 2, 17 + i * 2], fill=CREAM, outline=INK) for i in range(3)]; r([9, 9, 18, 11], fill=INK); [d.line([9, 13 + i * 3, 18, 13 + i * 3], fill=GREY) for i in range(2)]
-    elif name == "fisek": [(r([4 + i * 6, 9, 8 + i * 6, 20], fill=OCHRE), p([(4 + i * 6, 9), (6 + i * 6, 3), (8 + i * 6, 9)], fill=(150, 88, 58))) for i in range(3)]
-    elif name == "ilac": r([7, 7, 17, 21], fill=(150, 92, 40)); r([8, 3, 16, 7], fill=CREAM); r([8, 11, 16, 17], fill=CREAM); r([11, 12, 13, 16], fill=RED); r([10, 13, 14, 15], fill=RED)
-    return im
-
-
 if __name__ == "__main__":
     for index, make in enumerate([tarife, kagit, goz, baraj, komur, rapor, harita, kuzey, cay, memur]):
         aged(make(), index).save("assets/posters/%s.png" % make.__name__)
@@ -488,7 +455,3 @@ if __name__ == "__main__":
         aged(make(), 10 + index).save("assets/posters/%s.png" % make.__name__)
     for index, make in enumerate([huslar, gol, viyaduk, semaver, baskan, cocuk_cizimi]):
         aged(make(), 50 + index, 5).save("assets/posters/%s.png" % make.__name__)
-    strip = Image.new("RGBA", (24 * K * len(ITEMS), 24 * K), (0, 0, 0, 0))
-    for index, name in enumerate(ITEMS):
-        strip.paste(icon(name), (24 * K * index, 0))
-    strip.save("assets/items/esyalar.png")

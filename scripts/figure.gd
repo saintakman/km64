@@ -43,7 +43,7 @@ static var _quad: PlaneMesh     ## ayağın altındaki yumuşak gölge
 static var _dress_frame := -1
 static var _dressed := 0
 
-var mode := "idle"             ## idle, guard, sit, read, lie, window, vendor, sweep; filmde wave, salute, hold
+var mode := "idle"             ## idle, guard, sit, read, lie, window, vendor, sweep, plead, taken, nervous; filmde wave, salute, hold
 var speed := WALK_SPEED
 var look := {}
 
@@ -267,6 +267,22 @@ func _step(delta: float) -> bool:
 	return true
 
 
+## Elindeki bavulu bırakır; bavul ayağının dibinde, üst düğümde kalır.
+func drop_bag() -> Node3D:
+	if _hold == Vector2.ZERO:
+		return null
+	_hold = Vector2.ZERO
+	for instance in _bones.get_children():
+		if _model != null and instance is MeshInstance3D:
+			instance.set_instance_shader_parameter("bag", false)
+	var left := DKBagModel.create("small_suitcase")
+	left.scale = Vector3.ONE * 0.95
+	get_parent().add_child(left)
+	left.position = position + basis * Vector3(-0.42, 0.24, 0.12)
+	left.rotation = Vector3(PI * 0.5, rotation.y + 0.5, 0)      # sapı yukarıda, ayakta durur
+	return left
+
+
 func turn_to(yaw: float, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-9.0 * delta))
 
@@ -320,6 +336,24 @@ func _animate(delta: float) -> void:
 			step["feet"] = [0.8, 0.8]
 		"window":
 			arms[0] = Vector2(-0.3, -0.5)
+		"plead":
+			# İki elini öne açar, konuşurken elleri oynar
+			var ask := sin(_time * 3.1) * 0.09
+			arms = [Vector2(-0.72 + ask, -1.15 - ask), Vector2(-0.72 - ask, -1.15 + ask)]
+			inward = 0.1
+			nod = 0.06 + sin(_time * 2.2) * 0.05
+		"taken":
+			# Elleri arkasında, başı önde
+			arms = [Vector2(0.42, -0.62), Vector2(0.42, -0.62)]
+			inward = 0.3
+			nod = 0.42
+		"nervous":
+			# Ellerini ovuşturur, ağırlığını bir ayağından ötekine verir
+			var rub := sin(_time * 6.0) * 0.06
+			arms = [Vector2(-0.45 + rub, -1.2), Vector2(-0.45 - rub, -1.25)]
+			inward = 0.3
+			chest.z += sin(_time * 1.9) * 0.03
+			nod = 0.14
 		"wave":
 			arms = [Vector2(-0.1, -0.2), Vector2(-2.7, -0.35 + sin(_time * 7.0) * 0.3)]
 		"salute":
@@ -335,11 +369,11 @@ func _animate(delta: float) -> void:
 			arms = [Vector2(-0.62 - rub * 0.1 + sin(_time * 11.0) * 0.05 * rub, -0.78 - rub * 0.3), Vector2(-0.58 - rub * 0.1 - sin(_time * 11.0) * 0.05 * rub, -0.82 - rub * 0.3)]
 			inward = 0.1 + rub * 0.16
 			nod = 0.16
-	if _hold != Vector2.ZERO:
+	if _hold != Vector2.ZERO and mode != "taken":
 		arms[1] = _hold + Vector2(-leg * 0.12, 0.0)       # yük kolu ağırlaştırır
 	_next_glance -= delta
 	if _next_glance <= 0.0:
-		_next_glance = randf_range(2.0, 6.0)
+		_next_glance = randf_range(0.7, 2.2) if mode == "nervous" else randf_range(2.0, 6.0)
 		_glance = randf_range(-0.7, 0.7)
 	var aim := _glance * (1.0 - _swing) * float(GLANCES.get(mode, 1.0))
 	if mode == "guard" and watched != null and is_inside_tree():

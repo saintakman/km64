@@ -18,7 +18,7 @@ const KINDS := {
 	"canvas_toolbag": ["flap", Color(0.4, 0.38, 0.26), Color(0.33, 0.31, 0.23), Color(0.26, 0.27, 0.29)],
 	"cloth_satchel": ["flap", Color(0.5, 0.36, 0.26), Color(0.56, 0.49, 0.37), Color(0.42, 0.26, 0.16)],
 	"thin_satchel": ["flap", Color(0.3, 0.33, 0.38), Color(0.46, 0.44, 0.39), Color(0.7, 0.54, 0.24)],
-	"wrapped_bundle": ["bundle", Color(0.55, 0.2, 0.17), Color(0.55, 0.2, 0.17), Color(0.84, 0.78, 0.64)],
+	"wrapped_bundle": ["bundle", Color(0.4, 0.15, 0.14), Color(0.4, 0.15, 0.14), Color(0.84, 0.78, 0.64)],
 }
 
 var kind := "small_suitcase"
@@ -40,6 +40,10 @@ static func create(bag_kind: String) -> DKBagModel:
 	bag.shape = KINDS[bag.kind][0]
 	bag._build()
 	return bag
+
+
+static func has_lining(bag_kind: String) -> bool:
+	return KINDS.has(bag_kind) and KINDS[bag_kind][0] == "case"
 
 
 ## Gözün ortası, bavulun tabanında. İki sıra, üç göz.
@@ -64,7 +68,7 @@ func _pose() -> void:
 	for i in _corners.size():
 		# Köşeler sırayla açılır
 		var own := clampf(open_amount * 1.9 - i * 0.3, 0.0, 1.0)
-		_corners[i].rotation.x = lerpf(-2.25, 0.1, smoothstep(0.0, 1.0, own))
+		_corners[i].rotation.x = lerpf(-2.25, -0.015, smoothstep(0.0, 1.0, own))
 
 
 func _tools(at: Node3D) -> DKItemModels:
@@ -197,33 +201,31 @@ func _build_bundle() -> void:
 		corner.position = Basis(Vector3.UP, corner.rotation.y) * Vector3(0, 0.004, out * 0.5 - 0.004)
 		add_child(corner)
 		_corners.append(corner)
+		var tools := _tools(corner)
 		var reach := 0.25
 		for layer in 2:
 			var tool := SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-			var color := cloth if layer == 0 else trim
 			var steps := 10
 			for row in steps:
 				var from := float(row) / steps
 				var to := float(row + 1) / steps
-				if layer == 1 and row not in [0, 3, 6, 8]:
-					continue
 				if layer == 1:
+					# Kenar şeritleri
+					if row not in [0, 3, 6, 8]:
+						continue
 					to = from + 0.022
-				var y0 := sin(from * 9.0) * 0.004 + layer * 0.0012
-				var y1 := sin(to * 9.0) * 0.004 + layer * 0.0012
+				var y0 := sin(from * 9.0) * 0.004
+				var y1 := sin(to * 9.0) * 0.004
 				var a := Vector3(-along * 0.5 * (1.0 - from), y0, reach * from)
 				var b := Vector3(along * 0.5 * (1.0 - from), y0, reach * from)
 				var c := Vector3(along * 0.5 * (1.0 - to), y1, reach * to)
 				var d := Vector3(-along * 0.5 * (1.0 - to), y1, reach * to)
+				var off := Vector3(0, 0.0012 * layer, 0)
 				for point in [a, b, c, a, c, d]:
-					tool.add_vertex(point)
+					tool.add_vertex(point + off)
+				for point in [a, c, b, a, d, c]:
+					tool.add_vertex(point - off - Vector3(0, 0.001, 0))
 			tool.generate_normals()
-			var sheet := MeshInstance3D.new()
-			sheet.mesh = tool.commit()
-			var material := StandardMaterial3D.new()
-			material.albedo_color = color
-			material.roughness = 1.0
-			material.cull_mode = BaseMaterial3D.CULL_DISABLED
-			sheet.material_override = material
-			corner.add_child(sheet)
+			tools._box.add_mesh("corner", DKGreybox.paint(cloth if layer == 0 else trim, 0.08, 0.004), tool.commit(), Transform3D.IDENTITY)
+		tools._box.finish()

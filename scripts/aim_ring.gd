@@ -10,7 +10,7 @@ const ERASE_SECONDS := 0.22
 const NAME_SIZE := 14
 const ACTION_SIZE := 11
 const WHITE := Color(1, 1, 1)
-const SHADE := Color(0, 0, 0, 0.45)
+const SHADE := Color(0, 0, 0, 0.55)
 const ROOM := 8.0              ## ekran kenarına kalacak boşluk
 
 var center := Vector2(320, 180)
@@ -47,6 +47,10 @@ func press() -> void:
 
 static func split(text: String) -> PackedStringArray:
 	var clean := text.replace("\n", " · ")
+	for key in ["Sol tık: ", "Left click: ", "Linksklick: "]:      # tıklanacağı halkadan belli
+		if clean.begins_with(key):
+			clean = clean.trim_prefix(key)
+			clean = clean.left(1).to_upper() + clean.substr(1)
 	var dot := clean.find(" · ")
 	var colon := clean.find(": ")
 	if colon >= 0 and (dot < 0 or colon < dot):
@@ -98,5 +102,5 @@ func _draw() -> void:
 func _words(text: String, x: float, y: float, side: float, room: float, font_size: int, alpha: float) -> void:
 	var align := HORIZONTAL_ALIGNMENT_LEFT if side > 0.0 else HORIZONTAL_ALIGNMENT_RIGHT
 	var at := Vector2(x if side > 0.0 else x - room, y)
-	draw_multiline_string_outline(DKType.TEXT, at, text, align, room, font_size, 3, 3, Color(0, 0, 0, 0.55 * alpha))
+	draw_multiline_string_outline(DKType.TEXT, at, text, align, room, font_size, 3, 6, Color(0, 0, 0, 0.5 * alpha))
 	draw_multiline_string(DKType.TEXT, at, text, align, room, font_size, 3, Color(1, 1, 1, alpha))
