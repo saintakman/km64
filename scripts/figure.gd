@@ -36,13 +36,14 @@ const PER_FRAME := 6           ## bir karede ağı takılan insan sayısı
 
 static var watched: Node3D     ## muhafızların gözünün takıldığı kişi (oyuncu)
 static var _eye_frame := -1
+static var _eye_view: Viewport   ## film kendi dünyasında, kendi kamerasıyla oynar
 static var _eye := Vector3.ZERO
 static var _skin: Skin
 static var _quad: PlaneMesh     ## ayağın altındaki yumuşak gölge
 static var _dress_frame := -1
 static var _dressed := 0
 
-var mode := "idle"             ## idle, guard, sit, read, lie, window, vendor, sweep
+var mode := "idle"             ## idle, guard, sit, read, lie, window, vendor, sweep; filmde wave, salute, hold
 var speed := WALK_SPEED
 var look := {}
 
@@ -232,9 +233,10 @@ func _process(delta: float) -> void:
 
 ## Kameranın yeri karede bir kez sorulur.
 func _camera_at() -> Vector3:
-	if _eye_frame != Engine.get_process_frames():
+	if _eye_frame != Engine.get_process_frames() or _eye_view != get_viewport():
 		_eye_frame = Engine.get_process_frames()
-		var camera := get_viewport().get_camera_3d()
+		_eye_view = get_viewport()
+		var camera := _eye_view.get_camera_3d()
 		_eye = camera.global_position if camera != null else global_position
 	return _eye
 
@@ -318,6 +320,15 @@ func _animate(delta: float) -> void:
 			step["feet"] = [0.8, 0.8]
 		"window":
 			arms[0] = Vector2(-0.3, -0.5)
+		"wave":
+			arms = [Vector2(-0.1, -0.2), Vector2(-2.7, -0.35 + sin(_time * 7.0) * 0.3)]
+		"salute":
+			arms = [Vector2(0.0, -0.05), Vector2(-1.35, -2.1)]
+		"hold":
+			# İki eliyle göğsünün önünde bir kâğıt tutar
+			arms = [Vector2(-0.55, -1.05), Vector2(-0.55, -1.05)]
+			inward = 0.34
+			nod = 0.4
 		"warm":
 			# Ellerini ateşe uzatır, ara sıra ovuşturur
 			var rub := clampf(sin(_time * 0.6) * 5.0 - 3.0, 0.0, 1.0)

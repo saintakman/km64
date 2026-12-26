@@ -2,12 +2,9 @@ extends Node3D
 ## Oynanabilir deneme sahnesi (F5): garda biniş, sürüş ve akan hat tek sahnede. Gün 3 gündüz seferiyle Korvan'da başlar.
 ## Kapı yalnızca garda açılır. Açık kapıda katlanır masa kurulur, kamera masaya kayar; sahne değişmez.
 
-enum View { WALK, DESK, OUTSIDE, MAP, LOG, FILM, SAVE }
+enum View { WALK, DESK, OUTSIDE, MAP, LOG, FILM, SAVE, LIFE }
 
 const START_DAY := 3
-const APPROACH_KM := -6.0        ## yeni oyunda tren Korvan'a bu kadar kala başlar
-const APPROACH_KMH := 50.0
-const APPROACH_MINUTES := 18.0   ## ve kalkıştan bu kadar önce
 const BOARDING_MINUTES := 10.0   ## kalkıştan önce garda geçen süre
 const JOINT_GAP := 12.5          ## ray ek yerleri arası, metre
 const DOOR_REACH := 30.0         ## peron bu kadar metre içinde durulursa kapıya denk gelir
@@ -15,6 +12,7 @@ const PLATFORM_CLEAR := 62.0     ## gara bu kadar metre kala ve geçe peron basa
 const FIELD := Rect2(-45, -60, 90, 135)   ## gar dışında inince yürünebilen alan (x, z)
 const MISS_KMH := 75.0           ## ileri sarınca saatin ilerleme hızı
 const INSIDE_SPOT := Vector3(0.95, 0.02, -5.55)
+const WAKE_YAW := PI * 0.5 + 0.3       ## yatağa ve sobaya bakar
 const ARRIVAL_SPOT := Vector3(3.2, DKStationBuilder.PLATFORM + 0.02, -7.0)   ## haritadan ışınlanan oyuncunun perondaki yeri
 const PLATFORM_SOUND := preload("res://assets/audio/ambience/peron.ogg")
 const HALL_SOUND := preload("res://assets/audio/ambience/salon.ogg")
@@ -33,6 +31,7 @@ const HELP := {
 	View.LOG: "",
 	View.FILM: "",
 	View.SAVE: "",
+	View.LIFE: "",
 	View.OUTSIDE: "Fare: çevir · V: içeri dön · N: sonraki gar · G: gündüz/gece",
 }
 const HELP_AFOOT := "WASD, Shift: koş · Tık: kullan · M: harita · N: gar · G: gece · Esc"   ## trenin dışında yürürken
@@ -55,6 +54,7 @@ var papers := DKDeskPapers.new()       ## kural kitapçığı ve bavul
 var questions := DKQuestionMenu.new()
 var tutorial := DKTutorial.new()
 var film: DKNewsreel
+var life := DKLifeDay.new()        ## Gün 1: sabahtan uykuya tam bir gün
 var saves: DKSaveCard              ## yatakta açılan kayıt yuvaları
 
 var _hall := AudioStreamPlayer.new()   ## gar salonunun uğultusu
@@ -167,6 +167,9 @@ func _ready() -> void:
 	questions.asked.connect(ask)
 	desk.rule_book_requested.connect(open_rule_book)
 	add_child(tutorial)
+	add_child(life)
+	life.setup(self, $Hud)
+	life.ended.connect(func() -> void: get_tree().change_scene_to_file(DKPauseMenu.TITLE))
 	_hum.stream = DKPlaceholderSounds.hum()
 	_clack.stream = DKPlaceholderSounds.clack()
 	_crowd.stream = PLATFORM_SOUND
@@ -202,6 +205,7 @@ func start_day(new_day: int) -> void:
 	for service in data.route_map["weekly_service"]:
 		if int(service["week"]) == week:
 			calls = service["calls"]
+	calls = data.get_week_for_day(day).get("calls", calls)
 	boarding.clear()
 	desk.present_passenger({})
 	var departure: PackedStringArray = str(DKDaylight.timetable(data, day)["dep"]).split(":")
@@ -210,9 +214,13 @@ func start_day(new_day: int) -> void:
 	world.hut_lit = day % 2 == 1
 	set_daylight(DKDaylight.is_day_service(data.days_config, day))
 	stop_at(str(calls[0]))
+	if day == int(life.config["day"]):
+		life.begin()
+	else:
+		life.stop()
 
 
-## Yeni oyun: haber filmi, ardından Gün 1.
+## Yeni oyun: açılış filmi, ardından Gün 1.
 func play_film() -> void:
 	view = View.FILM
 	_enable_player(false)
@@ -223,35 +231,42 @@ func play_film() -> void:
 	film.play(self)
 
 
-## Film çekiminin yeri: bir gar, hattın ortası ya da kabin. Her zaman gündüzdür.
-func pose_for_film(shot: Dictionary) -> void:
-	if not DKDaylight.is_day:
-		set_daylight(true)
-	var speed := float(shot.get("speed", 0.0))
-	drive.speed_kmh = speed
-	drive.lever = DKTrainDrive.BRAKE if speed == 0.0 else maxi(DKTrainDrive.COAST, drive.notches.find(speed))
-	jump_to(float(shot["km"]) if shot.has("km") else data.station_km(shot["scene"]))
-
-
-## Gün 1: oyuncu kabinde oturur, tren Korvan'a yanaşmaktadır.
+## Gün 1: sabah, oyuncu yatağının yanında, tren Korvan'da kalkışı bekliyor.
 func begin_new_game() -> void:
-	start_day(1)
-	drive.clock_seconds -= (APPROACH_MINUTES - BOARDING_MINUTES) * 60.0
-	drive.speed_kmh = APPROACH_KMH
-	drive.lever = maxi(DKTrainDrive.COAST, drive.notches.find(APPROACH_KMH))
-	jump_to(APPROACH_KM)
+	start_day(int(life.config["day"]))
 	view = View.WALK
 	$Hud.visible = true
 	_notice_time = 0.0
 	_speech_time = 0.0
+	player.stand_up()
 	player.camera.make_current()
-	player.rotation.y = 0.0
-	player.camera.rotation.x = -0.12
-	player.position = Vector3(DKComforts.CHAIR.x, 0.02, DKComforts.CHAIR.z)
+	player.rotation.y = WAKE_YAW
+	player.camera.rotation.x = -0.1
+	player.position = INSIDE_SPOT
 	_enable_player(true)
-	comforts.sit_down()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	tutorial.start(self)
+
+
+## Vardiya bitti: tren boş olarak ilk gara dönmüştür, akşamdır ve kimse binmez.
+func begin_evening(code: String, seconds: float) -> void:
+	calls = [code]
+	boarding.clear()
+	set_daylight(false)
+	drive.clock_seconds = seconds
+	stop_at(code)
+	player.stand_up()
+	player.position = INSIDE_SPOT
+
+
+## Yaşam gününün kâğıtlarından biri açılırken ve kapanırken.
+func enter_life() -> void:
+	view = View.LIFE
+	_enable_player(false)
+
+
+func leave_life() -> void:
+	_on_map_closed()
 
 
 func set_daylight(value: bool) -> void:
@@ -316,8 +331,8 @@ func next_call() -> String:
 
 
 func _process(delta: float) -> void:
-	# Son garda ve yeni oyunun ilk garında fren kendiliğinden basar
-	var end := str(calls[0] if drive.km < 0.0 else calls.back())
+	# Son garda fren kendiliğinden basar
+	var end := str(calls.back())
 	drive.end_km = data.station_km(end) - _brake_distance() / drive.meters_per_km()
 	drive.update(delta)
 	world.set_travelled(drive.distance_m())
@@ -404,6 +419,9 @@ func _on_door_opened() -> void:
 		return
 	world.set_walkable(false)
 	var here := station_here()
+	if life.phase == "evening":
+		notify("Akşam kimse binmiyor. Kapı senin için açık.")
+		return
 	var left := boarding.open_doors(here, day, calls.slice(calls.find(here) + 1))
 	if left > 0:
 		notify(tr("%d yolcu indi.") % left)
@@ -437,7 +455,7 @@ func state() -> Dictionary:
 		"player": INSIDE_SPOT if is_afoot() else player.position, "yaw": player.rotation.y, "pitch": player.camera.rotation.x,
 		"in_chair": player.seated and not comforts.on_toilet,
 		"boarding": boarding.state(), "comforts": comforts.state(), "log": log_book.state(), "marks": marks.items,
-		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index}
+		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index, "life": life.state()}
 
 
 func restore(saved: Dictionary) -> void:
@@ -448,6 +466,7 @@ func restore(saved: Dictionary) -> void:
 	drive.speed_kmh = saved["speed"]
 	drive.lever = saved["lever"]
 	drive.clock_seconds = saved["seconds"]
+	life.restore(saved.get("life", {}))
 	jump_to(saved["km"])
 	_last_station = saved["place"]
 	_autosaved = "%d/%s" % [day, _last_station]
@@ -461,7 +480,8 @@ func restore(saved: Dictionary) -> void:
 	sidearm.rounds = saved["rounds"]
 	if saved["radio"] >= 0:
 		radio.tune(saved["radio"])
-	player.position = saved["player"]
+	# v0.05 kayıtlarında vagon dardı: oyuncu güvenli bir yere konur
+	player.position = saved["player"] if saved.has("life") else INSIDE_SPOT
 	player.rotation.y = saved["yaw"]
 	player.camera.rotation.x = saved["pitch"]
 	if saved["in_chair"]:
@@ -480,10 +500,14 @@ func _autosave() -> void:
 	_show_saved("Otomatik kayıt yapıldı" if DKSaveSlots.write(DKSaveSlots.AUTO, state()) else "Kayıt yazılamadı")
 
 
-## Yatak: oyuncu bir yuva seçer.
+## Yatak: Gün 1 akşamı uyku da sorulur.
 func open_saves() -> void:
-	if view != View.WALK:
-		return
+	if view == View.WALK and not life.ask_bed():
+		show_saves()
+
+
+## Oyuncu bir yuva seçer.
+func show_saves() -> void:
 	view = View.SAVE
 	_enable_player(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -648,7 +672,7 @@ func _enable_player(value: bool) -> void:
 # --- Girdi ---
 
 func _unhandled_input(event: InputEvent) -> void:
-	if view == View.FILM:
+	if view in [View.FILM, View.LIFE]:
 		return
 	if view == View.SAVE:
 		if event.is_action_pressed("ui_cancel"):
@@ -720,6 +744,12 @@ func _jump_next() -> void:
 		notify("Önce masadan kalk.")
 		return
 	var next := next_call()
+	if life.phase == "evening":
+		notify("Günü bitirmek için yatağına yat.")
+		return
+	if next == "" and life.is_active():
+		life.finish_shift()
+		return
 	if next == "":
 		start_day(day % int(data.days_config["meta"]["total_days"]) + 1)
 		notify(tr("Gün %d · %s seferi · %s") % [day, tr("gündüz") if DKDaylight.is_day else tr("gece"), calls[0]])

@@ -148,10 +148,14 @@ func _is_done(id: String) -> bool:
 			_turned += absf(angle_difference(_last_yaw, yaw))
 			_last_yaw = yaw
 			return _turned > 1.0 and _time > 2.5
+		"letter":
+			return _scene.life.flags.has("letter")
 		"brake":
-			return _scene.station_here() != ""
-		"stand":
-			return not _scene.player.seated
+			return _scene.station_here() == "TEMRA-2"
+		"unload":
+			return _scene.station_here() == "TEMRA-2" and _scene.car.is_door_open()
+		"sign":
+			return _scene.life.phase == "evening"
 		"door":
 			return _scene.car.is_door_open()
 		"desk":

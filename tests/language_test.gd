@@ -4,8 +4,8 @@ extends SceneTree
 ## Çalıştırma: godot --headless --script res://tests/language_test.gd
 
 const SCREENS := ["train_test_scene", "comforts", "hand_items", "train_car", "cab_radio", "cab_panel", "sidearm", "pause_menu", "settings", "settings_card",
-	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel", "train_home", "train_systems", "line_scenery"]
-const IN_WORLD := ["%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe", "TÜNEL · 300 m", "GÜZEL MANZARA\\n→", "ŞUBAT\\n1977"]
+	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel", "train_home", "train_systems", "line_scenery", "life_day", "life_card"]
+const IN_WORLD := ["Sayı %d", "%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe", "TÜNEL · 300 m", "GÜZEL MANZARA\\n→", "ŞUBAT\\n1977"]
 
 var _failures: int = 0
 
@@ -35,6 +35,16 @@ func _initialize() -> void:
 			needed[shot["text"]] = "newsreel.json"
 		for line in shot.get("lines", []):
 			needed[line["text"]] = "newsreel.json"
+		for text in shot.get("body", []) + [shot.get("title", ""), shot.get("office", ""), shot.get("stamp", "")]:
+			if text != "":
+				needed[text] = "newsreel.json"
+	# Yaşam günü: mektup ve gazete Türkçe kalır, gerisi çevrilir
+	var life := _json("life")
+	for text in life["goals"].values() + life["day_end"].values():
+		needed[text] = "life.json"
+	for place in life["places"]:
+		for text in [place["name"], place["text"]] + place["offers"].map(func(o: Dictionary) -> String: return o["name"]) + place["offers"].map(func(o: Dictionary) -> String: return o["line"]):
+			needed[text] = "life.json"
 	for step in _json("tutorial")["steps"]:
 		needed[step["title"]] = "tutorial.json"
 		needed[step["text"]] = "tutorial.json"

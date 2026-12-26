@@ -7,6 +7,20 @@
   },
   "main_headlines": [
     {
+      "id": "NEWS_MAIN_DAY1_CLEAN",
+      "priority": 60,
+      "trigger_flag": "day1_clean",
+      "headline": "SEFER 761 DAKİKASINDA!",
+      "body": "Hattın yeni memuru ilk seferini kusursuz tamamladı. Yolcuların hepsi doğru yerde indi. İdare, kusursuzluğun bundan böyle asgari ölçü olduğunu bildirir."
+    },
+    {
+      "id": "NEWS_MAIN_DAY1_WRONG",
+      "priority": 61,
+      "trigger_flag": "day1_wrong",
+      "headline": "BELGESİ TAMDI, TRENE ALINMADI",
+      "body": "{last_name} {first_name} adlı yurttaş dün sabah Korvan peronunda kaldı. İdare olayı soruşturdu ve yurttaşın kendi isteğiyle üşüdüğü sonucuna vardı."
+    },
+    {
       "id": "NEWS_MAIN_YURI_REPORTED",
       "priority": 100,
       "trigger_flag": "yuri_reported",
@@ -233,6 +247,7 @@
   "document_notices": {
     "notes": "Belge değişiminden bir gece önceki gazetede, o günün bayrağına bağlı bir yan kutu yoksa çıkar.",
     "items": [
+      { "day": 1, "label": "Düzeltme", "body": "Sefer 761'in eski makinisti hakkında yazdıklarımız yanlıştır. Böyle biri hiç olmamıştır." },
       {
         "day": 8,
         "label": "Duyuru",

@@ -83,7 +83,7 @@
           "is_story": true,
           "archetype": "worker",
           "board_station": "KORVAN",
-          "exit_station": "SEVRAK-6",
+          "exit_station": "TEMRA-2",
           "compartment": 2,
           "seat": 1,
           "has_error": false,
@@ -95,8 +95,8 @@
             "compartment": 2,
             "seat": 1,
             "date": "09.02.1987",
-            "route": "KORVAN-SEVRAK-6",
-            "fare": "1.85 R",
+            "route": "KORVAN-TEMRA-2",
+            "fare": "0.90 R",
             "passenger_name": "BRODEK O.",
             "serial_no": "KV-07/0418",
             "back_symbol": null
@@ -119,7 +119,7 @@
             "luggage": "canvas_toolbag"
           },
           "dialogue": {
-            "platform_ask_destination": "Sevrak-6. Kuyu ikide havalandırma yine bozulmuş, gece ekibine katılıyorum.",
+            "platform_ask_destination": "Temra-2. Oradan kömür treniyle Sevrak'a geçeceğim; kuyu ikide havalandırma yine bozulmuş.",
             "onboard_tea_hint": "Sağ ol şef, çay ilaç gibi geldi. Km 38'de penceresinde mavi lamba yanan bir kulübe görürsen yavaşla; yaşlı makasçı hâlâ orada. Km 64'ün oralarda da eskiden bir köy vardı derler. Şimdi sadece çam.",
             "onboard_relaxed": "Peronda adam gibi konuşamıyor insan. Muhafız dinliyor mu, kim dinliyor, bilinmez. Burada bari bir sigara içelim. Yasak mı? Peki, içmeyelim."
           },

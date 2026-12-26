@@ -1,5 +1,5 @@
 extends SceneTree
-## Km 64 — yeni oyun: haber filmi, Korvan'a yanaşma, öğretici adımları, sorular, bavul, kural kitapçığı, gar salonu ve yolcu duruşları.
+## Km 64 — yeni oyun: açılış filmi, ilk sabah, öğretici adımları, sorular, bavul, kural kitapçığı, gar salonu ve yolcu duruşları.
 ## Çalıştırma (proje kökünden):
 ##   godot --headless --import
 ##   godot --headless --script res://tests/newgame_test.gd
@@ -34,38 +34,42 @@ func _run() -> void:
 func _check_film() -> void:
 	var film: DKNewsreel = scene.film
 	_check(film != null and not scene.get_node("Hud").visible, "film açılıyor, oyun yazıları gizli")
-	var total := 0.0
+	_check(film.shots[0]["set"] == "static" and float(film.shots[0]["seconds"]) >= 2.0 and float(film.shots[0]["seconds"]) <= 3.0, "film 2-3 saniye tüplü televizyon karlanmasıyla açılıyor")
+	await _until(func() -> bool: return film.ready_to_roll)
+	_check(film.ready_to_roll and film.index == 0, "plato karlanma sürerken kuruldu")
+	var march := 0.0
+	var playing := false
+	var sets := []
 	for shot in film.shots:
-		total += float(shot["seconds"])
-	_check(total <= DKNewsreel.MUSIC.get_length(), "film (%.1f sn) müziğe sığıyor" % total)
+		playing = (playing or shot.get("sound", "") == "march") and shot.get("sound", "") != "cut"
+		march += float(shot["seconds"]) if playing else 0.0
+		if not sets.has(shot["set"]):
+			sets.append(shot["set"])
+	_check(march > 20.0 and march <= DKNewsreel.MUSIC.get_length(), "devletin filmi (%.1f sn) marşa sığıyor" % march)
+	_check(sets == ["static", "home", "land", "real"], "sıra: karlanma, ev, güneşli ülke, gerçek gar")
 	for i in film.shots.size() - 1:
 		film._next()
 		await process_frame
-	_check(DKDaylight.is_day and scene.view == scene.View.FILM, "bütün çekimler gündüz kuruldu")
+	_check(film.index == film.shots.size() - 1 and not root.disable_3d, "son çekim oyunun kendi garı")
 	var key := InputEventKey.new()
 	key.keycode = KEY_SPACE
 	key.pressed = true
 	root.push_input(key, true)
 	await process_frame
-	_check(scene.view == scene.View.WALK and scene.day == 1 and not DKDaylight.is_day, "Boşluk filmi geçiyor, Gün 1 gecesi başlıyor")
-	_check(scene.drive.km < -4.0 and scene.drive.speed_kmh > 45.0 and scene.player.seated, "oyuncu kabinde oturuyor, tren yanaşıyor")
+	_check(scene.view == scene.View.WALK and scene.day == 1 and DKDaylight.is_day and not root.disable_3d, "Boşluk filmi geçiyor, Gün 1 sabahı başlıyor")
+	_check(scene.station_here() == "KORVAN" and scene.life.phase == "shift" and not scene.player.seated, "oyuncu Korvan'da duran trende uyanıyor: %s" % scene.drive.clock_text())
 
 
 func _check_tutorial() -> void:
 	var tutorial: DKTutorial = scene.tutorial
 	var player: DKPlayerController = scene.player
 	var desk: DKDoorDesk = scene.desk
-	_check(tutorial.current() == "look", "öğretici kabinde başlıyor")
+	_check(tutorial.current() == "look", "öğretici yatağın yanında başlıyor")
 	tutorial._time = 3.0
 	player.look(Vector2(500, 0))
-	await _step("brake")
-	# Hiç dokunulmasa da tren ilk garda durur
-	scene.drive.km = -0.9
-	await _until(func() -> bool: return scene.station_here() != "")
-	_check(scene.station_here() == "KORVAN" and scene.drive.speed_kmh <= 0.5, "tren Korvan'da duruyor: %s, Km %.2f, %.2f km/s" % [scene.station_here(), scene.drive.km, scene.drive.speed_kmh])
-	_check(scene.drive.clock_seconds < 22 * 3600, "kalkıştan önce varıldı: %s" % scene.drive.clock_text())
-	await _step("stand")
-	player.stand_up()
+	await _step("letter")
+	scene.life.read_letter()
+	scene.life.card.press("close")
 	await _step("door")
 	player.position = scene.INSIDE_SPOT
 	scene.car._use_door(1)
@@ -110,14 +114,25 @@ func _check_tutorial() -> void:
 	scene.drive.speed_kmh = 40.0
 	await _step("map")
 	scene.open_map()
-	await _step("end")
+	await _step("brake")
 	scene.map.close()
+	scene.drive.km = 49.2
+	scene.drive.lever = 5
+	# Hiç dokunulmasa da tren son garda durur
+	await _until(func() -> bool: return scene.station_here() != "")
+	_check(scene.station_here() == "TEMRA-2" and scene.drive.speed_kmh <= 0.5, "tren Temra-2'de duruyor: Km %.2f" % scene.drive.km)
+	await _step("unload")
+	scene.car._use_door(1)
+	await _step("sign")
+	scene.life.finish_shift()
+	scene.life.card.press("close")
+	await _step("end")
 	tutorial.stop()
 
 
 func _check_hall() -> void:
 	for code in ["KORVAN", "TEMRA-2"]:
-		scene.stop_at(code)
+		scene.travel_to(code)
 		await process_frame
 		var station: DKStation = scene.world.station(code)
 		var door_z: float = station._builder._door_z()
@@ -130,7 +145,7 @@ func _check_hall() -> void:
 			await physics_frame
 		_hold(KEY_W, false)
 		_check(station.is_in_hall(player.global_position) and absf(player.position.y - DKStationBuilder.PLATFORM) < 0.06, "%s salonuna yürünüyor: %s" % [code, player.position])
-		await create_timer(1.2).timeout
+		await create_timer(1.6).timeout
 		_check(scene._hall.volume_db > -20.0 and scene._crowd.volume_db < -25.0, "salonun kendi sesi var")
 		var inside: Array = station.people.filter(func(f: DKFigure) -> bool: return station.is_in_hall(f.global_position))
 		_check(inside.size() >= 8 and inside.any(func(f: DKFigure) -> bool: return f.mode == "read"), "%s salonunda %d kişi var" % [code, inside.size()])

@@ -24,7 +24,10 @@ static func is_day_service(days_config: Dictionary, day: int) -> bool:
 
 ## Seferin kalkış ve varış saati: {"dep": "22:00", "arr": "00:10"}
 static func timetable(data: DKDataLoader, day: int) -> Dictionary:
-	var week := int(data.get_week_for_day(day)["week"])
+	var settings := data.get_week_for_day(day)
+	if settings.has("timetable"):
+		return settings["timetable"]
+	var week := int(settings["week"])
 	var source: Array = data.route_map["weekly_service"]
 	if is_day_service(data.days_config, day):
 		source = data.days_config["day_service"]["timetable"]

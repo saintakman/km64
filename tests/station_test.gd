@@ -27,8 +27,9 @@ func _run() -> void:
 
 	# Gündüz seferi: takvim, ışık ve saat
 	_check(scene.day == 3 and DKDaylight.is_day and scene.drive.clock_text() == "11:50", "Gün 3 gündüz başlıyor: %s" % scene.drive.clock_text())
-	var story_nights := [1, 2, 4, 5, 6, 10, 14, 18, 21, 25, 30, 35]
+	var story_nights := [2, 4, 5, 6, 10, 14, 18, 21, 25, 30, 35]
 	_check(story_nights.all(func(d: int) -> bool: return not DKDaylight.is_day_service(data.days_config, d)), "hikâye geceleri gece kaldı")
+	_check(DKDaylight.is_day_service(data.days_config, 1), "Gün 1 vardiyası gündüz, akşam oyuncunun")
 	_check(range(1, 36).all(func(d: int) -> bool: return DKDaylight.timetable(data, d).has("dep")), "her günün tarifesi var")
 
 	# Bütün garlar gece ve gündüz kuruluyor
