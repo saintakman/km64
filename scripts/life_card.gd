@@ -8,10 +8,9 @@ signal picked(id: String)
 const WIDTH := 344.0
 const MARGIN := 18.0
 const ROW := 26.0
-const PAPER := Color8(226, 219, 198)
-const HEAD_FONT := 24
 
 var shown := {}
+var shift: DKShiftCard         ## açık mesai kartı
 
 var _shade := ColorRect.new()
 var _root := Control.new()
@@ -32,9 +31,15 @@ func open(card: Dictionary) -> void:
 	_clear()
 	visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_shade.color.a = 1.0 if card.get("dark", false) else 0.6
+	_shade.color.a = 0.6
 	if card.has("issue"):
-		_draw_newspaper(card["issue"], str(card["lead"]))
+		var sheet := DKNewspaperSheet.new()
+		_draw_sheet(sheet, DKNewspaperSheet.SIZE)
+		sheet.fill(card["issue"])
+	elif card.has("shift"):
+		shift = DKShiftCard.new()
+		_draw_sheet(shift, DKShiftCard.SIZE)
+		shift.fill(card["shift"])
 	else:
 		_draw_card()
 	for id in _buttons:
@@ -58,7 +63,18 @@ func has_button(id: String) -> bool:
 	return _buttons.has(id) and not _buttons[id].disabled
 
 
+## Kart basılınca düğme değişir.
+func swap_button(entry: Dictionary) -> void:
+	var old: Button = _buttons.values()[0]
+	var at := Rect2(old.position, old.size)
+	_buttons.clear()
+	old.queue_free()
+	_button(_root, entry, at)
+	_buttons[entry["id"]].grab_focus()
+
+
 func _clear() -> void:
+	shift = null
 	_buttons.clear()
 	for child in _root.get_children():
 		_root.remove_child(child)
@@ -101,31 +117,15 @@ func _draw_card() -> void:
 	panel.position = ((Vector2(640, 360) - panel.size) * 0.5).round()
 
 
-## Kuzeyin Sesi: başlık, manşet, düzeltme kutusu, kısa haber ve hava.
-func _draw_newspaper(issue: Dictionary, lead: String) -> void:
-	DKMenuStyle.label(_root, lead, Rect2(0, 4, 640, 16), Color(0.72, 0.71, 0.66))
-	var sheet := DKMenuStyle.card(_root, Rect2(130, 24, 380, 296))
-	sheet.add_theme_stylebox_override("panel", DKMenuStyle.box(PAPER, Color8(150, 142, 120), 1, 0))
-	var ink := DKMenuStyle.INK
-	DKMenuStyle.label(sheet, issue["title"], Rect2(14, 4, 352, 34), ink, 32)
-	_rule(sheet, Rect2(14, 42, 352, 2))
-	DKMenuStyle.label(sheet, "Sayı %d" % issue["issue"], Rect2(16, 44, 110, 14), DKMenuStyle.FADED, 11, HORIZONTAL_ALIGNMENT_LEFT)
-	DKMenuStyle.label(sheet, issue["date"], Rect2(14, 44, 352, 14), DKMenuStyle.FADED, 11)
-	DKMenuStyle.label(sheet, issue["price"], Rect2(254, 44, 110, 14), DKMenuStyle.FADED, 11, HORIZONTAL_ALIGNMENT_RIGHT)
-	_rule(sheet, Rect2(14, 60, 352, 1))
-	var y := 64.0
-	y += _paragraph(sheet, issue["main_headline"], Rect2(16, y, 348, 0), HEAD_FONT, HORIZONTAL_ALIGNMENT_CENTER) + 4.0
-	y += _paragraph(sheet, issue["main_body"], Rect2(16, y, 348, 0), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT) + 8.0
-	_rule(sheet, Rect2(14, y, 352, 1))
-	y += 6.0
-	var left := _paragraph(sheet, str(issue["side_label"]).to_upper(), Rect2(16, y, 164, 0), 11, HORIZONTAL_ALIGNMENT_LEFT, DKMenuStyle.RED)
-	left += _paragraph(sheet, issue["side_body"], Rect2(16, y + left, 164, 0), 12, HORIZONTAL_ALIGNMENT_LEFT)
-	var right := _paragraph(sheet, issue["brief"], Rect2(198, y, 166, 0), 12, HORIZONTAL_ALIGNMENT_LEFT) + 6.0
-	right += _paragraph(sheet, "Hava: " + str(issue["weather"]), Rect2(198, y + right, 166, 0), 11, HORIZONTAL_ALIGNMENT_LEFT, DKMenuStyle.FADED)
-	_rule(sheet, Rect2(189, y, 1, maxf(left, right)))
-	y += maxf(left, right) + 10.0
-	sheet.size.y = maxf(y, 250.0)
-	_button(_root, shown["buttons"][0], Rect2(240, minf(sheet.position.y + sheet.size.y + 6.0, 332.0), 160, 22))
+## Gazete ve mesai kartı ekranın ortasında durur, düğme sağ yanda kalır.
+func _draw_sheet(sheet: Control, room: Vector2) -> void:
+	sheet.size = room
+	sheet.position = ((Vector2(640, 360) - sheet.size) * 0.5).round()
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR      # eğik damga ve ince çizgi pürüzsüz kalsın
+	_root.add_child(sheet)
+	_paragraph(_root, tr(shown.get("lead", "")), Rect2(8, 14, sheet.position.x - 20.0, 0), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_LEFT, Color(0.8, 0.78, 0.71))
+	var x := sheet.position.x + sheet.size.x + 10.0
+	_button(_root, shown["buttons"][0], Rect2(x, 326, minf(632.0 - x, 120.0), 22))
 
 
 func _paragraph(parent: Node, words: String, at: Rect2, font_size: int, align: HorizontalAlignment, color := DKMenuStyle.INK) -> float:

@@ -3,6 +3,7 @@
 ## v0.06
 - **GDD v4.3:** yaşam simülasyonu ve yeni ekonomi (§5, §10).
 - **İlk tam gün:** sabah mektubu, vardiya, maaş, Korvan'da altı dükkân, aileye para, uyku, gün sonu gazetesi (`scripts/life_day.gd`, `scripts/life_card.gd`, `data/life.json`). 2. güne geçiş bilerek kapalı.
+- **Gazete ve gün sonu:** fotoğraflı klasik gazete sayfası (`scripts/newspaper_sheet.gd`), basılan ve damgalanan mesai kartı (`scripts/shift_card.gd`).
 - **Açılış filmi** baştan yapıldı: televizyon karlanması, memurun yoksul evi, görev emri, devletin güneşli filmi, gerçek gar (`scripts/newsreel.gd`, `scripts/film_set.gd`).
 - **Tren:** koridor 1,6 m, tavan 2,55 m, büyük ön cam; ray, dış gövde ve garlar uyarlandı.
 - **Başlangıç:** Gün 1, 07:10, trendeki yatağın yanında. Sefer Korvan → Temra-2. Öğretici 17 adım.

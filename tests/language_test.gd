@@ -4,7 +4,7 @@ extends SceneTree
 ## Çalıştırma: godot --headless --script res://tests/language_test.gd
 
 const SCREENS := ["train_test_scene", "comforts", "hand_items", "train_car", "cab_radio", "cab_panel", "sidearm", "pause_menu", "settings", "settings_card",
-	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel", "train_home", "train_systems", "line_scenery", "life_day", "life_card"]
+	"title_screen", "map_menu", "desk_papers", "question_menu", "stamp_menu", "station", "boarding", "train_drive", "tutorial", "newsreel", "train_home", "train_systems", "line_scenery", "life_day", "life_card", "shift_card"]
 const IN_WORLD := ["Sayı %d", "%s, lütfen.", " %s köyünden kızakla geldim.", "MV-761 İDARESİ", "Onaylı nüsha. Haritada olmayan yer yoktur.", "ÇAY · KAHVE", "Türkçe", "TÜNEL · 300 m", "GÜZEL MANZARA\\n→", "ŞUBAT\\n1977"]
 
 var _failures: int = 0

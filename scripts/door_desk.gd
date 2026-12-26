@@ -447,6 +447,10 @@ func _desk_position(screen_position: Vector2) -> Vector2:
 
 
 ## Geçici damga sesi: tahta masaya tok bir vuruş. Faz 1'de gerçek kayıtla değişir.
+func play_stamp() -> void:
+	_stamp_sound.play()
+
+
 func _make_thump() -> AudioStreamWAV:
 	var rate := 22050
 	var noise := RandomNumberGenerator.new()

@@ -7,6 +7,7 @@ extends Node
 
 signal ended                       ## son kâğıt da kapandı
 
+const NIGHT := 0.25                ## gazete okunurken kabinin loşluğu
 const DATA := "res://data/life.json"
 const MIDNIGHT := 86400.0          ## saat burada durur, uyumak için acele yoktur
 
@@ -286,29 +287,43 @@ func sleep() -> void:
 	var tween := create_tween()
 	tween.tween_property(_curtain, "color:a", 1.0, 1.2)
 	tween.tween_interval(0.6)
-	tween.tween_callback(_show_newspaper)
+	tween.tween_callback(func() -> void:
+		_scene.get_node("Hud").visible = false
+		_show_newspaper())
+	tween.tween_property(_curtain, "color:a", NIGHT, 0.8)      # kabin gazetenin arkasında loş görünür
 
 
 func _show_newspaper() -> void:
 	var issue := newspaper()
-	_show({"issue": issue, "lead": "Kapının altından bir gazete itildi.", "dark": true, "closable": false, "buttons": [{"id": "sum", "text": "Günün hesabı"}]})
+	_show({"issue": issue, "lead": "Kapının altından bir gazete itildi.", "closable": false, "buttons": [{"id": "sum", "text": "Mesai kartı"}]})
 
 
 ## Bugün ne yaptıysan yarın sabahın gazetesi onu devletin ağzıyla yazar.
 func newspaper() -> Dictionary:
 	var news: Array = ["day1_wrong" if not turned_away.is_empty() else "day1_clean"] if right + wrong > 0 and (wrong == 0 or not turned_away.is_empty()) else []
 	var issue := DKPassengerGenerator.new(_scene.data).build_newspaper_issue(_scene.day, "steppe", news, turned_away)
+	var page: Dictionary = config["newspaper"]
+	issue.merge({"photo": page["photo"], "caption": page["caption"], "shorts": page["shorts"], "strip": page["strip"]})
+	issue.merge(page["stories"][news[0] if not news.is_empty() else "other"])
 	issue["brief"] = config["briefs"]["money" if sent > 0 else "cinema" if flags.has("film") else "quiet"]
 	return issue
 
 
 func _show_sum() -> void:
 	var words: Dictionary = config["day_end"]
-	_show({"title": "GÜN 1 BİTTİ", "dark": true, "closable": false,
-		"body": [tr(words["ate"] if flags.has("meal") else words["slept_hungry"]), tr(words["sent"]) % sent if sent > 0 else tr(words["not_sent"])],
-		"rows": [[tr("Sabah cebinde"), "%d R" % int(config["start_money"])], [tr("Maaş"), "+%d R" % earned], [tr("Şehirde harcanan"), "-%d R" % spent],
+	var table := DKDaylight.timetable(_scene.data, _scene.day)
+	_show({"closable": false, "lead": "Bugünün kutusunu del, gün kapansın.", "shift": {"day": _scene.day,
+		"rows": [[tr("Sefer"), "%s-%s" % [table["dep"], table["arr"]]], [tr("Doğru karar"), str(right)], [tr("Yanlış karar"), str(wrong)],
+			[tr("Sabah cebinde"), "%d R" % int(config["start_money"])], [tr("Maaş"), "+%d R" % earned], [tr("Şehirde harcanan"), "-%d R" % spent],
 			[tr("Köye gönderilen"), "-%d R" % sent], [tr("Kalan"), "%d R" % money()]],
-		"buttons": [{"id": "end", "text": "Ana menüye dön"}]})
+		"notes": [tr(words["ate"] if flags.has("meal") else words["slept_hungry"]), tr(words["sent"]) % sent if sent > 0 else tr(words["not_sent"])]},
+		"buttons": [{"id": "punch", "text": "Kartı bas"}]})
+
+
+func _punch_card() -> void:
+	card.shift.hit.connect(_scene.desk.play_stamp)
+	card.shift.punch()
+	card.swap_button({"id": "end", "text": "Ana menüye dön"})
 
 
 # --- Kart ---
@@ -335,6 +350,8 @@ func _on_picked(id: String) -> void:
 			_scene.show_saves()
 		"sum":
 			_show_sum()
+		"punch":
+			_punch_card()
 		"end":
 			ended.emit()
 		_:

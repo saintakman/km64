@@ -239,6 +239,26 @@
   "cinema": "Kültür: “Zamanında Gelen” dün akşam kapalı gişe oynandı. Boş koltuklar da doluydu.",
   "quiet": "Asayiş: Korvan'da akşam sakin geçti. Sakin geçmeyen yerler bildirilmedi."
  },
+ "newspaper": {
+  "notes": "Gazetenin değişmeyen köşeleri. stories: günün manşetine göre alt başlık ve ikinci paragraf. Fotoğraf: tools/gazete_fotografi.py.",
+  "photo": "res://assets/newspaper/korvan.png",
+  "caption": "Korvan Garı, dün sabah. Sefer 761 zamanında.",
+  "shorts": [
+   ["Fırın kuyruğu kaldırıldı", "Merkez Fırın önündeki kuyruk dün sona erdi. Fırın kapatılmıştır."],
+   ["Baraj", "Temra barajı yıl hedefini şubatta aştı. Hedef martta açıklanacak."],
+   ["Kayıp eşya", "Garda bir eldiven bulundu. Teki aranmıyor."]
+  ],
+  "strip": {
+   "left": ["Satranç", "Beyaz oynar, kazanır. Siyahın itiraz süresi dolmuştur."],
+   "slogan": ["UYANIK YURTTAŞ UYUMAZ", "Komşunuz uyuyor mu? Yazın."],
+   "right": ["Yıldız Sineması", "“Güneşin Hattı”, üçüncü yılında. Çıkışta alkış zorunlu değildir, sayılır."]
+  },
+  "stories": {
+   "day1_wrong": { "subhead": "İdare: “Yurttaş peronda kalmayı kendi seçti”", "more": "Belgelerin eksiksiz olduğu, bunun ise şüphe uyandırdığı öğrenildi. Sefer 761 saatinde kalktı. Boş kalan ranza da saatinde kalktı." },
+   "day1_clean": { "subhead": "İdare: “Teşekkür edilmeyecektir”", "more": "Memurun adı, başka memurların da aynısını yapabileceği düşünülmesin diye yazılmamıştır. Yolcular memnuniyetlerini Temra-2'de imzaladı." },
+   "other": { "subhead": "İdare: “Haber budur”", "more": "Sefer 761 Korvan'dan kalktı ve Temra-2'ye vardı. Aradaki yol hakkında bilgi verilmemiştir." }
+  }
+ },
  "day_end": {
   "slept_hungry": "Aç yattın.",
   "ate": "Karnın tok yattın.",

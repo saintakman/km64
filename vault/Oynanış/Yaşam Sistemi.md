@@ -16,9 +16,10 @@ GDD v4.3. Oyuncu yalnızca bir treni işletmemeli; o trenin içinde kendisine ai
 - Gün, oyuncu uyuyunca biter. Saat 00.00'da durur.
 - Hiçbir şey yapmadan geçirilen akşam da geçerlidir.
 - Gazete gün sonunda gelir ve o günün kararını yazar.
+- Gün mesai kartıyla kapanır.
 
 ## Gün 1 (oynanıyor)
-07:10 uyanma, Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza → 17:40 Korvan, maaş → akşam şehirde → yatak → gazete, günün hesabı.
+07:10 uyanma, Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza → 17:40 Korvan, maaş → akşam şehirde → yatak → gazete → mesai kartı.
 
 **2. gün kapalıdır.** Eğlenceliyse genişletilir.
 
@@ -32,6 +33,10 @@ GDD v4.3. Oyuncu yalnızca bir treni işletmemeli; o trenin içinde kendisine ai
 | Yıldız Sineması | Bilet 8 R |
 
 Battaniye, roman ve kartpostal kabinde görünür. Kaynak: `data/life.json`, kod: `scripts/life_day.gd`, test: `tests/life_test.gd`.
+
+## Gün sonu
+1. **Kuzeyin Sesi:** klasik devlet gazetesi. Tek satır manşet, noktalı baskılı fotoğraf, düzeltme kutusu, küçük haberler, altta slogan. Metin: `data/newspapers.json` ve `data/life.json` (`newspaper`). Kod: `scripts/newspaper_sheet.gd`. Fotoğraf: `tools/gazete_fotografi.py`.
+2. **Mesai kartı:** günün kararları ve parası. Oyuncu kartı basar, 35 kutudan bugünkü delinir, kırmızı "GÜN 1 KAPANDI" damgası iner. Kod: `scripts/shift_card.gd`.
 
 ## Aile
 Eş Vera, çocuk Misha ve anne köyde. Her mektup para istemez, çoğu sıradan haberdir. Gönderilen ve gönderilmeyen paranın sonucu sonraki mektuplarda görünür, kimse suçlamaz.

@@ -49,7 +49,7 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 - `DKCampaignCalendar`: `date_for_day()`
 
 - `DKStationHall`, `DKHallPieces`: gar salonları · `DKTown`: kasabalar · `DKLineScenery`: garların arası · `DKTrainSystems`: konsol ve korna · `DKTrainHome`: memurun köşesi · `DKType`: fontlar
-- `DKLifeDay`: günün akışı, maaş, dükkânlar, uyku · `DKLifeCard`: mektup, pusula, gazete kâğıdı · `DKNewsreel`, `DKFilmSet`: açılış filmi ve platosu. Plato kendi dünyasında, karlanma sürerken kurulur; oyunun sahnesine dokunmaz
+- `DKLifeDay`: günün akışı, maaş, dükkânlar, uyku · `DKLifeCard`: mektup, pusula, dükkân · `DKNewspaperSheet`: gazete sayfası · `DKShiftCard`: mesai kartı · `DKNewsreel`, `DKFilmSet`: açılış filmi ve platosu. Plato kendi dünyasında, karlanma sürerken kurulur; oyunun sahnesine dokunmaz
 
 ## Testler
 `tests/` içindeki her dosya ayrı çalışır. `route_test` salonları, kasabaya yürüyüşü, yolu ve konsolu; `surface_test` trende titreyen yüzeyleri; `teleport_test` ışınlanmayı, öğreticiyi ve Esc menüsünü; `life_test` ilk tam günü, `clipping_test` tabela ve tabloların duvara girmediğini denetler.

@@ -587,10 +587,6 @@
   "en": "DUTY SHEET",
   "de": "DIENSTZETTEL"
  },
- "GÜN 1 BİTTİ": {
-  "en": "DAY 1 IS OVER",
-  "de": "TAG 1 IST VORBEI"
- },
  "GÜNEŞİN HATTI": {
   "en": "LINE OF THE SUN",
   "de": "LINIE DER SONNE"
@@ -654,10 +650,6 @@
  "Günü bitirmek için yatağına yat.": {
   "en": "Lie down in your bed to end the day.",
   "de": "Leg dich ins Bett, um den Tag zu beenden."
- },
- "Günün hesabı": {
-  "en": "The day's accounts",
-  "de": "Abrechnung des Tages"
  },
  "Hareket memuru": {
   "en": "Dispatcher",
@@ -1950,5 +1942,37 @@
  "“Yurttaş. Adınıza görev emri var. İtiraz makamı yoktur.”": {
   "en": "“Citizen. There is a duty order in your name. There is no office for objections.”",
   "de": "„Bürger. Ein Dienstbefehl auf Ihren Namen. Eine Beschwerdestelle gibt es nicht.“"
+ },
+ "Mesai kartı": {
+  "en": "Time card",
+  "de": "Stempelkarte"
+ },
+ "GÜNLÜK MESAİ KARTI": {
+  "en": "DAILY TIME CARD",
+  "de": "TAGES-STEMPELKARTE"
+ },
+ "Kuzey Demiryolları · Sefer 761 · Gün %d/%d": {
+  "en": "Northern Railways · Service 761 · Day %d/%d",
+  "de": "Nordbahn · Zug 761 · Tag %d/%d"
+ },
+ "Bugünün kutusunu del, gün kapansın.": {
+  "en": "Punch today's box and close the day.",
+  "de": "Loche das heutige Feld, dann ist der Tag zu Ende."
+ },
+ "Kartı bas": {
+  "en": "Punch the card",
+  "de": "Karte stempeln"
+ },
+ "GÜN %d": {
+  "en": "DAY %d",
+  "de": "TAG %d"
+ },
+ "KAPANDI": {
+  "en": "CLOSED",
+  "de": "BEENDET"
+ },
+ "Sefer": {
+  "en": "Service",
+  "de": "Fahrt"
  }
 }

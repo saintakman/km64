@@ -9,7 +9,7 @@ Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazıl�
 Windows dosyası: depoda `surumler/Km64-v0.06.exe`.
 
 **Yeni:**
-- [[Yaşam Sistemi]]: ilk tam gün; mektup, vardiya, maaş, Korvan akşamı, aileye para, uyku, gazete. 2. gün kapalı
+- [[Yaşam Sistemi]]: ilk tam gün; mektup, vardiya, maaş, Korvan akşamı, aileye para, uyku, klasik gazete, damgalanan mesai kartı. 2. gün kapalı
 - [[Oyunun Girişi]]: yeni açılış filmi, oyun artık sabah başlıyor, 17 adımlı öğretici
 - [[MV-761]]: geniş koridor, yüksek tavan, büyük ön cam
 - [[Ekonomi ve Yükseltmeler]]: dört harcama alanı

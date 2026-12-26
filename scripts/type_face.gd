@@ -6,6 +6,8 @@ const TEXT := preload("res://assets/fonts/IBMPlexSansCondensed-Regular.ttf")   #
 const SIGN := preload("res://assets/fonts/IBMPlexSansCondensed-Medium.ttf")    ## tabelalar
 const TYPED := preload("res://assets/fonts/IBMPlexMono-Regular.ttf")           ## daktiloyla yazılmış belgeler
 const HAND := preload("res://assets/fonts/Caveat.ttf")                         ## el yazısı
+const NEWS := preload("res://assets/fonts/OldStandard-Regular.ttf")               ## gazete
+const NEWS_BOLD := preload("res://assets/fonts/OldStandard-Bold.ttf")             ## gazete başlıkları
 const SIGN_SIZE := 72
 const PRINT_SCALE := 4                                                          ## eşya baskıları ve belgeler bu kadar sık çizilir
 

@@ -151,13 +151,35 @@ func _check_night() -> void:
 	_check(issue.get("main_headline", "") == "BELGESİ TAMDI, TRENE ALINMADI" and not str(issue["main_body"]).contains("{"), "gazete o günün kararını yazıyor: %s" % issue.get("main_body", ""))
 	_check(str(issue["side_body"]).contains("Böyle biri hiç olmamıştır"), "eski makinist gazetede siliniyor")
 	_check(str(issue["brief"]).contains("havale"), "havale gazeteye geçiyor")
+	_check_pages(issue)
 	await _key(KEY_ESCAPE)
 	_check(life.card.visible, "gazete Esc ile kapanmıyor")
 	life.card.press("sum")
-	_check(life.card.has_button("end"), "günün hesabı")
+	_check(life.card.shift != null and life.card.has_button("punch") and not life.card.has_button("end"), "mesai kartı basılmayı bekliyor")
+	life.card.press("punch")
+	await create_timer(0.4).timeout
+	_check(life.card.shift.is_punched() and life.card.has_button("end"), "kutu delindi, damga indi")
 	life.card.press("end")
 	await scene_changed
 	_check(current_scene is DKTitleScreen, "gün bitti, ana menü; 2. güne geçilmedi")
+
+
+## Hangi haber çıkarsa çıksın yazılar sayfaya sığmalı.
+func _check_pages(issue: Dictionary) -> void:
+	var lowest := 0.0
+	for entry in scene.data.newspapers["main_headlines"].filter(func(e: Dictionary) -> bool: return str(e.get("trigger_flag", "")) in ["day1_clean", "day1_wrong", "<null>"]):
+		for kind in life.config["newspaper"]["stories"].values():
+			for brief in life.config["briefs"].values():
+				for weather in scene.data.newspapers["weather_reports_by_biome"]["steppe"]:
+					var page := issue.duplicate()
+					page.merge(kind, true)
+					page.merge({"main_headline": entry["headline"], "main_body": entry["body"], "brief": brief, "weather": weather}, true)
+					var sheet := DKNewspaperSheet.new()
+					life.card.add_child(sheet)
+					sheet.fill(page)
+					lowest = maxf(lowest, sheet.lowest)
+					sheet.free()
+	_check(lowest > 200.0 and lowest < DKNewspaperSheet.STRIP - 3.0, "bütün haberler sayfaya sığıyor (en alt %.0f)" % lowest)
 
 
 func _frames(count: int) -> void:

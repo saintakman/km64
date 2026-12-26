@@ -98,7 +98,7 @@
 
 **Korna:** Kabindeki ipten ya da **H** ile çalınır, hava harcar. Garda biri karşılık verir, açık arazide yankısı döner.
 
-**Yazılar:** Piksel fontlar kalktı. Menü, tabela ve kitapçık ince IBM Plex Sans Condensed, belgeler daktilo gibi IBM Plex Mono, el yazıları Caveat. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
+**Yazılar:** Piksel fontlar kalktı. Menü, tabela ve kitapçık ince IBM Plex Sans Condensed, belgeler daktilo gibi IBM Plex Mono, el yazıları Caveat, gazete Old Standard. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
 
 **Açılış ekranı ve ikon:** Gece, karlı çamlar arasında trenin burnu; solda büyük piksel harflerle **KM 64**, altında turuncu "Sefer 761 · 1987 Kışı". Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Resmin üstünde ana menü durur (§2E). İkon aynı burnun piksel çizimidir.
 
@@ -267,7 +267,8 @@ Gazete bu günlerde propaganda dolgusu yerine aynı olayı "müjde" diliyle duyu
 
 - **Gün, oyuncu uyuyunca biter.** Saat 00.00'da durur, kimse yatmaya zorlanmaz.
 - **Hiçbir şey yapmadan geçirilen akşam da geçerlidir.** Ceza ya da kaçan ödül uyarısı yoktur.
-- **Gazete gün sonunda gelir** ve o günün kararını yazar.
+- **Gazete gün sonunda gelir** ve o günün kararını yazar. Klasik bir devlet gazetesidir: tek satır manşet, noktalı baskılı fotoğraf, düzeltme kutusu, küçük haberler, altta slogan.
+- **Gün mesai kartıyla kapanır:** resmî kartta günün kararları ve parası yazar. Oyuncu kartı basar, 35 kutudan bugünkü delinir, "GÜN 1 KAPANDI" damgası iner.
 - **Hikâyenin gece vardiyaları durur** (§5C). O günlerde serbest zaman vardiyadan önceye alınır.
 
 ### B. Bir Vardiya (12–18 dk)
@@ -488,7 +489,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 | 5 | Km 64 Donmuş Makas #12 onarımı ve ilk örtbas maddesi. | Yuri Demski |
 | 6 | Kırık makas işareti ve ilk rüşvet teklifi. | Mila Orska |
 
-- **Gün 1 baştan sona (v4.3):** 07:10 uyanma ve Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza → 17:40 Korvan, maaş → akşam şehirde → yatak → gazete ve günün hesabı. **Oyun şimdilik burada biter, 2. gün kapalıdır.**
+- **Gün 1 baştan sona (v4.3):** 07:10 uyanma ve Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza → 17:40 Korvan, maaş → akşam şehirde → yatak → gazete → mesai kartı. **Oyun şimdilik burada biter, 2. gün kapalıdır.**
 - **Önceki makinist:** Gazetenin "Düzeltme" köşesi böyle birinin hiç olmadığını yazar. Örgüt ya da köy ipliği açmaz.
 - **Gün 1 yolcuları:** Korvan'da 5 kişi (Oleg Brodek ve dört kişi), hepsi Temra-2'de iner. En az biri kadındır.
 - **Gün 1 kuralları:** Yol Fişi + İkamet Karnesi zorunlu; tarih, isim veya güzergâh uyuşmayan alınmaz; yolcular inmeden önce uyandırılır. Bakanlık Muafiyet Kartı kuralı Gün 4 genelgesinde gelir.
