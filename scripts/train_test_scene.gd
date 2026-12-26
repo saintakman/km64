@@ -426,6 +426,7 @@ func _track_station() -> void:
 	if here != "" and here != _last_station:
 		_last_station = here
 		var station := world.station(here)
+		boarding.station = station
 		_chime.play()
 		atmosphere.arrive()
 		var lines: Array = station.announcements() if station != null else []
@@ -472,6 +473,7 @@ func _on_door_opened() -> void:
 	if life.phase == "evening":
 		notify("Akşam kimse binmiyor. Kapı senin için açık.")
 		return
+	boarding.station = world.station(here)
 	var left := boarding.open_doors(here, day, calls.slice(calls.find(here) + 1))
 	if left > 0:
 		notify(tr("%d yolcu indi.") % left)

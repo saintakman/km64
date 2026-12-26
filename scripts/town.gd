@@ -21,6 +21,7 @@ const LAMP := Color(1.0, 0.66, 0.34)
 
 var seats: Array[Transform3D] = []
 var exhibits: Array = []                 ## {"id", "at", "size"}
+var doors: Array[DKDoorway] = []         ## apartman kapıları: gardan çıkanlar buralara girer
 var stalls: Array = []                   ## {"id", "at"}: satıcının yeri
 var area: Rect2                          ## x, z
 var look: Dictionary
@@ -303,11 +304,13 @@ func _balcony(spot: Transform3D, x: float, y: float, kind: int) -> void:
 
 
 func _entrance(spot: Transform3D, x: float) -> void:
-	_kit.place_at("kapi", spot * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, 0.06, 0)))
-	_box.box("canopy", _paint(Color(0.4, 0.4, 0.4)), spot * Vector3(x, 2.95, 0.6), _turned(spot, Vector3(2.6, 0.14, 1.2)), false)
-	_box.box("canopy", _paint(SNOW), spot * Vector3(x, 3.07, 0.6), _turned(spot, Vector3(2.5, 0.12, 1.15)), false)
-	_box.box("bulb", DKDaylight.lamp(LAMP), spot * Vector3(x, 2.82, 0.5), Vector3(0.16, 0.1, 0.16), false)
-	_kit.halo(spot * Vector3(x, 2.78, 0.5), LAMP, 1.5, 0.5)
+	var door := DKDoorway.create(_root, spot * Transform3D(Basis.IDENTITY, Vector3(x, 0.03, 0)), Color(0.36, 0.27, 0.2))
+	door.name = "Entrance_%d" % doors.size()
+	doors.append(door)
+	_box.box("canopy", _paint(Color(0.4, 0.4, 0.4)), spot * Vector3(x, 2.95, 0.85), _turned(spot, Vector3(2.6, 0.14, 1.7)), false)
+	_box.box("canopy", _paint(SNOW), spot * Vector3(x, 3.07, 0.85), _turned(spot, Vector3(2.5, 0.12, 1.65)), false)
+	_box.box("bulb", DKDaylight.lamp(LAMP), spot * Vector3(x, 2.82, 1.35), Vector3(0.16, 0.1, 0.16), false)
+	_kit.halo(spot * Vector3(x, 2.78, 1.35), LAMP, 1.5, 0.5)
 
 
 ## Vitrin, tente ve tabela. Tabela vitrinin üstünde kendi bandındadır.

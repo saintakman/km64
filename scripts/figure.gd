@@ -26,15 +26,21 @@ const LUGGAGE := [Color(0.62, 0.38, 0.22), Color(0.45, 0.31, 0.22), Color(0.4, 0
 ## Mesleğin eşyası. Sırtta: kazma, balta, kürek, olta. Sol elde: baston, kitaplar, sepet, madenci lambası.
 const TOOLS := {"miner": ["pickaxe", "lamp", "lamp", "shovel"], "logger": ["axe"], "hunter": ["rod", ""], "mason": ["pickaxe", "shovel", ""], "smith": ["", "shovel"], "fisher": ["rod", "basket"],
 	"student": ["books"], "teacher": ["books"], "elder": ["cane"], "mother": ["basket", ""], "seamstress": ["basket"]}
+const SMOCKS := [Color(0.72, 0.84, 1.05), Color(0.9, 0.86, 0.72), Color(0.66, 0.78, 0.68), Color(1.12, 0.8, 0.62), Color(0.7, 0.7, 0.74)]      ## süpürücülerin önlüğü
 const CALM := 22.0             ## bundan uzaktaki insan seyrek oynatılır
 const STILL := 60.0            ## bundan uzaktaki yalnızca yürürken oynatılır
 const STANCE := 0.6            ## adımın bu kadarında ayak yerdedir
 const TOE := 0.15              ## burnun ve topuğun bilekten uzaklığı
 const HEEL := 0.06
 const FOOT := 11              ## ayak kemikleri yalnızca Blender modelinde vardır; DKFigureMesh kemiklerinden sonra gelir
+const APART := 0.52            ## iki insanın ortası arasında kalan en az uzaklık
+const LOOK_OUT := 1.4          ## yürüyen, önündekini bu kadar kala görür
+const TILE := 1.5
 const PER_FRAME := 6           ## bir karede ağı takılan insan sayısı
 
 static var watched: Node3D     ## muhafızların gözünün takıldığı kişi (oyuncu)
+static var _crowd := {}         ## yürüyenlerin birbirine çarpmaması için: karo -> insanlar
+static var _crowd_frame := -1
 static var _eye_frame := -1
 static var _eye_view: Viewport   ## film kendi dünyasında, kendi kamerasıyla oynar
 static var _eye := Vector3.ZERO
@@ -46,6 +52,9 @@ static var _dressed := 0
 var mode := "idle"             ## idle, guard, sit, read, lie, window, vendor, sweep, plead, taken, nervous; filmde wave, salute, hold
 var speed := WALK_SPEED
 var look := {}
+
+var avoids := true             ## yürürken başkalarının çevresinden dolaşır
+var ground: DKStationMap       ## varsa basılan yerin yüksekliğini ve duvarları bilir
 
 var _route: Array[Vector3] = []
 var _patrol: Array[Vector3] = []
@@ -60,6 +69,12 @@ var _seen := VisibleOnScreenNotifier3D.new()
 var _yaw := 0.0                ## başın yönü
 var _saved := 0.0              ## atlanan karelerin süresi
 var _layers := 1
+var _facing := NAN             ## durunca dönülecek yön
+var _stuck := 0.0
+var _was_mode := ""
+var _change := 1.0             ## duruş değişiminin ilerleyişi, 1 = bitti
+var _pose_from := {}
+var _pose_now := {}
 var _task := -1                ## ağları ören iş; bitince -1
 var _woven: Array = []
 var _model: DKFigureModel     ## Blender modeli; yoksa ağı DKFigureMesh örer
@@ -169,7 +184,7 @@ static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
 			if rng.randf() < 0.4:
 				out["bag"] = LUGGAGE[rng.randi() % 4]
 		"sweeper":
-			out.merge({"coat": Color(0.76, 0.47, 0.22), "style": "padded", "hat": "ushanka", "hat_color": DARK, "broom": true}, true)
+			out.merge({"coat": Color(0.76, 0.47, 0.22), "style": "padded", "hat": "ushanka", "hat_color": DARK, "broom": ["twig", "push", "shovel"][rng.randi() % 3]}, true)
 		_:
 			var woman := rng.randf() < 0.5
 			out["coat"] = Color(COATS.values()[rng.randi() % COATS.size()])
@@ -192,17 +207,35 @@ static func role_look(role: String, rng: RandomNumberGenerator) -> Dictionary:
 	if TOOLS.has(role):
 		out["tool"] = TOOLS[role][rng.randi() % TOOLS[role].size()]
 	if role in ["soldier", "officer", "railwayman", "clerk", "sweeper"]:
-		out["hat_dye"] = Color.WHITE
-		out["dye"] = {"officer": Color(0.8, 0.82, 0.8), "railwayman": Color(0.6, 0.7, 1.3), "sweeper": Color(1.5, 0.95, 0.5)}.get(role, Color.WHITE)
+		out["hat_dye"] = Color.WHITE if role != "sweeper" else out["hat_dye"]
+		out["dye"] = {"officer": Color(0.8, 0.82, 0.8), "railwayman": Color(0.6, 0.7, 1.3), "sweeper": SMOCKS[rng.randi() % SMOCKS.size()]}.get(role, Color.WHITE)
 	elif role == "child":
 		out["size"] = rng.randf_range(0.94, 1.06)
 	return out
 
 
 ## Verilen noktalardan geçer, sonuncuda durup arrived yayar. Koordinatlar üst düğüme göredir.
-func go_to(points: Array) -> void:
+## wait: yola çıkmadan önce beklenen süre.
+func go_to(points: Array, wait := 0.0) -> void:
 	_patrol.clear()
 	_route.assign(points)
+	_pause = wait
+	_facing = NAN
+	_stuck = 0.0
+
+
+## Durduğu yerde yavaşça döner.
+func face(yaw: float) -> void:
+	_facing = yaw
+
+
+## Görünürlük katmanı: salonun lambaları yalnızca salondakileri aydınlatır.
+func set_layers(layers: int) -> void:
+	if layers == _layers:
+		return
+	_layers = layers
+	for instance in find_children("*", "VisualInstance3D", true, false):
+		instance.layers = layers
 
 
 ## Noktalar arasında sürekli gidip gelir.
@@ -243,13 +276,15 @@ func _camera_at() -> Vector3:
 
 func _step(delta: float) -> bool:
 	if _route.is_empty():
+		if not is_nan(_facing):
+			rotation.y = lerp_angle(rotation.y, _facing, 1.0 - exp(-4.0 * delta))
 		return false
 	if _pause > 0.0:
 		_pause -= delta
 		return false
 	var to := _route[0] - position
 	var flat := Vector2(to.x, to.z)
-	if flat.length() < 0.06:
+	if flat.length() < (0.06 if _route.size() == 1 else 0.22):
 		_route.pop_front()
 		if _route.is_empty():
 			if _patrol.is_empty():
@@ -259,12 +294,73 @@ func _step(delta: float) -> bool:
 				_route.assign(_patrol.slice(1))
 				_pause = randf_range(2.0, 7.0)
 		return false
-	if not _patrol.is_empty() and _is_blocked(to):
+	if avoids and _is_blocked(to):
 		return false
-	turn_to(atan2(flat.x, flat.y), delta)
-	position += to.limit_length(speed * delta)
-	_stride += speed * delta / _pace(speed) * STANCE
+	var way := flat.normalized()
+	var pace := 1.0
+	if avoids and _stuck < 3.0:
+		var turned := _steer(way, flat.length())
+		pace = clampf(turned.length(), 0.0, 1.0)
+		if pace < 0.15:
+			_stuck += delta
+			return false
+		way = turned.normalized()
+	var next := position + Vector3(way.x, 0, way.y) * minf(speed * pace * delta, flat.length())
+	if ground != null and way.dot(flat.normalized()) < 0.98 and not ground.is_open(next):
+		way = flat.normalized()
+		next = position + Vector3(way.x, 0, way.y) * minf(speed * pace * delta, flat.length())
+	# Çok beklerse aradan sıyrılır
+	_stuck = maxf(_stuck - delta * 0.5, 0.0) if pace > 0.6 else _stuck + delta
+	next.y = ground.floor_at(next) if ground != null else position.y + to.y * minf(speed * pace * delta / flat.length(), 1.0)
+	turn_to(atan2(way.x, way.y), delta)
+	position = next
+	_stride += speed * pace * delta / _pace(speed) * STANCE
 	return true
+
+
+## Yakındaki insanlar, karo karo; karede bir kez dizilir.
+static func _near(tree: SceneTree, at: Vector3) -> Array:
+	if _crowd_frame != Engine.get_process_frames():
+		_crowd_frame = Engine.get_process_frames()
+		_crowd.clear()
+		for one in tree.get_nodes_in_group("figures"):
+			if one.visible:
+				var tile := Vector2i(floori(one.global_position.x / TILE), floori(one.global_position.z / TILE))
+				if not _crowd.has(tile):
+					_crowd[tile] = []
+				_crowd[tile].append(one)
+	var out: Array = []
+	var middle := Vector2i(floori(at.x / TILE), floori(at.z / TILE))
+	for x in [-1, 0, 1]:
+		for z in [-1, 0, 1]:
+			out.append_array(_crowd.get(middle + Vector2i(x, z), []))
+	return out
+
+
+## Gidilecek yön, önündekilerin sağından ya da solundan dolaşacak biçimde; boyu 1'den kısaysa yavaşlar.
+func _steer(way: Vector2, left: float) -> Vector2:
+	var side := Vector2(-way.y, way.x)
+	var out := way
+	for other in _near(get_tree(), global_position):
+		if other == self or not is_instance_valid(other):
+			continue
+		var gap := Vector2(other.global_position.x - global_position.x, other.global_position.z - global_position.z)
+		var far := gap.length()
+		if far > LOOK_OUT or absf(other.global_position.y - global_position.y) > 1.0:
+			continue
+		if far < 0.02:
+			gap = side * 0.02
+			far = 0.02
+		var ahead := gap.dot(way)
+		var beside := gap.dot(side)
+		if ahead > 0.0 and ahead < left + 0.3 and absf(beside) < APART + 0.1:
+			if other.is_walking() and Vector2(sin(other.rotation.y), cos(other.rotation.y)).dot(way) > 0.5:
+				out *= clampf((ahead - APART) / 0.6, 0.0, 1.0)      # önündeki de aynı yöne gidiyor: arkasında kalır
+			else:
+				out -= side * (1.0 if beside >= 0.0 else -1.0) * (1.0 - absf(beside) / (APART + 0.1)) * (LOOK_OUT - ahead) * 1.5
+		if far < APART:
+			out -= gap / far * (APART - far) * 7.0
+	return out.limit_length(1.0)
 
 
 ## Elindeki bavulu bırakır; bavul ayağının dibinde, üst düğümde kalır.
@@ -287,7 +383,7 @@ func turn_to(yaw: float, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-9.0 * delta))
 
 
-## Gezinen insanlar oyuncunun içinden geçmez, bekler.
+## Yürüyen insanlar oyuncunun içinden geçmez, bekler.
 func _is_blocked(to: Vector3) -> bool:
 	if watched == null or not is_inside_tree():
 		return false
@@ -363,12 +459,52 @@ func _animate(delta: float) -> void:
 			arms = [Vector2(-0.55, -1.05), Vector2(-0.55, -1.05)]
 			inward = 0.34
 			nod = 0.4
+		"chat":
+			# Konuşur: arada bir eli kalkar, arada başını sallar
+			var tell := clampf(sin(_time * 0.8) * 3.0 - 1.2, 0.0, 1.0)
+			arms[1] = Vector2(lerpf(arms[1].x, -0.5 + sin(_time * 5.0) * 0.12, tell), lerpf(arms[1].y, -1.25 + sin(_time * 4.1) * 0.2, tell))
+			nod = sin(_time * 2.6) * 0.05 * (1.0 - tell)
+		"drink":
+			# Bardağı ağır ağır ağzına götürür
+			var sip := clampf(sin(_time * 0.55) * 5.0 - 3.8, 0.0, 1.0)
+			arms[1] = Vector2(lerpf(-0.45, -1.15, sip), lerpf(-1.3, -2.05, sip))
+			nod = -0.12 * sip
+		"cards":
+			# Oturur, elindeki kâğıtlara bakar
+			hips = [-1.5, -1.5]
+			knees = [1.45, 1.45]
+			var play := clampf(sin(_time * 0.5) * 7.0 - 6.0, 0.0, 1.0)
+			arms = [Vector2(-0.62, -1.25), Vector2(-0.62 - play * 0.4, -1.25 + play * 0.5)]
+			inward = 0.3
+			nod = 0.26
+		"lean":
+			# Dirseğini tezgâha dayar
+			arms[0] = Vector2(-0.75, -1.05)
+			chest.x += 0.1
+			nod = 0.05
 		"warm":
 			# Ellerini ateşe uzatır, ara sıra ovuşturur
 			var rub := clampf(sin(_time * 0.6) * 5.0 - 3.0, 0.0, 1.0)
 			arms = [Vector2(-0.62 - rub * 0.1 + sin(_time * 11.0) * 0.05 * rub, -0.78 - rub * 0.3), Vector2(-0.58 - rub * 0.1 - sin(_time * 11.0) * 0.05 * rub, -0.82 - rub * 0.3)]
 			inward = 0.1 + rub * 0.16
 			nod = 0.16
+	if mode != _was_mode:
+		# Duruş birden değişmez: otururken, kalkarken, elini uzatırken arası doldurulur
+		_change = 1.0 if _was_mode == "" else 0.0
+		_was_mode = mode
+		_pose_from = _pose_now
+	_change = minf(_change + delta * 1.8, 1.0)
+	_pose_now = {"hips": hips, "knees": knees, "arms": arms, "nod": nod, "inward": inward}
+	if _change < 1.0:
+		var k := smoothstep(0.0, 1.0, _change)
+		for key in _pose_now:
+			_pose_now[key] = lerpf(_pose_from[key], _pose_now[key], k) if _pose_now[key] is float else [
+				lerp(_pose_from[key][0], _pose_now[key][0], k), lerp(_pose_from[key][1], _pose_now[key][1], k)]
+		hips = _pose_now["hips"]
+		knees = _pose_now["knees"]
+		arms = _pose_now["arms"].duplicate()
+		nod = _pose_now["nod"]
+		inward = _pose_now["inward"]
 	if _hold != Vector2.ZERO and mode != "taken":
 		arms[1] = _hold + Vector2(-leg * 0.12, 0.0)       # yük kolu ağırlaştırır
 	_next_glance -= delta
@@ -465,11 +601,12 @@ func _build(layers: int) -> void:
 		look["blanket"] = [Color(0.6, 0.34, 0.3), Color(0.42, 0.5, 0.6), Color(0.6, 0.56, 0.42)][randi() % 3]
 	elif mode == "read":
 		look["book"] = [Color(0.6, 0.24, 0.2), Color(0.3, 0.44, 0.54), Color(0.46, 0.5, 0.32)][randi() % 3]
-	if not mode in ["sit", "read", "lie", "warm"]:
+	if not mode in ["sit", "read", "lie", "warm", "cards", "drink"]:
 		if look.has("bag"):
 			_hold = Vector2(-0.02, -0.04)
 		elif look.get("board", false) and _model == null:
 			_hold = Vector2(-0.25, -1.2)
+	add_to_group("figures")
 	_build_bones()
 	add_child(_bones)
 	_layers = layers
@@ -536,13 +673,13 @@ func _wear() -> void:
 		instance.set_instance_shader_parameter("bag", _hold != Vector2.ZERO)
 	if look.get("rifle", false):
 		_sling_rifle()
-	if look.get("broom", false):
-		_hand_broom()
-	if str(look.get("tool", "")) != "" and not mode in ["read", "lie", "sit"]:
+	if look.has("broom"):
+		_hand_broom(str(look["broom"]))
+	if str(look.get("tool", "")) != "" and not mode in ["read", "lie", "sit", "cards", "drink"]:
 		_carry(look["tool"])
 	if mode in ["read", "lie"]:
 		_add_props()
-	if not mode in ["sit", "read", "lie"] and _layers == 1:
+	if not mode in ["sit", "read", "lie", "cards"] and _layers == 1:
 		var shade := MeshInstance3D.new()
 		shade.mesh = _contact_quad()
 		shade.material_override = DKStationKit.contact_material()
@@ -575,8 +712,8 @@ func _sling_rifle() -> void:
 	box.finish()
 
 
-## Süpürücünün elindeki çalı süpürgesi.
-func _hand_broom() -> void:
+## Süpürücünün elindeki: çalı süpürgesi, geniş fırça ya da kar küreği.
+func _hand_broom(kind: String) -> void:
 	var hand := BoneAttachment3D.new()
 	hand.bone_idx = DKFigureMesh.FORE_R
 	_bones.add_child(hand)
@@ -585,8 +722,19 @@ func _hand_broom() -> void:
 	broom.rotation = Vector3(0.05, 0, 0.1)
 	hand.add_child(broom)
 	var box := DKGreybox.new(broom, _layers)
-	box.box("broom", DKGreybox.paint(Color(0.5, 0.36, 0.22)), Vector3(0, -0.05, 0), Vector3(0.028, 1.2, 0.028), false)
-	box.box("broom", DKGreybox.paint(Color(0.56, 0.42, 0.22)), Vector3(0, -0.72, 0), Vector3(0.22, 0.22, 0.08), false)
+	var wood := DKGreybox.paint(Color(0.5, 0.36, 0.22))
+	box.box("broom", wood, Vector3(0, -0.05, 0), Vector3(0.028, 1.2, 0.028), false)
+	match kind:
+		"push":
+			box.box("broom", wood, Vector3(0, -0.66, 0), Vector3(0.46, 0.05, 0.07), false)
+			box.box("broom", DKGreybox.paint(Color(0.2, 0.18, 0.17)), Vector3(0, -0.73, 0), Vector3(0.44, 0.1, 0.06), false)
+		"shovel":
+			box.box("broom", DKGreybox.paint(Color(0.55, 0.57, 0.58)), Vector3(0, -0.72, 0.02), Vector3(0.4, 0.34, 0.02), false, Vector3(0.2, 0, 0))
+			box.box("broom", wood, Vector3(0, -0.55, 0.0), Vector3(0.4, 0.03, 0.04), false)
+		_:
+			for i in 5:
+				box.box("broom", DKGreybox.paint(Color(0.56, 0.42, 0.22).darkened(0.08 * (i % 3))), Vector3((i - 2) * 0.035, -0.74, 0.01 * (i % 2)), Vector3(0.03, 0.3, 0.05), false, Vector3(0, 0, (i - 2) * 0.16))
+			box.box("broom", DKGreybox.paint(Color(0.3, 0.22, 0.14)), Vector3(0, -0.61, 0), Vector3(0.09, 0.04, 0.07), false)
 	box.finish()
 
 

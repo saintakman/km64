@@ -64,6 +64,8 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	for i in rows.size():
 		var id := str(config["stalls"][i])
 		_stall(id, stalls[id], rows[i])
+	if config.has("hall") and hall.exit == null:
+		_side_gate()
 	if not town_config.is_empty():
 		_town(town_config, stalls)
 	if _kit != null:
@@ -109,6 +111,32 @@ func rear() -> float:
 
 func has_town() -> bool:
 	return config.get("hall", {}).has("town_door")
+
+
+## Salonunda ikinci kapıya yer olmayan garda şehre peronun arkasındaki geçitten çıkılır.
+func _side_gate() -> void:
+	var b: Dictionary = config["building"]
+	var z := float(b["z"]) + float(b["size"][2]) * 0.5 + 1.6
+	if z > HALF_LENGTH - 4.0:
+		z = float(b["z"]) - float(b["size"][2]) * 0.5 - 1.6
+	hall.exit = DKDoorway.create(root, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(BACK - 0.02, PLATFORM, z)), Color(0.34, 0.3, 0.24), "ŞEHİR")
+
+
+## Yürünebilen yerlerin haritası; gar kurulup bittikten sonra çıkarılır.
+func ground_map() -> DKStationMap:
+	var places: Array[Rect2] = [Rect2(DKStationMap.FROM.x, DKStationMap.FROM.y, BACK - 0.25 - DKStationMap.FROM.x, -DKStationMap.FROM.y * 2.0)]
+	if hall == null:
+		return DKStationMap.new(root, places)
+	var half := DKStationHall.DOOR.x * 0.5 - 0.3
+	var inside := Rect2(hall.space.position.x, hall.space.position.z, hall.space.size.x, hall.space.size.z)
+	places.append(Rect2(BACK - 0.6, hall.door_z - half, inside.position.x - BACK + 1.0, half * 2.0))
+	places.append(inside.grow(-0.3))
+	if town == null:
+		return DKStationMap.new(root, places)
+	var back := float(config["hall"]["town_door"])
+	places.append(Rect2(inside.end.x - 0.6, back - half, rear() - inside.end.x + 4.4, half * 2.0))
+	places.append(Rect2(rear() + 3.3, town.area.position.y + 0.6, town.area.end.x - rear() - 3.7, town.area.size.y - 1.2))
+	return DKStationMap.new(root, places, rear() + 1.5)
 
 
 ## Bina kapısının z'si.

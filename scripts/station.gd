@@ -19,6 +19,7 @@ const LANE := Vector2(2.4, 4.6)        ## kapı kuyruğuna ayrılan şerit; dura
 var code := ""
 var clock_seconds := 0.0
 var people: Array[DKFigure] = []
+var errands: DKErrands
 
 var _builder: DKStationBuilder
 var _life: Dictionary
@@ -26,6 +27,7 @@ var _rng := RandomNumberGenerator.new()
 var _time := 0.0
 var _standing := 0             ## peronda ayakta duran kaçıncı kişi
 var _queued := 0
+var _walkers: Array = []       ## kurulurken biriken gezenler: [rol, bölge, hız, sözler]
 var _recent: Array = []        ## son kurulan insanların modelleri
 
 
@@ -35,6 +37,7 @@ func setup(data: DKDataLoader, station_code: String) -> void:
 	_rng.seed = hash(code)
 	var config: Dictionary = _life["stations"][code]
 	_builder = DKStationBuilder.new(self, code, config, _life["stalls"], data.towns.get(code, {}))
+	errands = DKErrands.new(self, _builder, _rng)
 	for spot in _builder.stall_spots:
 		var vendor := _person("vendor", spot["at"], -PI * 0.5, "vendor", _life["stalls"][spot["id"]]["lines"])
 		vendor.name = "Vendor_" + spot["id"]
@@ -48,6 +51,9 @@ func setup(data: DKDataLoader, station_code: String) -> void:
 		_fill_hall(_builder.hall, config["hall"]["people"])
 	if _builder.town != null:
 		_fill_town(_builder.town)
+	# Yerinde duranlar yerleşti; gezenler boş kalan yerlere dağılır
+	for walker in _walkers:
+		_send_round(walker)
 
 
 ## Kasabanın adı; kasabası olmayan garda "".
@@ -57,6 +63,17 @@ func town_name() -> String:
 
 func is_in_town(at: Vector3) -> bool:
 	return _builder.town != null and _builder.town.contains(to_local(at))
+
+
+## Salon kapısının perona bakan önü, dünya koordinatında; salonu olmayan garda INF.
+func gate() -> Vector3:
+	return to_global(Vector3(DKStationBuilder.BACK - 0.6, DKStationBuilder.PLATFORM, _builder.hall.door_z)) if _builder.hall != null else Vector3.INF
+
+
+## İki nokta arasında yürünecek yol, dünya koordinatında.
+func route(from: Vector3, to: Vector3) -> Array:
+	var points := errands.map.path(to_local(from), to_local(to))
+	return points.map(func(p: Vector3) -> Vector3: return to_global(p)) if not points.is_empty() else [to]
 
 
 ## Oyuncu garın salonunda mı? Konum dünya koordinatındadır.
@@ -85,9 +102,8 @@ func _fill_hall(hall: DKStationHall, counts: Dictionary) -> void:
 		var index: int = order.pop_at(_rng.randi() % order.size())
 		var seat := hall.seats[index]
 		_person(_pick(crowd), seat.origin - Vector3(0, DKFigure.HIP - 0.1, 0), seat.basis.get_euler().y, "read" if i % 3 == 1 else "sit", [], layer)
-	for i in mini(int(counts["walker"]), hall.paths.size()):
-		var path: Array = hall.paths[i]
-		_walk(_person(_pick(crowd), path[0], 0.0, "idle", [], layer), path, _rng.randf_range(0.7, 1.1))
+	for i in int(counts["walker"]):
+		_walkers.append([_pick(crowd), "hall", _rng.randf_range(0.8, 1.15), []])
 	for exhibit in hall.exhibits:
 		_exhibit(exhibit, _life["stations"][code]["hall"]["exhibits"])
 
@@ -106,10 +122,26 @@ func _fill_town(town: DKTown) -> void:
 	for stall in town.stalls:
 		_person("vendor", stall["at"] + Vector3(0.72, 0, 0.2), -PI * 0.5, "vendor", _life["stalls"][stall["id"]]["lines"])
 	for entry in town.look["walks"]:
-		var points: Array = entry[2].map(func(p: Array) -> Vector3: return Vector3(p[0], y, p[1]))
-		_walk(_person(entry[0], points[0], 0.0, "sweep" if entry[0] == "sweeper" else "guard" if entry[0] == "soldier" else "idle", words.get(entry[0], [])), points, float(entry[1]))
+		if entry[0] == "soldier":
+			var points: Array = entry[2].map(func(p: Array) -> Vector3: return Vector3(p[0], y, p[1]))
+			_walk(_person(entry[0], points[0], 0.0, "guard", words.get(entry[0], [])), points, float(entry[1]))
+		else:
+			_walkers.append([entry[0], "town", float(entry[1]), words.get(entry[0], [])])
 	for exhibit in town.exhibits:
 		_exhibit(exhibit, town.look["exhibits"])
+
+
+## Gezen biri boş bir yerde belirir ve işine koyulur.
+func _send_round(walker: Array) -> void:
+	var role: String = walker[0]
+	var zone: String = walker[1]
+	var spot := errands.reserve(zone, Vector3(0, -100, 0), false)
+	if spot.is_empty():
+		return
+	var figure := _person(role, spot["at"], spot["yaw"], "sweep" if role == "sweeper" else "idle", walker[3], DKStationHall.LAYER if zone == "hall" else 1, true)
+	figure.speed = walker[2]
+	(figure.get_node("Talk") as DKInteractable).collision_layer = DKInteractable.TALK_LAYER
+	errands.start(figure, zone, spot)
 
 
 ## Her gece aynı kalabalık olmasın: sayı günden güne bir eksik ya da bir fazla.
@@ -145,6 +177,7 @@ func announcements() -> Array:
 
 func _process(delta: float) -> void:
 	_time += delta
+	errands.update(delta)
 	_builder.flicker(_time)
 	if _builder.hall != null and is_in_hall(_watcher()):
 		_builder.hall.update(_time)
@@ -188,16 +221,13 @@ func _place(role: String, index: int) -> void:
 		"railwayman":
 			_person(role, Vector3(2.9, y, -13.0), -PI * 0.5 + 0.5, "idle")
 		"sweeper":
-			var z := 26.0
-			_walk(_person(role, Vector3(6.0, y, z), 0.0, "sweep"), [Vector3(6.0, y, z), Vector3(5.6, y, z - 9.0)], 0.4)
+			_walkers.append([role, "platform", 0.6, []])
 		"sitting":
 			if index < _builder.seats.size():
 				var seat := _builder.seats[(index * 5) % _builder.seats.size()]
 				_person(_passer(), seat.origin - Vector3(0, DKFigure.HIP - 0.1, 0), -PI * 0.5, "sit")
 		"walker":
-			var z := _rng.randf_range(-34, 12)
-			var x := _rng.randf_range(4.7, 6.0)
-			_walk(_person(_passer(), Vector3(x, y, z), 0.0, "idle"), [Vector3(x, y, z), Vector3(_rng.randf_range(4.8, 6.0), y, z + _rng.randf_range(12, 24))], _rng.randf_range(0.8, 1.3))
+			_walkers.append([_passer(), "platform", _rng.randf_range(0.9, 1.3), []])
 		_:
 			if _queued < _builder.queue_line.size() and role in SHIFT:
 				_person(role, _builder.queue_line[_queued], 0.0 if _queued > 2 else PI * 0.5, "idle")
@@ -223,7 +253,7 @@ func _stand(role: String, index: int) -> void:
 	if warm:
 		center = Vector3(5.7 if center.z > 0.0 else 6.6, y, 16.5 if center.z > 0.0 else -29.0)
 	var offset := Vector3(sin(angle), 0, cos(angle)) * (0.85 if warm else 0.5)
-	_person(role, center + offset, angle + PI, "warm" if warm else "idle")
+	_person(role, center + offset, angle + PI, "warm" if warm else "chat")
 
 
 func _walk(figure: DKFigure, points: Array, pace: float) -> void:
@@ -232,7 +262,7 @@ func _walk(figure: DKFigure, points: Array, pace: float) -> void:
 	(figure.get_node("Talk") as DKInteractable).collision_layer = DKInteractable.TALK_LAYER
 
 
-func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array = [], layers := 1) -> DKFigure:
+func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array = [], layers := 1, roams := false) -> DKFigure:
 	var look := DKFigure.role_look(role, _rng)
 	for _try in 5:      # yan yana ikiz durmasın
 		if not look["model"] in _recent:
@@ -242,7 +272,7 @@ func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array =
 	if _recent.size() > 4:
 		_recent.pop_front()
 	var figure := DKFigure.create(look, mode, layers)
-	figure.position = at
+	figure.position = at if roams or mode == "vendor" or role in ["clerk", "buffet"] else errands.claim(at, mode in ["sit", "read", "cards"])
 	figure.rotation.y = yaw
 	add_child(figure)
 	people.append(figure)

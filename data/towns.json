@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema_version": "1.0",
-    "notes": "Garın içinden geçilerek ulaşılan yerleşkeler. DKTown bu dosyadan kurar. Bir gara kasaba eklemek için: buraya garın kodunu yaz, station_life.json içinde o garın salonuna town_door (arka kapının z'si) ekle. Koordinatlar garın düzenindedir: x doğu (bina arkası), z güney; yükseklikler sokaktan. area: yürünebilen alan [x0, z0, x1, z1]. buildings: at [x0, z0, x1, z1], faces: hangi yüzü görünür (w, e, n, s) ve üstünde ne var; at yüz boyunca soldan metre. people ve walks: rol, yer ve duruş. Kasabada kimse açılmaz, sözler hikâye ipucu taşımaz. shape'i olan her parçanın kodu scripts/town.gd içinde _thing_<ad>."
+    "notes": "Garın içinden geçilerek ulaşılan yerleşkeler. DKTown bu dosyadan kurar. Bir gara kasaba eklemek için: buraya garın kodunu yaz, station_life.json içinde o garın salonuna town_door (arka kapının z'si) ekle. Koordinatlar garın düzenindedir: x doğu (bina arkası), z güney; yükseklikler sokaktan. area: yürünebilen alan [x0, z0, x1, z1]. buildings: at [x0, z0, x1, z1], faces: hangi yüzü görünür (w, e, n, s) ve üstünde ne var; at yüz boyunca soldan metre. people: rol, yer ve duruş. stops: gezenlerin uğradığı yerler [x, z, yüzünün yönü]. walks: gezenler [rol, hız, yol]; yolu yalnızca askerler izler, ötekiler stops, banklar ve apartman kapıları arasında dolaşır. Kasabada kimse açılmaz, sözler hikâye ipucu taşımaz. shape'i olan her parçanın kodu scripts/town.gd içinde _thing_<ad>."
   },
   "KORVAN": {
     "name": "Korvan · Gar Meydanı",
@@ -72,6 +72,11 @@
       ["sweeper", 0.4, [[27.0, -7.0], [27.2, 11.0]]],
       ["soldier", 0.9, [[39.4, -16.0], [39.5, 20.0]]],
       ["teacher", 1.15, [[24.4, 14.8], [24.0, 38.5]]]
+    ],
+    "stops": [
+      [34.9, 8.7, 1.57], [34.9, 10.4, 1.57], [36.2, 20.0, 0.6], [29.4, 21.2, 0.0], [35.6, 21.2, 0.0], [41.0, 9.0, 1.57], [41.2, -2.6, 1.57], [33.2, -9.2, 1.57], [33.4, -7.6, 1.57],
+      [28.0, 2.0, 1.57], [31.2, 5.6, 3.14], [24.0, 26.4, 1.57], [24.0, 30.6, 1.57], [23.0, -21.4, 0.6], [25.8, -31.0, -1.0], [22.6, -36.6, 0.4], [48.4, -26.5, 1.57], [48.4, 21.0, 1.57], [48.4, 28.6, 1.57], [48.2, 35.6, 1.57],
+      [40.4, -34.0, 0.3], [40.0, 34.0, 2.6], [47.0, -8.0, 1.57], [47.0, 11.6, 1.57], [22.6, 8.0, 1.57], [22.6, -4.4, 1.57]
     ],
     "lines": {
       "mother": ["Ekmek yarım saatte biter, saat beş dakika geri.", "Çocuğa söyledim, avludan çıkmayacak."],

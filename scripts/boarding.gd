@@ -20,7 +20,6 @@ const SEATS_PER_ROOM := 2
 const RESTLESS := 0.4          ## yolcunun gardan kalkarken duruş değiştirme olasılığı
 const ARREST_FROM := [Vector3(5.6, FLOOR, DOOR_Z - 7.5), Vector3(6.4, FLOOR, DOOR_Z - 8.3)]   ## askerler buradan gelir
 const ARREST_BY := [Vector3(3.62, FLOOR, DOOR_Z - 0.62), Vector3(3.7, FLOOR, DOOR_Z + 0.5)]   ## yolcunun iki yanı
-const TAKEN_TO := Vector3(7.6, FLOOR, DOOR_Z - 12.0)
 const ERROR_NAMES := {
 	"ERR_DATE_EXPIRED": "fişin tarihi geçmiş",
 	"ERR_NAME_TYPO": "fişteki ad belgeyle uyuşmuyor",
@@ -50,6 +49,7 @@ var _car: DKTrainCar
 var atmosphere: DKAtmosphere          ## kompartımandaki yolcunun ne diyeceğini bilir
 var log_book: DKLogBook               ## karanlık köy kayıtları yolcunun yalanını kurar
 var dark_settlements: Array = []
+var station: DKStation               ## trenin durduğu gar; inenler ve geri çevrilenler onun kapılarından çıkar
 var _visited := ""                     ## sırası kurulmuş gar
 var _open := false
 
@@ -106,9 +106,7 @@ func open_doors(code: String, day: int, next_calls: Array) -> int:
 		if entry["passenger"]["exit_station"] == code:
 			aboard.erase(entry)
 			entry["figure"].queue_free()
-			var walker := _figure(entry["passenger"], STAND + Vector3(0, 0, left * -0.7))
-			walker.arrived.connect(walker.queue_free)
-			walker.go_to([STAND + Vector3(1.6, 0, -1.5 - left), Vector3(8.0, FLOOR, DOOR_Z - 9.0 - left)])
+			_leave(_figure(entry["passenger"], STAND + Vector3(0, 0, left * -0.7)), left * 0.8)
 			left += 1
 	if next_calls.is_empty():
 		return left
@@ -117,7 +115,7 @@ func open_doors(code: String, day: int, next_calls: Array) -> int:
 		inspection.prepare(passenger, day)
 	inspection.plant_first_find(boarders, day, code)
 	for passenger in boarders:
-		var figure := _figure(passenger, Vector3(randf_range(6.0, 8.0), FLOOR, DOOR_Z + randf_range(5.0, 14.0)))
+		var figure := _figure(passenger, _entrance(waiting.size()))
 		waiting.append({"passenger": passenger, "figure": figure})
 	_close_ranks()
 	return left
@@ -125,6 +123,7 @@ func open_doors(code: String, day: int, next_calls: Array) -> int:
 
 ## Tren gardan ayrıldı: peronda kalanlar silinir, onaylanıp kapıya yürüyenler yerine oturur.
 func depart() -> void:
+	station = null
 	waiting.clear()
 	arrest = {}
 	for entry in _stepping_in.duplicate():
@@ -195,7 +194,7 @@ func _call_next() -> void:
 	var figure: DKFigure = current["figure"]
 	var entry := current
 	figure.arrived.connect(func() -> void: _on_arrived(entry), CONNECT_ONE_SHOT)
-	figure.go_to([STAND])
+	_send(figure, [STAND])
 	_close_ranks()
 
 
@@ -244,8 +243,7 @@ func _on_decided(passenger: Dictionary, decision: String) -> void:
 			return
 		figure.mode = "idle"
 		figure.speed = 1.15
-		figure.arrived.connect(figure.queue_free, CONNECT_ONE_SHOT)
-		figure.go_to([STAND + Vector3(1.9, 0, -1.2), EXIT])
+		_leave(figure)
 	await _wait(0.9)
 	_call_next()
 
@@ -283,10 +281,10 @@ func report(item: String) -> void:
 	var guards: Array[DKFigure] = []
 	for i in 2:
 		var guard := DKFigure.create(DKFigure.role_look("officer" if i == 0 else "soldier", rng), "idle")
-		guard.position = ARREST_FROM[i]
-		guard.speed = 2.1
+		guard.position = ARREST_FROM[i] if station == null else _entrance(i)
+		guard.speed = 2.1 if station == null else 2.7
 		add_child(guard)
-		guard.go_to([Vector3(4.6, FLOOR, DOOR_Z - 2.6 + i * 0.5), ARREST_BY[i]])
+		_send(guard, [Vector3(4.6, FLOOR, DOOR_Z - 2.6 + i * 0.5), ARREST_BY[i]])
 		guards.append(guard)
 	await guards[1].arrived
 	if arrest != entry:
@@ -310,16 +308,14 @@ func report(item: String) -> void:
 	guards[0].speed = 1.2
 	guards[1].speed = 1.2
 	figure.speed = 1.15
-	guards[0].go_to([TAKEN_TO])
-	figure.go_to([Vector3(4.3, FLOOR, DOOR_Z - 1.6), TAKEN_TO + Vector3(0.2, 0, 0.2)])
+	_leave(guards[0], 0.0, true)
+	_leave(figure, 0.5, true)
 	await _wait(0.9)
 	if arrest != entry:
 		return
 	if left != null:
 		left.queue_free()
-	guards[1].go_to([Vector3(4.2, FLOOR, DOOR_Z - 0.9), TAKEN_TO + Vector3(0.4, 0, 0.6)])
-	for walker in [guards[0], guards[1], figure]:
-		walker.arrived.connect(walker.queue_free, CONNECT_ONE_SHOT)
+	_leave(guards[1], 0.0, true)
 	await _wait(3.2)
 	if arrest != entry:
 		return
@@ -406,7 +402,31 @@ func _poses_for(entry: Dictionary) -> Array:
 func _close_ranks() -> void:
 	for i in waiting.size():
 		var figure: DKFigure = waiting[i]["figure"]
-		figure.go_to([LINE_START + Vector3(0.12 * (i % 2), 0, i * 0.85), LINE_START + Vector3(0.1 * (i % 2), 0, i * 0.85 - 0.1)])
+		_send(figure, [LINE_START + Vector3(0.12 * (i % 2), 0, i * 0.85), LINE_START + Vector3(0.1 * (i % 2), 0, i * 0.85 - 0.1)])
+
+
+## Binecekler salonun kapısından çıkar; garsız denemede peronda belirir.
+func _entrance(index: int) -> Vector3:
+	if station == null or station.gate() == Vector3.INF:
+		return Vector3(randf_range(6.0, 8.0), FLOOR, DOOR_Z + randf_range(5.0, 14.0))
+	return station.gate() + Vector3(-0.55 * index, 0, 0.5 * (index % 2) - 0.25)
+
+
+## Uzaktaki kişi eşyaların çevresinden dolaşarak gelir, yakındaki doğruca yürür.
+func _send(figure: DKFigure, points: Array) -> void:
+	var way: Array = points
+	if station != null and figure.position.distance_to(points[0]) > 4.0:
+		way = station.route(figure.position, points[0]) + points.slice(1)
+	figure.go_to(way)
+
+
+## Trenle işi biten kişi garın çıkışına yürür ve bir kapıdan geçer.
+func _leave(figure: DKFigure, wait := 0.0, taken := false) -> void:
+	if station != null:
+		station.errands.see_off(figure, wait, taken)
+	else:
+		figure.arrived.connect(figure.queue_free, CONNECT_ONE_SHOT)
+		figure.go_to([STAND + Vector3(1.9, 0, -1.2), EXIT], wait)
 
 
 func _figure(passenger: Dictionary, at: Vector3) -> DKFigure:

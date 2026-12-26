@@ -11,7 +11,7 @@
       "building": {"size": [9, 7.5, 34], "wall": "#6b6355", "z": 2},
       "features": ["clock_tower", "canopy", "banners", "freight", "benches"],
       "stalls": ["newspaper", "tea"],
-      "people": {"soldier": 4, "officer": 1, "railwayman": 1, "sweeper": 1, "citizen": 4, "office": 4, "student": 2, "mother": 2, "child": 3, "elder": 2, "teacher": 1, "doctor": 1, "walker": 7, "sitting": 4},
+      "people": {"soldier": 3, "officer": 1, "railwayman": 1, "sweeper": 2, "citizen": 3, "office": 2, "student": 1, "mother": 1, "child": 1, "elder": 1, "teacher": 1, "doctor": 0, "walker": 5, "sitting": 3},
       "slogan": "TARİFE DİSİPLİNDİR", "slogan_z": -20.8,
       "hall": {
         "z": [-8, 12],
@@ -37,7 +37,7 @@
         "paths": [[[1.2, -5.8], [1.25, 10.6]], [[5.4, -2.2], [5.4, 7.6]], [[1.6, 2.2], [7.9, 1.8]]],
         "stands": [[4.6, 10.6, 0.0], [5.4, 10.5, 0.2], [2.4, -5.9, 3.14], [3.4, 3.0, 0.9], [3.9, 3.5, 3.9]],
         "guards": [[7.6, 3.6, -1.57]],
-        "people": {"sitting": 9, "queue": 5, "walker": 3, "stand": 5, "soldier": 2, "crowd": ["citizen", "citizen", "office", "student", "teacher", "elder", "mother"]},
+        "people": {"sitting": 6, "queue": 4, "walker": 3, "stand": 3, "soldier": 2, "crowd": ["citizen", "citizen", "office", "student", "teacher", "elder", "mother"]},
         "exhibits": {
           "bust": ["Başkanın büstü", "Kaidede yazıyor: \"Tarife, milletin nabzıdır.\" Burnu parlak, herkes geçerken dokunmuş."],
           "line_board": ["Hat panosu", "Yedi gar, 362 kilometre. Yeşil lamba bizim durduğumuz yer. Arada başka yerleşke yazmıyor."]
@@ -51,7 +51,7 @@
       "building": {"size": [6, 4.3, 15], "wall": "#4c6660", "z": 10},
       "features": ["water_tower", "dam", "sledge", "benches", "trees", "village"],
       "stalls": ["bread", "fish", "knitwear", "tea"],
-      "people": {"soldier": 2, "railwayman": 1, "fisher": 3, "elder": 2, "mother": 2, "child": 3, "citizen": 2, "nurse": 1, "worker": 2, "walker": 5, "sitting": 3},
+      "people": {"soldier": 2, "railwayman": 1, "fisher": 2, "elder": 1, "mother": 1, "child": 1, "citizen": 1, "nurse": 1, "worker": 1, "walker": 3, "sitting": 2, "sweeper": 1},
       "slogan": "BARAJ IŞIKTIR", "slogan_z": 23.4,
       "hall": {
         "z": [3, 17],
@@ -73,7 +73,7 @@
         "pictures": ["gol", "huslar", "sicak", "semaver", "kar"],
         "paths": [[[1.15, 4.2], [1.15, 15.0]], [[1.8, 10.3], [4.6, 10.2]]],
         "stands": [[2.5, 15.4, 0.0], [3.2, 15.5, 0.1], [2.2, 4.7, 3.14]],
-        "people": {"sitting": 4, "queue": 3, "walker": 2, "stand": 3, "soldier": 1, "crowd": ["fisher", "elder", "citizen", "child", "worker", "nurse"]},
+        "people": {"sitting": 3, "queue": 2, "walker": 2, "stand": 2, "soldier": 1, "crowd": ["fisher", "elder", "citizen", "child", "worker", "nurse"]},
         "exhibits": {
           "turbine": ["1 numaralı türbin", "Barajın ilk çarkı. Otuz yıl döndü, sonra buraya getirip boyadılar."],
           "bulb_wall": ["Ampul panosu", "Yetmiş küsur ampul, hiçbiri sönük değil. Kasabada elektrik akşam onda kesiliyor."],
@@ -93,7 +93,7 @@
       "building": {"size": [7, 5.0, 18], "wall": "#5a5c5e", "z": 14},
       "features": ["checkpoint", "watchtower", "truck", "smelter", "banners"],
       "stalls": ["tea"],
-      "people": {"soldier": 7, "officer": 2, "railwayman": 1, "worker": 7, "smith": 3, "nurse": 1, "driver": 2, "citizen": 2, "walker": 3},
+      "people": {"soldier": 5, "officer": 2, "railwayman": 1, "worker": 5, "smith": 1, "nurse": 1, "driver": 1, "citizen": 1, "walker": 3},
       "slogan": "KAPALI ŞEHİR AÇIK VİCDAN",
       "announcements": ["Sevrak-6 kapalı şehirdir. İzinsiz inen yolcu tutulur.", "İkinci vardiya, kontrol kapısında sıraya giriniz."],
       "front": {"low": "beton", "wall": "beton", "tint": "#d8d8dc", "window": "pencere_beton", "pier": "paye_beton", "roof": "flat"},
@@ -123,7 +123,7 @@
         "paths": [[[1.15, 6.6], [1.15, 21.2]], [[4.9, 13.8], [4.9, 20.6]]],
         "stands": [[3.2, 21.5, 0.0], [3.3, 20.8, 0.0], [3.15, 20.1, 0.0], [4.05, 12.9, 3.14]],
         "guards": [[5.6, 11.2, 3.14], [2.6, 13.0, 0.0]],
-        "people": {"sitting": 4, "queue": 3, "walker": 2, "stand": 4, "soldier": 3, "crowd": ["worker", "worker", "miner", "smith"]},
+        "people": {"sitting": 3, "queue": 3, "walker": 2, "stand": 3, "soldier": 3, "crowd": ["worker", "worker", "miner", "smith"]},
         "exhibits": {
           "punch_clock": ["Kart saati", "Her vardiyanın kartı ayrı. Birkaç göz boş, boşların adı kazınmış."],
           "mask_lockers": ["Maske dolapları", "\"Siren çalarsa: önce maske, sonra çocuk.\" Dokuz dolap, dokuz maske. Hepsi kullanılmış."],
@@ -137,7 +137,7 @@
       "building": {"size": [5, 4.2, 11], "wall": "#4d3a2a", "z": 8},
       "features": ["logs", "trees", "benches", "village"],
       "stalls": ["tea"],
-      "people": {"soldier": 2, "railwayman": 1, "logger": 6, "hunter": 2, "elder": 1, "mother": 1, "child": 1, "driver": 1, "walker": 3, "sitting": 2},
+      "people": {"soldier": 2, "railwayman": 1, "logger": 4, "hunter": 1, "elder": 1, "mother": 1, "child": 1, "driver": 0, "walker": 2, "sitting": 1},
       "slogan": "ORMAN DEVLETİNDİR",
       "announcements": ["Sefer 761 perona girmiştir."],
       "front": {"low": "tas", "wall": "kutuk", "tint": "#ffffff", "window": "pencere_ahsap", "pier": "paye_ahsap", "roof": "gable"},
@@ -167,7 +167,7 @@
         "pictures": ["kar", "huslar"],
         "paths": [[[1.2, 4.6], [1.2, 10.9]]],
         "stands": [[1.7, 11.7, 0.6], [2.3, 6.9, 1.2]],
-        "people": {"sitting": 4, "queue": 1, "walker": 1, "stand": 2, "soldier": 1, "crowd": ["logger", "logger", "hunter", "elder", "worker"]},
+        "people": {"sitting": 3, "queue": 1, "walker": 1, "stand": 2, "soldier": 1, "crowd": ["logger", "logger", "hunter", "elder", "worker"]},
         "exhibits": {
           "fireplace": ["Taş ocak", "Garın tek sobası bu. Kütükler ince, kalınları trenle gidiyor."],
           "log_slice": ["Kesilmiş gövde", "Halkaları saymaya başlıyorsun. Yüz kırkı geçince vazgeçiyorsun."]
@@ -180,7 +180,7 @@
       "building": {"size": [6, 4.5, 14], "wall": "#5b4a44", "z": 10},
       "features": ["coal", "freight", "checkpoint"],
       "stalls": [],
-      "people": {"soldier": 5, "officer": 1, "railwayman": 1, "miner": 8, "smith": 1, "mother": 1, "driver": 1, "doctor": 1, "walker": 3},
+      "people": {"soldier": 4, "officer": 1, "railwayman": 1, "miner": 5, "smith": 1, "mother": 1, "driver": 1, "doctor": 1, "walker": 3, "sweeper": 1},
       "slogan": "KÖMÜR NÖBET TUTAR",
       "announcements": ["Krasna-7 kapalı bölgedir."],
       "front": {"low": "beton", "wall": "tugla", "tint": "#d8ccc6", "window": "pencere", "pier": "paye", "roof": "gable"},
@@ -212,7 +212,7 @@
         "paths": [[[1.15, 4.6], [1.15, 14.4]], [[4.4, 11.4], [4.4, 14.2]]],
         "stands": [[4.55, 12.4, 1.57], [4.5, 13.3, 1.57], [1.9, 14.0, 0.4]],
         "guards": [[4.7, 10.0, -1.57]],
-        "people": {"sitting": 4, "queue": 2, "walker": 2, "stand": 3, "soldier": 2, "crowd": ["miner", "miner", "miner", "worker", "smith"]},
+        "people": {"sitting": 3, "queue": 2, "walker": 2, "stand": 2, "soldier": 2, "crowd": ["miner", "miner", "miner", "worker", "smith"]},
         "exhibits": {
           "lamp_rack": ["Lambahane", "Her madencinin numaralı lambası var. Boş kanca, sahibi hâlâ aşağıda demek."],
           "canary": ["Kanarya", "Tünele inmeden önce ona bakıyorlar. Tüneğinde zıplıyorsa hava temiz."],
@@ -226,7 +226,7 @@
       "building": {"size": [6, 4.4, 12], "wall": "#66625c", "z": 10},
       "features": ["coal", "checkpoint", "watchtower"],
       "stalls": [],
-      "people": {"soldier": 5, "officer": 1, "railwayman": 1, "mason": 6, "smith": 1, "driver": 1, "walker": 1},
+      "people": {"soldier": 4, "officer": 1, "railwayman": 1, "mason": 4, "smith": 1, "driver": 1, "walker": 1},
       "slogan": "TAŞ SUSAR",
       "announcements": ["Gorny-3 kapalı bölgedir."],
       "front": {"low": "beton", "wall": "tas", "tint": "#e6e4e0", "window": "pencere_beton", "pier": "paye_beton", "roof": "gable"},
@@ -269,7 +269,7 @@
       "building": {"size": [8, 6.0, 22], "wall": "#4a4c4e", "z": 12},
       "features": ["checkpoint", "watchtower", "truck", "smelter"],
       "stalls": [],
-      "people": {"soldier": 10, "officer": 3, "railwayman": 1, "worker": 3, "driver": 2},
+      "people": {"soldier": 8, "officer": 2, "railwayman": 1, "worker": 2, "driver": 1},
       "slogan": "BURADAN ÖTESİ YOKTUR",
       "announcements": ["Hattın sonu. Bütün yolcular kontrol kapısına."],
       "front": {"low": "beton", "wall": "beton", "tint": "#a9abb0", "window": "pencere_beton", "pier": "paye_beton", "roof": "flat"},
@@ -299,7 +299,7 @@
         "paths": [[[1.15, 3.0], [1.15, 21.2]], [[5.4, 9.4], [5.4, 16.6]]],
         "stands": [[4.4, 17.6, 0.8]],
         "guards": [[6.6, 11.4, -1.57], [5.2, 3.4, -0.9], [2.6, 20.6, 2.4]],
-        "people": {"sitting": 4, "queue": 1, "walker": 0, "stand": 1, "soldier": 4, "crowd": ["worker", "citizen", "elder"]},
+        "people": {"sitting": 4, "queue": 1, "walker": 0, "stand": 1, "soldier": 3, "crowd": ["worker", "citizen", "elder"]},
         "exhibits": {
           "luggage_cage": ["Emanet kafesi", "Kapısı kaynaklı. Etiketlerde ad yok, yalnızca vagon numarası var."],
           "numbered_door": ["3 numaralı oda", "İçeriden daktilo sesi geliyor. Lamba sönünce sıradaki girecek."],

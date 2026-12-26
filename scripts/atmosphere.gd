@@ -136,6 +136,9 @@ func _watch(delta: float) -> void:
 	if away.length() < float(_config["watcher"]["leaves_at"]):
 		var gone := watcher
 		watcher = null
+		if _scene.boarding.station != null:
+			_scene.boarding.station.errands.see_off(gone)
+			return
 		gone.arrived.connect(gone.queue_free, CONNECT_ONE_SHOT)
 		var way := 1.0 if away.z < 0.0 else -1.0
 		gone.go_to([gone.position + Vector3(0.6, 0, way * 4.0), gone.position + Vector3(1.2, 0, way * 32.0)])
