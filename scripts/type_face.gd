@@ -2,9 +2,12 @@ class_name DKType
 extends RefCounted
 ## Oyunun yazı tipleri ve üç boyutlu dünyadaki yazılar. Ekran 640x360 düzenindedir, yazılar pencerenin kendi çözünürlüğünde çizilir.
 
-const TEXT := preload("res://assets/fonts/IBMPlexSansCondensed-Regular.ttf")   ## menüler, uyarılar, konuşmalar
-const SIGN := preload("res://assets/fonts/IBMPlexSansCondensed-Medium.ttf")    ## tabelalar
-const TYPED := preload("res://assets/fonts/IBMPlexMono-Regular.ttf")           ## daktiloyla yazılmış belgeler
+const TEXT := preload("res://assets/fonts/Barlow-Medium.ttf")                    ## menüler, uyarılar, konuşmalar
+const LARGE := preload("res://assets/fonts/Barlow-Regular.ttf")                  ## 16 ve üstü ekran yazıları
+const TITLE := preload("res://assets/fonts/Barlow-Light.ttf")                    ## oyunun adı, saat, hız
+const SIGN := preload("res://assets/fonts/Barlow-SemiBold.ttf")                  ## tabelalar
+const TYPED := preload("res://assets/fonts/CourierPrime-Regular.ttf")            ## daktiloyla yazılmış mektup ve belgeler
+const TYPED_BOLD := preload("res://assets/fonts/CourierPrime-Bold.ttf")          ## daktilo başlıkları
 const HAND := preload("res://assets/fonts/Caveat.ttf")                         ## el yazısı
 const NEWS := preload("res://assets/fonts/OldStandard-Regular.ttf")               ## gazete
 const NEWS_BOLD := preload("res://assets/fonts/OldStandard-Bold.ttf")             ## gazete başlıkları

@@ -1,6 +1,7 @@
 class_name DKMenuStyle
 extends RefCounted
-## Menülerin ortak görünümü: kâğıt zemin, ince çerçeve, ince yazı.
+## Menülerin ortak görünümü. Ekran arayüzü sessizdir: kutu yok, beyaz yazı, gerekirse koyu cam (glass, words, link).
+## Oyunun içindeki kâğıtlar krem zeminli ve daktilo yazılıdır (sheet, typed).
 
 const BIG := DKType.TEXT      ## başlıklar, 16 ve katları
 const SMALL := DKType.TEXT    ## 13
@@ -10,8 +11,13 @@ const INK := Color8(42, 41, 38)
 const FADED := Color8(110, 106, 97)
 const RED := Color8(172, 30, 28)
 const HOVER := Color8(214, 204, 178)
-const CARD_CORNER := 8        ## kâğıtların köşe yuvarlağı
 const BUTTON_CORNER := 4
+const WHITE := Color(1, 1, 1)
+const SOFT := Color(1, 1, 1, 0.74)
+const ROSE := Color8(255, 179, 170)          ## uyarı ve tehlikeli seçenek
+const GLASS := Color8(20, 26, 32, 236)
+const LARGE_FROM := 16                       ## bu boydan sonra ince yazı
+const TITLE_FROM := 22
 
 
 static func box(fill: Color, border: Color, width: int, corner := BUTTON_CORNER) -> StyleBoxFlat:
@@ -38,30 +44,56 @@ static func label(parent: Node, text: String, rect: Rect2, color := INK, font_si
 	return out
 
 
-static func button(parent: Node, text: String, rect: Rect2) -> Button:
-	var out := Button.new()
-	parent.add_child(out)
-	out.text = text
-	out.position = rect.position
-	out.add_theme_font_override("font", SMALL)
-	out.add_theme_font_size_override("font_size", SMALL_SIZE)
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		out.add_theme_color_override(state, INK)
-	out.add_theme_color_override("font_disabled_color", Color8(160, 154, 140))
-	out.add_theme_stylebox_override("normal", box(PAPER, INK, 1))
-	out.add_theme_stylebox_override("disabled", box(PAPER, Color8(160, 154, 140), 1))
-	out.add_theme_stylebox_override("hover", box(HOVER, INK, 1))
-	out.add_theme_stylebox_override("pressed", box(Color8(196, 184, 154), INK, 1))
-	out.add_theme_stylebox_override("focus", box(Color.TRANSPARENT, RED, 2))
+## Dünyanın üstüne yazılan beyaz yazı; yumuşak gölgesi karda da okutur.
+static func words(parent: Node, text: String, rect: Rect2, font_size := SMALL_SIZE, align := HORIZONTAL_ALIGNMENT_LEFT, color := WHITE) -> Label:
+	var out := label(parent, text, rect, color, font_size, align)
+	out.add_theme_font_override("font", font_for(font_size))
+	shade(out)
 	out.size = rect.size
-	out.set_deferred("size", rect.size)     # ilk karede temanın varsayılan boşluklarıyla ölçülür
 	return out
 
 
-static func card(parent: Node, rect: Rect2) -> Panel:
+static func font_for(font_size: int) -> Font:
+	return DKType.TITLE if font_size >= TITLE_FROM else DKType.LARGE if font_size >= LARGE_FROM else DKType.TEXT
+
+
+static func shade(out: Control) -> void:
+	out.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.4))
+	out.add_theme_constant_override("shadow_outline_size", 5)
+	out.add_theme_constant_override("shadow_offset_x", 0)
+	out.add_theme_constant_override("shadow_offset_y", 1)
+
+
+## Kutusuz düğme.
+static func link(parent: Node, text: String, rect: Rect2, font_size := SMALL_SIZE, align := HORIZONTAL_ALIGNMENT_CENTER) -> DKQuietButton:
+	var out := DKQuietButton.new()
+	parent.add_child(out)
+	out.text = text
+	out.alignment = align
+	out.position = rect.position
+	out.add_theme_font_override("font", font_for(font_size))
+	out.add_theme_font_size_override("font_size", font_size)
+	out.size = rect.size
+	out.set_deferred("size", rect.size)
+	return out
+
+
+static func glass_box() -> StyleBoxFlat:
+	return box(GLASS, GLASS, 0)
+
+
+## Yazının okunması gereken yerde koyu cam.
+static func glass(parent: Node, rect: Rect2) -> Panel:
 	var out := Panel.new()
 	out.position = rect.position
 	out.size = rect.size
-	out.add_theme_stylebox_override("panel", box(PAPER, INK, 2, CARD_CORNER))
+	out.add_theme_stylebox_override("panel", glass_box())
 	parent.add_child(out)
+	return out
+
+
+## Oyunun içindeki kâğıt.
+static func sheet(parent: Node, rect: Rect2) -> Panel:
+	var out := glass(parent, rect)
+	out.add_theme_stylebox_override("panel", box(PAPER, PAPER, 0, 1))
 	return out

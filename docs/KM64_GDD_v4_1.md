@@ -98,9 +98,11 @@
 
 **Korna:** Kabindeki ipten ya da **H** ile çalınır, hava harcar. Garda biri karşılık verir, açık arazide yankısı döner.
 
-**Yazılar:** Piksel fontlar kalktı. Menü, tabela ve kitapçık ince IBM Plex Sans Condensed, belgeler daktilo gibi IBM Plex Mono, el yazıları Caveat, gazete Old Standard. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
+**Yazılar:** Piksel fontlar kalktı. Menü, tabela ve kitapçık ve bütün ekran yazıları Barlow; mektup, karne, yol fişi, görev kâğıdı ve pusula daktilo gibi Courier Prime, el yazıları Caveat, gazete Old Standard. Yazı ve menüler pencerenin kendi çözünürlüğünde çizilir, iri piksel yalnızca üç boyutlu görüntüdedir (`scripts/retro_screen.gd`, `scripts/type_face.gd`).
 
-**Açılış ekranı ve ikon:** Gece, karlı çamlar arasında trenin burnu; solda büyük piksel harflerle **KM 64**, altında turuncu "Sefer 761 · 1987 Kışı". Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Resmin üstünde ana menü durur (§2E). İkon aynı burnun piksel çizimidir.
+**Ekran arayüzü (Sessiz):** Kutu ve çerçeve yok, sahnenin üstünde ince beyaz yazı var. Ekranda sürekli yalnızca saat durur. **Tab** günü, görevi, parayı ve tuşları açar; görev ya da para değişince kendiliğinden kısa süre görünür. Sürerken hız, kol ve sıradaki garın çizgisi eklenir. Konuşma, üstünde konuşanın adıyla altyazı gibi çıkar. Seçili satırın altı çizilir. Kâğıtlar (mektup, görev kâğıdı, pusula) gerçek kâğıt gibi durur. Kod: `scripts/quiet_hud.gd`, `scripts/quiet_button.gd`, `scripts/menu_style.gd`.
+
+**Açılış ekranı ve ikon:** Gündüz, sisin içinde karlı çamlar ve aralarından gelen tren; üstte ince **Km 64**, altında "Sefer 761, 1987 kışı". Menü altta tek sıradır. Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Resmin üstünde ana menü durur (§2E). İkon aynı burnun piksel çizimidir.
 
 **Tablolar ve afişler:** Trende, gar cephelerinde ve gar salonlarında devletin afişleri, manzara tabloları ve genelgeler asılıdır. Hepsi bizim çizimimizdir (`tools/afisler.py`), gerçek afiş ya da amblem kopyalanmaz. 22 afiş ve 5 tablo var; trende aynı afiş iki kez asılmaz.
 
@@ -343,7 +345,7 @@ Eş Vera, çocuk Misha ve anne köydedir. Mektuplar posta gözüne gelir.
 3. **Zaman:** Hedef yolcu başına 40–60 sn. Yolcuların bekleme sabrı yoktur, sınır trenin kalkış saatidir. Her istasyonda peron saati kalkışa kalan süreyi gösterir. Süre kapıdaki yolcu sayısına göre belirlenir (başlangıç değeri: yolcu başına 60 sn). Süre dolunca yolcular gitmez, ama geçen her dakika tarife payından düşer. Pay bitince rötar başlar. (§8)
 4. **Karar aletle verilir:**
    - Karar, son belge de geri verilince kesinleşir. Fişe tek damga basılır, geri alınamaz. Damgasız fiş geri verilemez.
-   - Belgeyi eline alınca ekranın sağında **Damgalar** başlığı belirir, tıklayınca ONAY ve RED kaşeleri açılır. Seçtiğin kaşe eline gelir, bastıktan sonra yerine döner ve menü kapanır.
+   - Belgeyi eline alınca ekranın sağında iki halka belirir: **1 Onay**, **2 Red**. Seçtiğin kaşe eline gelir, bastıktan sonra yerine döner.
    - *Onay:* Yol Fişine yeşil ONAY damgasını basarsın.
    - *Red:* Yol Fişine kırmızı RED damgasını basarsın.
    - *İhbar:* Fişe kırmızı kalemle çarpı atar, peron muhafızına el sallarsın.
@@ -385,7 +387,7 @@ Kaynak: `data/documents.json`. Bir yolcu en fazla 4 belge taşır.
 
 ### C. Kitapçık, Sorular ve Bavul (`inspection.json`)
 - **Kural kitapçığı:** Masadaki kırmızı kitapçık ya da **K**. O gün geçerli belgeleri, neye bakılacağını ve yasak eşyaları yazar. Günler ilerledikçe sayfaları değişir.
-- **Sorular:** Belgeler masadayken soldaki SORULAR menüsü: nereye, nereden, neden, doğum yılı, bavul var mı, bavulu aç. Hatalı yolcunun cevabı hatasını ele verir.
+- **Sorular:** Belgeler masadayken sorular yolcunun iki yanında durur, belge ele alınınca sola toplanır: nereye, nereden, neden, doğum yılı, bavul var mı, bavulu aç. Hatalı yolcunun cevabı hatasını ele verir.
 - **Bavul:** Açtırınca içindekiler masaya serilir. Yasaklar: el telsizi, yabancı para, boş mühür, işaretli hat haritası, basılı bildiri, fişek, etiketsiz ilaç. Bakanlık Muafiyet Kartı taşıyanın çantası aranmaz.
 - **Adil ipucu:** Yasak eşya taşıyan yolcu bavul sorusunda her zaman tedirgin cevap verir. Bazı masum yolcular da tedirgindir.
 - **Sonuç:** Yasak eşyalı yolcuyu onaylamak −50 R ve +1 şüphe, reddetmek +30 R.

@@ -10,7 +10,7 @@ Biniş mekaniği. Karar aletle verilir.
 2. **Kontrol:** Yolcu kapıya varınca belgelerini masaya bırakır. Eline alıp okur, çevirir, UV lambanla altına tutarsın. En fazla iki belge yan yana tutulur. Şüpheli alanı kalemle daire içine alıp sorgu defterindeki karta sürüklersin.
 3. **Zaman:** Hedef yolcu başına 40–60 sn. Yolcuların bekleme sabrı yoktur, sınır trenin kalkış saatidir. Her istasyonda peron saati kalkışa kalan süreyi gösterir. Süre kapıdaki yolcu sayısına göre belirlenir (başlangıç değeri: yolcu başına 60 sn). Süre dolunca yolcular gitmez, ama geçen her dakika tarife payından düşer. Pay bitince rötar başlar. Bkz. [[Sürüş]].
 4. **Karar** Son belge de geri verilince kesinleşir. Fişe tek damga basılır, geri alınamaz. Damgasız fiş geri verilemez.
-   - Belgeyi eline alınca ekranın sağında **Damgalar** başlığı belirir, tıklayınca ONAY ve RED kaşeleri açılır. Seçtiğin kaşe eline gelir, bastıktan sonra yerine döner ve menü kapanır.
+   - Belgeyi eline alınca ekranın sağında iki halka belirir: **1 Onay**, **2 Red**. Seçtiğin kaşe eline gelir, bastıktan sonra yerine döner.
    - **Onay:** Yol Fişine yeşil ONAY damgasını basarsın.
    - **Red:** Yol Fişine kırmızı RED damgasını basarsın.
    - **İhbar:** Fişe kırmızı kalemle çarpı atar, peron muhafızına el sallarsın.
@@ -20,12 +20,12 @@ Biniş mekaniği. Karar aletle verilir.
 
 ## Kitapçık, sorular, bavul
 - **Kural kitapçığı:** masadaki kırmızı kitapçık ya da K. O günün belgeleri, kontrol listesi, yasak eşyalar.
-- **Sorular:** soldaki SORULAR menüsü: nereye, nereden, neden, doğum yılı, bavul var mı, bavulu aç. Hatalı yolcunun cevabı hatasını ele verir.
+- **Sorular:** yolcunun iki yanında durur, belge ele alınınca sola toplanır: nereye, nereden, neden, doğum yılı, bavul var mı, bavulu aç. Hatalı yolcunun cevabı hatasını ele verir.
 - **Bavul:** içindekiler masaya serilir. Yasak eşya kuralları: [[Belgeler ve Hatalar]].
 - Kaynak: `data/inspection.json`. Kod: `scripts/inspection.gd`, `question_menu.gd`, `desk_papers.gd`.
 
 ## Durum (Faz 0)
-`scenes/TrainTest.tscn` içinde, garda denenir (F5). Var: sahne atlamadan masaya geçiş, sıra, inen ve binen yolcular, belgelerin masaya düşmesi, taşıma, çevirme, iki belgeyi karşılaştırma, damga menüsü, kural kitapçığı, sorular, bavul arama, ONAY ve RED kaşeleri, geri verme. Yok: kalkış saati, UV, kalemle daire, ihbar, rüşvet, ranza fişi.
+`scenes/TrainTest.tscn` içinde, garda denenir (F5). Var: sahne atlamadan masaya geçiş, sıra, inen ve binen yolcular, belgelerin masaya düşmesi, taşıma, çevirme, iki belgeyi karşılaştırma, Onay ve Red halkaları, kural kitapçığı, sorular, bavul arama, ONAY ve RED kaşeleri, geri verme. Yok: kalkış saati, UV, kalemle daire, ihbar, rüşvet, ranza fişi.
 
 ## Ranza
 8 kompartımanda 16 ranza. Devlet 4. Kompartımana el koyduğu gecelerde (Gün 15+) 14, Gün 29+ askerler 1. Kompartımana yerleşince 14, ikisi aynı geceye denk gelirse 12 ranza. `allocate_berth(occupied, blocked)`.

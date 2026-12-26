@@ -99,10 +99,6 @@
   "en": "APPOINTED",
   "de": "ERNANNT"
  },
- "AYARLAR": {
-  "en": "SETTINGS",
-  "de": "EINSTELLUNGEN"
- },
  "Aile fotoğrafı": {
   "en": "Family photo",
   "de": "Familienfoto"
@@ -367,10 +363,6 @@
   "en": "Citizens of the Republic",
   "de": "Bürger der Republik"
  },
- "DAMGALAR": {
-  "en": "STAMPS",
-  "de": "STEMPEL"
- },
  "DAĞ GEÇİTLERİ": {
   "en": "MOUNTAIN PASSES",
   "de": "GEBIRGSPÄSSE"
@@ -434,10 +426,6 @@
  "E. Satie (1888), J. S. Bach (1722), üç özgün parça": {
   "en": "E. Satie (1888), J. S. Bach (1722), three original pieces",
   "de": "E. Satie (1888), J. S. Bach (1722), drei eigene Stücke"
- },
- "EMEĞİ GEÇENLER": {
-  "en": "CREDITS",
-  "de": "MITWIRKENDE"
  },
  "Ekmek": {
   "en": "Bread",
@@ -635,14 +623,6 @@
   "en": "Day %d · %s service · %s",
   "de": "Tag %d · %s · %s"
  },
- "Gün %d · %s · %s · %s · Sırada %d": {
-  "en": "Day %d · %s · %s · %s · In line: %d",
-  "de": "Tag %d · %s · %s · %s · Schlange: %d"
- },
- "Gün %d · %s · Km %.1f · %d km/s · Kol: %s": {
-  "en": "Day %d · %s · Km %.1f · %d km/h · Lever: %s",
-  "de": "Tag %d · %s · Km %.1f · %d km/h · Hebel: %s"
- },
  "Günü baştan başlat": {
   "en": "Restart the day",
   "de": "Tag neu beginnen"
@@ -718,10 +698,6 @@
  "KAPALI BÖLGE": {
   "en": "CLOSED ZONE",
   "de": "SPERRZONE"
- },
- "KAYITLI OYUNLAR": {
-  "en": "SAVED GAMES",
-  "de": "SPIELSTÄNDE"
  },
  "KUZEY DEMİRYOLLARI · KORVAN İDARESİ · No 761": {
   "en": "NORTHERN RAILWAYS · KORVAN OFFICE · No. 761",
@@ -1031,10 +1007,6 @@
   "en": "THE CLERK'S WORD",
   "de": "WORT DES BEAMTEN"
  },
- "MOLA · SEFER 761 BEKLİYOR": {
-  "en": "PAUSED · SERVICE 761 WAITS",
-  "de": "PAUSE · ZUG 761 WARTET"
- },
  "Maaş": {
   "en": "Pay",
   "de": "Lohn"
@@ -1122,10 +1094,6 @@
  "Nota tıkla: yaz · E: kapat": {
   "en": "Click a note: write · E: close",
   "de": "Notiz anklicken: eintragen · E: schließen"
- },
- "OYUNU KAYDET": {
-  "en": "SAVE GAME",
-  "de": "SPIEL SPEICHERN"
  },
  "Oduncu": {
   "en": "Logger",
@@ -1343,10 +1311,6 @@
   "en": "Left click: open the desk · Right click: close the door",
   "de": "Linksklick: Tisch aufklappen · Rechtsklick: Tür schließen"
  },
- "Soldaki SORULAR'ı aç ve bir şey sor. Şüphelenirsen bavulunu açtır.": {
-  "en": "Open QUESTIONS on the left and ask something. If you are suspicious, have the bag opened.",
-  "de": "Öffne links FRAGEN und frag etwas. Bei Verdacht lass das Gepäck öffnen."
- },
  "Son kayıttan sonraki ilerleme silinir.": {
   "en": "Progress since the last save will be lost.",
   "de": "Alles seit dem letzten Speichern geht verloren."
@@ -1551,10 +1515,6 @@
   "en": "FORBIDDEN ITEMS",
   "de": "VERBOTENE WAREN"
  },
- "YATAK": {
-  "en": "BED",
-  "de": "BETT"
- },
  "Yabancı Geçiş İzni (mavi)": {
   "en": "Foreign Transit Permit (blue)",
   "de": "Ausländer-Transitschein (blau)"
@@ -1630,10 +1590,6 @@
  "Yol Fişi (Form Y-9)": {
   "en": "Travel Slip (form Y-9)",
   "de": "Reiseschein (Formular Y-9)"
- },
- "Yol Fişini eline al. Sağdaki DAMGALAR'dan ONAY ya da RED seç, fişin ön yüzüne bas.": {
-  "en": "Pick up the Travel Slip. From STAMPS on the right choose ONAY (approve) or RED (reject) and press it on the front.",
-  "de": "Nimm den Reiseschein. Wähle rechts bei STEMPEL ONAY (ja) oder RED (nein) und drücke ihn auf die Vorderseite."
  },
  "Yolcu": {
   "en": "Passenger",
@@ -1974,5 +1930,49 @@
  "Sefer": {
   "en": "Service",
   "de": "Fahrt"
+ },
+ "Tab: gün, para, tuşlar": {
+  "en": "Tab: day, money, keys",
+  "de": "Tab: Tag, Geld, Tasten"
+ },
+ "Sırada %d": {
+  "en": "%d in line",
+  "de": "%d in der Reihe"
+ },
+ "Kol: %s": {
+  "en": "Lever: %s",
+  "de": "Hebel: %s"
+ },
+ "sınır %d km/s": {
+  "en": "limit %d km/h",
+  "de": "Limit %d km/h"
+ },
+ "Yolcunun iki yanındaki sorulardan birine tıkla. Şüphelenirsen bavulunu açtır.": {
+  "en": "Click one of the questions beside the passenger. If something seems off, have the suitcase opened.",
+  "de": "Klick eine der Fragen neben dem Fahrgast an. Bei Verdacht lass den Koffer öffnen."
+ },
+ "Yol Fişini eline al. Sağdan Onay ya da Red seç (1, 2), fişin ön yüzüne bas.": {
+  "en": "Pick up the Travel Slip. Choose Approve or Reject on the right (1, 2) and stamp the front.",
+  "de": "Nimm den Reiseschein. Wähle rechts Ja oder Nein (1, 2) und stemple die Vorderseite."
+ },
+ "Mola, sefer 761 bekliyor": {
+  "en": "Paused, train 761 is waiting",
+  "de": "Pause, Zug 761 wartet"
+ },
+ "Yatak": {
+  "en": "Bed",
+  "de": "Bett"
+ },
+ "Onay": {
+  "en": "Approve",
+  "de": "Ja"
+ },
+ "Red": {
+  "en": "Reject",
+  "de": "Nein"
+ },
+ "Sefer 761, 1987 kışı": {
+  "en": "Train 761, winter 1987",
+  "de": "Zug 761, Winter 1987"
  }
 }

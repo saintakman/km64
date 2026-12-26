@@ -12,6 +12,7 @@ const BOOK_LEADING := 4.0
 const BOOK_MARGIN := 18.0
 const BAG := Rect2(160, 70, 320, 216)
 const LEATHER := Color8(104, 66, 40)
+const BRASS := Color8(176, 136, 66)
 const LINING := Color8(150, 132, 104)
 const ICONS := preload("res://assets/items/esyalar.png")
 const ICON := 96
@@ -204,7 +205,7 @@ func _draw_bag() -> void:
 	_canvas.draw_rect(Rect2(BAG.position + Vector2(0, 36), BAG.size - Vector2(0, 36)), LEATHER)
 	_canvas.draw_rect(Rect2(BAG.position + Vector2(10, 46), BAG.size - Vector2(20, 56)), LINING)
 	for x in [40.0, BAG.size.x - 58.0]:
-		_canvas.draw_rect(Rect2(BAG.position + Vector2(x, 34), Vector2(18, 12)), DKStampMenu.BRASS)
+		_canvas.draw_rect(Rect2(BAG.position + Vector2(x, 34), Vector2(18, 12)), BRASS)
 	var hovered := ""
 	for i in items.size():
 		var rect := item_rect(i)

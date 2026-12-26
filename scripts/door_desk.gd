@@ -335,8 +335,7 @@ func _press_stamp(hit: Dictionary) -> void:
 	tween.tween_callback(func() -> void:
 		_stamp_busy = false
 		_press_target = {}
-		take_stamp("")
-		_stamp_menu.close())
+		take_stamp(""))
 
 
 func _process(delta: float) -> void:

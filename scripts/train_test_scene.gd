@@ -71,6 +71,8 @@ var _in_town := false
 var _in_tunnel := false
 var _autosaved := ""             ## son otomatik kaydın günü ve garı
 var _saved_note: Label
+var _speaker: Label
+var hud := DKQuietHud.new()        ## saat, gün, para, hız
 var _saved_time := 0.0
 
 @onready var car: DKTrainCar = $MV761
@@ -83,7 +85,6 @@ var _saved_time := 0.0
 @onready var _prompt: Label = $Hud/Prompt
 @onready var _notice: Label = $Hud/Notice
 @onready var _speech: Label = $Hud/Speech
-@onready var _status: Label = $Hud/Status
 @onready var _help: Label = $Hud/Help
 @onready var _hum: AudioStreamPlayer = $Hum
 @onready var _clack: AudioStreamPlayer = $Clack
@@ -138,14 +139,18 @@ func _ready() -> void:
 	map.travel_requested.connect(travel_to)
 	add_child(menu)
 	menu.setup(player)
+	menu.visibility_changed.connect(func() -> void: $Hud.visible = not menu.visible)
 	menu.restart_requested.connect(_restart_day)
 	menu.load_requested.connect(load_slot)
 	saves = DKSaveCard.create($Hud, Vector2(160, 72))
 	saves.picked.connect(_save_to)
 	saves.closed.connect(_on_map_closed)
-	_saved_note = DKMenuStyle.label($Hud, "", Rect2(332, 4, 300, 16), Color8(150, 214, 150), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
-	_saved_note.add_theme_constant_override("outline_size", 3)
-	_saved_note.add_theme_color_override("font_outline_color", Color.BLACK)
+	_saved_note = DKMenuStyle.words($Hud, "", Rect2(418, 338, 200, 14), 11, HORIZONTAL_ALIGNMENT_RIGHT)
+	_speaker = DKMenuStyle.words($Hud, "", Rect2(0, 0, 640, 14), 11, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.SOFT)
+	for part in [_notice, _speech, _prompt, _help]:
+		DKMenuStyle.shade(part)
+	$Hud.add_child(hud)
+	$Hud.move_child(hud, 0)
 	_desk_view = desk.camera.transform
 	_desk_fov = desk.camera.fov
 	desk.active = false
@@ -168,7 +173,7 @@ func _ready() -> void:
 	desk.rule_book_requested.connect(open_rule_book)
 	add_child(tutorial)
 	add_child(life)
-	life.setup(self, $Hud)
+	life.setup(self)
 	life.ended.connect(func() -> void: get_tree().change_scene_to_file(DKPauseMenu.TITLE))
 	_hum.stream = DKPlaceholderSounds.hum()
 	_clack.stream = DKPlaceholderSounds.clack()
@@ -294,7 +299,8 @@ func notify(text: String) -> void:
 
 
 func say(who: String, line: String) -> void:
-	_speech.text = "%s: “%s”" % [tr(who), line]
+	_speaker.text = who
+	_speech.text = line
 	_speech_time = 6.0
 
 
@@ -341,6 +347,7 @@ func _process(delta: float) -> void:
 		_crowd.volume_db = -80.0
 		_update_snow()
 		return
+	questions.aside = not desk.held.is_empty() or desk.stamp_in_hand != ""
 	questions.shown = view == View.DESK and desk.has_documents() and papers.showing == ""
 	player.sway = clampf(drive.speed_kmh / 80.0, 0.0, 1.0)
 	_track_station()
@@ -589,7 +596,6 @@ func open_desk() -> void:
 	desk.camera.global_transform = player.camera.global_transform
 	desk.camera.fov = player.camera.fov
 	desk.camera.make_current()
-	questions.open = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "_desk_blend", 1.0, 0.75).set_trans(Tween.TRANS_SINE)
@@ -689,6 +695,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_H:
 				if view in [View.WALK, View.OUTSIDE] and not is_afoot():
 					systems.sound_horn()
+			KEY_TAB:
+				hud.open = not hud.open
 			KEY_M:
 				open_map()
 			KEY_K:
@@ -763,9 +771,7 @@ func _jump_next() -> void:
 func _update_hud(delta: float) -> void:
 	_notice_time -= delta
 	_speech_time -= delta
-	if _speech_time <= 0.0 and view != View.DESK:
-		_speech.text = ""
-	if view == View.DESK and not desk.has_documents() and _speech_time <= 0.0:
+	if _speech_time <= 0.0 and (view != View.DESK or not desk.has_documents()):
 		_speech.text = ""
 	if _notice_time <= 0.0:
 		_notice.text = ""
@@ -777,14 +783,56 @@ func _update_hud(delta: float) -> void:
 	_help.text = HELP[view] if papers.showing == "" else ""
 	if view == View.WALK and is_afoot():
 		_help.text = HELP_AFOOT
+	_help.visible = hud.open or view in [View.DESK, View.OUTSIDE]
 	_saved_time -= delta
 	if _saved_time <= 0.0:
 		_saved_note.text = ""
-	var date := DKCampaignCalendar.date_for_day(data.days_config, day)
+	_place_words()
+	hud.visible = view in [View.WALK, View.DESK, View.OUTSIDE]
+	hud.refresh(delta, _hud_state())
+
+
+## Konuşma yürürken altta, masada yolcunun göğsündedir; belge ele alınınca yukarı çekilir. Uyarı masada sol altta, belge eldeyken yukarıda durur.
+func _place_words() -> void:
+	var at_desk := view == View.DESK
+	var held := at_desk and not desk.held.is_empty()
+	var top := 262.0
+	if at_desk:
+		top = 4.0 if held else 122.0
+	var playing := view in [View.WALK, View.DESK, View.OUTSIDE]
+	_speech.visible = playing and _speech.text != "" and not (held and _notice.text != "")
+	_speaker.visible = _speech.visible
+	_notice.visible = playing
+	_saved_note.visible = playing
+	_saved_note.position.y = 296.0 if hud.open else 338.0     # Tab açıkken tuş satırına yer kalır
+	_speaker.position.y = top
+	_speech.position = Vector2(160 if at_desk else 100, top + 13.0)
+	_speech.size = Vector2(320 if at_desk else 440, 38)
+	_notice.position = Vector2(170, 6) if held else Vector2(22, 268) if at_desk else Vector2(100, 308)
+	_notice.size = Vector2(265, 32) if held else Vector2(150, 60) if at_desk else Vector2(440, 32)
+	_notice.vertical_alignment = VERTICAL_ALIGNMENT_TOP if held else VERTICAL_ALIGNMENT_BOTTOM
+	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if at_desk and not held else HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _hud_state() -> Dictionary:
+	var parts: Array = [tr("Gün %d") % day, DKCampaignCalendar.date_for_day(data.days_config, day), _last_station if _last_station != "" else tr("Km %d") % roundi(maxf(drive.km, 0.0))]
 	if view == View.DESK:
-		_status.text = tr("Gün %d · %s · %s · %s · Sırada %d") % [day, date, drive.clock_text(), _last_station, boarding.waiting.size()]
-	else:
-		_status.text = tr("Gün %d · %s · Km %.1f · %d km/s · Kol: %s") % [day, drive.clock_text(), maxf(drive.km, 0.0), roundi(drive.speed_kmh), tr(drive.lever_label())]
+		parts.append(tr("Sırada %d") % boarding.waiting.size())
+	var state := {"clock": drive.clock_text(), "rest": ", ".join(parts), "money": life.money() if life.is_active() else -1,
+		"goal": tr(life.goal()) if life.is_active() and view != View.DESK else "", "drive": view != View.DESK and drive.speed_kmh > 1.0}
+	if state["drive"]:
+		var zone := drive.current_zone()
+		var to := next_call()
+		var from := ""
+		for code in calls:
+			if code != to and data.station_km(code) <= drive.km + DOOR_REACH / drive.meters_per_km():
+				from = code
+		var start := data.station_km(from) if from != "" else 0.0
+		var end := data.station_km(to) if to != "" else drive.km
+		state.merge({"speed": roundi(drive.speed_kmh), "lever": tr("Kol: %s") % tr(drive.lever_label()), "from": from,
+			"limit": tr("sınır %d km/s") % int(zone["limit_kmh"]) if not zone.is_empty() else "",
+			"to": "%s, %.1f km" % [to, maxf(end - drive.km, 0.0)] if to != "" else "", "part": clampf(inverse_lerp(start, end, drive.km), 0.0, 1.0) if end > start else 0.0})
+	return state
 
 
 ## Gara yaklaşırken frene ne zaman basılacağını söyler.
