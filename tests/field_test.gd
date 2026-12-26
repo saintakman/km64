@@ -44,7 +44,7 @@ func _run() -> void:
 	player.position = Vector3(3.0, GROUND + 0.02, 5.0)
 	player.rotation.y = PI * 0.5
 	await _walk(150)
-	_check(player.position.x > 1.55, "dışarıdan vagonun içine geçilmiyor: x=%.2f" % player.position.x)
+	_check(player.position.x > 1.85, "dışarıdan vagonun içine geçilmiyor: x=%.2f" % player.position.x)
 	player.position = Vector3(2.4, GROUND + 0.02, 24.0)
 	player.rotation.y = PI
 	await _walk(120)
@@ -71,7 +71,7 @@ func _run() -> void:
 	car._use_door(1)
 	player.position = Vector3(5, GROUND + 0.02, 0)
 	scene._jump_next()
-	_check(player.position.y > -0.1 and player.position.x < 1.4 and scene.station_here() == "TEMRA-2", "gara geçince oyuncu vagonda")
+	_check(player.position.y > -0.1 and player.position.x < 1.7 and scene.station_here() == "TEMRA-2", "gara geçince oyuncu vagonda")
 	car._use_door(1)
 	_check(car.is_door_open() and not car.field, "garda kapı peron için açılıyor")
 	player.position = Vector3(0.95, 0.02, -5.55)

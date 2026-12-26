@@ -6,6 +6,7 @@ extends RefCounted
 const GROUND := -1.15
 const PLATFORM := -0.25                    ## peronun üst yüzü
 const EDGE := 1.8
+const OFFSET := 0.3                        ## garın tamamı raydan bu kadar doğuda durur: 3,6 metrelik gövde perona sığsın
 const BACK := 8.8
 const HALF_LENGTH := 45.0
 const STALL_SIGN := Vector3(-1.08, 1.92, 0)  ## tezgâh tabelasının yeri: saçağın ve buzların önü

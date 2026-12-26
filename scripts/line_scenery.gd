@@ -334,7 +334,7 @@ func _side_birches(rng: RandomNumberGenerator, side: float) -> void:
 
 ## Terk edilmiş yük vagonu, kör hatta.
 func _side_wagon(rng: RandomNumberGenerator, side: float) -> void:
-	for x in [-0.76, 0.76]:
+	for x in [-DKTrainCar.GAUGE, DKTrainCar.GAUGE]:
 		box.box("siding", _paint(Color(0.34, 0.2, 0.15)), _at(side * 9.0 + x, 0.1, -25), Vector3(0.07, 0.14, 44), false)
 	kit.place("vagon", _at(side * 9.0, 0.2, -20), 0.0 if side > 0.0 else PI)
 	if rng.randf() < 0.5:

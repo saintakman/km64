@@ -72,7 +72,7 @@ func _check_chair_and_mug() -> void:
 	_check(_prompt().contains("sandalye"), "sandalye bulunuyor: %s" % _prompt())
 	player.use(1)
 	await _physics(90)
-	_check(player.seated and absf(player.camera.position.y - 1.27) < 0.05, "sandalyeye oturuldu")
+	_check(player.seated and absf(player.camera.position.y - DKComforts.SEATED_EYE) < 0.05, "sandalyeye oturuldu")
 	await _aim(DKComforts.HOLDER + Vector3(0, 0.06, 0))
 	_check(_prompt().begins_with("Kupa"), "oturunca bardağa uzanılıyor: %s" % _prompt())
 	player.use(1)
@@ -90,7 +90,7 @@ func _check_chair_and_mug() -> void:
 	_check(not player.seated, "yürüyünce kalkılıyor")
 
 	for drink in ["çay", "kahve"]:
-		await _look_at(Vector3(-0.3, 0.02, -2.0), DKComforts.POTS[drink] + Vector3(0, 0.12, 0))
+		await _look_at(Vector3(-0.6, 0.02, -2.0), DKComforts.POTS[drink] + Vector3(0, 0.12, 0))
 		_check(_prompt().to_lower().contains(drink) and _prompt().contains("doldur"), "demlik bulunuyor: %s" % _prompt())
 		player.use(1)
 		await create_timer(1.8).timeout
@@ -131,7 +131,7 @@ func _check_toilet() -> void:
 	comforts.use_toilet()
 	_check(not player.seated, "ihtiyaç yokken oturulmuyor")
 	comforts.need = 0.5
-	await _look_at(Vector3(-0.2, 0.02, -3.6), DKComforts.TOILET + Vector3(0, 0.3, 0))
+	await _look_at(Vector3(-0.5, 0.02, -3.6), DKComforts.TOILET + Vector3(0, 0.3, 0))
 	_check(_prompt().contains("Tuvalet"), "tuvalet bulunuyor: %s" % _prompt())
 	player.use(1)
 	await create_timer(3.6).timeout
@@ -145,7 +145,7 @@ func _check_map() -> void:
 	# Hat dört sırada kesintisiz; Km 64 yerleşkesi resmî haritada yok
 	_check(DKRouteChart.point_at(0).x == DKRouteChart.LEFT and DKRouteChart.point_at(108).x == DKRouteChart.RIGHT, "ilk sıra Korvan'dan Sevrak-6'ya")
 	_check(absf(DKRouteChart.km_near(DKRouteChart.point_at(176)) - 176.0) < 0.01, "ters akan sırada km doğru")
-	await _look_at(Vector3(-0.4, 0.02, 1.5), DKComforts.WALL_MAP)
+	await _look_at(Vector3(-0.7, 0.02, 1.5), DKComforts.WALL_MAP)
 	_check(_prompt().contains("Hat haritası"), "duvardaki harita bulunuyor: %s" % _prompt())
 	player.use(1)
 	_check(scene.view == scene.View.MAP and scene.map.visible, "duvardaki harita menüyü açıyor")

@@ -8,9 +8,10 @@ signal spoke(who: String, line: String)
 
 const DATA := "res://data/train_systems.json"
 const LAYER := DKTrainCar.INSIDE
-const CORD := Vector3(-0.14, 1.98, -8.28)
-const FAN := Vector3(1.24, 1.98, -8.36)
-const GLASS := Vector3(0, 1.535, -8.625)
+const CORD := Vector3(-0.14, 2.27, -8.28)
+const FAN := Vector3(1.55, 2.26, -7.0)
+const GLASS := Vector3(0, (DKTrainCar.WINDSCREEN[2] + DKTrainCar.WINDSCREEN[3]) * 0.5, -8.625)
+const GLASS_SIZE := Vector2(DKTrainCar.WINDSCREEN[1] - DKTrainCar.WINDSCREEN[0], DKTrainCar.WINDSCREEN[3] - DKTrainCar.WINDSCREEN[2])
 const WIPER_HOME := 1.32
 
 var pressure := 8.0
@@ -59,7 +60,7 @@ func setup(car: DKTrainCar, panel: DKCabPanel, drive: DKTrainDrive) -> void:
 	_echo.pitch_scale = 0.985
 	add_child(_echo)
 	_bell.stream = DKPlaceholderSounds.bell()
-	_bell.position = Vector3(0.9, 2.0, -6.3)
+	_bell.position = Vector3(0.9, 2.3, -6.3)
 	_bell.volume_db = -4.0
 	add_child(_bell)
 	_loop("Kabin havalandırması", DKPlaceholderSounds.fan(), FAN, -24.0)
@@ -233,21 +234,21 @@ func _build_glass() -> void:
 	_pane.shader = preload("res://shaders/on_cam.gdshader")
 	var pane := MeshInstance3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2(2.4, 0.83)
+	quad.size = GLASS_SIZE
 	pane.mesh = quad
 	pane.material_override = _pane
 	pane.position = GLASS
 	pane.layers = LAYER
 	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(pane)
-	for x in [-0.55, 0.55]:
+	for x in [-0.8, 0.8]:
 		var pivot := Node3D.new()
-		pivot.position = GLASS + Vector3(x, -0.42, -0.02)
+		pivot.position = GLASS + Vector3(x, -GLASS_SIZE.y * 0.5, -0.02)
 		pivot.rotation.z = WIPER_HOME
 		add_child(pivot)
 		var arm := DKGreybox.new(pivot, LAYER)
-		arm.box("arm", DKGreybox.paint(Color(0.2, 0.2, 0.21)), Vector3(0, 0.27, -0.01), Vector3(0.016, 0.54, 0.012), false)
-		arm.box("arm", DKGreybox.paint(DKTrainCar.DARK), Vector3(0, 0.44, 0.006), Vector3(0.012, 0.58, 0.016), false)
+		arm.box("arm", DKGreybox.paint(Color(0.2, 0.2, 0.21)), Vector3(0, 0.38, -0.01), Vector3(0.016, 0.76, 0.012), false)
+		arm.box("arm", DKGreybox.paint(DKTrainCar.DARK), Vector3(0, 0.66, 0.006), Vector3(0.012, 0.8, 0.016), false)
 		arm.finish()
 		_wipers.append(pivot)
 
@@ -307,12 +308,12 @@ func _build_plough() -> void:
 	add_child(_plough)
 	var box := DKGreybox.new(_plough)
 	for side in [-1, 1]:
-		box.box("plough", DKGreybox.paint(Color(0.62, 0.2, 0.12), 0.08), Vector3(side * 0.62, -0.86, 0.16), Vector3(1.32, 0.46, 0.05), false, Vector3(-0.25, side * -0.32, 0))
+		box.box("plough", DKGreybox.paint(Color(0.62, 0.2, 0.12), 0.08), Vector3(side * 0.76, -0.86, 0.16), Vector3(1.6, 0.46, 0.05), false, Vector3(-0.25, side * -0.32, 0))
 		box.box("plough", DKGreybox.paint(DKTrainCar.DARK), Vector3(side * 0.5, -0.6, 0.32), Vector3(0.07, 0.07, 0.5), false)
 	box.finish()
 	for side in [-1.0, 1.0]:
-		_spray.append(_jet(Vector3(side * 1.25, -0.95, -9.25), Vector3(side, 0.85, 0.5), Color(0.82, 0.87, 0.95), 90, 0.075, 1.1, 1))
-		_sand.append(_jet(Vector3(side * 0.76, -0.85, -7.6), Vector3(side * 0.2, -0.4, 1.0), Color(0.74, 0.62, 0.4), 30, 0.03, 0.5, 1))
+		_spray.append(_jet(Vector3(side * 1.5, -0.95, -9.25), Vector3(side, 0.85, 0.5), Color(0.82, 0.87, 0.95), 90, 0.075, 1.1, 1))
+		_sand.append(_jet(Vector3(side * DKTrainCar.GAUGE, -0.85, -7.6), Vector3(side * 0.2, -0.4, 1.0), Color(0.74, 0.62, 0.4), 30, 0.03, 0.5, 1))
 
 
 func _jet(at: Vector3, way: Vector3, color: Color, amount: int, grain: float, life: float, layers: int) -> CPUParticles3D:

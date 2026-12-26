@@ -52,7 +52,7 @@ light_energy = 0.34
 [node name="MV761" parent="." instance=ExtResource("2_car")]
 
 [node name="DoorDesk" parent="." instance=ExtResource("7_desk")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.47, 1.25, -5.55)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.77, 1.25, -5.55)
 
 [node name="Boarding" type="Node3D" parent="."]
 script = ExtResource("8_boarding")

@@ -15,7 +15,7 @@ const PLATFORM_CLEAR := 62.0     ## gara bu kadar metre kala ve geçe peron basa
 const FIELD := Rect2(-45, -60, 90, 135)   ## gar dışında inince yürünebilen alan (x, z)
 const MISS_KMH := 75.0           ## ileri sarınca saatin ilerleme hızı
 const INSIDE_SPOT := Vector3(0.95, 0.02, -5.55)
-const ARRIVAL_SPOT := Vector3(2.9, DKStationBuilder.PLATFORM + 0.02, -7.0)   ## haritadan ışınlanan oyuncunun perondaki yeri
+const ARRIVAL_SPOT := Vector3(3.2, DKStationBuilder.PLATFORM + 0.02, -7.0)   ## haritadan ışınlanan oyuncunun perondaki yeri
 const PLATFORM_SOUND := preload("res://assets/audio/ambience/peron.ogg")
 const HALL_SOUND := preload("res://assets/audio/ambience/salon.ogg")
 const NIGHT_SNOW := Color(0.6, 0.66, 0.76)
@@ -394,7 +394,7 @@ func _leave_station() -> void:
 
 ## Oyuncu trenin dışında: peronda, gar salonunda ya da karda.
 func is_afoot() -> bool:
-	return player.position.x > 1.4 or player.position.y < -0.2
+	return player.position.x > DKTrainCar.HALF - 0.05 or player.position.y < -0.2
 
 
 func _on_door_opened() -> void:
@@ -556,7 +556,7 @@ func _on_map_closed() -> void:
 func open_desk() -> void:
 	if view != View.WALK:
 		return
-	if player.position.x > 1.35:
+	if player.position.x > DKTrainCar.HALF - 0.1:
 		notify("Masa vagonun içinden açılır.")
 		return
 	view = View.DESK
