@@ -1,10 +1,20 @@
 # Değişiklik Günlüğü
 
 ## Yayımlanmamış
+- **Konsol:** göstergeler, simgeli ve öbekli on iki tuş ve yeni hız kolu tek gövdede (`scripts/cab_console.gd`, `cab_panel.gd`). Radyo oturulan yerden uzanılır.
+- **Vagon:** tuvalet çay köşesine kaydı, yatak bölümü genişledi, kabin ve pencere perdeleri (`scripts/curtain.gd`), sürgülü gardırop. Kurşun delikleri bir süre sonra kaybolur.
+- **Eşya:** incelenen nesnelerin arkası var, bavul çeşitleri arttı, kupa kulpundan tutulur.
+- **Arayüz:** nişanın halkası kalktı, noktası saydamlaştı; ekrandaki yazılar küçüldü.
+- **Menü müziği** yenilendi.
+- **Garlar:** insanlar engelleri dolaşır, işi olan yere gider, inenler bir kapıdan çıkar; kalabalık azaldı, süpürücüler çeşitlendi (`scripts/station_map.gd`, `doorway.gd`).
+- **Korvan:** yedi dükkânın içi, birahane, kıraathane, Dinlenme Evi No. 4, çıkılabilen anıt (`scripts/shop.gd`, `shop_rooms.gd`).
+- **Hikâye:** vurulan kapının izi gar lojmanına, makasçıya ve önceki makinistin defterine çıkar (`scripts/encounters.gd`, `data/encounters.json`).
+- **Gece seferi:** Temra-2'den Korvan'a isteğe bağlı dönüş (`scripts/return_trip.gd`).
+- **Testler:** `evening_test`; vagonun yeni düzenine göre dokuz dizi güncellendi.
 - **Bavul:** üç boyutlu bavul, 30 eşya modeli, giysinin altı ve kapağın astarı (`scripts/bag_view.gd`, `bag_model.gd`, `item_models.gd`). Eski düz simge resmi kalktı.
 - **Ele alma ve İncele:** arka plan flu, sağda ad ve cümle, fareyle çevirme (`scripts/inspect_view.gd`, `blur.gdshader`, `data/inspectables.json`).
 - **İhbar:** yasak eşya bulununca soru ve ihbar, askerler yolcuyu götürür (`scripts/boarding.gd` `report()`). Prim, gazete ve gün sonu notu buna göre değişir. Gün 1'de kesin bir yasak eşya vardır.
-- **Nişan halkası** eski istem yazısının yerine geçti (`scripts/aim_ring.gd`).
+- **Nişan yazısı** eski istem yazısının yerine geçti (`scripts/aim_ring.gd`).
 - **Yumuşak hareket** ve *Kamera sallanması* ayarı (`scripts/player_controller.gd`).
 - **Atmosfer:** ayak sesi, rüzgâr, gıcırtı, mırıltı, izleyen adam, vurulan kapı, yolcu tepkileri ve vagonda konuşma (`scripts/atmosphere.gd`, `data/atmosphere.json`, `tools/tren_sesleri.py`).
 - **Testler:** `atmosphere_test`.

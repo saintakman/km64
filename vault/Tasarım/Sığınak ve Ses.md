@@ -28,7 +28,7 @@ Bu an her gece tekrarlanır ve oyunun küçük ödülüdür. Faz 0'da ilk test e
 Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer, kabin hatıraları (Gün 33'te tehdit altında), yolcu sohbetleri (Gün 29'dan sonra fısıltı). Bkz. [[Aşınma Takvimi]].
 
 ## Makinistin eşyaları
-- **Kupa:** emaye, "Uyanık vatandaş uyumaz" ve hiç kapanmayan göz; yazısı uzaktan da okunur. Çay ya da kahve demliğinden dolar, altı yudum.
+- **Kupa:** emaye, "Uyanık vatandaş uyumaz" ve hiç kapanmayan göz; yazısı uzaktan da okunur. El kulpundan tutar. Çay ya da kahve demliğinden dolar, altı yudum.
 - **Sigara:** paketten al, çakmakla yak, sağ tıkla çek, küllükte söndür ya da Q ile yere at. Kendi kendine de yanar.
 - **Yer değiştirme:** küllük, paket ve çakmak sağ tıkla konsolda başka yere konur, yerleri bilgisayarda saklanır.
 - **Tuvalet:** içtikçe ihtiyaç artar, oyun yalnızca hatırlatır. Cezası yok.
@@ -52,7 +52,7 @@ Kasabadan alınan eşya kabinde görünür. Şimdilik battaniye, roman ve kartpo
 Arada bir yayın kısa süre zayıflar. Gün 25'ten itibaren müzik yok, yalnızca cızırtı. Kayıtların hepsi `tools/radyo_muzikleri.py` ile bizde üretildi: Satie ve Bach'ın telif süresi doldu, ötekiler bu oyun için yazıldı. Ayar: `days_config.train.cab_radio`. Kod: `scripts/cab_radio.gd`.
 
 ## Menü ve film müziği
-İki özgün parça: `menu.ogg` (ağır, marş gibi) ve `sinematik.ogg` (açılış filminin devlet bölümü; evde Satie çalar). ElevenLabs Music ile üretildi, var olan bir parça örnek verilmedi.
+İki özgün parça: `menu.ogg` (yavaş, karanlık; Sovyet sahne müziğini andıran tınılar) ve `sinematik.ogg` (açılış filminin devlet bölümü; evde Satie çalar). ElevenLabs Music ile üretildi, var olan bir parça örnek verilmedi.
 
 ## Trenin ve peronun sesi
 Ayak sesi tahtada ve karda ayrıdır. Ray takırtısı hızla sıklaşır, rüzgâr kapı kapanınca boğulur, gövde ara sıra gıcırdar. Garda hoparlör konuşur. Hepsi `tools/tren_sesleri.py` ile perdeli tınılardan üretilir, düz gürültü yoktur. Kod: `scripts/atmosphere.gd`.
@@ -61,7 +61,7 @@ Ayak sesi tahtada ve karda ayrıdır. Ray takırtısı hızla sıklaşır, rüzg
 Her olayın dünyada bir açıklaması vardır, oyunda söylenmez. [[Belirsiz Anlar]] sayısına eklenmez.
 - **Peronda izleyen adam:** kalabalıktan ayrı durur, oyuncuya bakar, yanına gelinince gider. *Açıklama:* sivil polis; önceki makinistin yerine geleni izliyor.
 - **Kompartıman kapısı:** içeride mırıltı vardır, yaklaşınca kesilir. Kapıda kıpırdamadan beklenirse bir söz duyulur.
-- **Akşam vurulan kapı:** rüzgâr kapıyı kapatır, kapı vurulur, açınca kimse yoktur, karda gara giden tek sıra iz vardır. *Açıklama:* önceki makinistin arkadaşı makasçı; onun hâlâ trende olup olmadığına bakmaya geldi, yeni memuru görünce çekindi.
+- **Akşam vurulan kapı:** rüzgâr kapıyı kapatır, kapı vurulur, açınca kimse yoktur, karda gara giden tek sıra iz vardır. *Açıklama:* önceki makinistin arkadaşı makasçı; onun hâlâ trende olup olmadığına bakmaya geldi, yeni memuru görünce çekindi. İz takip edilirse **gar lojmanında** bulunur, önceki makinisti anlatır ve defterini verir → [[İpuçları]]. İzi sürmek isteğe bağlıdır.
 - Ayar ve sözler: `data/atmosphere.json`.
 
 ## Korna

@@ -58,10 +58,12 @@
 
 ### A. MV-761
 - **Üç vagon**, aralarında körüklü geçit. Baştan sona yürünür.
-  - *761-1, idare vagonu:* tek kişilik kabin, biniş girişi, tuvalet, çay kahve köşesi, idare odası (masa, dolap, duvarda hat haritası).
+  - *761-1, idare vagonu:* tek kişilik kabin, biniş girişi, tuvalet, çay kahve köşesi, idare odası (masa, dolap, duvarda hat haritası). Tuvalet çay köşesinin yanındadır; yerine yatak bölümü genişledi, kabinle arasına çekilen bir perde geldi.
   - *761-2 ve 761-3, yatak vagonları:* 1–4 ve 5–8. kompartımanlar. Her kompartımanda 2 ranza var.
 - **Ölçüler:** Gövdenin içi 3,5 m geniş, tavan 2,55 m, koridor 1,6 m. Yanlardan ve tavandan basıklık hissi vermemeli. Ray açıklığı, dış gövde ve garların peron kenarı bu ölçüye uyar.
 - **Ön cam:** Konsolun üstünden tavana yakın yere kadar açıktır; koltuktan ray görünür.
+- **Konsol tek parçadır:** Düz masa, hafif eğimli tuş yüzü, arkasında dik gösterge yüzü. Hız, basınç, saat ve km sayacı bu yüze gömülüdür, rayın önünü kesmez. On iki tuş dört öbektedir (ışık, cam ve hava, fren ve ray, kapı ve merkez); her tuşun simgesi ve adı vardır. Hız kolu yarıklı bir tamburdan çıkar, kademeleri tamburun üstünde yazar. Radyo oturulan yerden uzanılacak mesafededir.
+- **Memurun köşesi:** Gardırobun kapakları sürgülüdür. Kabin perdesi ve yatağın yanındaki pencerenin perdesi elle çekilir, kumaş yürüyünce ve tren sallanınca oynar.
 - **Görev kâğıdı ve posta gözü:** Biniş kapısının karşısındaki duvarda. Mektup burada bulunur, vardiya burada imzayla biter.
 - **Sekiz kompartıman da yolcular için: 16 ranza.**
 - **Boş bölme yoktur:** bölmeler vagonları uçtan uca doldurur. Kabin, girişin yanından tuvalete kadar uzanır; orada makinistin yatağı, gardırobu, komodini, aile fotoğrafı, sobası ve askısı vardır. Tek boş yer trenin en sonundaki sahanlıktır.
@@ -128,6 +130,8 @@ Bütün garlar aynı parça takımıyla kurulur: Blender'da kodla üretilen mode
 
 Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
+**Dolaşma:** Herkesin bir işi vardır: tarifeye bakar, sıraya girer, ateşte ısınır, birini uğurlar. İnsanlar birbirinin ve eşyanın içinden geçmez. Kalabalık garın karakterine göre azaltıldı. Trenden inenler hep bir kapıdan çıkar: Korvan'da şehre yürür, öteki garlarda salonun ya da çitin "ŞEHİR" kapısından geçer. Süpürücüler altı ayrı insandan seçilir.
+
 **İnsanlar:** 23 çeşit: madenci, oduncu, avcı, taşçı, demirci, balıkçı, hemşire, öğrenci, öğretmen, şoför, terzi, doktor, memur, ihtiyar, anne ve çocuk da var. Meslekler gara göre dağılır; kazma, balta, olta, baston, kitap, sepet ya da lamba taşırlar. Bazıları ikili, üçlü durur.
 
 **Gar salonları:** Yedi garın hepsine kapıdan yürüyerek girilir, sahne değişmez. İçeride gişe, bekleme sıraları, büfe, saat, tarife ve afişler var. Gişe memuru, büfeci, oturan, okuyan ve gezinen insanlar yaşar, bakıp tıklayınca tek cümle söylerler.
@@ -142,7 +146,7 @@ Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 | Gorny-3 | Yarım kalmış dev taş baş, tarih ve numara yazılı taş örnekleri, taş kantarı |
 | Sektör-9 | Numaralı kapalı odalar, emanet kafesi, sıra sandalyeler ve kürsü, durmuş saat |
 
-**Kasaba:** Korvan salonunun arka kapısından **Gar Meydanı**'na çıkılır, sahne değişmez. Ortada feneri yanan Hat İşçisi Anıtı, çevresinde Tarife Dairesi, Yıldız Sineması, dükkânlar, tramvay ve durağı, tezgâhlar, ilan tahtası, telefon kulübesi, arkada iki avlu. Yaklaşık 40 kişi yaşar. Bakılan yerler tek cümle söyler, ipucu taşımaz.
+**Kasaba:** Korvan salonunun arka kapısından **Gar Meydanı**'na çıkılır, sahne değişmez. Ortada feneri yanan Hat İşçisi Anıtı, çevresinde Tarife Dairesi, Yıldız Sineması, dükkânlar, tramvay ve durağı, tezgâhlar, ilan tahtası, telefon kulübesi, arkada iki avlu. Anıtın kaidesine çıkılır. Yaklaşık 40 kişi yaşar. Postane, çay evi, ekmekçi, kitapçı, birahane, kıraathane ve Dinlenme Evi No. 4'ün içine girilir: tezgâh, raflar, esnaf ve müşteri vardır, alışveriş tezgâhta yapılır. Gar lojmanı da buradadır (§6C2). Bakılan yerler tek cümle söyler, ipucu taşımaz.
 
 **Uzun vadeli plan:** Her garın arkasında kendi karakterine göre bir yerleşke olacak. Şimdilik yalnızca Korvan'ınki var.
 
@@ -188,6 +192,7 @@ Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer
 - *Çekmece ve tabanca:* Kabindeki çekmecede altı mermili dolu bir tabanca durur. Alınır, ateş eder, yerine konur. Şimdilik kimseye etkisi yoktur, işlevi sonra yazılacak.
 - *Yer değiştirme:* Küllük, paket ve çakmak sağ tıkla alınıp konsolun üstünde istenen boş yere konur; yerleri saklanır. Bardaklığın yeri sabittir ve tektir.
 - *Radyo:* Kabindedir. Sol tık istasyon arar: ibre kayar, kısa bir cızırtıdan sonra müzik açılır. Sağ tık kapatır. Beş istasyon: Satie, Bach ve üç özgün parça. Gün 25'ten itibaren yalnızca cızırtı. (`days_config.train.cab_radio`)
+- *Kupa tutuşu:* El kupayı kulpundan tutar.
 - *Tuvalet:* İçtikçe ihtiyaç artar. Oyun yalnızca hatırlatır, cezası yoktur.
 
 Bu eşyalar puan ya da güç vermez. Amaç vagonu oyuncunun evi yapmaktır.
@@ -248,9 +253,9 @@ Gazete bu günlerde propaganda dolgusu yerine aynı olayı "müjde" diliyle duyu
 | 33 | 1977 sefer kayıtları arşivden istenmeyecek. | +1 devlet güveni | +2 şüphe, ipucu |
 
 ### E. İpuçları
-12 kaynak, 4 kanal: **belge**, **pencere/ayna**, **telsiz**, **vagon sohbeti**. Gizli final için 5 ipucu ve Yuri güveni ≥ 3 gerekir. Her kanalın karşılığı:
+13 kaynak, 4 kanal: **belge**, **pencere/ayna**, **telsiz**, **vagon sohbeti**. Gizli final için 5 ipucu ve Yuri güveni ≥ 3 gerekir. Her kanalın karşılığı:
 
-- **Belge:** Bir başka KM64-YRL'li kadın (Yuri yalnız değil), tahliye emri kopyası, 1977 seyir defterinden yırtık sayfa (*"Km 64 — özel sefer, 41 yolcu, 3 vagon"*).
+- **Belge:** Önceki makinistin defteri (Gün 1 akşamı, `CLUE_DRIVER_NOTEBOOK`: Km 64'te otuz sınırı, haritada olmayan ikinci yol, aynı boyda dikilmiş çamlar), bir başka KM64-YRL'li kadın (Yuri yalnız değil), tahliye emri kopyası, 1977 seyir defterinden yırtık sayfa (*"Km 64 — özel sefer, 41 yolcu, 3 vagon"*).
 - **Pencere/ayna:** Makas arızasında fener ışığında çamların arasındaki temel taşları, sinyal kulübesinde 1977 Şubat'ında kalmış takvim, telefon kulübesindeki tahliye formları.
 - **Telsiz:** 1977 hava durumu, kırk bir isim okuyan ses (yirmi üçüncüde kesilir), orman bekçisinin arşiv kaseti, arşiv talebi.
 - **Vagon sohbeti:** Yuri'nin köyün adını söylemesi, sarı kar hikâyesi, okulun fotoğrafı.
@@ -297,7 +302,9 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 
 - **Gündüz seferleri:** Bütün seferler gece değil. Gün 1 vardiyası sabah 08:00'de. Gün 3, 7, 11, 16, 20, 24, 27, 31 kasvetli, gri bir gündüzde geçer (kalkış Bölüm 1–2'de 12:00, Bölüm 3'te 11:00, Bölüm 4'te 10:00). Hikâyenin gece geçen günleri gece kaldı. (`days_config.day_service`)
 
-**Sefer türleri:** kuzey, güney, mekik, çok günlük bölge, özel görev. **Ana çizgi hep kuzeye, Km 64'e doğrudur.** Güneye dönüş yalnızca birkaç özel görevde oynanır; olağan dönüş yolu imzayla atlanır.
+**Sefer türleri:** kuzey, güney, mekik, çok günlük bölge, özel görev. **Ana çizgi hep kuzeye, Km 64'e doğrudur.** Olağan dönüş yolu imzayla atlanır ya da isteyen oyuncu tarafından **gece seferi** olarak sürülür.
+
+**Gece seferi (Gün 1, Temra-2 → Korvan, isteğe bağlı):** Yolcular inince görev kâğıdında iki seçenek çıkar. Yatarsan yedek makinist sürer, akşam Korvan'da uyanırsın. Kendin sürersen 19:20'de üç yolcuyla kalkılır ve 18 R prim alınır; yolda istediğin an yatabilirsin. Yolda küçük kararlar vardır: merkezin "durmayın" emri, arka kompartımandaki kaçak, Km 22'de fener sallayan hemşire, sonra telsizden gelen soru. Hiçbiri zorunlu değildir, hepsinin izi gün sonu notunda ya da garda görünür. (`data/life.json` → `return`, `data/encounters.json`)
 
 ### D. Kasabalar
 | Kasaba | Karakter | Sıra |
@@ -310,10 +317,11 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 | Gorny-3 | Dağ: taşocağı, rüzgâr, az insan | sonra |
 | Sektör-9 | Kapalı bölge: akşamı izne bağlı | sonra |
 
-- **Sosyal hayat:** çay evi, sinema, pazar, postane, kitapçı. Bakılan her yer küçük bir şey söyler, görev vermez.
-- **Kumar:** Bahsi oyuncu koyar, ihtimal açıkça yazar. **Bir gecede en çok 20 R kaybedilir**, borç 60 R'de kesilir. Saat durduğu için bu sınır şarttır.
-- **Gece hayatı:** Yalnızca ima edilir, açık sahne yoktur. Yetişkinlerin rızası, güvenliği ve sömürü ihtimali ciddiye alınır. Zorunlu değildir, güç ya da ödül vermez.
-- Kumar ve gece hayatı yaş sınırını yükseltir. **En sona bırakılır, gerekirse çıkarılır.**
+- **Sosyal hayat:** çay evi, sinema, pazar, postane, kitapçı, birahane. Bakılan her yer küçük bir şey söyler, görev vermez.
+- **Kumar:** Bahsi oyuncu koyar, ihtimal açıkça yazar. **Bir gecede en çok 20 R kaybedilir**, borç 60 R'de kesilir. Saat durduğu için bu sınır şarttır. Korvan'da kıraathanenin arka masasında oynanır: 5 R, üçte bir ihtimalle 10 R.
+- **Birahane:** Bira, votka, yemek; içince bakış biraz sallanır. Masalarda önceki makinistin adı geçmeden sözü geçer.
+- **Gece hayatı (+18 dil):** Dinlenme Evi No. 4 devletin işlettiği vasat altı bir genelevdir: fiş, karne, duvarda verimlilik afişleri. Korvan akşamlarında ve bazı gecelerde bir kadın trene gelip teklifte bulunur. Küfür ve alkol serbesttir. Bütün kişiler yetişkindir; çıplaklık ve cinsel sahne gösterilmez, ekran kararır. Zorunlu değildir, güç vermez.
+- Kumar ve gece hayatı yaş sınırını yükseltir.
 
 ### E. Aile
 Eş Vera, çocuk Misha ve anne köydedir. Mektuplar posta gözüne gelir.
@@ -396,12 +404,12 @@ Kaynak: `data/documents.json`. Bir yolcu en fazla 4 belge taşır.
 - **Yolcu tepkisi:** Yolcu karara söz ve hareketle karşılık verir: sevinir, korkar, yalvarır. Trende oturan yolcuyla konuşulur; o seferde biri götürüldüyse kompartımanlar korkuludur, yasak eşyasıyla alınan yolcu ise bunu unutmaz.
 
 ### C2. Bakmak ve Tedirginlik
-- **Nişan halkası:** Nişan eşyanın üstüne ya da çok yakınına gelince çevresinde ince bir halka çizilir, yanında adı ve yapılacak iş yazar.
+- **Nişan:** Yarı saydam küçük bir noktadır, çevresinde halka yoktur. Eşyanın üstüne ya da çok yakınına gelince yanında adı ve yapılacak iş yazar.
 - **İncele:** Aile fotoğrafı, çalar saat, oyuncak tren, kitaplar, Misha'nın resmi ve trendeki bütün afiş ve tablolar ele alınıp bakılır (`data/inspectables.json`).
 - **Yumuşak hareket:** Yürüyüş yavaş başlar, kayarak durur; bakış fareye akarak yetişir; ray ekinde kamera hafifçe sallanır. Ayarlardan *Kamera sallanması* kapatılır.
 - **Ses:** tahtada ve karda ayrı ayak sesi, ray takırtısı, dışarıda ve içeride değişen rüzgâr, gövde gıcırtısı, hoparlör anonsu, dolu kompartımandan gelen mırıltı. Kapıya yaklaşınca mırıltı kesilir; sessizce beklenirse bir söz duyulur.
 - **Peronda izleyen:** Kalabalıktan ayrı duran bir adam oyuncuya bakar, yanına gelinince gider.
-- **Akşam vurulan kapı:** Şehirden dönünce rüzgâr kapıyı kapatır, kapı vurulur, açınca kimse yoktur, yalnızca gara giden tek sıra iz vardır. Bir kez olur. Doğaüstü değildir (açıklaması vault, *Sığınak ve Ses*); üç belirsiz anın dışındadır. Ayar: `data/atmosphere.json`.
+- **Akşam vurulan kapı:** Şehirden dönünce rüzgâr kapıyı kapatır, kapı vurulur, açınca kimse yoktur, yalnızca gara giden tek sıra iz vardır. İz takip edilirse gar lojmanına çıkar: kapıyı çalan makasçı oradadır, önceki makinisti anlatır ve defterini verir. İzlemeyen hiçbir şey kaçırdığını duymaz. Bir kez olur. Doğaüstü değildir (açıklaması vault, *Sığınak ve Ses*); üç belirsiz anın dışındadır. Ayar: `data/atmosphere.json`.
 
 ### D. Vagonda Yolcular
 Binen yolcular oturur, kitap okur, yatar ya da pencereden bakar; durdukları yerde zaman zaman değiştirirler. Aynı kompartımanda duruşlar çakışmaz.

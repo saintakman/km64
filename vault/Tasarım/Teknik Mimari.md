@@ -54,7 +54,7 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 - `DKLifeDay`: günün akışı, maaş, dükkânlar, uyku · `DKLifeCard`: mektup, pusula, dükkân · `DKNewspaperSheet`: gazete sayfası · `DKShiftCard`: mesai kartı · `DKNewsreel`, `DKFilmSet`: açılış filmi ve platosu. Plato kendi dünyasında, karlanma sürerken kurulur; oyunun sahnesine dokunmaz
 
 ## Testler
-`tests/` içindeki her dosya ayrı çalışır. `route_test` salonları, kasabaya yürüyüşü, yolu ve konsolu; `surface_test` trende titreyen yüzeyleri; `teleport_test` ışınlanmayı, öğreticiyi ve Esc menüsünü; `life_test` ilk tam günü, `atmosphere_test` bavulu, ihbarı, incelemeyi, yumuşak hareketi ve tedirginlik olaylarını, `clipping_test` tabela ve tabloların duvara girmediğini denetler.
+`tests/` içindeki her dosya ayrı çalışır. `route_test` salonları, kasabaya yürüyüşü, yolu ve konsolu; `surface_test` trende titreyen yüzeyleri; `teleport_test` ışınlanmayı, öğreticiyi ve Esc menüsünü; `life_test` ilk tam günü, `evening_test` Korvan akşamını ve gece seferini, `atmosphere_test` bavulu, ihbarı, incelemeyi, yumuşak hareketi ve tedirginlik olaylarını, `clipping_test` tabela ve tabloların duvara girmediğini denetler.
 
 ## Başarım
 - **Görüş dışı ve duvar arkası:** Godot'nun kendi gizlemesi açık; büyük kutular kendiliğinden engel yüzeyi olur (`DKGreybox`). Kapı ve camlar engel değildir.

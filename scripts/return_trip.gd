@@ -126,16 +126,16 @@ func _build_lantern(root: Node3D) -> void:
 	light.light_color = Color(1.0, 0.68, 0.34)
 	light.light_energy = 2.2
 	light.omni_range = 9.0
-	light.position = BY_TRACK + Vector3(-0.3, 1.0, 0.2)
+	light.position = BY_TRACK + Vector3(-0.35, 0.62, -0.24)
 	root.add_child(light)
 	# Uzaktan sisin içinde seçilen alev
 	var flame := MeshInstance3D.new()
 	var ball := SphereMesh.new()
-	ball.radius = 0.09
-	ball.height = 0.18
+	ball.radius = 0.06
+	ball.height = 0.12
 	flame.mesh = ball
 	flame.material_override = DKGreybox.glow(Color(1.0, 0.78, 0.42))
-	flame.position = BY_TRACK + Vector3(-0.32, 1.02, 0.2)
+	flame.position = BY_TRACK + Vector3(-0.1, 0.56, -0.24)
 	root.add_child(flame)
 	var talk := DKInteractable.create(lantern, Vector3(0, 0.88, 0), Vector3(0.6, 1.8, 0.5), func() -> String: return tr("%s: konuş") % tr("Fenerli kadın"))
 	talk.collision_layer = DKInteractable.TALK_LAYER | 1
