@@ -69,7 +69,7 @@ func _ready() -> void:
 	stage.add_child(_holder)
 	add_child(stage.picture)
 	add_child(ring)
-	_hint = DKItemStage.words(self, Rect2(0, 338, 640, 16), 11, Color(1, 1, 1, 0.8))
+	_hint = DKItemStage.words(self, Rect2(0, 342, 640, 12), 8, Color(1, 1, 1, 0.8))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
@@ -89,7 +89,7 @@ func open(owner_passenger: Dictionary) -> void:
 		_holder.remove_child(child)
 		child.queue_free()
 	things.clear()
-	bag = DKBagModel.create(contents["kind"])
+	bag = DKBagModel.create(contents["kind"], str(passenger.get("id", "")))
 	_holder.add_child(bag)
 	_pack(contents)
 	held = -1

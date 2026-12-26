@@ -3,14 +3,14 @@ extends CanvasLayer
 ## Yeni oyunun başında, saatin altında duran öğretici. Her adım oyuncu işi gerçekten yapınca biter; metinler data/tutorial.json içindedir.
 ## Enter adımı, Backspace öğreticinin tümünü geçer, T gizler ve gösterir. Uzun metin ok tuşlarıyla kayar. Oyuncunun hiçbir hareketini kilitlemez.
 
-const AT := Vector2(22, 76)
+const AT := Vector2(18, 60)
 const AT_DESK := Vector2(16, 178)      ## masada, belgelerin solunda
 const AT_HELD := Vector2(440, 8)       ## elde belge varken sağ üstte
-const WIDTH := 176.0
-const MARGIN := 8.0
-const FONT_SIZE := 11
-const HINT_SIZE := 9
-const TEXT_TOP := 20.0
+const WIDTH := 150.0
+const MARGIN := 7.0
+const FONT_SIZE := 8
+const HINT_SIZE := 7
+const TEXT_TOP := 17.0
 const MAX_LINES := 5           ## bundan uzun metin kaydırılır
 const LAST_SECONDS := 9.0
 const DONE_PAUSE := 0.7        ## biten adım bu kadar süre işaretli kalır
@@ -40,8 +40,8 @@ func start(scene: Node3D, step := 0) -> void:
 	_card = DKMenuStyle.glass(self, Rect2(AT, Vector2(WIDTH, 80)))
 	_card.self_modulate.a = 0.62
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title = DKMenuStyle.label(_card, "", Rect2(MARGIN, 4, 124, 14), DKMenuStyle.WHITE, FONT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
-	_count = DKMenuStyle.label(_card, "", Rect2(WIDTH - MARGIN - 40, 4, 40, 14), DKMenuStyle.SOFT, FONT_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
+	_title = DKMenuStyle.label(_card, "", Rect2(MARGIN, 3, 110, 12), DKMenuStyle.WHITE, FONT_SIZE, HORIZONTAL_ALIGNMENT_LEFT)
+	_count = DKMenuStyle.label(_card, "", Rect2(WIDTH - MARGIN - 40, 3, 40, 12), DKMenuStyle.SOFT, FONT_SIZE, HORIZONTAL_ALIGNMENT_RIGHT)
 	_window = Control.new()
 	_window.position = Vector2(MARGIN, TEXT_TOP)
 	_window.clip_contents = true

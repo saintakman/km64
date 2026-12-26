@@ -2134,5 +2134,85 @@
  "%s: incele": {
   "en": "%s: look closer",
   "de": "%s: ansehen"
+ },
+ "Atkı": {
+  "en": "Scarf",
+  "de": "Schal"
+ },
+ "Yelek": {
+  "en": "Waistcoat",
+  "de": "Weste"
+ },
+ "Cep saati": {
+  "en": "Pocket watch",
+  "de": "Taschenuhr"
+ },
+ "Tarak ve ayna": {
+  "en": "Comb and mirror",
+  "de": "Kamm und Spiegel"
+ },
+ "Reçel": {
+  "en": "Jam",
+  "de": "Marmelade"
+ },
+ "Votka": {
+  "en": "Vodka",
+  "de": "Wodka"
+ },
+ "Sigara tabakası": {
+  "en": "Cigarette case",
+  "de": "Zigarettenetui"
+ },
+ "Armonika": {
+  "en": "Harmonica",
+  "de": "Mundharmonika"
+ },
+ "Cep satrancı": {
+  "en": "Travel chess set",
+  "de": "Reiseschach"
+ },
+ "İskambil destesi": {
+  "en": "Deck of cards",
+  "de": "Kartenspiel"
+ },
+ "El feneri": {
+  "en": "Torch",
+  "de": "Taschenlampe"
+ },
+ "Tıraş takımı": {
+  "en": "Shaving kit",
+  "de": "Rasierzeug"
+ },
+ "Sucuk": {
+  "en": "Sausage",
+  "de": "Wurst"
+ },
+ "Üç elma": {
+  "en": "Three apples",
+  "de": "Drei Äpfel"
+ },
+ "Tarif defteri": {
+  "en": "Recipe book",
+  "de": "Rezeptheft"
+ },
+ "Tohum zarfları": {
+  "en": "Seed packets",
+  "de": "Samentütchen"
+ },
+ "Bez bebek": {
+  "en": "Rag doll",
+  "de": "Stoffpuppe"
+ },
+ "Emek madalyası": {
+  "en": "Labour medal",
+  "de": "Arbeitsmedaille"
+ },
+ "Asker kemeri": {
+  "en": "Army belt",
+  "de": "Koppel"
+ },
+ "Eski gezi kâğıdı": {
+  "en": "Old travel papers",
+  "de": "Alter Reisepass"
  }
 }

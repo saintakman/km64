@@ -16,7 +16,7 @@ const TURN_SPEED := 0.011
 const RISE := 0.38
 const TEXT_X := 434.0
 const TEXT_WIDE := 178.0
-const ROW := 25.0
+const ROW := 19.0
 const PAUSE_BEFORE_CLICK := 0.25        ## eşyayı alan tık, onu hemen yerine koymasın
 
 static var current: DKInspectView       ## oyunun açık sahnesindeki görünüm; kabindeki eşya ve duvardaki resimler bunu kullanır
@@ -72,11 +72,11 @@ func _ready() -> void:
 	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_face.draw.connect(_draw_choices)
 	add_child(_face)
-	_name = DKItemStage.words(_face, Rect2(TEXT_X, 118, TEXT_WIDE, 26), 19)
-	_line = DKItemStage.words(_face, Rect2(TEXT_X, 146, TEXT_WIDE, 80), 12)
-	_reply = DKItemStage.words(_face, Rect2(130, 296, 380, 34), 14)
+	_name = DKItemStage.words(_face, Rect2(TEXT_X, 130, TEXT_WIDE, 18), 13)
+	_line = DKItemStage.words(_face, Rect2(TEXT_X, 149, TEXT_WIDE, 60), 9)
+	_reply = DKItemStage.words(_face, Rect2(130, 304, 380, 26), 11)
 	_reply.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint = DKItemStage.words(_face, Rect2(0, 338, 640, 16), 11, Color(1, 1, 1, 0.8))
+	_hint = DKItemStage.words(_face, Rect2(0, 342, 640, 12), 8, Color(1, 1, 1, 0.8))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	current = self
 
@@ -283,6 +283,6 @@ func _draw_choices() -> void:
 			color.a = 0.45
 		_face.draw_line(rect.position + Vector2(0, 2), rect.position + Vector2(0, ROW - 2), Color(1, 1, 1, 1.0 if hovered else 0.6), 1.25)
 		var text := tr(option["sure"] if _sure == option["id"] else option["text"])
-		var at := rect.position + Vector2(20.0 if hovered else 13.0, 17)
-		_face.draw_string_outline(DKType.TEXT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.5 * color.a))
-		_face.draw_string(DKType.TEXT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
+		var at := rect.position + Vector2(20.0 if hovered else 13.0, 13.5)
+		_face.draw_string_outline(DKType.TEXT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0, 0, 0, 0.5 * color.a))
+		_face.draw_string(DKType.TEXT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, color)

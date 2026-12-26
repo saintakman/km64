@@ -14,6 +14,7 @@ const LEFT_MOUTH := Vector3(-0.015, -0.085, -0.19)
 const LIGHTER_SPOT := Vector3(0.06, -0.12, -0.27)
 const MUG_RADIUS := 0.041
 const MUG_HEIGHT := 0.095
+const HANDLE_OUT := 0.031      ## kulpun gövdeden açıklığı
 const PAPER_LENGTH := 0.06
 const BURN_SECONDS := 150.0
 const DRAG_BURN := 0.07
@@ -55,7 +56,7 @@ func setup(mug: Node3D) -> void:
 	_mug = mug
 	_right.add_child(mug)
 	mug.position = Vector3(-0.012, -0.02, -0.02)
-	mug.rotation.y = PI + 0.12         # yazı oyuncuya bakar
+	mug.rotation.y = PI - 0.14         # yazı oyuncuya bakar
 	_build_cigarette()
 	_smoke = _build_smoke(14, 0.0045, 2.4)
 	_exhale = _build_smoke(26, 0.008, 1.6)
@@ -231,12 +232,20 @@ func _build_hand(root: Node3D, side: float) -> void:
 	var skin := DKGreybox.paint(Color(0.66, 0.48, 0.38), 0.03, 0.01)
 	var sleeve := DKGreybox.paint(Color(0.13, 0.16, 0.22), 0.06, 0.01)
 	if side > 0.0:
-		# Kulptan tutan sağ el
-		box.box("hand", skin, Vector3(0.06, -0.02, 0.0), Vector3(0.04, 0.075, 0.05), false)
-		for i in 3:
-			box.box("hand", skin, Vector3(0.045, 0.004 - i * 0.022, -0.03), Vector3(0.026, 0.018, 0.03), false)
-		box.box("hand", skin, Vector3(0.05, 0.03, -0.018), Vector3(0.02, 0.018, 0.045), false)
-		box.box("sleeve", sleeve, Vector3(0.095, -0.1, 0.09), Vector3(0.07, 0.07, 0.2), false, Vector3(0.6, 0.3, 0))
+		# Kulptan tutan sağ el: üç parmak halkadan geçip kulbu avuca sarar, küçük parmak altta, başparmak üstte
+		var part := func(at: Vector3, size: Vector3, turn := Vector3.ZERO) -> void:
+			box.add_mesh("hand", skin, DKItemModels.soft(size, 0.0085, 0.0, 5), Transform3D(Basis.from_euler(turn), at))
+		part.call(Vector3(0.081, -0.021, 0.016), Vector3(0.032, 0.076, 0.066), Vector3(0, 0.12, 0))
+		for i in 4:
+			var y := -0.001 - i * 0.0185
+			var short := 0.007 if i == 3 else 0.0
+			part.call(Vector3(0.082, y, -0.022 + short), Vector3(0.021, 0.018, 0.044), Vector3(0, 0.2, 0))
+			part.call(Vector3(0.0625, y, -0.0425 + short), Vector3(0.05 - short, 0.017, 0.019), Vector3(0, -0.1, 0))
+			part.call(Vector3(0.0425 + short, y, -0.027 + short), Vector3(0.0155, 0.0165, 0.036))
+		part.call(Vector3(0.068, 0.0235, 0.004), Vector3(0.022, 0.021, 0.046), Vector3(0.1, 0.5, 0))
+		part.call(Vector3(0.0515, 0.022, -0.021), Vector3(0.018, 0.017, 0.034), Vector3(-0.12, 0.25, 0))
+		part.call(Vector3(0.09, -0.052, 0.058), Vector3(0.044, 0.05, 0.06), Vector3(0.6, 0.2, 0))
+		box.box("sleeve", sleeve, Vector3(0.107, -0.105, 0.125), Vector3(0.07, 0.07, 0.17), false, Vector3(0.65, 0.3, 0))
 	else:
 		box.box("hand", skin, Vector3(-0.012, -0.045, 0.03), Vector3(0.07, 0.035, 0.06), false)
 		for i in 2:
@@ -347,16 +356,31 @@ static func make_mug(print_texture: Texture2D, layers: int) -> Node3D:
 	var inner := cylinder(MUG_RADIUS * 0.93, MUG_RADIUS * 0.9, 0.004, DKGreybox.paint(Color(0.72, 0.7, 0.64), 0.03, 0.01), layers, 32)
 	inner.position.y = -MUG_HEIGHT * 0.5 + 0.003
 	mug.add_child(inner)
+	# Kulp: gövdeye iki ucundan kaynaklı kıvrık çubuk. Yazının solundadır; oyuncuya dönünce sağ ele gelir
 	var handle := DKGreybox.new(mug, layers)
-	for part in [[Vector3(MUG_RADIUS + 0.01, 0.024, 0), Vector3(0.022, 0.008, 0.01)], [Vector3(MUG_RADIUS + 0.01, -0.02, 0), Vector3(0.022, 0.008, 0.01)],
-			[Vector3(MUG_RADIUS + 0.021, 0.002, 0), Vector3(0.008, 0.052, 0.01)]]:
-		handle.box("handle", navy, part[0], part[1], false)
+	const PARTS := 9
+	for i in PARTS:
+		var from := _handle_point(float(i) / PARTS)
+		var to := _handle_point(float(i + 1) / PARTS)
+		var piece := CylinderMesh.new()
+		piece.top_radius = 0.0045
+		piece.bottom_radius = 0.0045
+		piece.height = from.distance_to(to) + 0.004
+		piece.radial_segments = 10
+		piece.rings = 1
+		handle.add_mesh("handle", navy, piece, Transform3D(Basis(Vector3.BACK, (to - from).angle_to(Vector3.UP) * signf(-(to - from).x if (to - from).x != 0.0 else 1.0)), (from + to) * 0.5))
 	handle.finish()
 	var liquid := cylinder(MUG_RADIUS * 0.95, MUG_RADIUS * 0.95, 0.002, StandardMaterial3D.new(), layers, 32)
 	liquid.name = "Liquid"
 	liquid.visible = false
 	mug.add_child(liquid)
 	return mug
+
+
+## Kulpun üstündeki nokta: t 0 üst kaynak, 1 alt kaynak.
+static func _handle_point(t: float) -> Vector3:
+	var angle := PI * t
+	return Vector3(-MUG_RADIUS + 0.002 - sin(angle) * HANDLE_OUT, cos(angle) * 0.031, 0)
 
 
 static func set_liquid(mug: Node3D, drink_name: String, amount: float) -> void:

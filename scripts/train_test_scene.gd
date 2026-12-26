@@ -115,14 +115,16 @@ func _ready() -> void:
 	car.desk_requested.connect(open_desk)
 	car.home.bed_used.connect(open_saves)
 	car.home.notice.connect(notify)
+	DKCurtain.walker = player
 	comforts.setup(data, player, marks)
 	comforts.notice.connect(notify)
 	comforts.map_requested.connect(open_map)
 	add_child(radio)
-	radio.setup(data, Vector3(1.08, 0.9, -8.42))
+	radio.setup(data, Vector3(0.53, 0.9, -8.36))
+	radio.rotation.y = -0.5              # koltuğa dönük, otururken uzanılır
 	radio.notice.connect(notify)
 	add_child(panel)
-	panel.setup(DKCabPanel.PLACE)
+	panel.setup()
 	add_child(systems)
 	systems.setup(car, panel, drive)
 	systems.notice.connect(notify)
@@ -132,7 +134,7 @@ func _ready() -> void:
 	sidearm.setup(player, comforts.hands)
 	sidearm.notice.connect(notify)
 	add_child(log_book)
-	log_book.setup(data, Vector3(0.87, 0.9, -8.03))
+	log_book.setup(data, Vector3(1.12, 0.9, -8.03))
 	log_book.noticed.connect(func(note: Dictionary) -> void: notify(tr("Not aldın: %s. Kabindeki seyir defterine yaz.") % note["note"]))
 	log_book.open_requested.connect(open_log)
 	add_child(log_menu)
@@ -152,8 +154,8 @@ func _ready() -> void:
 	saves = DKSaveCard.create($Hud, Vector2(160, 72))
 	saves.picked.connect(_save_to)
 	saves.closed.connect(_on_map_closed)
-	_saved_note = DKMenuStyle.words($Hud, "", Rect2(418, 338, 200, 14), 11, HORIZONTAL_ALIGNMENT_RIGHT)
-	_speaker = DKMenuStyle.words($Hud, "", Rect2(0, 0, 640, 14), 11, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.SOFT)
+	_saved_note = DKMenuStyle.words($Hud, "", Rect2(422, 342, 200, 11), 8, HORIZONTAL_ALIGNMENT_RIGHT)
+	_speaker = DKMenuStyle.words($Hud, "", Rect2(0, 0, 640, 11), 8, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.SOFT)
 	for part in [_notice, _speech, _prompt, _help]:
 		DKMenuStyle.shade(part)
 	$Hud/Crosshair.visible = false
@@ -385,6 +387,7 @@ func _process(delta: float) -> void:
 	player.sway = clampf(drive.speed_kmh / 80.0, 0.0, 1.0)
 	var pull := (drive.speed_kmh - _was_kmh) / 3.6 / maxf(delta, 0.001)
 	_was_kmh = drive.speed_kmh
+	DKCurtain.pull = clampf(pull, -2.0, 2.0)
 	player.push = lerpf(player.push, clampf(pull, -2.0, 2.0), 1.0 - exp(-3.0 * delta))
 	_track_station()
 	_update_sound(delta)
@@ -869,7 +872,7 @@ func _update_hud(delta: float) -> void:
 func _place_words() -> void:
 	var at_desk := view == View.DESK
 	var held := at_desk and not desk.held.is_empty()
-	var top := 262.0
+	var top := 288.0
 	if at_desk:
 		top = 4.0 if held else 122.0
 	var playing := view in [View.WALK, View.DESK, View.OUTSIDE]
@@ -877,12 +880,12 @@ func _place_words() -> void:
 	_speaker.visible = _speech.visible
 	_notice.visible = playing
 	_saved_note.visible = playing
-	_saved_note.position.y = 296.0 if hud.open else 338.0     # Tab açıkken tuş satırına yer kalır
+	_saved_note.position.y = 296.0 if hud.open else 342.0     # Tab açıkken tuş satırına yer kalır
 	_speaker.position.y = top
-	_speech.position = Vector2(160 if at_desk else 100, top + 13.0)
-	_speech.size = Vector2(320 if at_desk else 440, 38)
-	_notice.position = Vector2(170, 6) if held else Vector2(22, 268) if at_desk else Vector2(100, 308)
-	_notice.size = Vector2(265, 32) if held else Vector2(150, 60) if at_desk else Vector2(440, 32)
+	_speech.position = Vector2(160 if at_desk else 100, top + 10.0)
+	_speech.size = Vector2(320 if at_desk else 440, 28)
+	_notice.position = Vector2(170, 6) if held else Vector2(18, 288) if at_desk else Vector2(100, 324)
+	_notice.size = Vector2(265, 32) if held else Vector2(150, 46) if at_desk else Vector2(440, 22)
 	_notice.vertical_alignment = VERTICAL_ALIGNMENT_TOP if held else VERTICAL_ALIGNMENT_BOTTOM
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if at_desk and not held else HORIZONTAL_ALIGNMENT_CENTER
 
