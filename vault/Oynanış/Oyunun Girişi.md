@@ -13,29 +13,52 @@ Bir otomatik, üç elle kayıt yuvası var. Tren farklı bir gara girince oyun k
 
 Kaydedilenler: gün, saat, trenin yeri ve hızı, sıradaki ve trendeki yolcular, seyir defteri, harita işaretleri, eşyalar, radyo, öğretici adımı. Kod: `scripts/save_slots.gd`, `scripts/save_card.gd`. Dosyalar: `user://kayitlar`. Test: `tests/save_test.gd`.
 
-## Haber filmi
-Yeni oyun *Kuzeyin Sesi* haber filmiyle başlar: siyah beyaz, 72 saniye, Boşluk geçer. Söylediği her şey resmî görüştür; gerçekle arasındaki fark oyunun konusudur. Kaynak: `data/newsreel.json`.
+## Açılış filmi
+Yaklaşık 99 saniye, Boşluk geçer. Kaynak: `data/newsreel.json`. Kod: `scripts/newsreel.gd`, plato `scripts/film_set.gd`.
 
-> Kuzey Birleşik İşçi Cumhuriyeti! Dünya kış uykusundayken Korvan'da trenler dakikasında kalkar.
->
-> Sınırın ötesinde kuyruk, kıtlık ve yalan vardır. Bizde ise her yurttaşın bir işi, bir odası ve bir numarası vardır.
->
-> Temra barajı geceyi yendi. Işık devletindir, faturası milletindir.
->
-> Sevrak'ın fırınları hiç sönmez. Orada çalışanlar o kadar mutludur ki geri dönmek istemezler.
->
-> Ama düşman uyumaz. Düşman silah değil, kâğıt taşır: yanlış bir harf, eski bir tarih, fazla ağır bir bavul.
->
-> İşte bu yüzden Sefer 761 vardır. Üç vagon, üç yüz altmış iki kilometre ve bütün bunlar için tek bir memur!
->
-> Treni o sürer, belgeyi o okur, damgayı o basar. Yorulmaz; çünkü yorgunluk bir görüştür.
->
-> İyi memur merak etmez, kontrol eder. İşini iyi yapan insan iyi insandır. Gerisi ayrıntıdır.
+1. **Karlanma (2–3 sn):** tüplü televizyon açılır.
+2. **Ev:** Korvan'ın kenar mahallesinde derme çatma bir oda. Memurumuzu görürüz.
 
-## Yanaşma
-Gün 1 gecesi, 21:42. Oyuncu kabinde oturur, tren Korvan'a yanaşır. Fren yapmasa da ilk garda tren kendiliğinden durur. Kalkış 22:00.
+> Korvan, 1987 kışı. Memur olmaya geldim. Yedi ay oldu, hâlâ olamadım.
+>
+> Köydeki eve her ay para yollayacaktım. Bu ay yalnızca mektup yollayabildim.
+>
+> Altı dilekçe verdim. Altısı da aynı iki kelimeyle döndü.
+>
+> Bu saatte kapıyı yalnızca devlet çalar.
+>
+> “Yurttaş. Adınıza görev emri var. İtiraz makamı yoktur.”
+>
+> Bir adam işini kaybetti, ben iş buldum. Nedenini sormadım.
+
+3. **Görev emri:**
+
+> Sefer 761'in önceki makinisti, vatana olan sevgisinin azlığı nedeniyle görevinden alınmıştır.
+>
+> Kendisi hakkında soru sorulmayacaktır.
+>
+> Yerine siz atandınız. 9 Şubat 1987 sabahı Korvan Garı'nda hazır bulunun.
+>
+> Tren aynı zamanda konutunuzdur. Bu evi boşaltın.
+
+4. **Güneşin Hattı:** devletin renkli filmi. Çiçekli tren, saray gibi gar, pırıl pırıl kasaba, gülen insanlar. Bu güzellik oyunun hiçbir yerinde yoktur.
+
+> İşte Kuzey! Güneşin hiç batmadığı, trenlerin hiç gecikmediği ülke!
+>
+> Garlarımız saraydır! Peronda kuyruk değil, çiçek olur.
+>
+> Kasabalarımızda soba sönmez, sofra toplanmaz, kapı kilitlenmez!
+>
+> Burada herkes güler. Gülmek için gereken sebep devletçe karşılanır.
+>
+> Ve bu trenin başında artık sen varsın! Yurttaş Memur, güneş senin!
+
+5. **Kesilme:** görüntü kopar. "Korvan Garı. Aynı sabah." Gri, karlı, gerçek gar.
+
+## İlk sabah
+Gün 1, 07:10. Oyuncu trendeki yatağının yanında başlar, tren Korvan'da durur. Devamı: [[Yaşam Sistemi]].
 
 ## Öğretici
-15 kısa adım, yapılınca geçer. Kâğıt küçüktür, uzun metin ok tuşlarıyla kayar. **Enter** adımı, **Backspace** tümünü geçer, **T** gizler: kabin, hız kolu, ayağa kalk, kapı, masa, belgeler, kural kitapçığı, sorular, damga, karar, sıra, kapıyı kapat, kalkış, harita, görev. Kaynak: `data/tutorial.json`, kod: `scripts/tutorial.gd`.
+17 kısa adım, yapılınca geçer. Kâğıt küçüktür, uzun metin ok tuşlarıyla kayar. **Enter** adımı, **Backspace** tümünü geçer, **T** gizler: etrafına bak, mektup, kapı, masa, belgeler, kural kitapçığı, sorular, damga, karar, sıra, kapıyı kapat, kalkış, harita, fren, iniş, görev kâğıdı, akşam. Kaynak: `data/tutorial.json`, kod: `scripts/tutorial.gd`.
 
 Bağlantılar: [[Kapı Masası]] · [[Sürüş]] · [[Dünya ve Ton]] · [[Oynanış]]

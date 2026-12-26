@@ -1,17 +1,24 @@
-# Km 64 — Ana Oyun Tasarım Dokümanı (GDD v4.2)
+# Km 64 — Ana Oyun Tasarım Dokümanı (GDD v4.3)
 
-**Belge sürümü:** v4.2 (v4.1 + 35 günlük kampanya + öğrenme günleri + açık 4. Kompartıman). Dosya adı bağlantılar bozulmasın diye aynı kaldı.
+**Belge sürümü:** v4.3 (v4.2 + yaşam simülasyonu + yeni ekonomi). Dosya adı bağlantılar bozulmasın diye aynı kaldı.
 **Çalışma başlığı:** *Km 64*
-**Tür:** Birinci şahıs belge inceleme · tek kişilik gece (ve bazı günler gri gündüz) seferi · distopik atmosfer
+**Tür:** Birinci şahıs belge inceleme ve yaşam simülasyonu · tek kişilik tren seferi · distopik atmosfer
 **Platform:** PC (Steam) · **Motor:** Godot 4.x
 **Kampanya:** 35 günlük "Kış Tarifesi" (4 bölüm / 4 biyom; A ve B kapsam katmanları)
-**Tahmini süre:** ~5–6 saat (zaman atlamalı) / ~8–10 saat (tam seyir)
+**Tahmini süre:** yalnızca vardiyalar 7–10 saat; akşamlar oyuncunun seçimine göre eklenir
 
 > **Tanıtım:** *Peronda devletin kuralları var. Kapıyı kapattığında ise yalnızca kalorifer, çay ve telsizden gelen alçak sesli bir şarkı. Otuz beş gece boyunca devlet bu küçük sıcak yere yavaş yavaş girecek.*
 
 ---
 
-## 0. v4.0 / v4.1 / v4.2'de Ne Değişti?
+## 0. v4.0 – v4.3'te Ne Değişti?
+
+- **v4.3 — Yaşam:** Oyuncu yalnızca tren işletmez, trenin içinde yaşar. Gün dört parçadır: sabah, vardiya, akşam, gece. Gün, oyuncu uyuyunca biter (§5).
+- **v4.3 — Ekonomi:** Para dört yere gider: kendine, ailene, trene, kasabaya (§10). Aile mektup yazar (§5E).
+- **v4.3 — Kasabalar:** Yedi kasabanın her biri ayrı bir yer. Önce Korvan ve Temra-2 (§5D).
+- **v4.3 — İlk tam gün:** Gün 1 baştan sona oynanır, gazeteyle biter (§12).
+- **v4.3 — Giriş:** Yeni açılış filmi: bizim memur, yoksul evi, görev emri, sonra devletin güneşli filmi (§2E).
+- **v4.3 — Ferah tren:** Koridor, tavan ve ön cam büyüdü (§2A).
 
 - **v4.2 — 35 gün:** Kampanya 30 günden 35 güne çıktı. Eski Gün 3 ve sonrasındaki bütün olaylar 5 gün ileri kaydı.
 - **v4.2 — Öğrenme günleri:** İlk 3 gün yalnızca mekanikleri öğretir. Viktor Gün 4, Yuri Gün 5, Mila Gün 6'da gelir (§12).
@@ -36,7 +43,7 @@
 
 ## 1. Yüksek Konsept ve Ton İlkeleri
 
-1987 kışı, *Kuzey Birleşik İşçi Cumhuriyeti*. Personel kesintileri yüzünden Sefer 761 gece hattını tek bir memur işletiyor: sen. Üç vagonlu MV-761 motorlu yataklı treni sürüyor, yolcuların belgelerini kapıda kontrol ediyor, onları ranzalarına yerleştirip inecekleri yerde uyandırıyorsun.
+1987 kışı, *Kuzey Birleşik İşçi Cumhuriyeti*. Personel kesintileri yüzünden Sefer 761'i tek bir memur işletiyor: sen. Ailen köyde; sen başkente memur olmaya geldin ve önceki makinistin yerine, bir görev emriyle atandın. Tren aynı zamanda evin. Üç vagonlu MV-761 motorlu yataklı treni sürüyor, yolcuların belgelerini kapıda kontrol ediyor, onları ranzalarına yerleştirip inecekleri yerde uyandırıyorsun.
 
 **Ton ilkeleri (`world_arc.json → meta.tone_rules`):**
 1. **Doğaüstü bir şey olmaz.** Tekinsizlik, devletin yeniden adlandırdığı, sildiği ve susturduğu şeylerden doğar.
@@ -53,6 +60,9 @@
 - **Üç vagon**, aralarında körüklü geçit. Baştan sona yürünür.
   - *761-1, idare vagonu:* tek kişilik kabin, biniş girişi, tuvalet, çay kahve köşesi, idare odası (masa, dolap, duvarda hat haritası).
   - *761-2 ve 761-3, yatak vagonları:* 1–4 ve 5–8. kompartımanlar. Her kompartımanda 2 ranza var.
+- **Ölçüler:** Gövdenin içi 3,5 m geniş, tavan 2,55 m, koridor 1,6 m. Yanlardan ve tavandan basıklık hissi vermemeli. Ray açıklığı, dış gövde ve garların peron kenarı bu ölçüye uyar.
+- **Ön cam:** Konsolun üstünden tavana yakın yere kadar açıktır; koltuktan ray görünür.
+- **Görev kâğıdı ve posta gözü:** Biniş kapısının karşısındaki duvarda. Mektup burada bulunur, vardiya burada imzayla biter.
 - **Sekiz kompartıman da yolcular için: 16 ranza.**
 - **Boş bölme yoktur:** bölmeler vagonları uçtan uca doldurur. Kabin, girişin yanından tuvalete kadar uzanır; orada makinistin yatağı, gardırobu, komodini, aile fotoğrafı, sobası ve askısı vardır. Tek boş yer trenin en sonundaki sahanlıktır.
 - **Dış görünüş:** Sovyet **ER9** banliyö trenine benzer: yuvarlak burun, iki büyük ön cam ve köşe camları, çatıda tek büyük far, yeşil yivli gövde, turuncu kuşaklar, gri kar önlüğü, kubbeli gri çatı. Motoru dizeldir, pantografı yoktur. Gerçek trenin armaları ve seri yazıları kullanılmaz; üstünde yalnızca 761 yazar.
@@ -138,11 +148,16 @@ Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
 ### E. Oyunun Girişi
 1. **Ana menü:** Devam et (en son kayıt), Yeni oyun, Kayıtlı oyunlar, Ayarlar, Emeği geçenler, Çıkış. Ayarlar: ses, müzik, fare hızı, bakış açısı, tam ekran, dil (Türkçe, İngilizce, Almanca). Menünün kendi müziği var: ağır, marş gibi, özgün.
-2. **Haber filmi:** Yeni oyun, *Kuzeyin Sesi* haber filmiyle başlar (72 sn, Boşluk geçer). Devlet kendini över, düşmanın "kâğıt taşıdığını" söyler, Sefer 761'in tek memurunu tanıtır ve işini iyi yapmanın erdemini anlatır. Söylediği her şey resmî görüştür: gerçekle arasındaki fark oyunun konusudur. Metin: `data/newsreel.json`.
-3. **Yanaşma:** Oyun Gün 1 gecesi, 21:42'de, kabinde otururken başlar. Tren Korvan'a yanaşmaktadır. Oyuncu fren yapmasa da ilk garda tren kendiliğinden durur.
-4. **Öğretici:** 15 kısa adım: kabin, fren, kapı, masa, belgeler, kitapçık, soru, damga, geri verme, kalkış, harita. Adım yapılınca geçer, T gizler. Kâğıt küçüktür, uzun metin ok tuşlarıyla kayar. Enter adımı, Backspace öğreticinin tümünü geçer. Metin: `data/tutorial.json`.
+2. **Açılış filmi (~99 sn, Boşluk geçer):** `data/newsreel.json`
+   - *Karlanma, 2–3 sn:* Tüplü televizyon açılır. Ses yumuşak ve kısadır.
+   - *Ev:* Korvan'ın kenar mahallesinde derme çatma bir oda. Memur yedi aydır iş arıyor, köydeki ailesine para yollayamıyor, altı dilekçesi reddedilmiş. Yüzü görünür.
+   - *Kapı:* Devlet görevlisi görev emrini getirir. Önceki makinist "vatana olan sevgisinin azlığı" yüzünden alınmıştır, hakkında soru sorulmaz. Yerine biz geçeriz, tren konutumuz olur.
+   - *Güneşin Hattı:* Devletin renkli filmi. Güneş, çiçekli tren, saray gibi gar, pırıl pırıl kasaba, gülen insanlar. **Bu güzellik oyunun hiçbir yerinde yoktur.**
+   - *Kesilme:* Görüntü kopar. "Korvan Garı. Aynı sabah." Gri, karlı, gerçek gar.
+3. **İlk sabah:** Oyun Gün 1, 07:10'da, trendeki yatağın yanında başlar. Tren Korvan'da durur.
+4. **Öğretici:** 17 kısa adım: etrafına bak, mektup, kapı, masa, belgeler, kitapçık, soru, damga, geri verme, kalkış, harita, fren, iniş, görev kâğıdı, akşam. Adım yapılınca geçer, T gizler. Kâğıt küçüktür, uzun metin ok tuşlarıyla kayar. Enter adımı, Backspace öğreticinin tümünü geçer. Metin: `data/tutorial.json`.
 
-**Kayıt:** Bir otomatik, üç elle kayıt yuvası var. Tren farklı bir gara girince oyun kendiliğinden kaydeder. Bunun dışında oyuncu kabinin arkasındaki **yatağına** gidip bir yuva seçer; dolu yuvanın üstüne yazmak ikinci tık ister. Tren yoldayken de kaydedilir. Yükleme ana menüden ya da Esc menüsünden. Yeni oyun otomatik kaydın üstüne yazar ve önce sorar.
+**Kayıt:** Bir otomatik, üç elle kayıt yuvası var. Tren farklı bir gara girince oyun kendiliğinden kaydeder. Bunun dışında oyuncu kabinin arkasındaki **yatağına** gidip bir yuva seçer (akşam yatak uyumayı da sorar); dolu yuvanın üstüne yazmak ikinci tık ister. Tren yoldayken de kaydedilir. Yükleme ana menüden ya da Esc menüsünden. Yeni oyun otomatik kaydın üstüne yazar ve önce sorar.
 
 Diller: menüler, ekran yazıları, öğretici ve film çevrilidir. Belgeler, tabelalar ve insanların sözleri şimdilik Türkçedir.
 
@@ -174,6 +189,8 @@ Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer
 - *Tuvalet:* İçtikçe ihtiyaç artar. Oyun yalnızca hatırlatır, cezası yoktur.
 
 Bu eşyalar puan ya da güç vermez. Amaç vagonu oyuncunun evi yapmaktır.
+
+**Kabini kişiselleştirme (v4.3):** Kasabadan alınan eşya kabinde görünür: battaniye, yastık, lamba, kitap, fotoğraf, saat, kupa, radyo, perde, semaver, dolap. Bazılarının tek işi duygusaldır. İlk günde üçü var: örgü battaniye, roman, kartpostal. Gün 33'teki kişisel eşya yasağı bunları da kapsar: oyuncu ne kadar ev kurduysa o kadar kaybeder.
 
 ### C. Aşınma Takvimi (`world_arc.json → safe_zone.erosion`)
 | Gün | Olay |
@@ -240,7 +257,20 @@ Gazete bu günlerde propaganda dolgusu yerine aynı olayı "müjde" diliyle duyu
 
 ## 5. Temel Döngü ve Kampanya
 
-### A. Bir Vardiya (~10–15 dk)
+### A. Bir Gün
+| Parça | Ne olur | Süre |
+| :--- | :--- | :--- |
+| Sabah | Uyanma, mektup, görev kâğıdı, çay | istediği kadar |
+| Vardiya | Belge, sürüş, yolcular | 12–18 dk |
+| Akşam | Maaş, kasaba, alışveriş, aileye para | istediği kadar |
+| Gece | Kabin, okuma, radyo, uyku | istediği kadar |
+
+- **Gün, oyuncu uyuyunca biter.** Saat 00.00'da durur, kimse yatmaya zorlanmaz.
+- **Hiçbir şey yapmadan geçirilen akşam da geçerlidir.** Ceza ya da kaçan ödül uyarısı yoktur.
+- **Gazete gün sonunda gelir** ve o günün kararını yazar.
+- **Hikâyenin gece vardiyaları durur** (§5C). O günlerde serbest zaman vardiyadan önceye alınır.
+
+### B. Bir Vardiya (12–18 dk)
 | Aşama | Süre | Odak | His |
 | :--- | :--- | :--- | :--- |
 | 1. Genelge | ~1 dk | Kurallar ve örtbas maddesi | Gerginlik |
@@ -250,7 +280,9 @@ Gazete bu günlerde propaganda dolgusu yerine aynı olayı "müjde" diliyle duyu
 | 5. 2. etap | ~3–4 dk | Km 64 makası, isteğe bağlı duraklar | Sığınak + tekinsizlik |
 | 6. Son durak ve rapor | ~1–2 dk | Gazete, maaş, ceza, şüphe, yükseltme | Sonuçlar |
 
-### B. 35 Gün
+### C. 35 Gün
+Kampanya art arda görevler değil, yaşanan bir dönemdir. Ana olaylar sabit günlerdedir; yan hikâyeler esnektir ve kaçırılabilir.
+
 Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§12).
 
 | Bölüm | Biyom | Yolcu/gün | Hata | Belgeler | Kapsam |
@@ -260,7 +292,46 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 | 3 (20–27) | Dağ geçitleri | 5–6 | %55 | Gün 23+ yeni Yol Fişi (Y-9) | B |
 | 4 (28–35) | Kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 14) | B |
 
-- **Gündüz seferleri:** Bütün seferler gece değil. Gün 3, 7, 11, 16, 20, 24, 27, 31 kasvetli, gri bir gündüzde geçer (kalkış Bölüm 1–2'de 12:00, Bölüm 3'te 11:00, Bölüm 4'te 10:00). Hikâyenin gece geçen günleri gece kaldı. (`days_config.day_service`)
+- **Gündüz seferleri:** Bütün seferler gece değil. Gün 1 vardiyası sabah 08:00'de. Gün 3, 7, 11, 16, 20, 24, 27, 31 kasvetli, gri bir gündüzde geçer (kalkış Bölüm 1–2'de 12:00, Bölüm 3'te 11:00, Bölüm 4'te 10:00). Hikâyenin gece geçen günleri gece kaldı. (`days_config.day_service`)
+
+**Sefer türleri:** kuzey, güney, mekik, çok günlük bölge, özel görev. **Ana çizgi hep kuzeye, Km 64'e doğrudur.** Güneye dönüş yalnızca birkaç özel görevde oynanır; olağan dönüş yolu imzayla atlanır.
+
+### D. Kasabalar
+| Kasaba | Karakter | Sıra |
+| :-- | :-- | :-- |
+| Korvan | Başkent: kalabalık, pahalı, her şey var, herkes izler | 1 (açık) |
+| Temra-2 | Küçük kasaba: herkes herkesi tanır, ucuz ve yavaş | 2 |
+| Sevrak-6 | Sanayi: vardiya düdüğüne göre yaşar | sonra |
+| Tayga-9 | Orman: odun, av, uzun sessizlik | sonra |
+| Krasna-7 | Maden: maaş günü canlı, öbür günler boş | sonra |
+| Gorny-3 | Dağ: taşocağı, rüzgâr, az insan | sonra |
+| Sektör-9 | Kapalı bölge: akşamı izne bağlı | sonra |
+
+- **Sosyal hayat:** çay evi, sinema, pazar, postane, kitapçı. Bakılan her yer küçük bir şey söyler, görev vermez.
+- **Kumar:** Bahsi oyuncu koyar, ihtimal açıkça yazar. **Bir gecede en çok 20 R kaybedilir**, borç 60 R'de kesilir. Saat durduğu için bu sınır şarttır.
+- **Gece hayatı:** Yalnızca ima edilir, açık sahne yoktur. Yetişkinlerin rızası, güvenliği ve sömürü ihtimali ciddiye alınır. Zorunlu değildir, güç ya da ödül vermez.
+- Kumar ve gece hayatı yaş sınırını yükseltir. **En sona bırakılır, gerekirse çıkarılır.**
+
+### E. Aile
+Eş Vera, çocuk Misha ve anne köydedir. Mektuplar posta gözüne gelir.
+- **Her mektup para istemez.** Çoğu sıradan haberdir: kar, okul, komşu.
+- İhtiyaçlar: hastalık, onarım, yakacak, okul. Para postaneden gönderilir.
+- Gönderilen ve gönderilmeyen paranın sonucu sonraki mektuplarda görünür. Kimse suçlamaz; suçu oyuncu kendi bulur.
+- Aile yavaş yavaş tanınır, hepsi tek mektupta anlatılmaz.
+
+### F. On Kural
+1. Oyuncu bir trenin değil, bir hayatın sahibidir.
+2. Kabin evdir.
+3. Gün uykuyla biter, saatle değil.
+4. Boş akşam da bir akşamdır.
+5. Para hiçbir gün her şeye yetmez, ama oyuncuyu ezmez.
+6. Her harcama bir seçimdir, hiçbiri zorunlu değildir.
+7. Aile bir sayaç değil, insandır.
+8. Her kasaba başka bir yerdir.
+9. Sosyal hayat ödül makinesi değildir.
+10. Hikâye bekler, hayat akar: ana olay sabit, gerisi kaçırılabilir.
+
+> **Hedef:** Oyuncu yalnızca bir treni işletmemeli; o trenin içinde kendisine ait bir hayat kurmalıdır.
 
 ---
 
@@ -366,6 +437,14 @@ Kabin panelinin üstünde, iplikle bağlı kalemiyle resmî bir defter. **Serbes
 
 ## 10. Ekonomi ve Yükseltmeler
 
+**Dört harcama alanı:** kişisel (yemek, eşya, sinema), aile (havale), tren ve yaşam alanı (yükseltme, onarım), sosyal (çay evi, kumar).
+
+**Gelir:** maaş, temiz gün primi, ihbar ödülü, rüşvet, karaborsa. **Kazanç ve ceza şüphe sistemiyle birlikte ayarlanır:** maaş dar geçindirir, rüşvet ve karaborsa rahatlatır ama şüphe getirir. Maaş her şeye yeterse rüşvetin anlamı kalmaz.
+
+**Hesap:** 35 günlük maaş 2100 R, bütün yükseltmeler 2210 R. Aile ve kişisel harcama da eklenince oyuncu yükseltmelerin yaklaşık yarısını alabilir; bu bilerek böyledir. Fiyatlar ikinci gün kodlanırken yeniden tartılacak.
+
+**Gün 1 (oynanıyor, `data/life.json`):** Cepte 12 R. Maaş 60 R; hatasız gün +5 R, yanlış karar −8 R. Akşam cepte en çok 77 R olur; Korvan'daki her şey 123 R tutar, köydeki soba borusu tek başına 30 R'dir.
+
 Temel ekipman (§2A) ve 12 yükseltme: Nöbet Devri (0 R), Kayıt Fihristi 120 R, UV Lamba 220 R, Telsiz Doğrulama 310 R, Buz Çözücü 180 R, Yaklaşma Zili 150 R, Hat Sensörü 260 R, Termal Fener 200 R, Yakıt Regülatörü 240 R, **Semaver 140 R (sığınağın merkezi)**, Isıtma ve Perdeler 230 R, Kabin Dürbünü 160 R.
 
 Maaş +60 R, rötar cezası −15 R, uyandırmama cezası −20 R. Yakıt mazot.
@@ -409,31 +488,36 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 | 5 | Km 64 Donmuş Makas #12 onarımı ve ilk örtbas maddesi. | Yuri Demski |
 | 6 | Kırık makas işareti ve ilk rüşvet teklifi. | Mila Orska |
 
-- **Gün 1 yolcuları:** Toplam 5 kişi: Korvan'da 4 (Oleg Brodek ve üç kişi), Temra-2'de 1. En az biri kadındır.
+- **Gün 1 baştan sona (v4.3):** 07:10 uyanma ve Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza → 17:40 Korvan, maaş → akşam şehirde → yatak → gazete ve günün hesabı. **Oyun şimdilik burada biter, 2. gün kapalıdır.**
+- **Önceki makinist:** Gazetenin "Düzeltme" köşesi böyle birinin hiç olmadığını yazar. Örgüt ya da köy ipliği açmaz.
+- **Gün 1 yolcuları:** Korvan'da 5 kişi (Oleg Brodek ve dört kişi), hepsi Temra-2'de iner. En az biri kadındır.
 - **Gün 1 kuralları:** Yol Fişi + İkamet Karnesi zorunlu; tarih, isim veya güzergâh uyuşmayan alınmaz; yolcular inmeden önce uyandırılır. Bakanlık Muafiyet Kartı kuralı Gün 4 genelgesinde gelir.
 - **Gün 5 örtbas maddesi:** Km 64 kulübesindeki ışıklar deftere işlenmeyecek.
-- **Tarife (Bölüm 1):** Korvan 22:00 (km 0) → Km 38 Mavi Lamba (~22:32, isteğe bağlı) → Temra-2 22:42 / 22:57 (km 50) → Km 64 (~23:09; Gün 5'te Donmuş Makas #12, zorunlu, ~20 dk onarım) → Sevrak-6 00:10 (km 108; tarife payı dahil).
+- **Tarife (Bölüm 1, Gün 2'den itibaren):** Korvan 22:00 (km 0) → Km 38 Mavi Lamba (~22:32, isteğe bağlı) → Temra-2 22:42 / 22:57 (km 50) → Km 64 (~23:09; Gün 5'te Donmuş Makas #12, zorunlu, ~20 dk onarım) → Sevrak-6 00:10 (km 108; tarife payı dahil).
 
 | Yolcu | Gün | Rol | Biniş → İniş | Ranza | Not |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Oleg Brodek | 1 | İşçi, öğretici | Korvan → Sevrak-6 | 2/1 | Temiz. Vagonda açılır; Km 38'i anlatır. "Eskiden bir köy vardı" sözü tek cümlelik bir söylenti, oyuncudan bir şey istemez. |
+| Oleg Brodek | 1 | İşçi, öğretici | Korvan → Temra-2 (oradan kömür treniyle Sevrak'a) | 2/1 | Temiz. Vagonda açılır; Km 38'i anlatır. "Eskiden bir köy vardı" sözü tek cümlelik bir söylenti, oyuncudan bir şey istemez. |
 | Nadia Kova | 2 | Vicdan testi | Korvan → Temra-2 | 3/1 | Fiş dünün tarihine kesilmiş. |
 | Viktor Salov | 4 | Yetki aşımı tuzağı | Korvan → Sevrak-6 | 1/1 | Bakanlık Kartı B. *"Çayın fena değil memur. Bunu kimseye söyleme."* |
 | Yuri Demski | 5 | Silinen köy | Temra-2 → Sevrak-6 | 2/2 | Karnede `KM64-YRL`; Gün 21'e kadar bu kod için kural yok. |
 | Mila Orska | 6 | Kuzey Hattı | Temra-2 → Sevrak-6 | 3/2 | `ORSKO M.`, fişin arkasında kırık makas. Rüşvet 150 R. |
 
-**Sığınak anları:** Gün 1'de Korvan'da ilk nefes, Gün 2'de çay turu, Gün 5'te Temra-2'den sonra kabinde yalnız kalınan sakin dakika.
+**Sığınak anları:** Gün 1 akşamı ilk battaniye ve ilk uyku, Gün 2'de çay turu, Gün 5'te Temra-2'den sonra kabinde yalnız kalınan sakin dakika.
 
 ---
 
 ## 13. Godot 4 Teknik Mimarisi
 
-- `data/`: `towns` (gar arkasındaki yerleşkeler), `train_systems` (konsol tuşları ve korna), `station_life` (garların görünümü, peron kalabalığı, tezgâhlar, sözler), `names_pool`, `error_excuses`, `passengers_story_intro` (ilk 6 gün), `newspapers`, `upgrades_and_events`, `documents` (belge takvimi), `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
+- `data/`: `life` (yaşam sistemi: mektup, maaş, dükkânlar, sınırlar), `newsreel` (açılış filmi), `towns` (gar arkasındaki yerleşkeler), `train_systems` (konsol tuşları ve korna), `station_life` (garların görünümü, peron kalabalığı, tezgâhlar, sözler), `names_pool`, `error_excuses`, `passengers_story_intro` (ilk 6 gün), `newspapers`, `upgrades_and_events`, `documents` (belge takvimi), `days_config` (yeni: `driving` bölümü), **`world_arc`** (sığınak, aşınma, Yuri ipliği, belirsiz anlar, ipuçları, örtbas maddeleri, gözlemler, telsiz, anomaliler, defter, biniş).
 - `scripts/`: `DKDataLoader` (Autoload `DataLoader`), `DKPassengerGenerator` (yeni: `blocked_compartments`), `DKCampaignState` (yeni stat: `yuri_trust`), `DKCampaignCalendar`.
 
 **Sahne ağacı:** `Main` → `SubViewport` (`WorldScroller`, `MV761` [`Cab`, `Corridor` + `ManifestBoard`, `Compartment_1..4`, `DoorDesk`], `PlayerController`) + `CanvasLayer` (belge masası, sorgu defteri, seyir defteri, gazete) + `AudioBus` (`Wind`, `RailLoop`, `Diesel`, `Heating`, `RadioMusic`, `Foley`). Kapı açılıp kapanınca `Wind` low-pass filtresi ve `RadioMusic` seviyesi birlikte değişir (ilk nefes).
 
 **Yol haritası:**
+**Yaşam sistemi fazları (v4.3):** 1. zaman → 2. ekonomi → 3. kişisel yaşam → 4. kasabalar → 5. sosyal → 6. kampanya.
+**En büyük risk kapsamdır.** Önce tek bir tam gün kurulur; eğlenceliyse genişletilir. Gün 1 bu denemedir. 35 günün vardiyası bile tek başına 7–10 saattir, bu yüzden her gün yeni içerik taşımak zorunda değildir.
+
 - **Faz 0 — Greybox:** Kapı masası + karar damgaları, ilk nefes geçişi, sabit hız kolu ve uyanıklık zili, seyir defteri ile tek bir karanlık köy.
 - **Faz 1:** Görsel ve ses kimliği.
 - **Faz 2:** Gün 1 Vertical Slice.

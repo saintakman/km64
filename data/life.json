@@ -3,6 +3,26 @@
   "schema_version": "1.0",
   "notes": "Yaşam sisteminin ilk tam günü (GDD v4.3). Sabah, vardiya, maaş, Korvan akşamı, uyku ve gazete. scripts/life_day.gd oynatır. at: garın düzeninde metre (x doğu, y sokaktan, z güney). minutes: harcanan oyun dakikası. item: kabine konan eşya (scripts/train_home.gd place). Fiyatlar tek günlüktür: hepsi birden alınamaz."
  },
+ "plan": {
+  "notes": "GDD v4.3 §5 ve §10. Gün 1 dışında henüz oynanmıyor; sonraki günler buradan kurulur.",
+  "day_parts": ["sabah", "vardiya", "akşam", "gece"],
+  "shift_minutes": [12, 18],
+  "clock_stops_at": "00:00",
+  "spending": ["kişisel", "aile", "tren", "sosyal"],
+  "services": ["kuzey", "güney", "mekik", "bölge", "özel"],
+  "gambling": { "max_loss_per_night": 20, "max_debt": 60, "odds_shown": true, "build_last": true },
+  "nightlife": { "implied_only": true, "mandatory": false, "gives_power": false, "build_last": true },
+  "towns": [
+   { "code": "KORVAN", "character": "başkent", "order": 1 },
+   { "code": "TEMRA-2", "character": "küçük kasaba", "order": 2 },
+   { "code": "SEVRAK-6", "character": "sanayi", "order": 3 },
+   { "code": "TAYGA-9", "character": "orman", "order": 3 },
+   { "code": "KRASNA-7", "character": "maden", "order": 3 },
+   { "code": "GORNY-3", "character": "dağ", "order": 3 },
+   { "code": "SEKTÖR-9", "character": "kapalı bölge", "order": 3 }
+  ],
+  "phases": ["zaman", "ekonomi", "kişisel yaşam", "kasabalar", "sosyal", "kampanya"]
+ },
  "day": 1,
  "wake": "07:10",
  "evening": "17:40",

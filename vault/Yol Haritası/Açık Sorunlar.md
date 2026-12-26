@@ -12,6 +12,9 @@ Paket incelemesinde bulunan tutarsızlıklar. Karar verildikçe işaretle ve GDD
 - [ ] **8. Gün 3 arızası.** Öğrenme arızasının yeri ve türü yazılmadı. → [[İlk 6 Gün Yolcuları]]
 - [ ] **9. Tabanca ne işe yarayacak?** Çekmecede, dolu ve ateş ediyor; kimseye etkisi yok. → [[MV-761]]
 
+- [ ] **10. Gece vardiyalarında akşam ne olacak?** v4.3 vardiyayı gündüze alıyor, ama Yuri ve Km 64 geceleri gece kaldı. Şimdilik: o günlerde serbest zaman vardiyadan önce. → [[Yaşam Sistemi]], [[Kampanya Haftaları]]
+- [ ] **11. Yükseltme fiyatları.** Bütün yükseltmeler (2210 R) 35 günlük maaşı (2100 R) aşıyor, aile harcaması da eklendi. İkinci gün kodlanırken tartılacak. → [[Ekonomi ve Yükseltmeler]]
+
 ## Kapatılanlar
 - [x] **1. Bölüm 3'te Yuri'nin rotası.** Gün 21 ve 25'te bileti Krasna-7'ye, tarifeye yeni durak eklenmedi. → [[Yuri Demski]], [[Kampanya Haftaları]]
 - [x] **4. Veri dosyaları.** `data/`, scriptler ve duman testi 35 günlük düzene geçti. → [[Teknik Mimari]]
