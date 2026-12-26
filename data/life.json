@@ -1,27 +1,92 @@
 {
  "meta": {
   "schema_version": "1.0",
-  "notes": "Yaşam sisteminin ilk tam günü (GDD v4.3). Sabah, vardiya, maaş, Korvan akşamı, uyku ve gazete. scripts/life_day.gd oynatır. at: garın düzeninde metre (x doğu, y sokaktan, z güney). minutes: harcanan oyun dakikası. item: kabine konan eşya (scripts/train_home.gd place). Fiyatlar tek günlüktür: hepsi birden alınamaz."
+  "notes": "Yaşam sisteminin ilk tam günü (GDD v4.3). Sabah, vardiya, maaş, Korvan akşamı, uyku ve gazete. scripts/life_day.gd oynatır. at: garın düzeninde metre (x doğu, y sokaktan, z güney). minutes: harcanan oyun dakikası. item: kabine konan eşya (scripts/train_home.gd place). Fiyatlar tek günlüktür: hepsi birden alınamaz. shop: towns.json'daki dükkânın tezgâhı (at ve size yerine). offers: once bir kez alınır, lines her seferinde sıradaki söz, drink sarhoşluk, fade ekran kararır, wager kumar (chance kazanma payı, win masadan alınan). return: isteğe bağlı gece dönüşü (scripts/return_trip.gd)."
  },
  "plan": {
   "notes": "GDD v4.3 §5 ve §10. Gün 1 dışında henüz oynanmıyor; sonraki günler buradan kurulur.",
-  "day_parts": ["sabah", "vardiya", "akşam", "gece"],
-  "shift_minutes": [12, 18],
-  "clock_stops_at": "00:00",
-  "spending": ["kişisel", "aile", "tren", "sosyal"],
-  "services": ["kuzey", "güney", "mekik", "bölge", "özel"],
-  "gambling": { "max_loss_per_night": 20, "max_debt": 60, "odds_shown": true, "build_last": true },
-  "nightlife": { "implied_only": true, "mandatory": false, "gives_power": false, "build_last": true },
-  "towns": [
-   { "code": "KORVAN", "character": "başkent", "order": 1 },
-   { "code": "TEMRA-2", "character": "küçük kasaba", "order": 2 },
-   { "code": "SEVRAK-6", "character": "sanayi", "order": 3 },
-   { "code": "TAYGA-9", "character": "orman", "order": 3 },
-   { "code": "KRASNA-7", "character": "maden", "order": 3 },
-   { "code": "GORNY-3", "character": "dağ", "order": 3 },
-   { "code": "SEKTÖR-9", "character": "kapalı bölge", "order": 3 }
+  "day_parts": [
+   "sabah",
+   "vardiya",
+   "akşam",
+   "gece"
   ],
-  "phases": ["zaman", "ekonomi", "kişisel yaşam", "kasabalar", "sosyal", "kampanya"]
+  "shift_minutes": [
+   12,
+   18
+  ],
+  "clock_stops_at": "00:00",
+  "spending": [
+   "kişisel",
+   "aile",
+   "tren",
+   "sosyal"
+  ],
+  "services": [
+   "kuzey",
+   "güney",
+   "mekik",
+   "bölge",
+   "özel"
+  ],
+  "gambling": {
+   "max_loss_per_night": 20,
+   "max_debt": 60,
+   "odds_shown": true
+  },
+  "nightlife": {
+   "implied_only": false,
+   "explicit_scenes": false,
+   "adults_only": true,
+   "mandatory": false,
+   "gives_power": false,
+   "notes": "Küfür, alkol ve müstehcen teklif açıkça vardır. Çıplaklık ve cinsel sahne gösterilmez: ekran kararır."
+  },
+  "towns": [
+   {
+    "code": "KORVAN",
+    "character": "başkent",
+    "order": 1
+   },
+   {
+    "code": "TEMRA-2",
+    "character": "küçük kasaba",
+    "order": 2
+   },
+   {
+    "code": "SEVRAK-6",
+    "character": "sanayi",
+    "order": 3
+   },
+   {
+    "code": "TAYGA-9",
+    "character": "orman",
+    "order": 3
+   },
+   {
+    "code": "KRASNA-7",
+    "character": "maden",
+    "order": 3
+   },
+   {
+    "code": "GORNY-3",
+    "character": "dağ",
+    "order": 3
+   },
+   {
+    "code": "SEKTÖR-9",
+    "character": "kapalı bölge",
+    "order": 3
+   }
+  ],
+  "phases": [
+   "zaman",
+   "ekonomi",
+   "kişisel yaşam",
+   "kasabalar",
+   "sosyal",
+   "kampanya"
+  ]
  },
  "day": 1,
  "wake": "07:10",
@@ -32,7 +97,7 @@
   "base_ref": "economy_defaults.base_shift_salary",
   "clean_bonus": 5,
   "wrong_decision": -8,
-    "report_bonus": 15
+  "report_bonus": 15
  },
  "letter": {
   "title": "KÖYDEN MEKTUP",
@@ -51,22 +116,18 @@
   "drive": "Temra-2'ye sür",
   "unload": "Temra-2: kapıyı aç, yolcular insin",
   "sign": "Kapının karşısındaki görev kâğıdını imzala",
-  "evening": "Akşam senin. Şehir garın arkasında. Günü bitirmek için yat."
+  "evening": "Akşam senin. Şehir garın arkasında. Günü bitirmek için yat.",
+  "prints": "Karda taze iz var, gara doğru. İzlemek senin bileceğin iş.",
+  "night_board": "Temra-2: kapıyı aç, gece yolcularını al",
+  "night_depart": "Korvan'a kalk. Yatarsan yolu yedek makinist sürer.",
+  "night_drive": "Korvan'a sür",
+  "night_unload": "Korvan: kapıyı aç, yolcular insin",
+  "night_sign": "Görev kâğıdını imzala, primini al"
  },
  "places": [
   {
    "id": "post",
    "name": "Postane",
-   "at": [
-    49.75,
-    1.4,
-    -25.0
-   ],
-   "size": [
-    0.3,
-    2.4,
-    4.0
-   ],
    "text": "Havale fişi hazır: köye, Vera'ya. Memur kalemi uzatıyor, yüzüne bakmıyor.",
    "offers": [
     {
@@ -93,21 +154,12 @@
      "send": 30,
      "line": "Havale yazıldı. Soba borusunun parası tamam."
     }
-   ]
+   ],
+   "shop": "post"
   },
   {
    "id": "tea",
    "name": "Çay evi",
-   "at": [
-    49.75,
-    1.4,
-    37.0
-   ],
-   "size": [
-    0.3,
-    2.4,
-    3.2
-   ],
    "text": "Cam buğulu, içerisi sıcak. Kimse kimseye soru sormuyor.",
    "offers": [
     {
@@ -115,7 +167,7 @@
      "name": "Çay iç",
      "cost": 2,
      "minutes": 25,
-     "line": "Yan masadaki makasçı: “Senden öncekini tanırdım.” Sonra çayına baktı: “Tanımazdım.”"
+     "line": "Çay demli, şeker tek. Çaycı bardağı koyarken eğildi: “Yan masadaki makasçı seninkini tanırdı. Tanımazdı yani.”"
     },
     {
      "id": "soup",
@@ -125,22 +177,13 @@
      "meal": true,
      "line": "Lahana çorbası. Yedi aydır ilk kez dibini görmeden doydun."
     }
-   ]
+   ],
+   "shop": "tea"
   },
   {
    "id": "bread",
    "name": "Ekmekçi",
-   "at": [
-    31.2,
-    1.4,
-    -19.8
-   ],
-   "size": [
-    3.2,
-    2.4,
-    0.3
-   ],
-   "text": "Kuyruk memura yol veriyor. Kasketin işe yarıyor.",
+   "text": "Kasketini görünce kuyruk yarım adım geri çekiliyor. Fırıncı sana bakıyor, ötekiler ekmeğe.",
    "offers": [
     {
      "id": "bun",
@@ -150,21 +193,12 @@
      "meal": true,
      "line": "Çörek dünün, ama sıcak."
     }
-   ]
+   ],
+   "shop": "bread"
   },
   {
    "id": "books",
    "name": "Kitapçı",
-   "at": [
-    49.75,
-    1.4,
-    22.0
-   ],
-   "size": [
-    0.3,
-    2.4,
-    3.2
-   ],
    "text": "Bütün kitapların üstünde izin damgası var. Birkaçının içinde sayfa yok.",
    "offers": [
     {
@@ -183,7 +217,8 @@
      "item": "postcard",
      "line": "Kartpostalı aldın. Yatağının başına asılacak."
     }
-   ]
+   ],
+   "shop": "books"
   },
   {
    "id": "wool",
@@ -233,6 +268,105 @@
      "line": "Filmde bütün trenler zamanında geldi. Salonda kimse alkışlamadı, sonra hep birlikte alkışladılar."
     }
    ]
+  },
+  {
+   "id": "pub",
+   "shop": "pub",
+   "name": "Birahane",
+   "text": "“Ne içiyorsun memur? Bira var, votka var, su yok. Su isteyeni döverler.”",
+   "offers": [
+    {
+     "id": "beer",
+     "name": "Bira",
+     "cost": 4,
+     "minutes": 20,
+     "drink": 0.22,
+     "line": "",
+     "lines": [
+      "Bira ılık, köpüğü sahte, kupası dünden. Güzel bok. Bir daha içersin.",
+      "İkinci kupada masadaki madenci omzuna vurdu: “Trenin ışığını görünce anlıyoruz ki dünya hâlâ duruyor, amına koyayım.”",
+      "Üçüncüde herkes haklı, herkes kardeş. Yalnız adam hâlâ içmiyor."
+     ]
+    },
+    {
+     "id": "vodka",
+     "name": "Votka",
+     "cost": 6,
+     "minutes": 15,
+     "drink": 0.4,
+     "line": "",
+     "lines": [
+      "Boğazından aşağı bir tren geçti. Rötarsız.",
+      "Barmen bardağı doldurdu: “Senden önceki içmezdi. İçmeyene güvenme derler. Ona güvenirdim lan.”"
+     ]
+    },
+    {
+     "id": "stew",
+     "name": "Sosisli lahana",
+     "cost": 7,
+     "minutes": 25,
+     "meal": true,
+     "line": "Sosis neyin sosisi, sorma. Sordun: “Sosis ulan işte.” Doydun."
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "shop": "cards",
+   "name": "Arka masa",
+   "text": "“Burada kumar oynanmaz memur. Beş koy, tutturursan on al. Üçte biri senin, gerisi memleketin.” Kapıdan çıkarken cebinde yirmi rubleden fazlasını kaybetmene izin vermiyorlar; ölü müşteri borç ödemez.",
+   "offers": [
+    {
+     "id": "wager",
+     "name": "Bir el oyna (şansın üçte bir)",
+     "cost": 5,
+     "minutes": 12,
+     "line": "",
+     "wager": {
+      "chance": 0.3333,
+      "win": 10,
+      "won": "Papaz geldi. %d R kazandın. Masadaki kimse tebrik etmedi, biri tükürdü.",
+      "lost": "Kâğıt bok gibiydi. %d R masada kaldı. “Bir el daha?”"
+     }
+    },
+    {
+     "id": "cards_tea",
+     "name": "Yalnızca çay iç",
+     "cost": 2,
+     "minutes": 20,
+     "line": "Çayını içip seyrettin. Kimse kazanmadı, para yine de azaldı."
+    }
+   ]
+  },
+  {
+   "id": "rest",
+   "shop": "rest",
+   "name": "Dinlenme Evi No. 4",
+   "text": "Müdire defteri çeviriyor: “Adın, vardiyan, şikâyetin. Yarım saat yirmi beş ruble. Devlet fişi keserim, karına gösterme.”",
+   "offers": [
+    {
+     "id": "rest_drink",
+     "name": "Votka ısmarla",
+     "cost": 7,
+     "minutes": 25,
+     "drink": 0.35,
+     "line": "",
+     "lines": [
+      "Nadya bardağı kaldırdı: “Dinlenmeye! Yani çalışmaya. Benimki çalışma, seninki dinlenme, aynı yatak.”",
+      "İrina boş bardağa bakıyor: “Eskiden öğretmendim. Müfettiş gelirdi, korkardım. Şimdi de müfettiş geliyor, para ödüyor.”",
+      "Katya fısıldadı: “Subaylar hep aynı şeyi sayıklıyor uykuda. Altmış dört, altmış dört. Koyun mu sayıyor bunlar?”"
+     ]
+    },
+    {
+     "id": "rest_room",
+     "name": "Perdenin ardı, yarım saat",
+     "cost": 25,
+     "minutes": 40,
+     "fade": true,
+     "once": true,
+     "line": "Otuzuncu dakikada zil çaldı. Müdire fişi uzattı: “Hizmet alınmıştır, memnuniyet zorunludur.” Duvarda yazı: YORGUN İŞÇİ EKSİK ÜRETİR."
+    }
+   ]
   }
  ],
  "briefs": {
@@ -245,30 +379,81 @@
   "photo": "res://assets/newspaper/korvan.png",
   "caption": "Korvan Garı, dün sabah. Sefer 761 zamanında.",
   "shorts": [
-   ["Fırın kuyruğu kaldırıldı", "Merkez Fırın önündeki kuyruk dün sona erdi. Fırın kapatılmıştır."],
-   ["Baraj", "Temra barajı yıl hedefini şubatta aştı. Hedef martta açıklanacak."],
-   ["Kayıp eşya", "Garda bir eldiven bulundu. Teki aranmıyor."]
+   [
+    "Fırın kuyruğu kaldırıldı",
+    "Merkez Fırın önündeki kuyruk dün sona erdi. Fırın kapatılmıştır."
+   ],
+   [
+    "Baraj",
+    "Temra barajı yıl hedefini şubatta aştı. Hedef martta açıklanacak."
+   ],
+   [
+    "Kayıp eşya",
+    "Garda bir eldiven bulundu. Teki aranmıyor."
+   ]
   ],
   "strip": {
-   "left": ["Satranç", "Beyaz oynar, kazanır. Siyahın itiraz süresi dolmuştur."],
-   "slogan": ["UYANIK YURTTAŞ UYUMAZ", "Komşunuz uyuyor mu? Yazın."],
-   "right": ["Yıldız Sineması", "“Güneşin Hattı”, üçüncü yılında. Çıkışta alkış zorunlu değildir, sayılır."]
+   "left": [
+    "Satranç",
+    "Beyaz oynar, kazanır. Siyahın itiraz süresi dolmuştur."
+   ],
+   "slogan": [
+    "UYANIK YURTTAŞ UYUMAZ",
+    "Komşunuz uyuyor mu? Yazın."
+   ],
+   "right": [
+    "Yıldız Sineması",
+    "“Güneşin Hattı”, üçüncü yılında. Çıkışta alkış zorunlu değildir, sayılır."
+   ]
   },
   "stories": {
-   "day1_wrong": { "subhead": "İdare: “Yurttaş peronda kalmayı kendi seçti”", "more": "Belgelerin eksiksiz olduğu, bunun ise şüphe uyandırdığı öğrenildi. Sefer 761 saatinde kalktı. Boş kalan ranza da saatinde kalktı." },
+   "day1_wrong": {
+    "subhead": "İdare: “Yurttaş peronda kalmayı kendi seçti”",
+    "more": "Belgelerin eksiksiz olduğu, bunun ise şüphe uyandırdığı öğrenildi. Sefer 761 saatinde kalktı. Boş kalan ranza da saatinde kalktı."
+   },
    "day1_report": {
-        "subhead": "İdare: “Yurttaş ifadesini kendi isteğiyle uzattı”",
-        "more": "Bavul emanette, sahibini bekliyor. İhbar eden memurun adı yazılmadı. Kendisi bilir."
-      },
-      "day1_clean": { "subhead": "İdare: “Teşekkür edilmeyecektir”", "more": "Memurun adı, başka memurların da aynısını yapabileceği düşünülmesin diye yazılmamıştır. Yolcular memnuniyetlerini Temra-2'de imzaladı." },
-   "other": { "subhead": "İdare: “Haber budur”", "more": "Sefer 761 Korvan'dan kalktı ve Temra-2'ye vardı. Aradaki yol hakkında bilgi verilmemiştir." }
+    "subhead": "İdare: “Yurttaş ifadesini kendi isteğiyle uzattı”",
+    "more": "Bavul emanette, sahibini bekliyor. İhbar eden memurun adı yazılmadı. Kendisi bilir."
+   },
+   "day1_clean": {
+    "subhead": "İdare: “Teşekkür edilmeyecektir”",
+    "more": "Memurun adı, başka memurların da aynısını yapabileceği düşünülmesin diye yazılmamıştır. Yolcular memnuniyetlerini Temra-2'de imzaladı."
+   },
+   "other": {
+    "subhead": "İdare: “Haber budur”",
+    "more": "Sefer 761 Korvan'dan kalktı ve Temra-2'ye vardı. Aradaki yol hakkında bilgi verilmemiştir."
+   }
   }
  },
  "day_end": {
   "reported": "İhbar primi cebinde. Vera'ya nereden geldiğini yazmadın.",
-    "slept_hungry": "Aç yattın.",
+  "slept_hungry": "Aç yattın.",
   "ate": "Karnın tok yattın.",
   "sent": "Vera'ya %d R yolda.",
-  "not_sent": "Köye bu akşam para gitmedi. Vera sormayacak."
+  "not_sent": "Köye bu akşam para gitmedi. Vera sormayacak.",
+  "notebook": "Yatağının yanında sana ait olmayan bir defter var.",
+  "lantern_passed": "Km 22'de bir fener vardı. Durmadın.",
+  "lantern_left": "Km 22'deki kadın sabah trenini bekliyor.",
+  "lantern_aboard": "Bir hemşire doğuma yetişti. Kâğıdı hâlâ yarım.",
+  "stowaway_hidden": "Arka kompartımanda kimse yoktu. Sorarlarsa."
+ },
+ "return": {
+  "notes": "Vardiya Temra-2'de imzalanınca oyuncu yatıp yolu atlayabilir ya da treni kendisi sürer. Kilometreler hattın kilometresidir ve geriye sayar.",
+  "departs": "19:20",
+  "passengers": 3,
+  "bonus": 18,
+  "order_km": 43.0,
+  "noise_km": 36.0,
+  "lantern_km": 22.0,
+  "seen_m": 330.0,
+  "asked_after_m": 180.0,
+  "waited": "Akşam 19:20. Tren döndürüldü, üç yolcu bekliyor. Yatarsan yolu yedek makinist sürer.",
+  "order": "761, Km 22 civarında hat boyunda fener görülmüş. Durmayın. Tekrar ediyorum: durmayın.",
+  "noise": "Arka vagondan bir tıkırtı geldi. O kompartıman boş olmalıydı.",
+  "seen": "İleride hat boyunda biri fener sallıyor. Duracaksan şimdi fren yap.",
+  "stopped": "Fener ışığı kapıya yaklaşıyor. Kapıyı açabilirsin.",
+  "passed": "Fener arkada küçüldü, sonra söndü.",
+  "taken": "Bu mu? İyi iş, memur. Primin zarfında.",
+  "thanks": "Kız olursa adını sorarım size. Erkek olursa sormam, asker yaparlar."
  }
 }

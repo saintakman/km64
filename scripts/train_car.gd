@@ -17,8 +17,9 @@ const EAVES := HEIGHT - 0.04     ## dış yan duvarın üstü
 const GAUGE := 0.9               ## rayın yarı açıklığı: geniş gövde geniş hat ister
 const CAB := Vector2(-8.6, -6.4)
 const ENTRY := Vector2(-6.4, -4.6)
-const WC := Vector2(-4.6, -3.0)
-const TEA := Vector2(-3.0, -1.0)
+const HOME := Vector2(-6.4, -3.55)      ## batıda yatak odası; doğusu girişle koridordur
+const WC := Vector2(-3.55, -2.2)
+const TEA := Vector2(-2.2, -1.0)
 const OFFICE := Vector2(-1.0, 2.8)
 const WAGONS: Array[Vector2] = [Vector2(-8.6, 2.8), Vector2(3.6, 13.6), Vector2(14.4, 25.9)]
 const ROOMS_START: Array[float] = [3.6, 14.4]   ## yatak vagonlarının ilk kompartımanı
@@ -31,11 +32,9 @@ const PASSAGE_HEIGHT := 2.2
 const CAB_DOOR := Vector2(0.45, 1.45)  ## kabinle giriş arasındaki geçit (x)
 const WINDSCREEN := [-1.64, 1.64, 0.96, 2.3]   ## ön camın iç boşluğu [x0, x1, y0, y1]
 const PARTITION_X := 0.15
-const BED := Vector3(-1.38, 0.45, -5.5)      ## makinistin yatağı; oyun burada kaydedilir
+const BED := Vector3(-1.38, 0.45, -4.45)      ## makinistin yatağı; oyun burada kaydedilir
 const CORRIDOR_POSTERS := ["omuz", "ihbar", "ekmek", "yildiz"]
 const ROOM_POSTERS := ["fisilti", "makas", "cocuk", "telsiz"]
-const GAUGE_Y := 1.045         ## kadranların orta yüksekliği; panonun içinde kalır
-const GAUGE_SIZE := 0.22
 const ENTRY_TRAVEL := 0.9       ## biniş kapısı: açıkken kenarı boşluğa 2 cm taşar, duvarın kesitiyle aynı düzlemde titreşmez
 const DOOR_TRAVEL := 0.77      ## kompartıman kapısının rayda aldığı yol
 
@@ -63,13 +62,9 @@ const NOSE_COLORS := {
 var drive: DKTrainDrive
 var station_here := Callable()   ## tren bir garda duruyorsa garın kodunu, yoksa "" döndürür
 
-var home: DKTrainHome             ## yatak köşesi
+var home: DKTrainHome             ## yatak odası
+var console: DKCabConsole         ## göstergeler ve hız kolu
 
-var _speed_needle: Node3D
-var _hour_hand: Node3D
-var _minute_hand: Node3D
-var _odometer: Label3D
-var _lever: Node3D
 var _wheels: Array[Node3D] = []
 var _surfaces: Array = [[], [], []]   ## vagon -> gövde yüzeylerinin dizileri
 var _door: Node3D
@@ -80,7 +75,6 @@ var _lens: Node3D
 var _wagon_lights: Array[OmniLight3D] = []
 var _lit_bulbs: Node3D
 var _dead_bulbs: Node3D
-var _pressure_needle: Node3D
 var step_down_block := Callable()  ## gar dışında inilemiyorsa nedenini, inilebiliyorsa "" döndürür
 var field := false                 ## gar dışında durulmuş, kapıdan kara iniliyor
 
@@ -106,13 +100,7 @@ func setup(train_drive: DKTrainDrive) -> void:
 func _process(delta: float) -> void:
 	if drive == null:
 		return
-	_speed_needle.rotation.z = deg_to_rad(135.0 - clampf(drive.speed_kmh, 0.0, 100.0) * 2.7)
-	var minutes := drive.clock_seconds / 60.0
-	_minute_hand.rotation.z = -TAU * fmod(minutes, 60.0) / 60.0
-	_hour_hand.rotation.z = -TAU * fmod(minutes / 60.0, 12.0) / 12.0
-	_odometer.text = "KM %05.1f" % maxf(drive.km, 0.0)
-	var lean := lerpf(0.65, -0.65, float(drive.lever) / (drive.notches.size() - 1))
-	_lever.rotation.x = lerp_angle(_lever.rotation.x, lean, 1.0 - exp(-14.0 * delta))
+	console.refresh(delta)
 	for wheel in _wheels:
 		wheel.rotate_x(-drive.speed_ms() * delta / 0.42)
 	if drive.speed_kmh > 0.5:
@@ -140,7 +128,7 @@ func set_door_locked(locked: bool) -> void:
 
 
 func show_pressure(bar: float) -> void:
-	_pressure_needle.rotation.z = deg_to_rad(135.0 - bar * 27.0)
+	console.show_pressure(bar)
 
 
 func compartment_z(index: int) -> float:
@@ -201,14 +189,14 @@ func _build_shell() -> void:
 			box.wall_along_x("end%d" % (wagon * 2 + 1), laminate, span.y, 0.05, Vector2(-HALF, HALF), Vector2(0, HEIGHT), [[PASSAGE.x, PASSAGE.y, 0.0, PASSAGE_HEIGHT]])
 	for section in _sections():
 		var z_range: Vector2 = section["z"]
-		box.wall_along_z(section["name"], section.get("west", section["paint"]), -HALF, 0.05, z_range, Vector2(0, HEIGHT), _within(_windows(-1), z_range))
-		box.wall_along_z(section["name"], section["paint"], HALF, 0.05, z_range, Vector2(0, HEIGHT), _within(_windows(1), z_range))
+		for side in section.get("sides", [-1, 1]):
+			box.wall_along_z(section["name"], section["paint"], side * HALF, 0.05, z_range, Vector2(0, HEIGHT), _within(_windows(side), z_range))
 	box.wall_along_x("cab", DKGreybox.paint(OCHRE), CAB.x, 0.05, Vector2(-HALF, HALF), Vector2(0, HEIGHT), [WINDSCREEN])
 	box.wall_along_x("cab", DKGreybox.paint(OCHRE), CAB.y - 0.03, 0.05, Vector2(PARTITION_X, HALF), Vector2(0, HEIGHT), [[CAB_DOOR.x, CAB_DOOR.y, 0.0, PASSAGE_HEIGHT]])
 	box.wall_along_x("entry", laminate, CAB.y + 0.03, 0.05, Vector2(PARTITION_X, HALF), Vector2(0, HEIGHT), [[CAB_DOOR.x, CAB_DOOR.y, 0.0, PASSAGE_HEIGHT]])
-	# Kabin batıda tuvalete kadar uzanır: girişle arasında ince bir bölme var
-	box.wall_along_z("cab", DKGreybox.paint(OCHRE), PARTITION_X - 0.02, 0.03, Vector2(CAB.y - 0.05, ENTRY.y), Vector2(0, HEIGHT))
-	box.wall_along_z("entry", laminate, PARTITION_X + 0.015, 0.03, Vector2(CAB.y, ENTRY.y), Vector2(0, HEIGHT))
+	# Kabin ile yatak odası batıda tuvalete kadar uzanır: girişle aralarında ince bir bölme var
+	box.wall_along_z("cab", DKGreybox.paint(OCHRE), PARTITION_X - 0.02, 0.03, Vector2(CAB.y - 0.05, HOME.y), Vector2(0, HEIGHT))
+	box.wall_along_z("entry", laminate, PARTITION_X + 0.015, 0.03, Vector2(CAB.y, HOME.y), Vector2(0, HEIGHT))
 	box.wall_along_x("rear", laminate, REAR.y, 0.05, Vector2(-HALF, HALF), Vector2(0, HEIGHT), [REAR_WINDOW])
 	box.wall_along_x("close", laminate, REAR.x, 0.05, Vector2(-HALF, PARTITION_X), Vector2(0, HEIGHT))
 	# Koridorun pirinç kenar şeritleri
@@ -252,10 +240,12 @@ func _build_gangway(span: Vector2) -> void:
 func _sections() -> Array:
 	var out := [
 		{"name": "cab", "z": CAB, "paint": DKGreybox.paint(OCHRE)},
-		{"name": "entry", "z": ENTRY, "paint": DKGreybox.paint(LAMINATE), "west": DKGreybox.paint(OCHRE)},
+		{"name": "home", "z": HOME, "paint": DKGreybox.paint(OCHRE), "sides": [-1]},
+		{"name": "wc", "z": WC, "paint": DKGreybox.paint(LAMINATE), "sides": [-1]},
+		{"name": "entry", "z": ENTRY, "paint": DKGreybox.paint(LAMINATE), "sides": [1]},
+		{"name": "hall", "z": Vector2(ENTRY.y, WC.y), "paint": DKGreybox.paint(LAMINATE), "sides": [1]},
+		{"name": "tea", "z": TEA, "paint": DKGreybox.paint(LAMINATE)},
 	]
-	out.append({"name": "wc", "z": WC, "paint": DKGreybox.paint(LAMINATE)})
-	out.append({"name": "tea", "z": TEA, "paint": DKGreybox.paint(LAMINATE)})
 	out.append({"name": "office", "z": OFFICE, "paint": DKGreybox.paint(LAMINATE)})
 	for i in COMPARTMENTS:
 		var z := compartment_z(i)
@@ -269,13 +259,15 @@ func _windows(side: int) -> Array:
 	var out: Array = [[-8.3, -6.95, 1.0, 2.1]]
 	if side > 0:
 		out.append([-6.0, -5.1, 0.0, 2.0])
-		out.append([-4.05, -3.2, 0.9, 2.1])
-		out.append([-2.6, -1.3, 0.9, 2.1])
+		out.append([-4.5, -3.7, 0.9, 2.1])
+		out.append([-3.3, -2.45, 0.9, 2.1])
+		out.append([-2.05, -1.2, 0.9, 2.1])
 		out.append([-0.35, 1.55, 0.9, 2.1])
 	else:
-		out.append([-6.0, -5.0, 1.2, 1.85])
-		out.append([-4.05, -3.55, 1.45, 1.85])
-		out.append([-2.5, -1.5, 1.25, 1.8])
+		out.append([-6.15, -5.55, 1.2, 1.85])
+		out.append([-4.95, -3.95, 1.2, 1.85])
+		out.append([-3.0, -2.5, 1.45, 1.85])
+		out.append([-1.95, -1.3, 1.25, 1.8])
 		out.append([-0.4, 1.0, 1.0, 2.0])
 	for i in COMPARTMENTS:
 		var z := compartment_z(i)
@@ -349,7 +341,7 @@ func _build_outside() -> void:
 		for side in [-1, 1]:
 			_text("761-%d" % (wagon + 1), Vector3(side * (SIDE + 0.045), 0.42, middle), side * PI * 0.5, 0.02, Color(0.82, 0.82, 0.76), 1)
 	# Tuvaletin ve çay ocağının bacası, motorun egzozu
-	box.box("vent", metal, Vector3(-1.1, 3.15, -2.0), Vector3(0.14, 0.4, 0.14), false)
+	box.box("vent", metal, Vector3(-1.1, 3.15, -1.6), Vector3(0.14, 0.4, 0.14), false)
 	box.box("vent", steel, Vector3(0, 3.15, 0.8), Vector3(0.8, 0.24, 1.3), false)
 	box.box("vent", metal, Vector3(0, 3.33, 0.8), Vector3(0.18, 0.2, 0.4), false)
 	box.finish()
@@ -584,93 +576,11 @@ func _build_axle(z: float) -> void:
 # --- Kabin ---
 
 func _build_cab() -> void:
-	var box := DKGreybox.new(self, INSIDE)
-	var panel := DKGreybox.paint(CREAM.lerp(OCHRE, 0.4))
-	box.box("console", panel, Vector3(0, 0.45, -8.2), Vector3(HALF * 2 - 0.1, 0.9, 0.7))
-	# Gösterge panosu: kadranlardan her yandan taşan bir çerçevesi vardır
-	box.box("console", panel, Vector3(-0.58, 1.045, -8.42), Vector3(1.6, 0.29, 0.16), false)
-	box.box("console", DKGreybox.paint(BRASS, 0.03), Vector3(-0.58, 1.195, -8.415), Vector3(1.62, 0.014, 0.18), false)
-	box.box("console", DKGreybox.paint(DARK), Vector3(0.35, 0.92, -8.02), Vector3(0.16, 0.04, 0.26), false)
-	box.box("console", DKGreybox.paint(BRASS, 0.03), Vector3(0.62, 0.97, -8.36), Vector3(0.12, 0.13, 0.12), false)
-	box.finish()
+	console = DKCabConsole.new()
+	add_child(console)
+	console.setup(drive)
 	home = DKTrainHome.new()
 	add_child(home)
-
-	_speed_needle = _gauge(Vector3(-1.2, GAUGE_Y, -8.335), 11, 270.0, "KM/S")
-	var clock := _gauge(Vector3(-0.92, GAUGE_Y, -8.335), 12, 330.0, "")
-	_minute_hand = clock
-	_hour_hand = _needle(clock.get_parent(), 0.05, 0.012)
-	_pressure_needle = _gauge(Vector3(-0.64, GAUGE_Y, -8.335), 9, 270.0, "BAR")
-	var counter := DKGreybox.new(self, INSIDE)
-	counter.box("counter", DKGreybox.paint(DARK), Vector3(-0.17, GAUGE_Y, -8.335), Vector3(0.46, 0.13, 0.02), false)
-	counter.finish()
-	_odometer = _text("KM", Vector3(-0.17, GAUGE_Y, -8.32), 0.0, 0.0056, Color(0.95, 0.85, 0.6), INSIDE)
-
-	_lever = Node3D.new()
-	_lever.position = Vector3(0.35, 0.93, -8.02)
-	add_child(_lever)
-	var arm := DKGreybox.new(_lever, INSIDE)
-	arm.box("arm", DKGreybox.paint(BRASS, 0.03), Vector3(0, 0.11, 0), Vector3(0.03, 0.22, 0.03), false)
-	arm.box("arm", DKGreybox.paint(Color(0.45, 0.1, 0.08), 0.03), Vector3(0, 0.24, 0), Vector3(0.12, 0.05, 0.05), false)
-	arm.finish()
-	var handle := DKInteractable.create(self, Vector3(0.35, 1.05, -8.02), Vector3(0.3, 0.4, 0.45), func() -> String:
-		return tr("Hız kolu: %s · tekerlek ya da sol / sağ tık") % tr(drive.lever_label()))
-	handle.used.connect(func(steps: int) -> void: drive.move_lever(steps))
-
-
-## Yuvarlak gösterge. İbresini döndürür.
-func _gauge(at: Vector3, ticks: int, sweep: float, caption: String) -> Node3D:
-	var gauge := Node3D.new()
-	gauge.position = at
-	add_child(gauge)
-	var dial := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * GAUGE_SIZE
-	dial.mesh = quad
-	dial.layers = INSIDE
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = _dial_texture(ticks, sweep)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	material.emission_enabled = true
-	material.emission = Color(0.25, 0.2, 0.12)
-	dial.material_override = material
-	gauge.add_child(dial)
-	if caption != "":
-		_text(caption, at + Vector3(0, -0.055, 0.004), 0.0, 0.0022, Color(0.15, 0.13, 0.12), INSIDE)
-	return _needle(gauge, 0.078, 0.008)
-
-
-func _needle(gauge: Node3D, length: float, width: float) -> Node3D:
-	var needle := Node3D.new()
-	needle.position.z = 0.008
-	gauge.add_child(needle)
-	needle.name = "Needle"
-	var box := DKGreybox.new(needle, INSIDE)
-	box.box("needle", DKGreybox.glow(Color(0.1, 0.07, 0.07)), Vector3(0, length * 0.42, 0), Vector3(width, length, 0.004), false)
-	box.finish()
-	return needle
-
-
-func _dial_texture(ticks: int, sweep: float) -> ImageTexture:
-	var size := 192
-	var image := Image.create(size, size, true, Image.FORMAT_RGBA8)
-	var center := Vector2.ONE * (size - 1) * 0.5
-	var rim := size * 0.49
-	for y in size:
-		for x in size:
-			var r := Vector2(x, y).distance_to(center)
-			if r < rim:
-				image.set_pixel(x, y, Color(0.86, 0.82, 0.7).lerp(Color(0.1, 0.09, 0.09), clampf(r - rim * 0.88, 0.0, 1.0)))
-	for i in ticks:
-		var angle := deg_to_rad(-sweep * 0.5 + sweep * i / (ticks - 1)) if sweep < 300.0 else TAU * i / ticks
-		var along := Vector2(sin(angle), -cos(angle))
-		for r in range(int(rim * 0.68), int(rim * 0.84)):
-			for w in range(-2, 3):
-				var p := center + along * r + along.orthogonal() * w
-				image.set_pixel(roundi(p.x), roundi(p.y), Color(0.12, 0.1, 0.1))
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
 
 
 # --- Koridor ve kompartımanlar ---
@@ -757,25 +667,25 @@ func _build_office_wagon() -> void:
 	# Tuvalet: fayans, dolap kapısı yok, ayna
 	box.wall_along_x("wc", wall, WC.x, 0.05, Vector2(-HALF, PARTITION_X), Vector2(0, HEIGHT))
 	box.wall_along_x("wc", wall, WC.y, 0.05, Vector2(-HALF, PARTITION_X), Vector2(0, HEIGHT))
-	box.wall_along_z("wc", wall, PARTITION_X, 0.05, WC, Vector2(0, HEIGHT), [[-3.82, -3.07, 0.0, 2.0]])
+	box.wall_along_z("wc", wall, PARTITION_X, 0.05, WC, Vector2(0, HEIGHT), [[-3.02, -2.27, 0.0, 2.0]])
 	var tile := DKGreybox.paint(Color(0.6, 0.66, 0.64), 0.1)
-	box.box("tile", tile, Vector3(-0.8, 0.006, -3.8), Vector3(1.86, 0.012, 1.54), false)
+	box.box("tile", tile, Vector3(-0.8, 0.006, -2.875), Vector3(1.86, 0.012, 1.29), false)
 	box.box("tile", tile, Vector3(-0.8, 0.6, WC.x + 0.03), Vector3(1.86, 1.2, 0.012), false)
 	box.box("tile", tile, Vector3(-0.8, 0.6, WC.y - 0.03), Vector3(1.86, 1.2, 0.012), false)
-	box.box("tile", tile, Vector3(-HALF + 0.03, 0.6, -3.8), Vector3(0.012, 1.2, 1.54), false)
-	_sliding_door(-3.82, "Tuvalet", "WC")
+	box.box("tile", tile, Vector3(-HALF + 0.03, 0.6, -2.875), Vector3(0.012, 1.2, 1.29), false)
+	_sliding_door(-3.02, "Tuvalet", "WC")
 	# Çay kahve köşesi: koridora açık tezgâh, dolap, ocak
-	box.box("counter", wood, Vector3(-1.42, 0.43, -2.0), Vector3(0.6, 0.86, 1.9))
-	box.box("counter", steel, Vector3(-1.4, 0.88, -2.0), Vector3(0.66, 0.04, 1.94), false)
-	for z in [-2.45, -1.55]:
+	box.box("counter", wood, Vector3(-1.42, 0.43, -1.6), Vector3(0.6, 0.86, 1.12))
+	box.box("counter", steel, Vector3(-1.4, 0.88, -1.6), Vector3(0.66, 0.04, 1.14), false)
+	for z in [-1.88, -1.32]:
 		box.box("counter", dark, Vector3(-1.11, 0.45, z), Vector3(0.012, 0.7, 0.02), false)
-	box.box("shelf", wood, Vector3(-1.57, 1.95, -2.0), Vector3(0.3, 0.34, 1.9), false)
-	box.box("hob", dark, Vector3(-1.42, 0.92, -2.3), Vector3(0.36, 0.05, 0.74), false)
-	for i in 5:
-		box.box("cups", paper, Vector3(-1.58, 0.95, -1.62 + i * 0.12), Vector3(0.07, 0.09, 0.07), false)
-	box.box("tins", DKGreybox.paint(Color(0.46, 0.16, 0.13)), Vector3(-1.6, 0.98, -1.12), Vector3(0.14, 0.17, 0.14), false)
-	box.box("tins", DKGreybox.paint(Color(0.24, 0.34, 0.3)), Vector3(-1.4, 0.97, -1.12), Vector3(0.12, 0.14, 0.12), false)
-	_text("ÇAY · KAHVE", Vector3(-1.415, 1.95, -2.0), PI * 0.5, 0.008, Color(0.93, 0.86, 0.66), INSIDE)
+	box.box("shelf", wood, Vector3(-1.57, 1.97, -1.6), Vector3(0.3, 0.3, 1.12), false)
+	box.box("hob", dark, Vector3(-1.42, 0.92, -1.8), Vector3(0.36, 0.05, 0.64), false)
+	for i in 4:
+		box.box("cups", paper, Vector3(-1.62 + i % 2 * 0.1, 0.95, -1.38 + i / 2 * 0.1), Vector3(0.07, 0.09, 0.07), false)
+	box.box("tins", DKGreybox.paint(Color(0.46, 0.16, 0.13)), Vector3(-1.62, 0.985, -1.13), Vector3(0.14, 0.17, 0.14), false)
+	box.box("tins", DKGreybox.paint(Color(0.24, 0.34, 0.3)), Vector3(-1.44, 0.97, -1.13), Vector3(0.12, 0.14, 0.12), false)
+	_text("ÇAY · KAHVE", Vector3(-1.415, 1.97, -1.6), PI * 0.5, 0.0068, Color(0.93, 0.86, 0.66), INSIDE)
 	# İdare: masa, sandalye, dosya dolabı, daktilo
 	box.wall_along_x("office", wall, OFFICE.x, 0.05, Vector2(-HALF, PARTITION_X), Vector2(0, HEIGHT))
 	box.wall_along_z("office", wall, PARTITION_X, 0.05, OFFICE, Vector2(0, HEIGHT), [[-0.5, 1.7, 0.0, 2.0]])
@@ -909,7 +819,7 @@ func _use_door(steps: int) -> void:
 ## Afişler koridorda ve kabinde, tablolar kompartımanlarda ve idarededir. Aynı resim yan yana gelmez.
 func _hang_pictures() -> void:
 	var east := HALF - 0.025
-	_picture("goz", Vector3(-east, 1.5, -6.6), PI * 0.5, 0.4)
+	_picture("goz", Vector3(-east, 1.5, -6.7), PI * 0.5, 0.4)
 	_picture("kagit", Vector3(PARTITION_X + 0.03, 1.5, -5.55), PI * 0.5, 0.42)
 	_picture("cay", Vector3(-0.65, 1.5, OFFICE.x - 0.025), PI, 0.38)
 	_picture("baskan", Vector3(-east, 1.62, -0.72), PI * 0.5, 0.34)
@@ -936,12 +846,12 @@ func _build_lights() -> void:
 	var bulb := DKGreybox.glow(Color(1.0, 0.74, 0.4))
 	box.box("bulb", bulb, Vector3(0, 2.43, -8.5), Vector3(0.36, 0.1, 0.08), false)
 	_light(Vector3(0, 2.15, -7.8), 3.3, 0.85)
-	box.box("bulb", bulb, Vector3(-0.9, HEIGHT - 0.03, -5.3), Vector3(0.16, 0.05, 0.3), false)
-	_light(Vector3(-0.9, 2.1, -5.3), 2.3, 0.48)
+	box.box("bulb", bulb, Vector3(-0.8, HEIGHT - 0.03, -4.9), Vector3(0.16, 0.05, 0.3), false)
+	_light(Vector3(-0.8, 2.1, -4.9), 2.6, 0.52)
 	box.finish()
 	# Vagon lambaları konsoldaki şalterle birlikte söner: [ampulün yeri, boyu, ışığın yeri, erimi, gücü]
 	var lamps := [[Vector3(0.95, HEIGHT - 0.03, -5.55), Vector3(0.3, 0.05, 0.16), Vector3(0.95, 2.15, -5.55), 2.7, 0.7]]
-	for light in [[Vector3(-0.8, HEIGHT - 0.03, -3.8), 2.3, 0.55], [Vector3(-0.5, HEIGHT - 0.03, -2.0), 2.9, 0.6], [Vector3(-0.6, HEIGHT - 0.03, 0.5), 3.0, 0.65], [Vector3(0.95, HEIGHT - 0.03, 1.9), 2.6, 0.5]]:
+	for light in [[Vector3(-0.8, HEIGHT - 0.03, -2.9), 2.1, 0.5], [Vector3(-0.5, HEIGHT - 0.03, -1.6), 2.8, 0.6], [Vector3(-0.6, HEIGHT - 0.03, 0.5), 3.0, 0.65], [Vector3(0.95, HEIGHT - 0.03, 1.9), 2.6, 0.5]]:
 		lamps.append([light[0], Vector3(0.16, 0.05, 0.3), light[0] - Vector3(0, 0.27, 0), light[1], light[2]])
 	for i in COMPARTMENTS:
 		var z := compartment_z(i)

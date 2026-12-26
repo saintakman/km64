@@ -121,6 +121,8 @@ func _check_smoking() -> void:
 	await _aim(DKComforts.ASHTRAY + Vector3(0, 0.04, 0))
 	player.use(1)
 	_check(not comforts.hands.has_cigarette and comforts.butts == 1, "küllükte söndü")
+	player.position = Vector3(-1.0, 0.02, -7.45)
+	await _physics(4)
 	await _aim(DKComforts.HOLDER + Vector3(0, 0.06, 0))
 	player.use(1)
 	_check(comforts.mug_home and not comforts.hands.has_mug, "bardak bardaklığa döndü")
@@ -131,14 +133,14 @@ func _check_toilet() -> void:
 	comforts.use_toilet()
 	_check(not player.seated, "ihtiyaç yokken oturulmuyor")
 	comforts.need = 0.5
-	await _look_at(Vector3(-0.5, 0.02, -3.6), DKComforts.TOILET + Vector3(0, 0.3, 0))
+	await _look_at(Vector3(-0.75, 0.02, -2.55), DKComforts.TOILET + Vector3(0, 0.3, 0))
 	_check(_prompt().contains("Tuvalet"), "tuvalet bulunuyor: %s" % _prompt())
 	player.use(1)
 	await create_timer(3.6).timeout
 	_check(comforts.on_toilet and comforts.need == 0.0, "ihtiyaç giderildi")
 	player.stand_up()
 	await _physics(20)
-	_check(not comforts.on_toilet and player.position.y > -0.1 and player.position.z > DKTrainCar.WC.x, "tuvaletten kalkıldı")
+	_check(not comforts.on_toilet and player.position.y > -0.1 and player.position.z > DKTrainCar.WC.x and player.position.z < DKTrainCar.WC.y, "tuvaletten kalkıldı")
 
 
 func _check_map() -> void:

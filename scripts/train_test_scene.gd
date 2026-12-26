@@ -60,6 +60,8 @@ var questions := DKQuestionMenu.new()
 var tutorial := DKTutorial.new()
 var film: DKNewsreel
 var life := DKLifeDay.new()        ## Gün 1: sabahtan uykuya tam bir gün
+var encounters := DKEncounters.new()   ## makasçı, trene gelen kadın, yoldakiler
+var trip := DKReturnTrip.new()     ## isteğe bağlı gece dönüşü
 var saves: DKSaveCard              ## yatakta açılan kayıt yuvaları
 
 var _hall := AudioStreamPlayer.new()   ## gar salonunun uğultusu
@@ -115,14 +117,16 @@ func _ready() -> void:
 	car.desk_requested.connect(open_desk)
 	car.home.bed_used.connect(open_saves)
 	car.home.notice.connect(notify)
+	DKCurtain.walker = player
 	comforts.setup(data, player, marks)
 	comforts.notice.connect(notify)
 	comforts.map_requested.connect(open_map)
 	add_child(radio)
-	radio.setup(data, Vector3(1.08, 0.9, -8.42))
+	radio.setup(data, Vector3(0.53, 0.9, -8.36))
+	radio.rotation.y = -0.5              # koltuğa dönük, otururken uzanılır
 	radio.notice.connect(notify)
 	add_child(panel)
-	panel.setup(DKCabPanel.PLACE)
+	panel.setup()
 	add_child(systems)
 	systems.setup(car, panel, drive)
 	systems.notice.connect(notify)
@@ -132,7 +136,7 @@ func _ready() -> void:
 	sidearm.setup(player, comforts.hands)
 	sidearm.notice.connect(notify)
 	add_child(log_book)
-	log_book.setup(data, Vector3(0.87, 0.9, -8.03))
+	log_book.setup(data, Vector3(1.12, 0.9, -8.03))
 	log_book.noticed.connect(func(note: Dictionary) -> void: notify(tr("Not aldın: %s. Kabindeki seyir defterine yaz.") % note["note"]))
 	log_book.open_requested.connect(open_log)
 	add_child(log_menu)
@@ -152,8 +156,8 @@ func _ready() -> void:
 	saves = DKSaveCard.create($Hud, Vector2(160, 72))
 	saves.picked.connect(_save_to)
 	saves.closed.connect(_on_map_closed)
-	_saved_note = DKMenuStyle.words($Hud, "", Rect2(418, 338, 200, 14), 11, HORIZONTAL_ALIGNMENT_RIGHT)
-	_speaker = DKMenuStyle.words($Hud, "", Rect2(0, 0, 640, 14), 11, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.SOFT)
+	_saved_note = DKMenuStyle.words($Hud, "", Rect2(422, 342, 200, 11), 8, HORIZONTAL_ALIGNMENT_RIGHT)
+	_speaker = DKMenuStyle.words($Hud, "", Rect2(0, 0, 640, 11), 8, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.SOFT)
 	for part in [_notice, _speech, _prompt, _help]:
 		DKMenuStyle.shade(part)
 	$Hud/Crosshair.visible = false
@@ -200,6 +204,10 @@ func _ready() -> void:
 	add_child(tutorial)
 	add_child(life)
 	life.setup(self)
+	add_child(encounters)
+	encounters.setup(self)
+	add_child(trip)
+	trip.setup(self)
 	life.ended.connect(func() -> void: get_tree().change_scene_to_file(DKPauseMenu.TITLE))
 	add_child(atmosphere)
 	atmosphere.setup(self)
@@ -242,6 +250,9 @@ func start_day(new_day: int) -> void:
 			calls = service["calls"]
 	calls = data.get_week_for_day(day).get("calls", calls)
 	boarding.clear()
+	boarding.crowd = -1
+	trip.stop()
+	encounters.reset()
 	atmosphere.reset()
 	desk.present_passenger({})
 	var departure: PackedStringArray = str(DKDaylight.timetable(data, day)["dep"]).split(":")
@@ -287,11 +298,26 @@ func begin_new_game() -> void:
 
 ## Vardiya bitti: tren boş olarak ilk gara dönmüştür, akşamdır ve kimse binmez.
 func begin_evening(code: String, seconds: float) -> void:
+	trip.stop()
 	calls = [code]
 	boarding.clear()
+	boarding.crowd = -1
 	set_daylight(false)
 	drive.clock_seconds = seconds
 	stop_at(code)
+	player.stand_up()
+	player.position = INSIDE_SPOT
+	player.settle()
+
+
+## Gece dönüşü: tren yönünü değiştirmiş, son garda birkaç yolcu bekler.
+func start_return(from: String, to: String, seconds: float, passengers: int) -> void:
+	calls = [from, to]
+	boarding.clear()
+	boarding.crowd = passengers
+	set_daylight(false)
+	drive.clock_seconds = seconds
+	stop_at(from)
 	player.stand_up()
 	player.position = INSIDE_SPOT
 	player.settle()
@@ -318,7 +344,7 @@ func stop_at(code: String) -> void:
 	_leave_station()
 	drive.speed_kmh = 0.0
 	drive.lever = DKTrainDrive.BRAKE
-	jump_to(data.station_km(code))
+	jump_to(_track_km(code))
 
 
 func jump_to(km: float) -> void:
@@ -342,7 +368,7 @@ func station_here() -> String:
 	if drive.speed_kmh > 0.5:
 		return ""
 	for code in calls:
-		if absf(data.station_km(code) - drive.km) * drive.meters_per_km() <= DOOR_REACH:
+		if absf(_track_km(code) - drive.km) * drive.meters_per_km() <= DOOR_REACH:
 			return code
 	return ""
 
@@ -357,14 +383,19 @@ func _step_down_block() -> String:
 		"tunnel":
 			return "Tünelde inilmez"
 	for station in data.route_map["stations"]:
-		if absf(float(station["km"]) - drive.km) * drive.meters_per_km() < PLATFORM_CLEAR:
+		if absf(drive.on_track(float(station["km"])) - drive.km) * drive.meters_per_km() < PLATFORM_CLEAR:
 			return "Kapı peronun ucuna denk geliyor"
 	return ""
 
 
+## Garın trenin yolundaki yeri; dönüş seferinde hat ters akar.
+func _track_km(code: String) -> float:
+	return drive.on_track(data.station_km(code))
+
+
 func next_call() -> String:
 	for code in calls:
-		if data.station_km(code) > drive.km + DOOR_REACH / drive.meters_per_km():
+		if _track_km(code) > drive.km + DOOR_REACH / drive.meters_per_km():
 			return code
 	return ""
 
@@ -372,7 +403,7 @@ func next_call() -> String:
 func _process(delta: float) -> void:
 	# Son garda fren kendiliğinden basar
 	var end := str(calls.back())
-	drive.end_km = data.station_km(end) - _brake_distance() / drive.meters_per_km()
+	drive.end_km = _track_km(end) - _brake_distance() / drive.meters_per_km()
 	drive.update(delta)
 	world.set_travelled(drive.distance_m())
 	if view == View.FILM:
@@ -385,17 +416,18 @@ func _process(delta: float) -> void:
 	player.sway = clampf(drive.speed_kmh / 80.0, 0.0, 1.0)
 	var pull := (drive.speed_kmh - _was_kmh) / 3.6 / maxf(delta, 0.001)
 	_was_kmh = drive.speed_kmh
+	DKCurtain.pull = clampf(pull, -2.0, 2.0)
 	player.push = lerpf(player.push, clampf(pull, -2.0, 2.0), 1.0 - exp(-3.0 * delta))
 	_track_station()
 	_update_sound(delta)
 	_update_snow()
 	_update_outside_camera()
 	_update_desk_camera(delta)
-	map.show_position(drive.km, calls, drive.clock_text())
-	comforts.show_position(drive.km, calls)
+	map.show_position(drive.line_km(), calls, drive.clock_text())
+	comforts.show_position(drive.line_km(), calls)
 	comforts.hands.visible = view == View.WALK
 	if view == View.WALK:
-		log_book.watch(delta, player.camera, world, {"day": day, "km": drive.km, "speed": drive.speed_kmh, "clock": drive.clock_text(), "is_day": DKDaylight.is_day})
+		log_book.watch(delta, player.camera, world, {"day": day, "km": drive.line_km(), "speed": drive.speed_kmh, "clock": drive.clock_text(), "is_day": DKDaylight.is_day})
 	_update_hud(delta)
 	if player.position.y < -4.0:
 		player.position = INSIDE_SPOT
@@ -423,8 +455,10 @@ func _track_station() -> void:
 	if here != "" and here != _last_station:
 		_last_station = here
 		var station := world.station(here)
+		boarding.station = station
 		_chime.play()
 		atmosphere.arrive()
+		encounters.arrive(here)
 		var lines: Array = station.announcements() if station != null else []
 		if not lines.is_empty():
 			say("Hoparlör", lines[0])
@@ -447,6 +481,7 @@ func _leave_station() -> void:
 	world.set_walkable(false)
 	comforts.leave_outside()
 	atmosphere.leave_station()
+	encounters.leave()
 	boarding.depart()
 	_last_station = ""
 	if is_afoot():
@@ -463,13 +498,17 @@ func _on_door_opened() -> void:
 	if car.field:
 		world.set_walkable(true)
 		notify("Basamaktan karın üstüne inebilirsin.")
+		trip.door_opened()
 		return
 	world.set_walkable(false)
 	var here := station_here()
 	if life.phase == "evening":
 		notify("Akşam kimse binmiyor. Kapı senin için açık.")
 		return
+	boarding.station = world.station(here)
 	var left := boarding.open_doors(here, day, calls.slice(calls.find(here) + 1))
+	if trip.running and here == str(calls.back()):
+		trip.arrive()
 	if left > 0:
 		notify(tr("%d yolcu indi.") % left)
 	elif not boarding.waiting.is_empty():
@@ -503,7 +542,7 @@ func state() -> Dictionary:
 		"player": INSIDE_SPOT if is_afoot() else player.position, "yaw": player.rotation.y, "pitch": player.camera.rotation.x,
 		"in_chair": player.seated and not comforts.on_toilet,
 		"boarding": boarding.state(), "comforts": comforts.state(), "log": log_book.state(), "marks": marks.items,
-		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index, "life": life.state(), "atmosphere": atmosphere.state()}
+		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index, "life": life.state(), "atmosphere": atmosphere.state(), "trip": trip.state()}
 
 
 func restore(saved: Dictionary) -> void:
@@ -515,6 +554,7 @@ func restore(saved: Dictionary) -> void:
 	drive.lever = saved["lever"]
 	drive.clock_seconds = saved["seconds"]
 	life.restore(saved.get("life", {}))
+	trip.restore(saved.get("trip", {}))
 	atmosphere.restore(saved.get("atmosphere", {}))
 	jump_to(saved["km"])
 	_last_station = saved["place"]
@@ -595,13 +635,16 @@ func open_map() -> void:
 ## Gar bu seferin durağı değilse durak olur. Otomatik kayıt yazılmaz, bakmaya gelen ilerlemesini kaybetmez.
 func travel_to(code: String) -> void:
 	map.close()
+	if trip.running:
+		notify("Dönüş seferindesin. Yol Korvan'a.")
+		return
 	if station_here() == code:
 		notify("Zaten bu gardasın.")
 		return
 	if not calls.has(code):
 		calls = calls.duplicate()
 		calls.append(code)
-		calls.sort_custom(func(a: String, b: String) -> bool: return data.station_km(a) < data.station_km(b))
+		calls.sort_custom(func(a: String, b: String) -> bool: return _track_km(a) < _track_km(b))
 	player.stand_up()
 	_autosaved = "%d/%s" % [day, code]
 	stop_at(code)
@@ -835,7 +878,7 @@ func _jump_next() -> void:
 		start_day(day % int(data.days_config["meta"]["total_days"]) + 1)
 		notify(tr("Gün %d · %s seferi · %s") % [day, tr("gündüz") if DKDaylight.is_day else tr("gece"), calls[0]])
 		return
-	drive.clock_seconds += (data.station_km(next) - drive.km) / MISS_KMH * 3600.0
+	drive.clock_seconds += (_track_km(next) - drive.km) / MISS_KMH * 3600.0
 	stop_at(next)
 
 
@@ -869,7 +912,7 @@ func _update_hud(delta: float) -> void:
 func _place_words() -> void:
 	var at_desk := view == View.DESK
 	var held := at_desk and not desk.held.is_empty()
-	var top := 262.0
+	var top := 288.0
 	if at_desk:
 		top = 4.0 if held else 122.0
 	var playing := view in [View.WALK, View.DESK, View.OUTSIDE]
@@ -877,18 +920,18 @@ func _place_words() -> void:
 	_speaker.visible = _speech.visible
 	_notice.visible = playing
 	_saved_note.visible = playing
-	_saved_note.position.y = 296.0 if hud.open else 338.0     # Tab açıkken tuş satırına yer kalır
+	_saved_note.position.y = 296.0 if hud.open else 342.0     # Tab açıkken tuş satırına yer kalır
 	_speaker.position.y = top
-	_speech.position = Vector2(160 if at_desk else 100, top + 13.0)
-	_speech.size = Vector2(320 if at_desk else 440, 38)
-	_notice.position = Vector2(170, 6) if held else Vector2(22, 268) if at_desk else Vector2(100, 308)
-	_notice.size = Vector2(265, 32) if held else Vector2(150, 60) if at_desk else Vector2(440, 32)
+	_speech.position = Vector2(160 if at_desk else 100, top + 10.0)
+	_speech.size = Vector2(320 if at_desk else 440, 28)
+	_notice.position = Vector2(170, 6) if held else Vector2(18, 288) if at_desk else Vector2(100, 324)
+	_notice.size = Vector2(265, 32) if held else Vector2(150, 46) if at_desk else Vector2(440, 22)
 	_notice.vertical_alignment = VERTICAL_ALIGNMENT_TOP if held else VERTICAL_ALIGNMENT_BOTTOM
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if at_desk and not held else HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _hud_state() -> Dictionary:
-	var parts: Array = [tr("Gün %d") % day, DKCampaignCalendar.date_for_day(data.days_config, day), _last_station if _last_station != "" else tr("Km %d") % roundi(maxf(drive.km, 0.0))]
+	var parts: Array = [tr("Gün %d") % day, DKCampaignCalendar.date_for_day(data.days_config, day), _last_station if _last_station != "" else tr("Km %d") % roundi(maxf(drive.line_km(), 0.0))]
 	if view == View.DESK:
 		parts.append(tr("Sırada %d") % boarding.waiting.size())
 	var state := {"clock": drive.clock_text(), "rest": ", ".join(parts), "money": life.money() if life.is_active() else -1,
@@ -898,10 +941,10 @@ func _hud_state() -> Dictionary:
 		var to := next_call()
 		var from := ""
 		for code in calls:
-			if code != to and data.station_km(code) <= drive.km + DOOR_REACH / drive.meters_per_km():
+			if code != to and _track_km(code) <= drive.km + DOOR_REACH / drive.meters_per_km():
 				from = code
-		var start := data.station_km(from) if from != "" else 0.0
-		var end := data.station_km(to) if to != "" else drive.km
+		var start := _track_km(from) if from != "" else 0.0
+		var end := _track_km(to) if to != "" else drive.km
 		state.merge({"speed": roundi(drive.speed_kmh), "lever": tr("Kol: %s") % tr(drive.lever_label()), "from": from,
 			"limit": tr("sınır %d km/s") % int(zone["limit_kmh"]) if not zone.is_empty() else "",
 			"to": "%s, %.1f km" % [to, maxf(end - drive.km, 0.0)] if to != "" else "", "part": clampf(inverse_lerp(start, end, drive.km), 0.0, 1.0) if end > start else 0.0})
@@ -912,10 +955,13 @@ func _hud_state() -> Dictionary:
 func _driving_hint() -> String:
 	if drive.is_speeding():
 		return "Makas bölgesinde sınırı aşıyorsun."
+	var lantern := trip.hint(_brake_distance())
+	if lantern != "" and _notice_time <= 2.0:
+		return lantern
 	var next := next_call()
 	if next == "" or drive.speed_kmh < 1.0:
 		return ""
-	var left := (data.station_km(next) - drive.km) * drive.meters_per_km()
+	var left := (_track_km(next) - drive.km) * drive.meters_per_km()
 	if left > 420.0:
 		return ""
 	if drive.lever != DKTrainDrive.BRAKE and left < _brake_distance() + drive.speed_ms() * 0.7 + 6.0:
@@ -939,7 +985,7 @@ func _update_snow() -> void:
 		$Snow.visible = not bored
 		var look: Dictionary = DKDaylight.LOOKS["day" if DKDaylight.is_day else "night"]
 		get_world_3d().environment.ambient_light_energy = look["energy"] * (0.35 if bored else 1.0)
-	$Snow/East.visible = station == null or not station.is_in_hall(player.global_position)
+	$Snow/East.visible = station == null or not (station.is_in_hall(player.global_position) or station.is_in_shop(player.global_position))
 
 
 func _update_outside_camera() -> void:
@@ -967,7 +1013,7 @@ func _update_sound(delta: float) -> void:
 	var in_hall := station != null and station.is_in_hall(player.global_position)
 	var in_town := station != null and view != View.OUTSIDE and station.is_in_town(player.global_position)
 	if in_hall or in_town:
-		loud = -30.0 if in_hall else -17.0
+		loud = -30.0 if in_hall or station.is_in_shop(player.global_position) else -17.0
 	if in_town and not _in_town:
 		notify(station.town_name())
 	_in_town = in_town

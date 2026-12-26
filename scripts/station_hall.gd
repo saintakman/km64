@@ -25,6 +25,8 @@ var buffet_front := Vector3.INF
 var paths: Array = []                      ## gezinenlerin yolları
 var stands: Array[Transform3D] = []        ## ayakta duranların yerleri
 var guards: Array[Transform3D] = []
+var views: Array[Transform3D] = []         ## duvardaki resimlerin önü: yüzü resme dönük durulur
+var exit: DKDoorway                        ## şehre açılan kapı; kasabaya açılan garda nöbetçi odası
 var exhibits: Array = []                   ## bakılınca okunan şeyler: {"id", "at", "size"}
 var claims := {"back": [], "front": [], "left": [], "right": []}      ## duvar -> dolu yerler (Rect2: duvar boyu, yükseklik)
 var box: DKGreybox
@@ -53,6 +55,7 @@ func _init(station_root: Node3D, hall_config: Dictionary, front: float, depth: f
 	for part in config["parts"]:
 		pieces.build(str(part["part"]), part)
 	_lamps()
+	_exit()
 	_pictures()
 	guards.append(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x0 + 0.5, floor_y, door_z - 1.7)))
 	for path in config["paths"]:
@@ -61,8 +64,51 @@ func _init(station_root: Node3D, hall_config: Dictionary, front: float, depth: f
 		stands.append(Transform3D(Basis(Vector3.UP, float(spot[2])), at(spot[0], 0.0, spot[1])))
 	for spot in config.get("guards", []):
 		guards.append(Transform3D(Basis(Vector3.UP, float(spot[2])), at(spot[0], 0.0, spot[1])))
+	if exit != null:
+		var clear := func(spot: Transform3D) -> bool: return spot.origin.distance_to(exit.front()) > 1.3
+		stands = stands.filter(clear)
+		guards = guards.filter(clear)
 	box.finish()
 	kit.finish()
+
+
+## Salonun ikinci kapısı. Kasabası olmayan garda şehre açılır, inenler buradan çıkar; Korvan'da nöbetçi odasınındır,
+## askerlerin aldığı yolcu buraya götürülür. Dolapların ve sıraların boş bıraktığı duvara konur.
+func _exit() -> void:
+	var size := Vector2(DKDoorway.WIDE + 0.3, DKDoorway.TALL + 0.45)
+	var best := -INF
+	var spot := Transform3D.IDENTITY
+	var chosen := ["", 0.0]
+	for wall in ["back", "left", "right"]:
+		var span := Vector2(space.position.z, space.end.z) if wall == "back" else Vector2(0.9, space.size.x)
+		var along := span.x + size.x * 0.5 + 0.1
+		while along < span.y - size.x * 0.5 - 0.05:
+			var at_wall := on_wall(wall, along, 0.0, 0.0)
+			var room := at_wall * AABB(Vector3(-0.8, 0.3, 0.05), Vector3(1.6, 1.8, DKDoorway.DEEP + 0.95))
+			if is_free(wall, Rect2(Vector2(along, size.y * 0.5) - size * 0.5, size)) and not _is_filled(room):
+				var score := absf(at_wall.origin.z - door_z) + (1.5 if wall == "back" else 0.0)
+				if score > best:
+					best = score
+					spot = at_wall
+					chosen = [wall, along]
+			along += 0.1
+	if best == -INF:
+		return      # DKStationBuilder perona geçit koyar
+	claim(chosen[0], chosen[1], size.y * 0.5, size)
+	if chosen[0] != "back" and float(chosen[1]) > space.size.x - size.x:
+		# Kapı köşedeyse yandaki duvarın ucuna da resim asılmaz: kasası önünü keser
+		claim("back", space.position.z + 0.6 if chosen[0] == "left" else space.end.z - 0.6, size.y * 0.5, Vector2(1.2, size.y))
+	exit = DKDoorway.create(root, spot, Color(str((config["surface"] as Dictionary).get("trim", "#47331f"))).lightened(0.18), "NÖBETÇİ" if config.has("town_door") else "ŞEHİR", LAYER)
+
+
+## Kutunun içinde salonun katı bir parçası var mı?
+func _is_filled(room: AABB) -> bool:
+	for body in root.get_children():
+		if body is StaticBody3D:
+			for shape in body.get_children():
+				if shape is CollisionShape3D and shape.shape is BoxShape3D and room.intersects(shape.transform * AABB(-shape.shape.size * 0.5, shape.shape.size)):
+					return true
+	return false
 
 
 ## Salon ölçüsünden garın koordinatına.
@@ -260,6 +306,7 @@ func _pictures() -> void:
 				claim(wall, along, y, size)
 				var spot := on_wall(wall, along, y)
 				DKPoster.hang(root, id, spot.origin, spot.basis.get_euler().y, width, LAYER)
+				views.append(Transform3D(spot.basis.rotated(Vector3.UP, PI), Vector3(spot.origin.x, space.position.y, spot.origin.z) + spot.basis.z * 1.15))
 				break
 
 

@@ -246,6 +246,21 @@ static func knock() -> AudioStreamWAV:
 
 ## Sıvı sesi: düz gürültü değil, perdesi yükselerek sönen yüzlerce baloncuk. Aralıklar (Hz) süre boyunca pitch_a'dan pitch_b'ye kayar.
 ## body: baloncukların altındaki boğuk su kütlesi.
+## Dükkân kapısının küçük yaylı çanı.
+static func shop_bell() -> AudioStreamWAV:
+	var rate := 22050
+	var samples := PackedFloat32Array()
+	for i in int(rate * 1.5):
+		var t := float(i) / rate
+		var value := 0.0
+		for hit in [[0.0, 1.0], [0.13, 0.7], [0.24, 0.45], [0.38, 0.25]]:
+			if t >= hit[0]:
+				var u: float = t - hit[0]
+				value += (sin(TAU * 2093.0 * u) + 0.5 * sin(TAU * 3140.0 * u) * exp(-u * 6.0) + 0.3 * sin(TAU * 5274.0 * u) * exp(-u * 14.0)) * exp(-u * 5.0) * float(hit[1]) * 0.3
+		samples.append(value)
+	return _to_wav(samples, rate)
+
+
 static func _liquid(seconds: float, per_second: float, pitch_a: Vector2, pitch_b: Vector2, body: float, flow: Callable) -> AudioStreamWAV:
 	var rate := 22050
 	var samples := _silence(seconds, rate)

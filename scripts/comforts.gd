@@ -7,21 +7,21 @@ signal notice(text: String)
 signal map_requested
 
 const CONSOLE_Y := 0.9
-const HOLDER := Vector3(-1.18, CONSOLE_Y, -8.0)
+const HOLDER := Vector3(-1.42, CONSOLE_Y, -8.0)
 ## Aşağıdaki üçünün ilk yeri; oyuncu sağ tıkla alıp konsolun üstünde başka yere koyabilir.
-const ASHTRAY := Vector3(-0.08, CONSOLE_Y, -8.02)
-const PACK := Vector3(0.08, CONSOLE_Y, -8.1)
-const LIGHTER := Vector3(0.11, CONSOLE_Y, -7.98)
+const ASHTRAY := Vector3(0.44, CONSOLE_Y, -7.98)
+const PACK := Vector3(0.6, CONSOLE_Y, -8.04)
+const LIGHTER := Vector3(0.72, CONSOLE_Y, -7.95)
 const LAYOUT := "user://kabin.cfg"
-const DESKTOP := Rect2(-1.32, -8.28, 2.64, 0.36)     ## konsolun eşya konabilen üstü (x, z)
-const TAKEN: Array[Rect2] = [                        ## defter, bardaklık, kol, tuşlu konsol
-	Rect2(0.64, -8.19, 0.46, 0.32), Rect2(-1.26, -8.08, 0.16, 0.16), Rect2(0.24, -8.2, 0.22, 0.34), Rect2(-0.98, -8.24, 0.8, 0.42)]
+const DESKTOP := Rect2(-1.6, -8.28, 3.2, 0.36)     ## konsolun eşya konabilen üstü (x, z)
+const TAKEN: Array[Rect2] = [                        ## defter, bardaklık, kol, eğimli konsol, radyo
+	Rect2(0.89, -8.19, 0.46, 0.32), Rect2(-1.5, -8.08, 0.16, 0.16), Rect2(0.13, -8.15, 0.22, 0.3), Rect2(-1.26, -8.6, 1.36, 0.74), Rect2(0.26, -8.6, 0.54, 0.42)]
 const ITEM_SIZE := {"ashtray": 0.08, "pack": 0.045, "lighter": 0.035}   ## yarıçap
 const CHAIR := Vector3(-0.58, 0, -7.32)
 const SEATED_EYE := 1.4              ## sandalye yüksekçedir: göstergelerin üstünden ray görünür
-const TOILET := Vector3(-1.15, 0, -4.2)
-const SINK := Vector3(-1.25, 0, -3.14)
-const POTS := {"kahve": Vector3(-1.42, 0.945, -2.48), "çay": Vector3(-1.42, 0.945, -2.12)}
+const TOILET := Vector3(-1.15, 0, -3.15)
+const SINK := Vector3(-1.25, 0, -2.34)
+const POTS := {"kahve": Vector3(-1.42, 0.945, -1.96), "çay": Vector3(-1.42, 0.945, -1.64)}
 const WALL_MAP := Vector3(-0.8, 1.45, 2.765)
 const WALL_MAP_SIZE := Vector2(1.6, 0.9)
 const RELIEF_PER_SECOND := 0.16
@@ -544,7 +544,7 @@ func _build_toilet() -> void:
 	box.box("tank", metal, TOILET + Vector3(0, 0.95, -0.33), Vector3(0.035, 1.12, 0.035), false)
 	box.box("chain", metal, TOILET + Vector3(0.24, 1.42, -0.24), Vector3(0.01, 0.42, 0.01), false)
 	box.box("chain", wood, TOILET + Vector3(0.24, 1.18, -0.24), Vector3(0.03, 0.08, 0.03), false)
-	box.box("roll", DKGreybox.paint(Color(0.8, 0.77, 0.7)), Vector3(-1.68, 0.8, -3.85), Vector3(0.1, 0.11, 0.12), false)
+	box.box("roll", DKGreybox.paint(Color(0.8, 0.77, 0.7)), Vector3(-1.68, 0.8, -2.8), Vector3(0.1, 0.11, 0.12), false)
 	# Lavabo, musluk, ayna
 	box.box("sink", china, SINK + Vector3(0, 0.82, 0), Vector3(0.46, 0.05, 0.22), false)
 	for x in [-0.21, 0.21]:
@@ -574,7 +574,7 @@ func use_toilet() -> void:
 		return
 	on_toilet = true
 	_relieved = false
-	_player.sit(Vector3(TOILET.x, 0.02, TOILET.z + 0.02), PI, 1.15, Vector3(-0.4, 0.02, -3.75))
+	_player.sit(Vector3(TOILET.x, 0.02, TOILET.z + 0.02), PI, 1.15, Vector3(-0.4, 0.02, -2.75))
 	_use_water(_stream_sound, TOILET)
 
 

@@ -14,6 +14,7 @@ tags: [km64, hikaye, gizem]
 - **Sevrak-6 bacası:** Km 64'ten turuncu bir parıltı olarak görünür. Yuri bunu "bacası hâlâ sarı mı tütüyor?" diye sorar.
 
 ## Kanıt parçaları
+- Önceki makinistin defteri: doğuya giden paslı yol, sıra sıra dikilmiş on yıllık çamlar (Gün 1, isteğe bağlı)
 - 1977 seyir defterinden yırtık sayfa: *"Km 64 — özel sefer, 41 yolcu, 3 vagon"*
 - Tahliye emrinin karbon kopyası (Yuri, Gün 25)
 - Çamların arasındaki temel taşları (makas arızasında, fener ışığında)

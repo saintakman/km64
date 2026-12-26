@@ -5,13 +5,13 @@ extends Control
 signal asked(question: String)
 
 const TOP := 43.0
-const ROW := 24.0
+const ROW := 19.0
 const LEFT := 262.0            ## soldaki yazıların bittiği yer
 const RIGHT := 412.0           ## sağdakilerin başladığı yer
-const TICK := 22.0             ## yazıdan yolcuya uzanan çizgi
-const FONT_SIZE := 13
-const COLUMN := Vector2(22, 56)       ## belge eldeyken sorular solda tek sütundur
-const COLUMN_ROW := 17.0
+const TICK := 16.0             ## yazıdan yolcuya uzanan çizgi
+const FONT_SIZE := 10
+const COLUMN := Vector2(18, 44)       ## belge eldeyken sorular solda tek sütundur
+const COLUMN_ROW := 14.0
 
 var questions: Array = []      ## {"id", "text"}
 var shown := false
@@ -82,8 +82,8 @@ func _draw() -> void:
 		var rect := _rect(i)
 		var here := _hover == i
 		var color := Color(1, 1, 1, 0.5 if done.has(questions[i]["id"]) and not here else 1.0)
-		var at := Vector2(rect.position.x, rect.get_center().y + 4.5)
-		draw_string_outline(DKType.TEXT, at + Vector2(0, 1), tr(questions[i]["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 5, Color(0, 0, 0, 0.4 * color.a))
+		var at := Vector2(rect.position.x, rect.get_center().y + 3.5)
+		draw_string_outline(DKType.TEXT, at + Vector2(0, 1), tr(questions[i]["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 4, Color(0, 0, 0, 0.4 * color.a))
 		draw_string(DKType.TEXT, at, tr(questions[i]["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
 		var y := rect.get_center().y
 		var from := rect.end.x + 6.0 if aside or i < _rows() else rect.position.x - 6.0 - TICK

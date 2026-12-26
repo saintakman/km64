@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema_version": "1.0",
-    "notes": "Garın içinden geçilerek ulaşılan yerleşkeler. DKTown bu dosyadan kurar. Bir gara kasaba eklemek için: buraya garın kodunu yaz, station_life.json içinde o garın salonuna town_door (arka kapının z'si) ekle. Koordinatlar garın düzenindedir: x doğu (bina arkası), z güney; yükseklikler sokaktan. area: yürünebilen alan [x0, z0, x1, z1]. buildings: at [x0, z0, x1, z1], faces: hangi yüzü görünür (w, e, n, s) ve üstünde ne var; at yüz boyunca soldan metre. people ve walks: rol, yer ve duruş. Kasabada kimse açılmaz, sözler hikâye ipucu taşımaz. shape'i olan her parçanın kodu scripts/town.gd içinde _thing_<ad>."
+    "notes": "Garın içinden geçilerek ulaşılan yerleşkeler. DKTown bu dosyadan kurar. Bir gara kasaba eklemek için: buraya garın kodunu yaz, station_life.json içinde o garın salonuna town_door (arka kapının z'si) ekle. Koordinatlar garın düzenindedir: x doğu (bina arkası), z güney; yükseklikler sokaktan. area: yürünebilen alan [x0, z0, x1, z1]. buildings: at [x0, z0, x1, z1], faces: hangi yüzü görünür (w, e, n, s) ve üstünde ne var; at yüz boyunca soldan metre. people: rol, yer ve duruş. rooms: içine girilen dükkânlarda kim ne der (people anahtarı scripts/shop_rooms.gd _who); shops içindeki inside odanın adıdır, width ve depth iç ölçüsü. stops: gezenlerin uğradığı yerler [x, z, yüzünün yönü]. walks: gezenler [rol, hız, yol]; yolu yalnızca askerler izler, ötekiler stops, banklar ve apartman kapıları arasında dolaşır. Kasabada kimse açılmaz, sözler hikâye ipucu taşımaz. shape'i olan her parçanın kodu scripts/town.gd içinde _thing_<ad>."
   },
   "KORVAN": {
     "name": "Korvan · Gar Meydanı",
@@ -14,19 +14,25 @@
       {"id": "daire", "at": [50, -12, 62, 14], "height": 14.5, "floors": 4, "wall": "siva", "low": "tas", "tint": "#e9e0c8", "window": "pencere", "roof": "cornice",
         "faces": {"w": {"portico": {"at": 13, "width": 11, "sign": "TARİFE DAİRESİ"}, "clock": 13, "banner": [[4.2, "DAKİKA"], [21.8, "VATANDIR"]]}}},
       {"id": "ekmek_blok", "at": [28, -34, 38, -20], "height": 16, "floors": 5, "wall": "beton", "low": "beton", "tint": "#d9d6cc", "window": "pencere_beton", "balcony": true,
-        "faces": {"s": {"shops": [{"at": 3.2, "sign": "EKMEK", "color": "#8a5a2c", "goods": "bread"}, {"at": 7.4, "sign": "ECZANE", "color": "#2f5a48", "goods": "jars"}]}, "e": {"door": [7.0]}, "w": {"door": [4.0, 10.0]}}},
+        "faces": {"s": {"shops": [{"id": "bread", "at": 3.2, "sign": "EKMEK", "color": "#8a5a2c", "inside": "bread"}, {"id": "pharmacy", "at": 7.4, "sign": "ECZANE", "color": "#2f5a48", "inside": "pharmacy", "depth": 5.0}]}, "e": {"door": [7.0]}, "w": {"door": [4.0, 10.0]}}},
       {"id": "posta_blok", "at": [50, -40, 62, -16], "height": 19, "floors": 6, "wall": "beton", "low": "beton", "tint": "#c6cbcd", "window": "pencere_beton", "balcony": true,
-        "faces": {"w": {"shops": [{"at": 15.0, "sign": "POSTA · TELGRAF", "color": "#2c3f5e", "goods": "paper", "width": 4.2}], "door": [5.0]}, "s": {}}},
+        "faces": {"w": {"shops": [{"id": "post", "at": 14.2, "sign": "POSTA · TELGRAF", "color": "#2c3f5e", "inside": "post", "width": 4.2, "depth": 5.4}, {"id": "cards", "at": 20.2, "sign": "KIRAATHANE", "color": "#3f4a30", "inside": "cards", "width": 5.6, "depth": 7.4}], "door": [5.0]}, "s": {}}},
       {"id": "sinema", "at": [27, 22, 38, 36], "height": 9.5, "floors": 1, "wall": "tugla", "low": "tas", "tint": "#e2d2c8", "window": "pencere", "blank": true,
         "faces": {"n": {"marquee": {"at": 5.5, "width": 8.4, "sign": "YILDIZ SİNEMASI", "film": "BUGÜN: ZAMANINDA GELEN"}}, "e": {"posters": [3.0, 5.0, 9.0, 11.0]}, "w": {}}},
       {"id": "kitap_blok", "at": [50, 18, 62, 41], "height": 16, "floors": 5, "wall": "siva", "low": "tugla", "tint": "#d6c3a4", "window": "pencere", "balcony": true,
-        "faces": {"w": {"shops": [{"at": 4.0, "sign": "KİTAP", "color": "#5a3040", "goods": "paper"}, {"at": 9.0, "sign": "BERBER", "color": "#3c5660", "goods": "jars"}, {"at": 19.0, "sign": "ÇAY EVİ", "color": "#7a4326", "goods": "bread"}], "door": [14.0]}, "n": {}}}
+        "faces": {"w": {"shops": [{"id": "books", "at": 4.0, "sign": "KİTAP", "color": "#5a3040", "inside": "books"}, {"id": "barber", "at": 9.0, "sign": "BERBER", "color": "#3c5660", "inside": "barber"}, {"id": "tea", "at": 19.0, "sign": "ÇAY EVİ", "color": "#7a4326", "inside": "tea", "width": 4.2, "depth": 6.0}], "door": [14.0]}, "n": {}}},
+      {"id": "birahane_blok", "at": [28.3, -43.1, 37.7, -34.3], "height": 5.4, "floors": 1, "wall": "tugla", "low": "tas", "tint": "#d8b89c", "window": "pencere", "blank": true,
+        "faces": {"e": {"shops": [{"id": "pub", "at": 4.4, "sign": "BİRAHANE · ÜÇÜNCÜ VARDİYA", "color": "#6a3c1c", "inside": "pub", "width": 8.2, "depth": 7.6}]}}},
+      {"id": "lojman", "at": [19.9, 37.4, 25.1, 43.1], "height": 4.4, "floors": 1, "wall": "tugla", "low": "tas", "tint": "#c2a690", "window": "pencere", "blank": true,
+       "faces": {"n": {"shops": [{"id": "lodge", "at": 2.5, "sign": "GAR LOJMANI", "color": "#3a4438", "inside": "lodge", "width": 4.4, "depth": 5.0}]}}},
+      {"id": "dinlenme_evi", "at": [27.3, 36.3, 37.7, 43.1], "height": 6.4, "floors": 1, "wall": "siva", "low": "tugla", "tint": "#b98f84", "window": "pencere", "blank": true,
+        "faces": {"e": {"shops": [{"id": "rest", "at": 3.4, "sign": "DİNLENME EVİ No. 4", "color": "#5a1c1e", "inside": "rest", "width": 6.4, "depth": 7.0}]}}}
     ],
     "far": [[72, -58, 84, -36, 24], [72, -26, 82, -8, 18], [74, 2, 86, 22, 26], [70, 34, 82, 54, 20], [30, -66, 48, -56, 21], [52, -62, 64, -50, 17], [28, 56, 46, 66, 18], [52, 54, 64, 64, 23]],
     "walls": [[19.5, -44.0, 19.5, -15.2, 2.4], [19.5, 19.3, 19.5, 44.0, 2.4], [19.5, -43.4, 28.0, -43.4, 2.4], [28.0, -43.4, 28.0, -34.0, 2.4], [19.5, 43.4, 27.0, 43.4, 2.4], [27.0, 43.4, 27.0, 36.0, 2.4], [28.0, -43.4, 38.0, -43.4, 2.4], [27.0, 43.4, 38.0, 43.4, 2.4], [50.0, -16.0, 50.0, -12.0, 2.4], [50.0, 14.0, 50.0, 18.0, 2.4]],
     "ends": [[38.0, 50.0, -43.4, "YOL ÇALIŞMASI"], [38.0, 50.0, 43.4, "GECE GEÇİŞ YOK"]],
     "lamps": [[23.5, -9.5], [23.5, 13.0], [36.0, -13.5], [36.0, 16.0], [39.0, -31.0], [49.0, -22.0], [49.0, 21.0], [39.0, 31.0], [24.0, -27.0], [23.4, 31.0], [39.2, 2.5]],
-    "trees": [[25.2, -14.5], [29.6, -13.8], [25.4, 17.3], [21.4, 18.9], [21.6, -38.0], [26.4, 40.6], [36.4, -40.5]],
+    "trees": [[25.2, -14.5], [29.6, -13.8], [25.4, 17.3], [21.4, 18.9], [21.6, -38.0], [26.4, 40.6], [22.4, -42.0]],
     "things": [
       {"thing": "monument", "at": [31.0, 2.0]},
       {"thing": "tram", "at": [44.6, 10.5]},
@@ -49,8 +55,8 @@
       {"thing": "snow", "at": [20.6, -11.0, 0.4]},
       {"thing": "snow", "at": [20.7, 16.6, 1.8]},
       {"thing": "snow", "at": [37.0, -18.6, 1.0]},
-      {"thing": "snow", "at": [49.0, 40.5, 2.0]},
-      {"thing": "snow", "at": [39.2, -41.0, 0.0]}
+      {"thing": "snow", "at": [49.0, 42.0, 2.0]},
+      {"thing": "snow", "at": [48.9, -41.8, 0.0]}
     ],
     "people": [
       ["mother", 31.4, -19.0, -1.57, "idle"], ["elder", 32.3, -18.9, -1.57, "idle"], ["worker", 33.1, -19.0, -1.57, "idle"], ["office", 34.0, -18.9, -1.57, "idle"], ["student", 34.8, -19.0, -1.57, "idle"], ["citizen", 35.7, -18.8, -1.4, "idle"],
@@ -73,6 +79,11 @@
       ["soldier", 0.9, [[39.4, -16.0], [39.5, 20.0]]],
       ["teacher", 1.15, [[24.4, 14.8], [24.0, 38.5]]]
     ],
+    "stops": [
+      [34.9, 8.7, 1.57], [34.9, 10.4, 1.57], [36.2, 20.0, 0.6], [29.4, 21.2, 0.0], [35.6, 21.2, 0.0], [41.0, 9.0, 1.57], [41.2, -2.6, 1.57], [33.2, -9.2, 1.57], [33.4, -7.6, 1.57],
+      [28.0, 2.0, 1.57], [31.2, 5.6, 3.14], [24.0, 26.4, 1.57], [24.0, 30.6, 1.57], [23.0, -21.4, 0.6], [25.8, -31.0, -1.0], [22.6, -36.6, 0.4], [48.4, -26.5, 1.57], [48.4, 21.0, 1.57], [48.4, 28.6, 1.57], [48.2, 35.6, 1.57],
+      [40.4, -34.0, 0.3], [40.0, 34.0, 2.6], [47.0, -8.0, 1.57], [47.0, 11.6, 1.57], [22.6, 8.0, 1.57], [22.6, -4.4, 1.57]
+    ],
     "lines": {
       "mother": ["Ekmek yarım saatte biter, saat beş dakika geri.", "Çocuğa söyledim, avludan çıkmayacak."],
       "student": ["Filmi üç kere gördüm, sonunda tren yine geliyor.", "Yarın sınav var, konu tarife."],
@@ -82,6 +93,350 @@
       "teacher": ["Çocuklara saat okumayı öğretiyoruz, sonra harfleri."],
       "child": ["Kardan adama şapka lazım, seninkini versene!", "Sen trende mi yaşıyorsun?"],
       "soldier": ["Meydanda durulmaz.", "Trenin kalkmadan dön memur."]
+    },
+    "rooms": {
+     "lodge": {
+      "people": {
+       "switchman": {
+        "name": "Makasçı",
+        "lines": [
+         "Kapıyı kapat, soğuk giriyor."
+        ]
+       }
+      },
+      "exhibits": {
+       "lodge_boots": ["Islak çizmeler", "Kar daha erimemiş. Tabanındaki iz, peronda izlediğin iz."]
+      }
+     },
+     "bread": {
+      "people": {
+       "vendor": {
+        "name": "Fırıncı",
+        "lines": [
+         "Undan çok talaş var bugün. Çiğne, belli olmaz.",
+         "Memura taze, ötekilere dün. Kural böyle, bana bakma.",
+         "Fırın sabahın üçünde yanar. Ben de."
+        ]
+       },
+       "elder": {
+        "lines": [
+         "Kırk dakikadır ekmeğe bakıyorum, o da bana.",
+         "Önüme geçme, kasketin varsa benim de yaşım var."
+        ]
+       },
+       "mother": {
+        "lines": [
+         "Üç karne, iki somun. Hesabı sen yap.",
+         "Çocuk kabuğunu yolda yer, eve içi varır."
+        ]
+       }
+      }
+     },
+     "pharmacy": {
+      "people": {
+       "nurse": {
+        "name": "Eczacı",
+        "lines": [
+         "Reçeten varsa ilaç yok, ilaç varsa reçeten yok.",
+         "Öksürük mü? Kömür mü, haber mi yuttun?"
+        ]
+       },
+       "elder": {
+        "lines": [
+         "Dizim ağrıyor. Kaydettiler, ağrı aynı."
+        ]
+       }
+      }
+     },
+     "post": {
+      "people": {
+       "clerk": {
+        "name": "Posta memuru",
+        "lines": [
+         "Mektup üç günde gider, iki günde okunur, bir günde kapatılır.",
+         "Zarfı açık ver, zahmet olmasın.",
+         "Havale temiz iştir. Rakamın dili yoktur."
+        ]
+       },
+       "office": {
+        "lines": [
+         "Kardeşime yazıyorum. Adresini yazmıyorum tabii."
+        ]
+       },
+       "mother_letter": {
+        "name": "Anne",
+        "lines": [
+         "“İyiyiz” yazdım. Üstünü çizdim. Yine “iyiyiz” yazdım."
+        ]
+       }
+      }
+     },
+     "books": {
+      "people": {
+       "seller": {
+        "name": "Kitapçı",
+        "lines": [
+         "Yırtık sayfaları sorma, öyle basıldı.",
+         "Şiir arkada, izin kâğıdıyla.",
+         "Eskiden burada dört duvar kitap vardı. Şimdi de dört duvar var."
+        ]
+       },
+       "teacher": {
+        "lines": [
+         "Bu baskıda son bölüm yok. Mutlu son sayılır."
+        ]
+       }
+      }
+     },
+     "barber": {
+      "people": {
+       "barber": {
+        "name": "Berber",
+        "lines": [
+         "Ense kısa, dil kısa. Buyur.",
+         "Kulak arkasını da alırım, orada not saklıyorlar."
+        ]
+       },
+       "shaved": {
+        "name": "Müşteri",
+        "lines": [
+         "Usturanın altındayım, soru sorma şimdi."
+        ]
+       },
+       "worker": {
+        "lines": [
+         "Sıra bende. Üç gündür bende."
+        ]
+       }
+      }
+     },
+     "tea": {
+      "people": {
+       "buffet": {
+        "name": "Çaycı",
+        "lines": [
+         "Çay demli, şeker hatıra.",
+         "Yan masayı dinleme, onlar da seni dinliyor."
+        ]
+       },
+       "makasci": {
+        "name": "Makasçı",
+        "lines": [
+         "Defterimi sorma. Benim defterim yok, onunki var.",
+         "Gece kapını çalan olursa, belki yalnızca üşümüştür.",
+         "Kar yağınca iz kalır memur. Bakmasını bilene."
+        ]
+       },
+       "elder": {
+        "lines": [
+         "Bu bardakla kırk yıl içtim, bir kere ben kırdım.",
+         "Pazartesi pazartesidir."
+        ]
+       },
+       "driver": {
+        "lines": [
+         "Kamyon donmuş, ben çözülüyorum."
+        ]
+       },
+       "student": {
+        "lines": [
+         "Sesli okumuyorum, dudaklarım üşüyor."
+        ]
+       }
+      }
+     },
+     "pub": {
+      "people": {
+       "barman": {
+        "name": "Birahaneci",
+        "lines": [
+         "Veresiye yok, hele devlete hiç yok, orospu çocukları ödemiyor.",
+         "Bira sulu diyorlar. Sulu değil lan, su biralı.",
+         "Kavga edeceksen kapının önünde et. Kan yere yapışıyor, ben siliyorum.",
+         "Kupayı yavaş bırak. O kupa senden kıdemli."
+        ]
+       },
+       "drunk": {
+        "name": "Sarhoş işçi",
+        "lines": [
+         "Vardiya bitti mi? Bitmedi. Siktir et, bana bitti.",
+         "Kota dediler yüz yirmi. Yüz yirmi yaptım. Yarın yüz kırk olmuş. Ananı da kotaya yazsınlar emi.",
+         "Ben… ben bu memleketi severim. O beni sevmiyor, piç."
+        ]
+       },
+       "smith": {
+        "name": "Demirci",
+        "lines": [
+         "Demiri dövüyorum, ustabaşı beni dövüyor. Bok gibi bir zincir.",
+         "İç de soğumasın. Bira soğuk olur diyeni burada dövdüler."
+        ]
+       },
+       "worker": {
+        "name": "İşçi",
+        "lines": [
+         "Servis yine gelmedi, götüme kadar kar.",
+         "Sana ne içtiğimi yazacaksan doğru yaz: dördüncü kupa."
+        ]
+       },
+       "miner": {
+        "name": "Madenci",
+        "lines": [
+         "Aşağıda hava yok, yukarıda para yok, sikeyim böyle dengeyi.",
+         "Şerefe. Göçükte kalanlara, amına koyduğumun kuyusuna."
+        ]
+       },
+       "driver": {
+        "name": "Şoför",
+        "lines": [
+         "İçmiyorum, araba kullanıyorum. Araba da çalışmıyor zaten, ver bir tane."
+        ]
+       },
+       "elder": {
+        "name": "İhtiyar",
+        "lines": [
+         "Votka iyidir, unutturur. Neyi unuttuğumu da unuttum, helal olsun.",
+         "Eskiden burada piyano vardı. Yaktık. İyi yandı kerata."
+        ]
+       },
+       "makasci": {
+        "name": "Ateşçi",
+        "lines": [
+         "Senden önceki şu taburede otururdu. İçmezdi. Yazardı.",
+         "“Altmış dördüncü kilometre” derdi, sonra susardı. Bok vardı da dedi zaten."
+        ]
+       },
+       "fisher": {
+        "name": "Balıkçı",
+        "lines": [
+         "Balık bile bu suda yaşamaz, biz içiyoruz lan."
+        ]
+       },
+       "listener": {
+        "name": "Yalnız adam",
+        "lines": [
+         "İçmiyorum. Dinliyorum. Yani dinleniyorum.",
+         "Güzel konuşuyorsunuz burada. Adınız neydi sizin?"
+        ]
+       }
+      },
+      "exhibits": {
+       "pub_sign": [
+        "Duvardaki levha",
+        "“Sarhoş yurttaş konuşur. Konuşanı dinle, yaz.” Altına çiviyle kazımışlar: “Yaz lan, iki eş bir sen etmez.”"
+       ]
+      }
+     },
+     "cards": {
+      "people": {
+       "elder": {
+        "name": "Kâğıt oynayan",
+        "lines": [
+         "Çayına oynuyoruz. Çay kazanan bir daha gelmiyor.",
+         "Papazı sakladım, sakın bakma. Lan bakma dedim."
+        ]
+       },
+       "office": {
+        "name": "Memur",
+        "lines": [
+         "Ben burada değilim. Sen de beni görmedin."
+        ]
+       },
+       "reader": {
+        "name": "Gazete okuyan",
+        "lines": [
+         "Aynı sayfayı okuyorum, haberler de aynı zaten."
+        ]
+       },
+       "keeper": {
+        "name": "Kıraathaneci",
+        "lines": [
+         "Önde çay, arkada… arkada depo var. Boncuklara dokunma.",
+         "Kaybeden ağlarsa çay benden. Kazanan ağlarsa kapıyı kilitlerim."
+        ]
+       },
+       "gambler": {
+        "name": "Oyuncu",
+        "lines": [
+         "Otur ya da siktir git, ışığımı kesiyorsun.",
+         "Maaşı buraya bıraktım, karımdan önce masanın haberi var.",
+         "Bir el daha. Hep bir el daha, amına koyayım."
+        ]
+       },
+       "dealer": {
+        "name": "Kâğıdı dağıtan",
+        "lines": [
+         "Beş koy, on al. Üçte biri senin, gerisi memleketin.",
+         "Hile yok. Olsa sana söylerdim, ortağım olurdun."
+        ]
+       }
+      },
+      "exhibits": {
+       "cards_sign": [
+        "Duvardaki levha",
+        "“Burada kumar oynanmaz. Oynayanlar da oynamaz.” Mühür gerçek, imza mürekkepli."
+       ]
+      }
+     },
+     "rest": {
+      "people": {
+       "madam": {
+        "name": "Müdire Olga",
+        "lines": [
+         "Hoş geldin memur. Karnen, adın, vardiyan. Kemerin sonra.",
+         "Burası devlet kurumudur, sırıtma. Sırıtanın fişini kesmem.",
+         "Yarım saat yarım saattir. İşini bitiremeyen Gelişim Bakanlığı'na dilekçe yazar.",
+         "Çarşaflar salı değişir. Bugün perşembe, ona göre."
+        ]
+       },
+       "nadya": {
+        "name": "Nadya, 34",
+        "lines": [
+         "Trenci misin? Trenciler hızlı kalkar, geç varır diyorlar. Sen hangisisin?",
+         "Votkayı sen ısmarla, yalanı ben söylerim.",
+         "Bana güzelsin deme, para yaz. Güzellikle soba yanmıyor, anasını satayım."
+        ]
+       },
+       "irina": {
+        "name": "İrina, 41",
+        "lines": [
+         "Öğretmendim ben. Şimdi de sınıf dolu, ama kimse ödevini yapmıyor.",
+         "Adını deftere yazdırma. Yazan bir daha silinmiyor.",
+         "Ayaklarını sil. Kalbini de, burada bırakma."
+        ]
+       },
+       "katya": {
+        "name": "Katya, 29",
+        "lines": [
+         "Perde iki kat, duvar yarım kat. Bağıran ertesi gün gazetede.",
+         "Bana seni seviyorum diyen on yedinci adamsın. Demedin mi? Dersin, votkadan sonra.",
+         "Üşüdüysen yaklaş. Üşümediysen de para aynı."
+        ]
+       },
+       "officer": {
+        "name": "Subay",
+        "lines": [
+         "Teftişteyim. Uzun sürüyor bu teftiş, siktir git başımdan.",
+         "Beni burada gördüysen, ben de seni burada gördüm."
+        ]
+       },
+       "sleeper": {
+        "name": "Uyuyan madenci",
+        "lines": [
+         "…Vardiya… on dakika daha… Sıram geçti mi lan?"
+        ]
+       }
+      },
+      "exhibits": {
+       "rest_rules": [
+        "Bakanlığın levhası",
+        "“Yorgun işçi eksik üretir. 30 dakika dinlen, vardiyana dön.” Alt satır küçük: “Memnuniyet zorunludur.”"
+       ],
+       "rest_report": [
+        "Kurşun kalemle doldurulan form",
+        "“Yastıkta söylenen rapora yazılır.” Son satıra biri “HORLADI” yazmış, mühürlemişler."
+       ]
+      }
+     }
     },
     "exhibits": {
       "monument": ["Hat İşçisi Anıtı", "Kaidede yazıyor: \"Karanlıkta feneri o tuttu.\" Fener gerçekten yanıyor."],

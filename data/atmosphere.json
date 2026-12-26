@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema_version": "1.0",
-    "notes": "Trenin ve peronun tedirginliği. overheard: kompartıman kapısının önünde kıpırdamadan durunca duyulan sözler. riders: kompartımandaki yolcuyla konuşma; calm sıradan sefer, afraid o seferde biri askerlere verildiyse, spared yasak eşyasıyla trene alınan yolcu. watcher: peronda izleyen adam, yanına yaklaşınca gider. night_knock: akşam trendeyken kapı vurulur; vuran önceki makinistin arkadaşı makasçıdır, izi garın lojmanına gider, metinde söylenmez (vault: Sığınak ve Ses)."
+    "notes": "Trenin ve peronun tedirginliği. overheard: kompartıman kapısının önünde kıpırdamadan durunca duyulan sözler. riders: kompartımandaki yolcuyla konuşma; calm sıradan sefer, afraid o seferde biri askerlere verildiyse, spared yasak eşyasıyla trene alınan yolcu. watcher: peronda izleyen adam, yanına yaklaşınca gider. night_knock: akşam trendeyken kapı vurulur; vuran önceki makinistin arkadaşı makasçıdır, izi salondan geçip şehirdeki gar lojmanına gider; izleyen onu orada bulur (data/encounters.json switchman) (vault: Sığınak ve Ses)."
   },
   "overheard": [
     "Sus. Biri durdu kapıda.",
@@ -42,6 +42,6 @@
     "inside_seconds": 9.0,
     "door_slam": "Rüzgâr kapıyı kapattı.",
     "knock": "Kapı vuruluyor.",
-    "nobody": "Kimse yok. Karda tek sıra ayak izi, gara doğru."
+    "nobody": "Kimse yok. Karda tek sıra ayak izi, gara doğru. Taze."
   }
 }

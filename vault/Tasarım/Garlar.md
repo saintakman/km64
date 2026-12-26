@@ -21,6 +21,8 @@ Bütün garlar aynı parça takımıyla kurulur: Blender'da kodla üretilen mode
 
 Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
+**Dolaşma:** Herkesin bir işi vardır, kimse kimsenin içinden geçmez (`scripts/station_map.gd`). Trenden inenler hep bir kapıdan çıkar: Korvan'da şehre yürür, öteki garlarda "ŞEHİR" kapısından geçer. Süpürücüler altı ayrı insandan seçilir.
+
 ## Gar salonları
 Yedi garın hepsine kapıdan yürünür, sahne değişmez. Gişe, bekleme sıraları, büfe, saat, tarife, afişler; gişe memuru, büfeci, oturan, okuyan ve gezinen insanlar.
 
@@ -37,7 +39,7 @@ Yedi garın hepsine kapıdan yürünür, sahne değişmez. Gişe, bekleme sıral
 Ayar: `station_life.json` içinde `hall` (`parts`, `pictures`, `exhibits`). Kod: `scripts/station_hall.gd`, eşyalar `scripts/hall_pieces.gd`.
 
 ## Korvan kasabası
-Korvan salonunun arka kapısından **Gar Meydanı**'na çıkılır, sahne değişmez. Ortada feneri yanan Hat İşçisi Anıtı, çevresinde Tarife Dairesi, Yıldız Sineması, dükkânlar, tramvay ve durağı, tezgâhlar, ilan tahtası, telefon kulübesi, arkada iki avlu. Yaklaşık 40 kişi yaşar. Bakılan yerler tek cümle söyler, ipucu taşımaz.
+Korvan salonunun arka kapısından **Gar Meydanı**'na çıkılır, sahne değişmez. Ortada feneri yanan Hat İşçisi Anıtı, çevresinde Tarife Dairesi, Yıldız Sineması, dükkânlar, tramvay ve durağı, tezgâhlar, ilan tahtası, telefon kulübesi, arkada iki avlu. Anıtın kaidesine çıkılır. Yaklaşık 40 kişi yaşar. Yedi dükkânın içine girilir → [[Yaşam Sistemi]]. **Gar lojmanı** gece kapı vurulana kadar kilitlidir → [[Sığınak ve Ses]]. Bakılan yerler tek cümle söyler, ipucu taşımaz.
 
 **Uzun vadeli plan:** Her garın arkasında kendi karakterine göre bir yerleşke olacak. Şimdilik yalnızca Korvan'ınki var.
 
@@ -47,7 +49,8 @@ Peronda ve salonda insan uğultusu yok: rüzgâr, uzak ayak sesi, saat, yankı (
 1. `data/towns.json` içine garın koduyla yeni bir bölüm yaz: meydan, sokaklar, binalar, eşyalar, insanlar, sözler. KORVAN örnektir.
 2. `station_life.json` içinde garın `hall` bölümüne `town_door` (arka kapının yeri) ekle.
 3. Yeni bir eşya gerekiyorsa `scripts/town.gd` içine `_thing_<ad>` yaz.
-4. Adları `translations.json` içine ekle, `route_test`, `clipping_test` ve `language_test` koş.
+4. İçine girilen dükkân: binaya `towns.json` içinde `shop` ver, odayı `rooms` altında tanımla, eşyasını `scripts/shop_rooms.gd` içine `_room_<ad>` olarak yaz. Tezgâhtaki satış `life.json` içinde aynı `shop` adıyla bağlanır.
+5. Adları `translations.json` içine ekle, `route_test`, `clipping_test` ve `language_test` koş.
 
 ## Yeni gar parçası eklemek
 `data/station_life.json` içinde garın `features`, `stalls` ve `people` alanları değiştirilir. Binanın yüzü `front` (duvar, pencere, çatı), perondaki eşya `clutter` (`village`, `work`, `army`), lamba rengi `lamp`, ufuk ışığı `glow`, kar tanesi `snow`. Modeller `tools/gar/parcalar.py`, dokular `tools/gar/dokular.py`, yerleşim `scripts/station_builder.gd` ve `station_kit.gd`, insanların davranışı `scripts/station.gd` içindedir.

@@ -42,6 +42,8 @@ var _flames: Array = []                    ## [ışık, gücü]
 var _front := {}                           ## binanın yüzü: low, wall (DKStationKit.WALLS), tint, window, pier, roof
 var _lamp_color := SODIUM
 var _canopy := false
+var _gate := false                         ## şehre peronun arkasındaki geçitten mi çıkılır?
+
 
 func _init(station_root: Node3D, station_code: String, station_config: Dictionary, stalls: Dictionary, town_config := {}) -> void:
 	root = station_root
@@ -64,6 +66,9 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	for i in rows.size():
 		var id := str(config["stalls"][i])
 		_stall(id, stalls[id], rows[i])
+	if config.has("hall") and hall.exit == null:
+		_side_gate()
+	_signs()
 	if not town_config.is_empty():
 		_town(town_config, stalls)
 	if _kit != null:
@@ -111,6 +116,44 @@ func has_town() -> bool:
 	return config.get("hall", {}).has("town_door")
 
 
+## Salonunda ikinci kapıya yer olmayan garda şehre peronun arkasındaki geçitten çıkılır.
+func _side_gate_z() -> float:
+	var b: Dictionary = config["building"]
+	var z := float(b["z"]) + float(b["size"][2]) * 0.5 + 1.6
+	return z if z <= HALF_LENGTH - 4.0 else float(b["z"]) - float(b["size"][2]) * 0.5 - 1.6
+
+
+func _side_gate() -> void:
+	_gate = true
+	hall.exit = DKDoorway.create(root, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(BACK - 0.02, PLATFORM, _side_gate_z())), Color(0.34, 0.3, 0.24), "ŞEHİR")
+
+
+## Garın adını taşıyan levhalar bina kapısının ve şehir geçidinin önünü kesmez.
+func _signs() -> void:
+	for z in [-26.0, 9.0, 27.0]:
+		var spot: float = z if not config.has("hall") or absf(z - _door_z()) > 3.5 else _door_z() + 6.4
+		if _gate and absf(spot - _side_gate_z()) < 3.0:
+			spot = _side_gate_z() + 3.2
+		_sign(Vector3(7.7, PLATFORM + 2.5, spot))
+
+
+## Yürünebilen yerlerin haritası; gar kurulup bittikten sonra çıkarılır.
+func ground_map() -> DKStationMap:
+	var places: Array[Rect2] = [Rect2(DKStationMap.FROM.x, DKStationMap.FROM.y, BACK - 0.25 - DKStationMap.FROM.x, -DKStationMap.FROM.y * 2.0)]
+	if hall == null:
+		return DKStationMap.new(root, places)
+	var half := DKStationHall.DOOR.x * 0.5 - 0.3
+	var inside := Rect2(hall.space.position.x, hall.space.position.z, hall.space.size.x, hall.space.size.z)
+	places.append(Rect2(BACK - 0.6, hall.door_z - half, inside.position.x - BACK + 1.0, half * 2.0))
+	places.append(inside.grow(-0.3))
+	if town == null:
+		return DKStationMap.new(root, places)
+	var back := float(config["hall"]["town_door"])
+	places.append(Rect2(inside.end.x - 0.6, back - half, rear() - inside.end.x + 4.4, half * 2.0))
+	places.append(Rect2(rear() + 3.3, town.area.position.y + 0.6, town.area.end.x - rear() - 3.7, town.area.size.y - 1.2))
+	return DKStationMap.new(root, places, rear() + 1.5)
+
+
 ## Bina kapısının z'si.
 func _door_z() -> float:
 	var b: Dictionary = config["building"]
@@ -137,8 +180,6 @@ func _platform(door_z: float) -> void:
 			_kit.panel(DKStationKit.PERON, Vector3(EDGE, PLATFORM + 0.008, -HALF_LENGTH + 10.0 * (i + 1)), Vector3(BACK - EDGE, 0, 0), Vector3(0, 0, -10), Color(str(config.get("ground", "#ffffff"))))
 	for z in LAMPS:
 		_lamp(Vector3(6.9, 0, z))
-	for z in [-26.0, 9.0, 27.0]:
-		_sign(Vector3(7.7, PLATFORM + 2.5, z if not open or absf(z - door_z) > 3.5 else door_z + 6.4))
 	_loudspeaker(Vector3(7.4, 0, -12.9 if _canopy else -10.4))
 	_loudspeaker(Vector3(7.4, 0, 22.0))
 	# Peronun arka çiti ve görünmez sınırları

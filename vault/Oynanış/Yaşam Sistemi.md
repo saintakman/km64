@@ -20,7 +20,7 @@ GDD v4.3. Oyuncu yalnızca bir treni işletmemeli; o trenin içinde kendisine ai
 - Gün mesai kartıyla kapanır.
 
 ## Gün 1 (oynanıyor)
-07:10 uyanma, Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza → 17:40 Korvan, maaş → akşam şehirde → yatak → gazete → mesai kartı.
+07:10 uyanma, Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza (yat ya da gece seferini kendin sür) → Korvan, maaş → akşam şehirde → yatak → gazete → mesai kartı.
 
 **2. gün kapalıdır.** Eğlenceliyse genişletilir.
 
@@ -32,6 +32,25 @@ GDD v4.3. Oyuncu yalnızca bir treni işletmemeli; o trenin içinde kendisine ai
 | Kitapçı | Roman 14 R, kartpostal 4 R |
 | Yüncü tezgâhı | Örgü battaniye 26 R |
 | Yıldız Sineması | Bilet 8 R |
+| Birahane | Bira 4 R, votka 6 R, sosisli lahana 7 R |
+| Kıraathane, arka masa | Bir el kâğıt 5 R, çay 2 R |
+| Dinlenme Evi No. 4 | Votka 7 R, perdenin ardı 25 R (ekran kararır) |
+
+Postane, çay evi, ekmekçi, kitapçı, birahane, kıraathane ve dinlenme evinin **içine girilir**, alışveriş tezgâhta yapılır.
+
+## Gece seferi (isteğe bağlı)
+Temra-2'de imzadan sonra iki yol var:
+- **Yat:** Yedek makinist sürer, akşam Korvan'da uyanırsın.
+- **Kendin sür:** 19:20, üç yolcu, +18 R prim. Yolda istediğin an yatabilirsin.
+
+| Yer | Ne olur | Karar |
+| :-- | :-- | :-- |
+| Km 43 | Merkez: "Km 22'de fener görülmüş, durmayın" | yok |
+| Km 36 | Arka kompartımandan tıkırtı: belgesiz genç adam | sakla, para al, ihbar et |
+| Km 22 | Hat boyunda fener sallayan hemşire | dur ya da geç, al ya da bırak |
+| sonra | Merkez neden durduğunu sorar | yalan, doğru, sus |
+
+Kod: `scripts/return_trip.gd`, `scripts/encounters.gd`; sözler: `data/encounters.json`; test: `tests/evening_test.gd`.
 
 Battaniye, roman ve kartpostal kabinde görünür. Kaynak: `data/life.json`, kod: `scripts/life_day.gd`, test: `tests/life_test.gd`.
 
@@ -55,8 +74,9 @@ Eş Vera, çocuk Misha ve anne köyde. Her mektup para istemez, çoğu sıradan 
 
 ## Sınırlar
 - **Kumar:** bahsi oyuncu koyar, ihtimal yazar, bir gecede en çok 20 R kaybedilir, borç en çok 60 R.
-- **Gece hayatı:** yalnızca ima edilir, zorunlu değildir, güç vermez.
-- İkisi de yaş sınırını yükseltir: en sona kalır, gerekirse çıkar.
+- **Gece hayatı:** küfür ve alkol serbest, devlet propagandası bol. Herkes yetişkindir; çıplaklık ve cinsel sahne yok, ekran kararır. Zorunlu değildir, güç vermez.
+- Trene gelen kadın (Lena, 31) geri çevrilebilir, çay da içirilebilir.
+- İkisi de yaş sınırını yükseltir.
 
 ## On kural
 1. Oyuncu bir trenin değil, bir hayatın sahibidir.

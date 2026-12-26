@@ -41,12 +41,14 @@
   "bags": {
     "metal_lunchbox": "sefertası", "canvas_toolbag": "alet çantası", "cloth_satchel": "bez çanta", "small_suitcase": "küçük bavul",
     "locked_briefcase_green": "kilitli evrak çantası", "leather_folio": "deri dosya", "heavy_suitcase_strapped": "kayışlı bavul",
-    "wrapped_bundle": "sarılı çıkın", "thin_satchel": "ince çanta"
+    "wrapped_bundle": "sarılı çıkın", "thin_satchel": "ince çanta",
+    "plaid_suitcase": "ekose bavul", "cardboard_case": "iple bağlı mukavva bavul", "soldier_box": "tahta sandık", "wicker_basket": "hasır sepet", "doctor_bag": "körüklü çanta", "market_bag": "pazar çantası"
   },
   "items": {
     "kazak": "Yün kazak", "corap": "Çorap", "ekmek": "Ekmek", "konserve": "Konserve", "kitap": "Kitap", "termos": "Termos", "fotograf": "Aile fotoğrafı",
     "sabun": "Sabun", "oyuncak": "Tahta oyuncak", "alet": "Anahtar takımı", "cay": "Çay paketi", "iplik": "Yün yumağı", "dosya": "Evrak dosyası", "vida": "Vida kutusu", "gazete": "Kuzeyin Sesi",
     "gomlek": "Gömlek", "ayakkabi": "Çocuk ayakkabısı", "mektup": "Mektup",
+    "atki": "Atkı", "yelek": "Yelek", "saat": "Cep saati", "tarak": "Tarak ve ayna", "recel": "Reçel", "sise": "Votka", "tabaka": "Sigara tabakası", "armonika": "Armonika", "satranc": "Cep satrancı", "iskambil": "İskambil destesi", "fener": "El feneri", "tiras": "Tıraş takımı", "sucuk": "Sucuk", "elma": "Üç elma", "defter": "Tarif defteri", "tohum": "Tohum zarfları", "bebek": "Bez bebek", "madalya": "Emek madalyası", "kemer": "Asker kemeri", "pasaport": "Eski gezi kâğıdı",
     "telsiz": "El telsizi", "doviz": "Yabancı para", "muhur": "Boş mühür", "harita": "İşaretli hat haritası", "bildiri": "Basılı bildiri", "fisek": "Fişek kutusu", "ilac": "Etiketsiz ilaç", "yasak_kitap": "Yasak roman"
   },
   "notes": {
@@ -68,6 +70,26 @@
     "dosya": "Kapağında “gizli değildir” yazıyor.",
     "gazete": "Dünün gazetesi. Bulmacası çözülmüş, bir soru boş.",
     "fotograf": "Sahibi soldaki. Öbürünün yüzü tanıdık gelmiyor.",
+    "atki": "Bir ucu ötekinden yeni. Ördükçe uzatmışlar.",
+    "yelek": "Köstek zinciri duruyor, saat yok.",
+    "saat": "Dokuz dakika geri. Sahibi biliyor, düzeltmemiş.",
+    "tarak": "Aynanın sırrı dökülmüş. Yüzünün yarısı yok.",
+    "recel": "Vişne, ev yapımı. Kaşık izi var.",
+    "sise": "Çeyreklik. Yarısı gitmiş, gerisi varınca.",
+    "tabaka": "Yedi sigara. Yedi gün.",
+    "armonika": "Ağızlığı aşınmış. Bir sesi çıkmıyor.",
+    "satranc": "Taşlar yarım oyunda duruyor.",
+    "iskambil": "Elli bir kâğıt. Kupa papazı yok.",
+    "fener": "Pili zayıf. Avucunda ısınıyor.",
+    "tiras": "Fırça hâlâ ıslak.",
+    "sucuk": "Sarımsak kokusu bütün peronu tutar.",
+    "elma": "Biri çürük. Onu kendine ayırmış.",
+    "defter": "Yarısı yemek, yarısı borç.",
+    "tohum": "Ekilecek toprağı kimse sormamış.",
+    "bebek": "Gözleri iki ayrı paltodan düğme.",
+    "madalya": "Kutusu açılmaktan yıpranmış, madalya hiç takılmamış.",
+    "kemer": "İki delik daha açılmış. Zayıflamış.",
+    "pasaport": "Bir tek damga var: iptal.",
     "telsiz": "Avuç içi kadar, pili yeni. Frekansı resmî değil.",
     "doviz": "Kırmızı bantlı bir deste. Bu ülkede harcanmaz.",
     "muhur": "Yüzü boş. Üstüne ne istersen kazırsın.",
@@ -78,13 +100,13 @@
     "yasak_kitap": "Kapağı arıcılık diyor. İçi bir roman, adı “Köyün Adı”."
   },
   "packing": {
-    "citizen": ["corap", "ekmek", "kitap", "fotograf", "sabun", "oyuncak", "cay", "iplik", "gazete", "ayakkabi", "mektup"],
-    "worker": ["alet", "vida", "konserve", "ekmek", "termos", "corap", "sabun", "gazete", "cay", "fotograf"],
-    "smuggler": ["corap", "konserve", "cay", "sabun", "gazete", "termos", "mektup"],
-    "agent": ["dosya", "gazete", "termos", "kitap"],
-    "diplomat": ["dosya", "gazete", "kitap"]
+    "citizen": ["corap", "ekmek", "kitap", "fotograf", "sabun", "oyuncak", "cay", "iplik", "gazete", "ayakkabi", "mektup", "saat", "tarak", "recel", "elma", "defter", "tohum", "bebek", "armonika", "iskambil", "sucuk", "pasaport"],
+    "worker": ["alet", "vida", "konserve", "ekmek", "termos", "corap", "sabun", "gazete", "cay", "fotograf", "sise", "tabaka", "fener", "tiras", "sucuk", "kemer", "iskambil", "madalya", "satranc", "elma"],
+    "smuggler": ["corap", "konserve", "cay", "sabun", "gazete", "termos", "mektup", "sise", "tabaka", "iskambil", "fener", "sucuk", "saat", "tarak"],
+    "agent": ["dosya", "gazete", "termos", "kitap", "tabaka", "fener", "tiras", "saat"],
+    "diplomat": ["dosya", "gazete", "kitap", "saat", "tabaka", "tiras", "satranc"]
   },
-  "covers": { "items": ["kazak", "gomlek"], "chance_of_second": 0.45, "bare": ["metal_lunchbox", "leather_folio", "locked_briefcase_green"] },
+  "covers": { "items": ["kazak", "gomlek", "atki", "yelek"], "chance_of_second": 0.45, "bare": ["metal_lunchbox", "leather_folio", "locked_briefcase_green"] },
   "banned": ["telsiz", "doviz", "muhur", "harita", "bildiri", "fisek", "ilac", "yasak_kitap"],
   "contraband": {
     "error_id": "ERR_CONTRABAND",

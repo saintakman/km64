@@ -15,12 +15,15 @@ const DIM := Color(0.05, 0.06, 0.08)
 const CELL := 14.0                       ## bir ağın kenarı; her ağa en çok sekiz lamba düşsün diye küçük
 const FIRST := 3.7                       ## zemin katın yüksekliği
 const STOREY := 2.9
+const SHOP_TOP := 3.2                     ## dükkânların tavanının üstü
 const STEP := 2.6                        ## pencere aralığı
 const PIECE := 6.0                       ## duvar yüzeyi bu boyda bölünür
 const LAMP := Color(1.0, 0.66, 0.34)
 
 var seats: Array[Transform3D] = []
 var exhibits: Array = []                 ## {"id", "at", "size"}
+var doors: Array[DKDoorway] = []         ## apartman kapıları: gardan çıkanlar buralara girer
+var shops: Array[DKShop] = []            ## içine girilen dükkânlar
 var stalls: Array = []                   ## {"id", "at"}: satıcının yeri
 var area: Rect2                          ## x, z
 var look: Dictionary
@@ -64,7 +67,22 @@ func _init(root: Node3D, config: Dictionary, door_z: float, rear: float, station
 
 
 func contains(point: Vector3) -> bool:
-	return area.grow(1.5).has_point(Vector2(point.x, point.z))
+	return area.grow(1.5).has_point(Vector2(point.x, point.z)) or shop_at(point) != null
+
+
+## Bu noktanın içinde olduğu dükkân, yoksa null. Koordinat garındır.
+func shop_at(point: Vector3) -> DKShop:
+	for shop in shops:
+		if shop.contains(shop.transform.affine_inverse() * point):
+			return shop
+	return null
+
+
+func shop(id: String) -> DKShop:
+	for one in shops:
+		if one.id == id:
+			return one
+	return null
 
 
 func _at(x: float, y: float, z: float) -> Vector3:
@@ -189,7 +207,6 @@ func _building(b: Dictionary) -> void:
 	var middle := (a + c) * 0.5
 	var size := c - a
 	var wall := Color(0.4, 0.38, 0.35)
-	_box.box(str(b["id"]), _paint(wall), _at(middle.x, tall * 0.5, middle.y), Vector3(size.x - 0.02, tall, size.y - 0.02))
 	_box.box(str(b["id"]) + "roof", _paint(SNOW), _at(middle.x, tall + 0.15, middle.y), Vector3(size.x + 0.5, 0.3, size.y + 0.5), false)
 	_box.box(str(b["id"]) + "roof", _paint(wall.lightened(0.15)), _at(middle.x, tall - 0.06, middle.y), Vector3(size.x + 0.44, 0.24, size.y + 0.44), false)
 	for i in 3:
@@ -203,14 +220,49 @@ func _building(b: Dictionary) -> void:
 		"s": [Transform3D(Basis.IDENTITY, _at(a.x, 0, c.y + 0.012)), size.x],
 		"n": [Transform3D(Basis(Vector3.UP, PI), _at(c.x, 0, a.y - 0.012)), size.x],
 	}
+	var hollow := ""
+	for side in b["faces"]:
+		if b["faces"][side].get("shops", []).any(func(s: Dictionary) -> bool: return s.has("inside")):
+			hollow = side
+	if hollow == "":
+		_box.box(str(b["id"]), _paint(wall), _at(middle.x, tall * 0.5, middle.y), Vector3(size.x - 0.02, tall, size.y - 0.02))
+	else:
+		_hollow_body(str(b["id"]), wall, sides[hollow][0], sides[hollow][1], size.x + size.y - float(sides[hollow][1]), tall, b["faces"][hollow]["shops"])
 	for side in sides:
 		var spot: Transform3D = sides[side][0]
 		var wide: float = sides[side][1]
 		var tint := Color(str(b["tint"]))
-		_skin(spot, wide, 0.0, 1.3, DKStationKit.WALLS[b["low"]], tint.darkened(0.12))
-		_skin(spot, wide, 1.3, tall, DKStationKit.WALLS[b["wall"]], tint)
+		var holes: Array = []
+		if side == hollow:
+			for shop_here in b["faces"][side]["shops"]:
+				var half := float(shop_here.get("width", 3.4)) * 0.5
+				holes.append([float(shop_here["at"]) - half, float(shop_here["at"]) + half, 0.0, DKShop.FACE])
+			holes.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+		_skin(spot, wide, 0.0, 1.3, DKStationKit.WALLS[b["low"]], tint.darkened(0.12), holes)
+		_skin(spot, wide, 1.3, tall, DKStationKit.WALLS[b["wall"]], tint, holes)
 		if b["faces"].has(side):
 			_face(spot, wide, b, b["faces"][side], hash([b["id"], side]))
+
+
+## Zemin katında dükkân olan binanın gövdesi: üst katlar tek kutu, altta dükkânların yeri boştur. Yüzün düzleminde ölçülür.
+func _hollow_body(id: String, wall: Color, spot: Transform3D, wide: float, thick: float, tall: float, shops_here: Array) -> void:
+	var rooms := shops_here.filter(func(s: Dictionary) -> bool: return s.has("inside"))
+	rooms.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["at"]) < float(q["at"]))
+	var fill := func(x0: float, x1: float, z0: float, z1: float, y0: float, y1: float) -> void:
+		if x1 - x0 > 0.02 and z1 - z0 > 0.02:
+			_box.box(id, _paint(wall), spot * Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, -(z0 + z1) * 0.5 - 0.022), _turned(spot, Vector3(x1 - x0, y1 - y0, z1 - z0)))
+	var back := 0.0
+	for room in rooms:
+		back = maxf(back, float(room.get("depth", 5.5)) + 0.12)
+	fill.call(0.01, wide - 0.01, 0.0, thick - 0.02, SHOP_TOP, tall)
+	fill.call(0.01, wide - 0.01, back, thick - 0.02, 0.0, SHOP_TOP)
+	var cursor := 0.01
+	for room in rooms:
+		var half := float(room.get("width", 3.4)) * 0.5 + 0.11
+		fill.call(cursor, float(room["at"]) - half, 0.0, back, 0.0, SHOP_TOP)
+		fill.call(float(room["at"]) - half, float(room["at"]) + half, float(room.get("depth", 5.5)) + 0.12, back, 0.0, SHOP_TOP)
+		cursor = float(room["at"]) + half
+	fill.call(cursor, wide - 0.01, 0.0, back, 0.0, SHOP_TOP)
 
 
 ## Duvar yüzeyi, küçük parçalar hâlinde. holes: [x0, x1, y0, y1].
@@ -303,41 +355,25 @@ func _balcony(spot: Transform3D, x: float, y: float, kind: int) -> void:
 
 
 func _entrance(spot: Transform3D, x: float) -> void:
-	_kit.place_at("kapi", spot * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, 0.06, 0)))
-	_box.box("canopy", _paint(Color(0.4, 0.4, 0.4)), spot * Vector3(x, 2.95, 0.6), _turned(spot, Vector3(2.6, 0.14, 1.2)), false)
-	_box.box("canopy", _paint(SNOW), spot * Vector3(x, 3.07, 0.6), _turned(spot, Vector3(2.5, 0.12, 1.15)), false)
-	_box.box("bulb", DKDaylight.lamp(LAMP), spot * Vector3(x, 2.82, 0.5), Vector3(0.16, 0.1, 0.16), false)
-	_kit.halo(spot * Vector3(x, 2.78, 0.5), LAMP, 1.5, 0.5)
+	var door := DKDoorway.create(_root, spot * Transform3D(Basis.IDENTITY, Vector3(x, 0.03, 0)), Color(0.36, 0.27, 0.2))
+	door.name = "Entrance_%d" % doors.size()
+	doors.append(door)
+	_box.box("canopy", _paint(Color(0.4, 0.4, 0.4)), spot * Vector3(x, 2.95, 0.85), _turned(spot, Vector3(2.6, 0.14, 1.7)), false)
+	_box.box("canopy", _paint(SNOW), spot * Vector3(x, 3.07, 0.85), _turned(spot, Vector3(2.5, 0.12, 1.65)), false)
+	_box.box("bulb", DKDaylight.lamp(LAMP), spot * Vector3(x, 2.82, 1.35), Vector3(0.16, 0.1, 0.16), false)
+	_kit.halo(spot * Vector3(x, 2.78, 1.35), LAMP, 1.5, 0.5)
 
 
-## Vitrin, tente ve tabela. Tabela vitrinin üstünde kendi bandındadır.
-func _shop(spot: Transform3D, shop: Dictionary, wide: float) -> void:
-	var x := float(shop["at"])
-	var color := Color(str(shop["color"]))
-	var section := "shop" + str(shop["sign"])
-	_box.box(section, _paint(color.darkened(0.35)), spot * Vector3(x, 1.45, 0.05), _turned(spot, Vector3(wide, 2.9, 0.12)), false)
-	var glass := wide - 1.5
-	var window_x := x - wide * 0.5 + 0.2 + glass * 0.5
-	_box.box(section + "glass", DKDaylight.lamp(Color(0.86, 0.62, 0.32), Color(0.3, 0.32, 0.33)), spot * Vector3(window_x, 1.5, 0.1), _turned(spot, Vector3(glass, 1.5, 0.06)), false)
-	for i in int(glass / 0.3):
-		var gx := window_x - glass * 0.5 + 0.2 + i * 0.3
-		for level in 2:
-			var tone: Color = {"bread": Color(0.42, 0.24, 0.1), "jars": Color(0.2, 0.32, 0.3), "paper": Color(0.6, 0.56, 0.46)}[shop["goods"]].lightened(0.08 * ((i + level) % 3))
-			var tall := 0.13 if shop["goods"] == "bread" else 0.2 + 0.06 * ((i * 3 + level) % 3)
-			_box.box(section, _paint(tone), spot * Vector3(gx, 0.8 + level * 0.62 + tall * 0.5, 0.16), _turned(spot, Vector3(0.22, tall, 0.08)), false)
-	for level in 2:
-		_box.box(section, _paint(WOOD), spot * Vector3(window_x, 0.78 + level * 0.62, 0.17), _turned(spot, Vector3(glass, 0.04, 0.12)), false)
-	var door_x := x + wide * 0.5 - 0.62
-	_box.box(section, _paint(WOOD.darkened(0.1)), spot * Vector3(door_x, 1.12, 0.12), _turned(spot, Vector3(0.92, 2.2, 0.06)), false)
-	_box.box(section + "glass", DKDaylight.lamp(Color(0.86, 0.62, 0.32), Color(0.3, 0.32, 0.33)), spot * Vector3(door_x, 1.55, 0.155), _turned(spot, Vector3(0.6, 1.0, 0.03)), false)
-	_box.box(section, _paint(Color(0.45, 0.44, 0.42)), spot * Vector3(door_x, 0.06, 0.4), _turned(spot, Vector3(1.2, 0.12, 0.7)), false)
-	_box.box(section, _paint(color), spot * Vector3(x, 2.68, 0.16), _turned(spot, Vector3(wide, 0.5, 0.14)), false)
-	_text(str(shop["sign"]), spot * Vector3(x, 2.68, 0.245), spot.basis.get_euler().y, 0.024, Color(0.94, 0.9, 0.76), wide - 0.3)
+## Dükkân: cephesi ve içi DKShop'tadır; sokağa düşen ışığı ve lambaları burada.
+func _shop(spot: Transform3D, config: Dictionary, wide: float) -> void:
+	var x := float(config["at"])
+	shops.append(DKShop.create(_root, spot * Transform3D(Basis.IDENTITY, Vector3(x, 0, 0)), config))
 	for side in [-0.8, 0.8]:
-		_box.box(section, _paint(DARK), spot * Vector3(x + side, 3.05, 0.3), _turned(spot, Vector3(0.04, 0.04, 0.5)), false)
-		_box.box("bulb", DKDaylight.lamp(LAMP), spot * Vector3(x + side, 3.0, 0.55), Vector3(0.12, 0.08, 0.12), false)
-	_kit.halo(spot * Vector3(x, 1.5, 0.5), Color(1.0, 0.7, 0.36), 4.2, 0.24)
-	_light(spot * Vector3(x, 2.2, 1.4), Color(1.0, 0.74, 0.42), 1.8, 6.0)
+		_box.box("shoplamp", _paint(DARK), spot * Vector3(x + side, 3.05, 0.3), _turned(spot, Vector3(0.04, 0.04, 0.5)), false)
+		_box.box("bulb", DKDaylight.lamp(Color(1.0, 0.3, 0.2) if config["inside"] == "rest" else LAMP), spot * Vector3(x + side, 3.0, 0.55), Vector3(0.12, 0.08, 0.12), false)
+	var glow := Color(1.0, 0.28, 0.2) if config["inside"] == "rest" else Color(1.0, 0.72, 0.4)
+	_kit.halo(spot * Vector3(x, 1.5, 0.5), glow, 4.2, 0.24)
+	_light(spot * Vector3(x, 2.2, 1.4), glow, 1.8, minf(6.0, wide + 2.6))
 
 
 ## Dairenin sütunlu girişi.
@@ -498,36 +534,74 @@ func _far(blocks: Array) -> void:
 
 # --- Meydandaki eşya ---
 
-## Fenerli tunç işçi. Heykelin ağı oyundaki insanların ağıdır, malzemesi tunçtur.
+## Fenerli tunç işçi. Basamaklarına ve doğudaki merdivenden kaidesine çıkılır. Heykelin ağı oyundaki insanların ağıdır,
+## malzemesi tunçtur; feneri elindedir.
 func _thing_monument(o: Dictionary) -> void:
 	var foot := _at(o["at"][0], 0, o["at"][1])
 	var stone := Color(0.42, 0.39, 0.37)
 	for i in 3:
-		var side := 4.4 - i * 0.9
-		_box.box("monument", _paint(stone.lightened(0.05 * i)), foot + Vector3(0, 0.12 + i * 0.24, 0), Vector3(side, 0.24, side))
-	_box.box("monument", _paint(Color(0.35, 0.2, 0.17)), foot + Vector3(0, 1.7, 0), Vector3(1.5, 2.0, 1.5))
-	_box.box("monument", _paint(Color(0.42, 0.26, 0.22)), foot + Vector3(0, 2.76, 0), Vector3(1.8, 0.16, 1.8), false)
-	_box.box("monument", _paint(Color(0.62, 0.48, 0.24)), foot + Vector3(-0.77, 1.75, 0), Vector3(0.05, 0.7, 1.2), false)
-	_text("HAT\nİŞÇİSİNE", foot + Vector3(-0.81, 1.75, 0), -PI * 0.5, 0.013, Color(0.16, 0.1, 0.06), 1.0)
+		var side := 4.8 - i * 0.8
+		_box.box("monument", _paint(stone.lightened(0.05 * i)), foot + Vector3(0, 0.1 + i * 0.2, 0), Vector3(side, 0.2, side), false)
+	_slope(foot, 2.75, 1.6, 0.6)
+	var top := 1.6
+	_box.box("monument", _paint(Color(0.35, 0.2, 0.17)), foot + Vector3(0, 1.1, 0), Vector3(2.5, 1.0, 2.5))
+	_box.box("monument", _paint(Color(0.42, 0.26, 0.22)), foot + Vector3(0, top - 0.05, 0), Vector3(2.64, 0.1, 2.64), false)
+	for i in 5:      # merdiven
+		_box.box("monument", _paint(stone.lightened(0.04 * (i % 2))), foot + Vector3(1.42 + i * 0.24, (top - 0.2 * i) * 0.5 - 0.1, 0), Vector3(0.24, top - 0.2 * i - 0.2, 1.3), false)
+	var ramp := ConvexPolygonShape3D.new()
+	var points := PackedVector3Array()
+	for z in [-0.65, 0.65]:
+		points.append_array([Vector3(1.2, 0, z), Vector3(1.2, top, z), Vector3(1.34, top, z), Vector3(2.9, 0, z)])
+	ramp.points = points
+	_hull(ramp, foot)
+	_box.box("monument", _paint(Color(0.4, 0.24, 0.2)), foot + Vector3(0, top + 0.14, 0), Vector3(1.1, 0.28, 1.1))
+	_block(foot + Vector3(0, top + 1.8, 0), Vector3(0.9, 3.4, 0.9))
+	_box.box("monument", _paint(Color(0.62, 0.48, 0.24)), foot + Vector3(-1.265, 1.08, 0), Vector3(0.04, 0.6, 1.5), false)
+	_text("HAT İŞÇİSİNE", foot + Vector3(-1.292, 1.08, 0), -PI * 0.5, 0.013, Color(0.16, 0.1, 0.06), 1.3)
 	var bronze := StandardMaterial3D.new()
 	bronze.albedo_color = Color(0.24, 0.29, 0.23)
 	bronze.metallic = 0.55
 	bronze.roughness = 0.5
-	var worker := DKFigure.create({"model": "makasci", "head": 0, "coat": Color.WHITE, "style": "padded", "hat": "cap", "hat_color": Color.WHITE, "scale": 1.0, "size": 1.0, "metal": bronze}, "statue")
+	var worker := DKFigure.create({"model": "makasci", "head": 0, "coat": Color.WHITE, "style": "padded", "hat": "cap", "hat_color": Color.WHITE, "scale": 1.0, "size": 1.0, "metal": bronze, "tool": "lamp"}, "statue")
 	worker.name = "Monument"
-	worker.position = foot + Vector3(0, 2.84, 0)
+	worker.position = foot + Vector3(0, top + 0.28, 0)
 	worker.rotation.y = -PI * 0.5
 	worker.scale = Vector3.ONE * 2.1
 	_root.add_child(worker)
-	var lantern := foot + Vector3(-1.0, 3.75, -1.05)
-	_box.box("monument", _paint(Color(0.24, 0.29, 0.23)), foot + Vector3(-0.7, 3.98, -0.9), Vector3(0.7, 0.05, 0.35), false, Vector3(0, 0.3, 0))
-	_glow_lamp(lantern, Color(1.0, 0.76, 0.36), 2.6, 9.0)
-	for i in 4:
-		var turn := TAU * i / 4.0 + PI * 0.25
-		_box.box("wreath", _paint(Color(0.16, 0.26, 0.18)), foot + Vector3(cos(turn) * 1.35, 0.86, sin(turn) * 1.35), Vector3(0.5, 0.16, 0.5), false, Vector3(0, turn, 0))
-		for k in 3:
-			_box.box("wreath", _paint(Color(0.6, 0.14, 0.12)), foot + Vector3(cos(turn) * 1.35 + 0.12 * (k - 1), 0.97, sin(turn) * 1.35), Vector3(0.09, 0.09, 0.09), false)
-	_exhibit("monument", foot + Vector3(0, 1.6, 0), Vector3(1.8, 2.4, 1.8))
+	_kit.halo(foot + Vector3(-0.5, top + 1.5, -0.55), Color(1.0, 0.76, 0.36), 2.2, 0.6)
+	_light(foot + Vector3(-1.1, top + 1.4, -0.7), Color(1.0, 0.76, 0.36), 2.4, 8.0)
+	# Kaideye dayalı çelenkler
+	for z in [-0.85, 0.85]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.17
+		ring.outer_radius = 0.29
+		ring.rings = 14
+		ring.ring_segments = 6
+		var spot := foot + Vector3(-1.36, 0.6 + 0.27, z)
+		_box.add_mesh("wreath", _paint(Color(0.16, 0.26, 0.18)), ring, Transform3D(Basis(Vector3.BACK, PI * 0.5 - 0.22), spot))
+		for k in 5:
+			var turn := TAU * k / 5.0
+			_box.box("wreath", _paint(Color(0.6, 0.14, 0.12)), spot + Vector3(-0.07 + 0.05 * sin(turn), sin(turn) * 0.22, cos(turn) * 0.23), Vector3(0.05, 0.06, 0.06), false)
+	_exhibit("monument", foot + Vector3(-1.25, 1.1, 0), Vector3(0.2, 1.0, 2.2))
+
+
+## Çevresinden yürüyerek çıkılan alçak kesik piramit.
+func _slope(foot: Vector3, low: float, high: float, tall: float) -> void:
+	var points := PackedVector3Array()
+	for x in [-1, 1]:
+		for z in [-1, 1]:
+			points.append(Vector3(x * low, 0, z * low))
+			points.append(Vector3(x * high, tall, z * high))
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = points
+	_hull(hull, foot)
+
+
+func _hull(hull: ConvexPolygonShape3D, at: Vector3) -> void:
+	var shape := CollisionShape3D.new()
+	shape.shape = hull
+	shape.position = at
+	_body.add_child(shape)
 
 
 func _thing_tram(o: Dictionary) -> void:

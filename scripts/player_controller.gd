@@ -23,6 +23,7 @@ var target: DKInteractable
 var seated := false
 var look_scale := 1.0    ## menüdeki fare hızı
 var motion := 1.0        ## menüdeki kamera sallanması: 0 kapalı, 1 tam
+var tipsy := 0.0         ## içki: 0 ayık, 1 sarhoş; baş yavaşça yalpalar
 var push := 0.0          ## trenin ivmesi, m/s²; fren yapınca öne, kalkarken geriye yaslanılır
 
 var trigger := Callable()    ## elde silah varken sol tık bunu çağırır; E ile eşya yine kullanılır
@@ -188,7 +189,8 @@ func _move_camera(delta: float, turning: float) -> void:
 	_lean = _lean.lerp(Vector2(-side * 0.006 - clampf(turning, -6.0, 6.0) * 0.0016, clampf(push, -2.0, 2.0) * 0.012), 1.0 - exp(-4.5 * delta))
 	_glide = _glide * exp(-6.5 * delta)
 	var ride := sway * motion
-	var roll := (sin(_time * 1.7) + sin(_time * 2.9) * 0.5) * 0.007 * ride + _lean.x * motion + sin(_step) * 0.0035 * _walking * motion
+	var roll := (sin(_time * 1.7) + sin(_time * 2.9) * 0.5) * 0.007 * ride + _lean.x * motion + sin(_step) * 0.0035 * _walking * motion \
+		+ (sin(_time * 0.9) + sin(_time * 0.53) * 0.6) * 0.045 * tipsy * motion
 	var bounce := (sin(_time * 7.3) * 0.6 + sin(_time * 11.0) * 0.4) * 0.004 * ride + _jolt * motion
 	# Adım: her basışta hafif çöker, ağırlık bir ayaktan ötekine geçer
 	var dip := -(1.0 - absf(sin(_step))) * (1.0 - absf(sin(_step))) * 0.03 * _walking * motion
@@ -198,7 +200,7 @@ func _move_camera(delta: float, turning: float) -> void:
 		between = Vector3.ZERO
 	camera.position = basis.inverse() * (between + _glide) + Vector3(sin(_time * 1.7) * 0.014 * ride + shift, _eye + bounce + dip, 0.0)
 	camera.rotation.z = roll
-	_pitch_added = (-_lean.y + _jolt * 0.35) * motion
+	_pitch_added = (-_lean.y + _jolt * 0.35 + sin(_time * 0.71) * 0.02 * tipsy) * motion
 	camera.rotation.x += _pitch_added
 	_wide = lerpf(_wide, RUN_WIDEN * motion if flat > 2.6 else 0.0, 1.0 - exp(-4.0 * delta))
 	camera.fov = DKSettings.values["fov"] + _wide

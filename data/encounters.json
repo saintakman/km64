@@ -1,0 +1,206 @@
+{
+ "meta": {
+  "schema_version": "1.0",
+  "notes": "Seçimli karşılaşmalar (scripts/encounters.gd). Her sahnenin adımları vardır, start ile açılır. choices: text düğme; to sonraki adım (yoksa kart kapanır); cost ve gain ruble; minutes oyun dakikası; stats kampanya istatistiği; flag kalıcı bayrak; clue ipucu; item kabine konan eşya; drink sarhoşluk (0-1); fade ekran kararır; if / unless yalnızca o bayrak varsa / yoksa görünür; paid yalnızca yaşam gününde görünür. Bütün kişiler yetişkindir; çıplaklık ve cinsel sahne gösterilmez, ekran kararır."
+ },
+ "switchman": {
+  "start": {
+   "title": "Makasçı",
+   "body": ["Sobanın başında oturuyor, çizmeleri ıslak. Başını kaldırmıyor.", "“İzi silmeyi unuttum. Ya da unutmadım. Kapıyı kapat, soğuk giriyor.”"],
+   "choices": [
+    { "text": "Kapımı sen mi çaldın?", "to": "knock" },
+    { "text": "Benden önceki makinisti tanıyor muydun?", "to": "driver" },
+    { "text": "Bir şey sormayacağım.", "to": "quiet" }
+   ]
+  },
+  "again": {
+   "title": "Makasçı",
+   "body": ["“Defteri aldın. Ben de seni görmedim. Çay var, soğumuş.”"],
+   "choices": [
+    { "text": "Adı neydi?", "to": "name" },
+    { "text": "İyi geceler." }
+   ]
+  },
+  "knock": {
+   "title": "Makasçı",
+   "body": ["“Çaldım. Onun çaldığım gibi: iki, bir. O olsaydı açardı.”", "“Sen de açtın. Ben kaçtım. Elli iki yaşındayım, kapı çalıp kaçıyorum, siktiğimin hayatı.”"],
+   "choices": [{ "text": "O kim?", "to": "driver" }]
+  },
+  "driver": {
+   "title": "Makasçı",
+   "body": ["“Vatanı az sevmiş diyorlar. On bir yıl aynı hattı sürdü lan, daha nasıl sevsin?”", "“Bir gece Km 64'te durdu. İndi. Döndüğünde çizmesinde pas vardı. Kar değil, pas.”"],
+   "choices": [
+    { "text": "Km 64'te ne var?", "to": "place" },
+    { "text": "Bunu bana neden anlatıyorsun?", "to": "why" }
+   ]
+  },
+  "quiet": {
+   "title": "Makasçı",
+   "body": ["“Sormayan adam. İyi. O da sormazdı, yazardı.”", "Yatağın altından yağlı kâğıda sarılı bir şey çıkarıyor."],
+   "choices": [{ "text": "O ne?", "to": "book" }]
+  },
+  "place": {
+   "title": "Makasçı",
+   "body": ["“Haritaya bakarsan hiçbir şey. Orada otuzla geçersin, yirmi iki saniye sürer. Saydım.”", "“Ben makasçıyım memur. Makas yolu ikiye ayırır. Bana de ki, tek yol varsa oraya neden makas koydular?”"],
+   "choices": [{ "text": "Sen söyle.", "to": "book" }]
+  },
+  "why": {
+   "title": "Makasçı",
+   "body": ["“Çünkü o tren her gece oradan geçiyor, içinde de artık sen varsın.”", "“Çünkü ben içince ağlıyorum, bu da bir gün birinin kulağına gider.”"],
+   "choices": [{ "text": "Bende kalır.", "to": "book" }]
+  },
+  "book": {
+   "title": "Makasçı",
+   "body": ["“Defteri bana bıraktı. Aldılar, evini aradılar, burayı aramadılar. Lojmanda kimse saklanmaz sanıyorlar.”", "“Al. Bende durdukça uyuyamıyorum. Yatağının altına koyma, ilk oraya bakarlar.”"],
+   "choices": [
+    { "text": "Defteri al", "to": "page1", "flag": "notebook", "item": "notebook", "clue": "CLUE_DRIVER_NOTEBOOK", "stats": { "north_line_trust": 1 } },
+    { "text": "İstemiyorum. Başım belaya girer.", "to": "refuse" }
+   ]
+  },
+  "refuse": {
+   "title": "Makasçı",
+   "body": ["“Belaya girmiş zaten, trenin adı 761.” Defteri dizine koyuyor.", "“Bu gece buradayım. Yarını bilmem.”"],
+   "choices": [{ "text": "Çık" }]
+  },
+  "name": {
+   "title": "Makasçı",
+   "body": ["“Söylersem sende de kalır. Gazete öyle biri olmadı diyecek, göreceksin.”", "“Olmayan adamın çakmağı bende. Al bak, çalışıyor.”"],
+   "choices": [{ "text": "İyi geceler." }]
+  },
+  "page1": {
+   "title": "DEFTER",
+   "sub": "9 Ocak",
+   "paper": true,
+   "body": ["Km 64, hız otuz. Neden otuz? Yönetmeliğin o sayfası yırtık. Ben yırtmadım.", "Sordum. “Zemin yumuşak” dediler. Ocakta zemin taş gibidir."],
+   "choices": [{ "text": "Sayfayı çevir", "to": "page2" }]
+  },
+  "page2": {
+   "title": "DEFTER",
+   "sub": "17 Ocak",
+   "paper": true,
+   "body": ["Bu gece durdum. Karı çizmemle açtım. Makasın ikinci yolu var: doğuya, çamların içine gidiyor.", "Paslı ama sökülmemiş. Haritada yok. Yani ray var, yol yok."],
+   "choices": [{ "text": "Sayfayı çevir", "to": "page3" }]
+  },
+  "page3": {
+   "title": "DEFTER",
+   "sub": "26 Ocak",
+   "paper": true,
+   "body": ["O çamlar sıra sıra. Hepsi aynı boyda. Orman öyle büyümez, öyle dikilir.", "Kestim, saydım: on halka. On yıl önce orada ağaç yokmuş. Ne vardı?"],
+   "choices": [{ "text": "Son sayfa", "to": "page4" }]
+  },
+  "page4": {
+   "title": "DEFTER",
+   "sub": "30 Ocak",
+   "paper": true,
+   "body": ["Sormayı bıraktım, bu sefer onlar bana sormaya başladı.", "Yerime gelene: Km 64'te otuzla geçme. Daha yavaş geç. Sağa bak."],
+   "choices": [{ "text": "Defteri kapat" }]
+  }
+ },
+ "hustler": {
+  "start": {
+   "title": "Lena, 31",
+   "body": ["Kürkü sahte, topuğu kırık, sigarası gerçek.", "“Memur bey, kompartımanın boş mu? Benim gecem boş. Yirmi ruble, çarşaf senden. Mırıldanırım da istersen, millî marşı bilirim.”"],
+   "choices": [
+    { "text": "İçeri gel · 20 R", "cost": 20, "minutes": 60, "to": "after", "fade": true, "flag": "lena", "stats": { "suspicion": 1 }, "paid": true },
+    { "text": "Çay ver, ısın · 2 R", "cost": 2, "minutes": 20, "to": "tea", "paid": true },
+    { "text": "Burası devletin treni.", "to": "state" },
+    { "text": "Hayır.", "to": "no" }
+   ]
+  },
+  "after": {
+   "title": "Lena, 31",
+   "body": ["Perde açılıyor. Çizmesini giyiyor, saatine bakıyor: “Tarifeden altı dakika erken. Şikâyet etmiyorum, tebrik ediyorum.”", "“Yastığının altında sert bir şey var, memur. Silahsa iyi, mektupsa sakla.”"],
+   "choices": [{ "text": "Güle güle." }]
+  },
+  "tea": {
+   "title": "Lena, 31",
+   "body": ["Bardağı iki eliyle tutuyor. “Eskiden dokumacıydım. Kota iki yüz metreydi. Şimdi kota yok, o da bir şey.”", "“Senden önceki de çay verirdi. Bir şey istemezdi, manyak herif. Bir gün geldiler, çayı ocakta kaynıyordu.”"],
+   "choices": [{ "text": "Kendine iyi bak." }]
+  },
+  "state": {
+   "title": "Lena, 31",
+   "body": ["“Ben de devletinim güzelim, karnem var, bak: üçüncü sınıf dinlendirici. Göğsümde de mühür var ama onu göstermem, o yirmi ruble.”"],
+   "choices": [
+    { "text": "Git buradan.", "to": "no" },
+    { "text": "Kalsana biraz, çay koyayım · 2 R", "cost": 2, "minutes": 20, "to": "tea", "paid": true }
+   ]
+  },
+  "no": {
+   "title": "Lena, 31",
+   "body": ["“Hayır diyen adam. Siktir, onlardan da var demek.” Dumanı yüzüne üflemiyor, yana üflüyor. “Üşürsen Dinlenme Evi'ndeyim.”"],
+   "choices": [{ "text": "İyi geceler." }]
+  }
+ },
+ "stowaway": {
+  "start": {
+   "title": "Kaçak yolcu",
+   "body": ["Ranzanın ucuna büzülmüş genç bir adam. Kucağında çerçevesiz bir fotoğraf.", "“Biletim yok. Kâğıdım da yok. Korvan'da halam var, o var. Bağırma, ne olur.”"],
+   "choices": [
+    { "text": "Kal. Seni görmedim.", "to": "stay", "flag": "stowaway_hidden", "stats": { "humanity": 1 } },
+    { "text": "Görmemek 8 R tutar.", "to": "bribe", "gain": 8, "flag": "stowaway_hidden", "stats": { "bribes_taken": 1 } },
+    { "text": "Korvan'da seni askerlere vereceğim.", "to": "report", "flag": "stowaway_reported", "stats": { "humanity": -1 } }
+   ]
+  },
+  "stay": {
+   "title": "Kaçak yolcu",
+   "body": ["“Dedem de 761'le gelmiş Korvan'a. Bir gecede, bir bavulla. Nereden geldiğini sorunca kapıyı kapatırdı.”", "Fotoğrafı ters çeviriyor. Arkasındaki köy adı karalanmış."],
+   "choices": [{ "text": "Işığı söndür, sessiz dur." }]
+  },
+  "bribe": {
+   "title": "Kaçak yolcu",
+   "body": ["Paraları tek tek sayıyor. Sonuncusu bozuk. “Hepsi bu. Halama hediye alacaktım, boş ver.”"],
+   "choices": [{ "text": "Işığı söndür, sessiz dur." }]
+  },
+  "report": {
+   "title": "Kaçak yolcu",
+   "body": ["Bağırmıyor. Fotoğrafı ceketinin içine koyuyor. “Olsun. En azından trende ısındım.”"],
+   "choices": [{ "text": "Kapıyı kapat." }]
+  }
+ },
+ "lantern": {
+  "start": {
+   "title": "Fenerli kadın",
+   "body": ["Kirpikleri buz tutmuş. Göğsünde hemşire rozeti, elinde yırtık bir sevk kâğıdı.", "“Üç saattir buradayım. Kızak devrildi. Korvan'da doğum var, kâğıdımın yarısı karda kaldı. Merkez beni sana söyledi mi?”"],
+   "choices": [
+    { "text": "Bin. Çabuk.", "to": "in", "flag": "lantern_aboard", "stats": { "humanity": 1 } },
+    { "text": "Kâğıdın yarım. Alamam.", "to": "out", "flag": "lantern_left", "stats": { "humanity": -1 } }
+   ]
+  },
+  "in": {
+   "title": "Fenerli kadın",
+   "body": ["“Allah razı… Devlet razı olsun.” Feneri söndürüyor, basamağı iki kere kontrol ediyor.", "“Az önce bir tren daha geçti, durmadı. Işıkları sönüktü.”"],
+   "choices": [{ "text": "Kapıyı kapat, yola devam" }]
+  },
+  "out": {
+   "title": "Fenerli kadın",
+   "body": ["Tartışmıyor. Feneri yere koyup ellerini üstünde ısıtıyor. “Sabah treni kaçta?”", "Sabah treni yok. İkiniz de biliyorsunuz."],
+   "choices": [{ "text": "Kapıyı kapat, yola devam" }]
+  }
+ },
+ "radio": {
+  "start": {
+   "title": "Telsiz · Merkez",
+   "body": ["“761, Km 22'de durduğunuz görüldü. Tarifede durak yok. Sebep bildirin.”"],
+   "choices": [
+    { "text": "Rayda buz vardı, temizledim.", "to": "lie", "flag": "lied_to_center" },
+    { "text": "Bir hemşireyi aldım, Korvan'da inecek.", "to": "truth", "if": "lantern_aboard", "stats": { "suspicion": 1 }, "flag": "told_center" },
+    { "text": "(Telsizi kapat)", "to": "silence", "stats": { "suspicion": 1 } }
+   ]
+  },
+  "lie": {
+   "title": "Telsiz · Merkez",
+   "body": ["“Buz kayda geçti.” Kısa bir cızırtı. “Orada buz olmaz, 761. Ama kayda geçti.”"],
+   "choices": [{ "text": "Anlaşıldı" }]
+  },
+  "truth": {
+   "title": "Telsiz · Merkez",
+   "body": ["Uzun bir sessizlik. “Adını yazdık. Seninkini de.”"],
+   "choices": [{ "text": "Anlaşıldı" }]
+  },
+  "silence": {
+   "title": "Telsiz · Merkez",
+   "body": ["Düğme kapanıyor. Hoparlör bir kere daha tıkırdıyor, kapalıyken."],
+   "choices": [{ "text": "Yola devam" }]
+  }
+ }
+}

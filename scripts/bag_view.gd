@@ -69,7 +69,7 @@ func _ready() -> void:
 	stage.add_child(_holder)
 	add_child(stage.picture)
 	add_child(ring)
-	_hint = DKItemStage.words(self, Rect2(0, 338, 640, 16), 11, Color(1, 1, 1, 0.8))
+	_hint = DKItemStage.words(self, Rect2(0, 342, 640, 12), 8, Color(1, 1, 1, 0.8))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
@@ -89,7 +89,7 @@ func open(owner_passenger: Dictionary) -> void:
 		_holder.remove_child(child)
 		child.queue_free()
 	things.clear()
-	bag = DKBagModel.create(contents["kind"])
+	bag = DKBagModel.create(contents["kind"], str(passenger.get("id", "")))
 	_holder.add_child(bag)
 	_pack(contents)
 	held = -1
@@ -148,6 +148,7 @@ func _pack(contents: Dictionary) -> void:
 		var place := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.08, 0.08)), Vector3(side * (DKBagModel.INSIDE.x * 0.5 - box.size.x * 0.5), high + 0.002 + 0.02 * (i / 2), 0))
 		covers[i]["home"] = place
 		covers[i]["side"] = side
+		covers[i]["row"] = i / 2
 		covers[i]["node"].transform = place
 	# Daha önce kenara konmuş giysiler kenarda bekler
 	for thing in covers:
@@ -168,7 +169,8 @@ func _take_slot(slots: Array, side: float, rng: RandomNumberGenerator) -> int:
 
 func _aside(thing: Dictionary) -> Transform3D:
 	var side: float = thing.get("side", 1.0)
-	return Transform3D(Basis(Vector3.UP, side * 0.35).scaled(Vector3.ONE * 0.86), Vector3(side * (DKBagModel.INSIDE.x * 0.5 + REACH_ASIDE * 0.55), 0.002, 0.13))
+	var row: int = thing.get("row", 0)      # aynı yana ikinci giysi: alttakinin ucu görünür kalsın
+	return Transform3D(Basis(Vector3.UP, side * 0.35).scaled(Vector3.ONE * 0.86), Vector3(side * (DKBagModel.INSIDE.x * 0.5 + REACH_ASIDE * 0.55), 0.002 + 0.03 * row, 0.13 - 0.16 * row))
 
 
 func close() -> void:

@@ -1,21 +1,21 @@
 class_name DKCabPanel
 extends Node3D
-## Tuşlu konsol: batı duvarı ile hız kolu arasındaki boşluğun tam ortasında durur. Düğmeler basılır, şalterler iner kalkar, lambaları yanar; trende ne yaptıklarını DKTrainSystems yürütür.
+## Tuşların yüzü: konsolun ön eğiminde, dört işlik gruplar hâlinde tek sıra. Her tuşun üstünde simgesi, altında adı vardır; açık olanın simgesi yanar.
+## Şalterler iner kalkar, düğmeler basılır. Trende ne yaptıklarını DKTrainSystems yürütür.
 
 signal changed(id: String, on: bool)
 
 const LAYER := DKTrainCar.INSIDE
-const PLACE := Vector3(-0.58, 0.9, -8.03)
-const TILT := 0.3
-const COLUMN := 0.115
-const LAMP_ON := {"amber": Color(1.0, 0.62, 0.18), "white": Color(0.95, 0.92, 0.75), "blue": Color(0.45, 0.68, 0.95)}
-## Üst sıra şalter, alt sıra düğme.
-const SWITCHES := [
-	["Ön far", "white", true], ["Kabin havalandırması", "amber", false], ["Cam ısıtma", "amber", true],
-	["Vagon ışıkları", "white", true], ["Kompresör", "blue", true], ["Kar küreyici", "amber", false]]
-const BUTTONS := [
-	["Silecek", "white"], ["Kum püskürtme", "amber"], ["Kapı kilidi", "blue"],
-	["Zil sınaması", "amber"], ["Lamba sınaması", "white"], ["Merkez çağrısı", "blue"]]
+const COLUMN := 0.098                ## yan yana iki tuşun arası
+const GAP := 0.031                   ## gruplar arasındaki ek boşluk
+const LAMP_ON := {"amber": Color(1.0, 0.66, 0.22), "white": Color(0.97, 0.94, 0.78), "blue": Color(0.5, 0.74, 1.0)}
+const ICONS := preload("res://assets/train/simgeler.png")
+## [grubun adı, [ad, kısa yazı, simge, lamba rengi, şalter mi, başta açık mı]…]. simge: assets/train/simgeler.png içindeki sıra.
+const GROUPS := [
+	["IŞIK", [["Ön far", "ÖN FAR", 0, "white", true, true], ["Vagon ışıkları", "VAGON", 1, "white", true, true], ["Lamba sınaması", "SINAMA", 2, "white", false, false]]],
+	["CAM · HAVA", [["Silecek", "SİLECEK", 3, "white", false, false], ["Cam ısıtma", "ISITMA", 4, "amber", true, true], ["Kabin havalandırması", "VANTİLATÖR", 5, "amber", true, false]]],
+	["FREN · RAY", [["Kompresör", "KOMPRESÖR", 6, "blue", true, true], ["Kum püskürtme", "KUM", 7, "amber", false, false], ["Kar küreyici", "KÜREYİCİ", 8, "amber", true, false]]],
+	["KAPI · MERKEZ", [["Kapı kilidi", "KİLİT", 9, "blue", false, false], ["Zil sınaması", "ZİL", 10, "amber", false, false], ["Merkez çağrısı", "MERKEZ", 11, "blue", false, false]]]]
 
 const MOMENTARY := ["Kum püskürtme", "Zil sınaması", "Lamba sınaması", "Merkez çağrısı"]   ## işi bitince kendiliğinden söner
 
@@ -27,33 +27,49 @@ var _voice := AudioStreamPlayer3D.new()
 var _click := DKPlaceholderSounds.button()
 
 
-func setup(at: Vector3) -> void:
-	position = at
+func setup() -> void:
+	var middle := (DKCabConsole.UNIT.x + DKCabConsole.UNIT.y) * 0.5
+	position = Vector3(middle, DKCabConsole.DESK + 0.008, DKCabConsole.KEYS_FROM)
 	_voice.volume_db = -10.0
 	_voice.stream = _click
 	add_child(_voice)
+	# Yüzün kökü ortasındadır: -Z arkaya, göstergelere doğru
 	var body := Node3D.new()
-	body.rotation.x = TILT
-	body.position.y = 0.075
+	body.rotation.x = DKCabConsole.KEYS_TILT
 	add_child(body)
+	var deep := DKCabConsole.KEYS_DEPTH
+	var across := DKCabConsole.UNIT.y - DKCabConsole.UNIT.x
 	var box := DKGreybox.new(body, LAYER)
-	var steel := DKGreybox.paint(Color(0.36, 0.37, 0.38), 0.07, 0.012)
+	var steel := DKGreybox.paint(Color(0.36, 0.39, 0.38), 0.07, 0.012)
 	var trim := DKGreybox.paint(DKTrainCar.BRASS, 0.03, 0.01)
-	box.box("panel", steel, Vector3(0, -0.03, 0), Vector3(0.76, 0.06, 0.3), false)
-	box.box("panel", trim, Vector3(0, 0.002, -0.147), Vector3(0.76, 0.008, 0.008), false)
-	box.box("panel", trim, Vector3(0, 0.002, 0.147), Vector3(0.76, 0.008, 0.008), false)
-	box.box("panel", DKGreybox.paint(Color(0.2, 0.2, 0.21)), Vector3(0, 0.002, 0.012), Vector3(0.72, 0.004, 0.006), false)
-	for x in [-0.36, 0.36]:
-		for z in [-0.13, 0.13]:
-			box.box("panel", trim, Vector3(x, 0.003, z), Vector3(0.014, 0.008, 0.014), false)
+	var inset := DKGreybox.paint(Color(0.17, 0.19, 0.19), 0.05, 0.012)
+	box.box("panel", trim, Vector3(0, 0.0005, -deep * 0.5), Vector3(across - 0.036, 0.005, deep - 0.012), false)
+	box.box("panel", steel, Vector3(0, 0.0015, -deep * 0.5), Vector3(across - 0.046, 0.006, deep - 0.022), false)
+	var step := COLUMN * 3.0 + GAP
+	for g in GROUPS.size():
+		var x := (g - (GROUPS.size() - 1) * 0.5) * step
+		# Her grubun kendi koyu yatağı ve başlığı var: hangi tuş ne işe yarar, uzaktan ayrılır
+		box.box("panel", inset, Vector3(x, 0.0035, -deep * 0.5), Vector3(COLUMN * 3.0 + 0.004, 0.005, deep - 0.05), false)
+		_words(body, GROUPS[g][0], Vector3(x, 0.0066, -deep + 0.043), 0.0165, Color(0.95, 0.79, 0.45))
+		box.box("panel", trim, Vector3(x, 0.0065, -deep + 0.06), Vector3(COLUMN * 3.0 - 0.03, 0.002, 0.0022), false)
+		for i in 3:
+			_control(body, GROUPS[g][1][i], Vector3(x + (i - 1) * COLUMN, 0.006, -deep * 0.5))
 	box.finish()
-	var foot := DKGreybox.new(self, LAYER)
-	foot.box("foot", DKGreybox.paint(DKTrainCar.DARK), Vector3(0, 0.02, -0.02), Vector3(0.72, 0.04, 0.24), false)
-	foot.finish()
-	for i in SWITCHES.size():
-		_control(body, SWITCHES[i][0], SWITCHES[i][1], Vector3((i - 2.5) * COLUMN, 0, -0.075), true, SWITCHES[i][2])
-	for i in BUTTONS.size():
-		_control(body, BUTTONS[i][0], BUTTONS[i][1], Vector3((i - 2.5) * COLUMN, 0, 0.075), false, false)
+
+
+func _words(body: Node3D, text: String, at: Vector3, height: float, color: Color) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.font = DKType.SIGN
+	label.font_size = 64
+	label.outline_size = 0
+	label.pixel_size = height / 64.0
+	label.modulate = color
+	label.position = at
+	label.rotation.x = -PI * 0.5
+	label.layers = LAYER
+	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	body.add_child(label)
 
 
 func press(id: String) -> void:
@@ -87,33 +103,70 @@ func test_lamps(seconds: float) -> void:
 		_lamps[id].visible = states[id]
 
 
-func _control(body: Node3D, id: String, color: String, at: Vector3, is_switch: bool, on: bool) -> void:
-	states[id] = on
-	var lamp := DKHandItems.cylinder(0.009, 0.011, 0.01, DKGreybox.paint(DKTrainCar.DARK), LAYER, 8)
-	lamp.position = at + Vector3(0, 0.005, -0.048)
-	body.add_child(lamp)
-	var bulb := DKHandItems.cylinder(0.008, 0.008, 0.004, DKGreybox.glow(LAMP_ON[color]), LAYER, 8)
-	bulb.position = lamp.position + Vector3(0, 0.006, 0)
-	body.add_child(bulb)
-	_lamps[id] = bulb
+func _control(body: Node3D, key: Array, at: Vector3) -> void:
+	var id: String = key[0]
+	var is_switch: bool = key[4]
+	states[id] = key[5]
+	# Simge penceresi: sönükken koyu camda açık renk, yanınca aydınlık camda koyu
+	var window := at + Vector3(0, 0.002, -0.052)
+	_icon(body, key[2], window, Color(0.86, 0.82, 0.7), Color(0.1, 0.11, 0.12))
+	var lit := Node3D.new()
+	body.add_child(lit)
+	_icon(lit, key[2], window + Vector3(0, 0.0018, 0), Color(0.12, 0.09, 0.06), LAMP_ON[key[3]])
+	_lamps[id] = lit
+	_words(body, key[1], at + Vector3(0, 0.0012, 0.098), 0.0128, Color(0.93, 0.9, 0.8))
 	var part := Node3D.new()
-	part.position = at
+	part.position = at + Vector3(0, 0, 0.034)
 	body.add_child(part)
 	var box := DKGreybox.new(part, LAYER)
+	var fixed := DKGreybox.new(body, LAYER)
+	var trim := DKGreybox.paint(DKTrainCar.BRASS, 0.03, 0.01)
 	if is_switch:
-		box.box("lever", DKGreybox.paint(Color(0.7, 0.7, 0.68), 0.03, 0.01), Vector3(0, 0.02, 0), Vector3(0.011, 0.04, 0.011), false)
-		box.box("lever", DKGreybox.paint(DKTrainCar.DARK), Vector3(0, 0.042, 0), Vector3(0.017, 0.014, 0.017), false)
+		fixed.box("seat", trim, part.position + Vector3(0, 0.002, 0), Vector3(0.036, 0.004, 0.046), false)
+		box.box("lever", DKGreybox.paint(Color(0.74, 0.74, 0.72), 0.03, 0.01), Vector3(0, 0.017, 0), Vector3(0.011, 0.034, 0.011), false)
+		box.box("lever", DKGreybox.paint(DKTrainCar.DARK), Vector3(0, 0.04, 0), Vector3(0.02, 0.018, 0.018), false)
 	else:
-		var cap: Color = {"amber": Color(0.72, 0.5, 0.2), "white": Color(0.74, 0.71, 0.62), "blue": Color(0.24, 0.3, 0.38)}[color]
-		box.box("cap", DKGreybox.paint(cap, 0.03, 0.01), Vector3(0, 0.009, 0), Vector3(0.05, 0.022, 0.044), false)
+		var cap: Color = {"amber": Color(0.74, 0.5, 0.18), "white": Color(0.78, 0.75, 0.66), "blue": Color(0.26, 0.37, 0.5)}[key[3]]
+		fixed.box("seat", trim, part.position + Vector3(0, 0.002, 0), Vector3(0.056, 0.004, 0.05), false)
+		box.box("cap", DKGreybox.paint(cap, 0.03, 0.01), Vector3(0, 0.011, 0), Vector3(0.046, 0.02, 0.04), false)
+		box.box("cap", DKGreybox.paint(cap.lightened(0.12), 0.03, 0.01), Vector3(0, 0.0215, 0), Vector3(0.036, 0.003, 0.03), false)
 	box.finish()
+	fixed.finish()
 	_moving[id] = {"node": part, "switch": is_switch}
 	_show(id, false)
-	var spot := DKInteractable.create(body, at + Vector3(0, 0.02, -0.01), Vector3(COLUMN - 0.01, 0.06, 0.12), func() -> String:
+	var spot := DKInteractable.create(body, at + Vector3(0, 0.02, 0.0), Vector3(COLUMN - 0.004, 0.05, 0.2), func() -> String:
 		if MOMENTARY.has(id):
 			return tr("%s: bas") % tr(id)
 		return "%s: %s" % [tr(id), tr("açık") if states[id] else tr("kapalı")])
 	spot.used.connect(func(_steps: int) -> void: press(id))
+
+
+func _icon(parent: Node3D, index: int, at: Vector3, ink: Color, glass: Color) -> void:
+	var plate := MeshInstance3D.new()
+	var back := PlaneMesh.new()
+	back.size = Vector2(0.056, 0.056)
+	plate.mesh = back
+	plate.material_override = DKGreybox.glow(glass)
+	plate.position = at
+	var sign_plate := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(0.046, 0.046)
+	sign_plate.mesh = quad
+	sign_plate.position = at + Vector3(0, 0.0009, 0)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	material.alpha_scissor_threshold = 0.4
+	material.albedo_texture = ICONS
+	material.albedo_color = ink
+	material.uv1_scale = Vector3(0.25, 1.0 / 3.0, 1)
+	material.uv1_offset = Vector3(index % 4 * 0.25, index / 4 / 3.0, 0)
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	sign_plate.material_override = material
+	for piece in [plate, sign_plate]:
+		piece.layers = LAYER
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(piece)
 
 
 func _show(id: String, animate: bool) -> void:

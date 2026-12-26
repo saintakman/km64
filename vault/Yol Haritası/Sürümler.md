@@ -8,7 +8,11 @@ Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazıl�
 ## Sıradaki sürüme girecekler
 - [[Kapı Masası]]: üç boyutlu bavul, eşyayı ele alma, soru, ihbar ve askerler
 - [[Sığınak ve Ses]]: yeni sesler, izleyen adam, vurulan kapı, konuşan yolcular
-- [[Görsel Dil]]: nişan halkası, incele, yumuşak hareket
+- [[Görsel Dil]]: nokta nişan, incele, yumuşak hareket, küçültülmüş yazılar
+- [[MV-761]]: tek parça konsol, simgeli tuşlar, yeni hız kolu, perdeler, sürgülü gardırop
+- [[Garlar]]: işi olan gezenler, şehre açılan kapılar, içine girilen dükkânlar, çıkılabilen anıt
+- [[Yaşam Sistemi]]: birahane, kıraathane, dinlenme evi, isteğe bağlı gece seferi
+- [[İpuçları]]: vurulan kapının izi, makasçı ve önceki makinistin defteri
 
 ## v0.06 (26.12.2026)
 Windows dosyası: depoda `surumler/Km64-v0.06.exe`.

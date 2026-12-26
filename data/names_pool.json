@@ -356,11 +356,18 @@
     "luggage_by_archetype": {
       "worker": [
         "metal_lunchbox",
-        "canvas_toolbag"
+        "canvas_toolbag",
+        "soldier_box",
+        "cardboard_case"
       ],
       "citizen": [
         "cloth_satchel",
-        "small_suitcase"
+        "small_suitcase",
+        "plaid_suitcase",
+        "cardboard_case",
+        "wicker_basket",
+        "market_bag",
+        "doctor_bag"
       ],
       "diplomat": [
         "locked_briefcase_green",
@@ -368,7 +375,10 @@
       ],
       "smuggler": [
         "heavy_suitcase_strapped",
-        "wrapped_bundle"
+        "wrapped_bundle",
+        "cardboard_case",
+        "plaid_suitcase",
+        "market_bag"
       ],
       "agent": [
         "thin_satchel",

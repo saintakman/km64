@@ -13,6 +13,7 @@ const SLIDE := 0.3
 const ROUNDS := 6
 const REST := Vector3(0.17, -0.15, -0.36)
 const REACH := 80.0
+const MARK_SECONDS := 25.0      ## kurşun izinin kaldığı süre
 const MAX_MARKS := 40
 const HOLD_META := "keeps_gun"                 ## bu nesneye bakarken tık ateş etmez, nesneyi kullanır
 
@@ -152,6 +153,11 @@ func _mark_hit() -> void:
 	box.finish()
 	_marks.append(mark)
 	_marks.assign(_marks.filter(func(m: Variant) -> bool: return is_instance_valid(m)))
+	# İz bir süre durur, sonra küçülüp silinir
+	var fade := mark.create_tween()
+	fade.tween_interval(MARK_SECONDS)
+	fade.tween_property(mark, "scale", Vector3.ONE * 0.01, 1.6).set_trans(Tween.TRANS_SINE)
+	fade.tween_callback(mark.queue_free)
 	if _marks.size() > MAX_MARKS:
 		_marks.pop_front().queue_free()
 
