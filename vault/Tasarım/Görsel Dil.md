@@ -30,7 +30,7 @@ Kutu ve çerçeve yok, sahnenin üstünde ince beyaz yazı var. Ekranda sürekli
 Ekrandaki ve dünyadaki hareketler yavaş başlar, yavaş biter: yürüyüş, bakış, kapılar, bavul kapağı, ele alma. Kamera sallanması ayardan kapatılır.
 
 ## Açılış ekranı ve ikon
-Gündüz, sisin içinde karlı çamlar ve aralarından gelen tren; üstte ince **Km 64**, altında "Sefer 761, 1987 kışı". Menü altta tek sıradır. Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Üstünde ana menü durur → [[Oyunun Girişi]]. İkon aynı burnun piksel çizimidir.
+Gündüz, sisin içinde karlı çamlar ve aralarından gelen tren; üstte ince **Km 64**, altında "Sefer 761, 1987 kışı". Menü altta tek sıradır. Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Üstünde ana menü durur → [[Oyunun Girişi]]. Masaüstü simgesi gece karında duran, üstü karlı **64** levhalı siyah-beyaz kilometre direğidir (`tools/simge/`, `assets/icon/`).
 
 ## Tablolar ve afişler
 Trende, gar cephelerinde ve salonlarda devlet afişleri, manzara tabloları, genelgeler. Hepsi bizim çizimimiz (`tools/afisler.py`, `scripts/poster.gd`). Gerçek afiş ya da amblem kopyalanmaz. 22 afiş, 5 tablo; trende aynı afiş iki kez asılmaz.
