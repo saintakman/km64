@@ -7,6 +7,9 @@ const INSIDE := Vector2(0.45, 0.31)     ## içinin eni ve boyu: 3 x 2 göz
 const WALL := 0.012
 const DEPTH := 0.125
 const LID := 0.045
+const BUNDLE_ROOM := 0.1                ## bağlı çıkında eşyanın sığdığı yükseklik
+## Bağlı çıkının yandan kesiti: genişlik çarpanı, yükseklik
+const BUNDLE_SIDE := [Vector2(1.0, 0.004), Vector2(1.07, 0.03), Vector2(1.09, 0.065), Vector2(1.06, 0.1), Vector2(0.95, 0.128), Vector2(0.74, 0.146), Vector2(0.5, 0.157), Vector2(0.27, 0.166), Vector2(0.1, 0.176), Vector2(0.03, 0.184)]
 const LEANING := 1.92                   ## açık kapağın dönüşü, radyan
 ## biçim, dış renk, astar rengi, maden rengi
 const KINDS := {
@@ -38,8 +41,16 @@ var open_amount := 0.0:
 		open_amount = value
 		_pose()
 
+var contents := Node3D.new()            ## eşyalar buna eklenir; kapak kapalıyken altına sığacak kadar bastırılır
+var packed: Array[AABB] = []:           ## içerideki her eşyanın kutusu, contents kökünde
+	set(value):
+		packed = value
+		_press()
+
 var _lid: Node3D
-var _corners: Array[Node3D] = []
+var _ceiling := 0.0                     ## kapağın iç yüzü, menteşeden yukarı
+var _wrap: MeshInstance3D               ## çıkının dört köşesi
+var _knot: Node3D
 
 
 ## owner_key: bavulun sahibi. Aynı türden iki bavul aynı görünmez: rengi, yıpranması ve üstündeki etiketler sahibine göre değişir.
@@ -70,6 +81,7 @@ func slot(index: int) -> Vector3:
 
 
 func _build() -> void:
+	add_child(contents)
 	match shape:
 		"case":
 			_build_case()
@@ -82,11 +94,38 @@ func _build() -> void:
 
 func _pose() -> void:
 	if _lid != null:
-		_lid.rotation.x = -(LEANING if shape == "case" else 2.75) * open_amount
-	for i in _corners.size():
-		# Köşeler sırayla açılır
-		var own := clampf(open_amount * 1.9 - i * 0.3, 0.0, 1.0)
-		_corners[i].rotation.x = lerpf(-2.25, -0.015, smoothstep(0.0, 1.0, own))
+		_lid.rotation.x = -_lid_turn()
+	if _wrap != null:
+		_drape()
+		# Önce düğüm çözülür
+		_knot.scale = Vector3.ONE * maxf(1.0 - open_amount * 6.0, 0.001)
+		_knot.visible = open_amount < 0.16
+	_press()
+
+
+func _lid_turn() -> float:
+	return (LEANING if shape == "case" else 2.75) * open_amount
+
+
+## Eşya kapağın altından ya da çıkının kumaşından taşmasın diye bastırılır; kapak kalktıkça kabarır.
+func _press() -> void:
+	var room := 1.0
+	for box in packed:
+		var tall := box.end.y - floor_y
+		if tall > 0.0:
+			room = minf(room, (_headroom(box) - floor_y) / tall)
+	contents.scale.y = clampf(room, 0.05, 1.0)
+	contents.position.y = floor_y * (1.0 - contents.scale.y)
+
+
+## Eşyanın üstündeki boşluğun tavanı, tabandan. Kapak menteşeden döndüğü için en dar yer eşyanın arka kenarıdır.
+func _headroom(box: AABB) -> float:
+	if shape == "bundle":
+		return lerpf(BUNDLE_ROOM, maxf(box.end.y, BUNDLE_ROOM), smoothstep(0.6, 1.0, open_amount))
+	var turn := _lid_turn()
+	if turn > 1.5:
+		return INF
+	return _lid.position.y + (_ceiling + maxf(box.position.z - _lid.position.z, 0.0) * sin(turn)) / cos(turn)
 
 
 func _tools(at: Node3D) -> DKItemModels:
@@ -145,6 +184,7 @@ func _build_case() -> void:
 	body._box.finish()
 	_lid = Node3D.new()
 	_lid.position = Vector3(0, DEPTH, -deep * 0.5)
+	_ceiling = 0.02
 	add_child(_lid)
 	var top := _tools(_lid)
 	_tray(top, Vector3(0, LID, deep * 0.5), LID, -1.0, 0.0)
@@ -256,6 +296,7 @@ func _build_flap() -> void:
 	body._box.finish()
 	_lid = Node3D.new()
 	_lid.position = Vector3(0, tall + 0.006, -deep * 0.5)
+	_ceiling = -0.012
 	add_child(_lid)
 	var top := _tools(_lid)
 	top.block(shell, Vector3(0, 0.003, deep * 0.5), Vector3(wide, 0.007, deep + 0.02), 0.003, Vector3.ZERO, 0.006)
@@ -265,50 +306,65 @@ func _build_flap() -> void:
 	top._box.finish()
 
 
-## Çıkın: ortada kumaş, dört yanında açılan üçgen köşe.
+## Çıkın: ortada kumaş, dört yanında tepede düğümlenen, açılınca yere serilen üçgen köşe.
 func _build_bundle() -> void:
 	var cloth: Color = colors[1]
-	var trim: Color = colors[3]
-	var wide := INSIDE.x + 0.03
-	var deep := INSIDE.y + 0.03
 	floor_y = 0.008
 	var base := _tools(self)
-	base.block(cloth, Vector3(0, 0.003, 0), Vector3(wide, 0.008, deep), 0.003, Vector3.ZERO, 0.004, 0.08)
+	base.block(cloth, Vector3(0, 0.003, 0), Vector3(INSIDE.x + 0.03, 0.008, INSIDE.y + 0.03), 0.003, Vector3.ZERO, 0.004, 0.08)
 	base._box.finish()
-	for i in 4:
-		var along := wide if i % 2 == 0 else deep
-		var out := deep if i % 2 == 0 else wide
-		var corner := Node3D.new()
-		corner.rotation_order = EULER_ORDER_YXZ
-		corner.rotation.y = PI * 0.5 * i
-		corner.position = Basis(Vector3.UP, corner.rotation.y) * Vector3(0, 0.004, out * 0.5 - 0.004)
-		add_child(corner)
-		_corners.append(corner)
-		var tools := _tools(corner)
-		var reach := 0.25
-		for layer in 2:
-			var tool := SurfaceTool.new()
-			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-			var steps := 10
-			for row in steps:
-				var from := float(row) / steps
-				var to := float(row + 1) / steps
-				if layer == 1:
-					# Kenar şeritleri
-					if row not in [0, 3, 6, 8]:
-						continue
-					to = from + 0.022
-				var y0 := sin(from * 9.0) * 0.004
-				var y1 := sin(to * 9.0) * 0.004
-				var a := Vector3(-along * 0.5 * (1.0 - from), y0, reach * from)
-				var b := Vector3(along * 0.5 * (1.0 - from), y0, reach * from)
-				var c := Vector3(along * 0.5 * (1.0 - to), y1, reach * to)
-				var d := Vector3(-along * 0.5 * (1.0 - to), y1, reach * to)
-				var off := Vector3(0, 0.0012 * layer, 0)
-				for point in [a, b, c, a, c, d]:
-					tool.add_vertex(point + off)
-				for point in [a, c, b, a, d, c]:
-					tool.add_vertex(point - off - Vector3(0, 0.001, 0))
-			tool.generate_normals()
-			tools._box.add_mesh("corner", DKGreybox.paint(cloth if layer == 0 else trim, 0.08, 0.004), tool.commit(), Transform3D.IDENTITY)
-		tools._box.finish()
+	_wrap = MeshInstance3D.new()
+	_wrap.mesh = ArrayMesh.new()
+	add_child(_wrap)
+	_knot = Node3D.new()
+	_knot.position = Vector3(0, 0.186, 0)
+	add_child(_knot)
+	var tie := _tools(_knot)
+	tie.ball(cloth.darkened(0.12), Vector3.ZERO, Vector3(0.05, 0.036, 0.044))
+	for side in [-1.0, 1.0]:
+		tie.ball(cloth, Vector3(side * 0.042, 0.012, side * 0.008), Vector3(0.075, 0.02, 0.036), Vector3(0, side * 0.3, side * 0.45))
+	tie._box.finish()
+
+
+## Köşeleri open_amount'a göre yeniden örer: 0 tepede birleşmiş, 1 yere serilmiş.
+func _drape() -> void:
+	var mesh: ArrayMesh = _wrap.mesh
+	mesh.clear_surfaces()
+	for layer in 2:
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for corner in 4:
+			# Köşeler sırayla açılır
+			var own := smoothstep(0.0, 1.0, clampf(open_amount * 1.9 - corner * 0.3, 0.0, 1.0))
+			for row in 9:
+				if layer == 1 and row not in [0, 3, 6, 8]:
+					continue
+				var from := row / 9.0
+				var to := from + (1.0 / 9.0 if layer == 0 else 0.022)
+				for i in 8:
+					var left := i / 4.0 - 1.0
+					var a := _cloth(corner, left, from, own)
+					var b := _cloth(corner, left + 0.25, from, own)
+					var c := _cloth(corner, left + 0.25, to, own)
+					var d := _cloth(corner, left, to, own)
+					var out := ((c - a).cross(b - a) + (d - a).cross(c - a)).normalized()
+					for point in [a, b, c, a, c, d]:
+						tool.add_vertex(point + out * 0.0012 * layer)
+					for point in [a, c, b, a, d, c]:
+						tool.add_vertex(point - out * (0.001 + 0.0012 * layer))
+		tool.generate_normals()
+		tool.set_material(DKGreybox.paint(colors[1] if layer == 0 else colors[3], 0.08, 0.004))
+		tool.commit(mesh)
+
+
+## Köşe kumaşının bir noktası. across -1..1 kenar boyunca, up 0 kenar, 1 uç; own köşenin açıklığı.
+func _cloth(corner: int, across: float, up: float, own: float) -> Vector3:
+	var along := (INSIDE.x if corner % 2 == 0 else INSIDE.y) + 0.03
+	var out := ((INSIDE.y if corner % 2 == 0 else INSIDE.x) + 0.03) * 0.5
+	var step := up * (BUNDLE_SIDE.size() - 1)
+	var low := mini(int(step), BUNDLE_SIDE.size() - 2)
+	var side: Vector2 = (BUNDLE_SIDE[low] as Vector2).lerp(BUNDLE_SIDE[low + 1], step - low)
+	var tied := Vector3(across * along * 0.5 * side.x, side.y, out * side.x)
+	var spread := Vector3(across * along * 0.5 * (1.0 - up), 0.004 + sin(up * 9.0) * 0.004, out - 0.004 + 0.25 * up)
+	var at := tied.lerp(spread, own) + Vector3(0, sin(own * PI) * 0.17 * up, 0)
+	return Basis(Vector3.UP, PI * 0.5 * corner) * at

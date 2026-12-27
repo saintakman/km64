@@ -1,6 +1,7 @@
 # Değişiklik Günlüğü
 
 ## Yayımlanmamış
+- **Bavul:** kapalı ya da aralanan bavuldan eşya taşmaz; içindekiler kapak kalktıkça kabarır. Çıkın artık tepesinden düğümlü kapanır. Kenara konan giysiler bavul kapanırken içeri girer (`scripts/bag_model.gd`, `bag_view.gd`).
 
 ## v0.07
 - **Masaüstü simgesi:** piksel tren yerine karlı "64" levhalı kilometre direği (`assets/icon/`, `tools/simge/`).
