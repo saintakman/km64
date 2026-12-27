@@ -189,6 +189,7 @@ func _exhibit(exhibit: Dictionary, words: Dictionary) -> void:
 	var item := DKInteractable.create(self, exhibit["at"], (exhibit["size"] as Vector3) + Vector3.ONE * 0.04, func() -> String: return tr("%s: bak") % tr(title))
 	item.name = "Exhibit_" + str(exhibit["id"])
 	item.collision_layer = DKInteractable.TALK_LAYER | 1
+	item.wait = DKInteractable.TALK_WAIT
 	item.used.connect(func(steps: int) -> void:
 		if steps > 0:
 			spoke.emit(title, words[exhibit["id"]][1]))
@@ -324,6 +325,7 @@ func _person(role: String, at: Vector3, yaw: float, mode: String, lines: Array =
 	var talk := DKInteractable.create(figure, Vector3(0, 0.88, 0), Vector3(0.5, 1.75, 0.42), func() -> String: return tr("%s: konuş") % tr(who))
 	talk.name = "Talk"
 	talk.collision_layer = DKInteractable.TALK_LAYER | 1
+	talk.wait = DKInteractable.TALK_WAIT
 	var next := [_rng.randi()]
 	talk.used.connect(func(steps: int) -> void:
 		if steps > 0 and not words.is_empty():

@@ -26,6 +26,7 @@ func _init(parent: Node3D) -> void:
 	root = parent
 	box = DKGreybox.new(root)
 	kit = DKStationKit.new(root)
+	kit.solid = true
 	kit.cell = 30.0
 
 
@@ -72,6 +73,7 @@ func talk_with(figure: DKFigure, role: String, lines: Array) -> void:
 	var talk := DKInteractable.create(figure, Vector3(0, 0.88, 0), Vector3(0.6, 1.75, 0.5), func() -> String: return root.tr("%s: konuş") % root.tr(who))
 	talk.name = "Talk"
 	talk.collision_layer = DKInteractable.TALK_LAYER | 1
+	talk.wait = DKInteractable.TALK_WAIT
 	var next := [0]
 	talk.used.connect(func(steps: int) -> void:
 		if steps > 0 and said.is_valid() and not lines.is_empty():

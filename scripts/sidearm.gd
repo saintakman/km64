@@ -11,6 +11,8 @@ const PLACE := Vector3(0.87, 0.72, -7.85)      ## çekmecenin ön yüzü
 const SIZE := Vector3(0.46, 0.17, 0.4)
 const SLIDE := 0.3
 const ROUNDS := 6
+const BOXED := ROUNDS * 2        ## çekmecedeki kutuda iki doldurmalık mermi vardır
+const RELOAD_SECONDS := 1.1
 const REST := Vector3(0.17, -0.15, -0.36)
 const REACH := 80.0
 const MARK_SECONDS := 25.0      ## kurşun izinin kaldığı süre
@@ -20,11 +22,14 @@ const HOLD_META := "keeps_gun"                 ## bu nesneye bakarken tık ateş
 var is_open := false
 var in_hand := false
 var rounds := ROUNDS
+var boxed := BOXED               ## kutuda kalan
+var spare := 0                   ## oyuncunun cebindeki
 
 var _player: DKPlayerController
 var _hands: DKHandItems
 var _tray := Node3D.new()
 var _stored: Node3D
+var _box_of_shells: Node3D
 var _held := Node3D.new()
 var _gun: Node3D
 var _flash: Node3D
@@ -50,8 +55,51 @@ func setup(player: DKPlayerController, hands: DKHandItems) -> void:
 ## Yeni gün: tabanca dolu ve çekmecede.
 func reset() -> void:
 	rounds = ROUNDS
+	restock(BOXED, 0)
 	_hold(false)
 	_slide(false, false)
+
+
+## Kutudaki ve cepteki mermi (yeni gün, kayıt).
+func restock(in_box: int, in_pocket: int) -> void:
+	boxed = in_box
+	spare = in_pocket
+	_box_of_shells.visible = boxed > 0
+
+
+## Cepteki mermiyle tamburu doldurur.
+func reload() -> void:
+	if not in_hand or _cooling or rounds == ROUNDS:
+		return
+	if spare <= 0:
+		notice.emit(tr("Yedek mermi yok. Çekmecedeki kutuya bak.") if boxed > 0 else tr("Yedek mermi kalmadı."))
+		return
+	_cooling = true
+	var taken := mini(ROUNDS - rounds, spare)
+	_play(_empty, -10.0)
+	var tilt := create_tween()
+	tilt.tween_property(_held, "rotation", Vector3(-0.5, 0.0, 0.7), RELOAD_SECONDS * 0.3).set_trans(Tween.TRANS_SINE)
+	tilt.tween_interval(RELOAD_SECONDS * 0.4)
+	tilt.tween_callback(func() -> void:
+		rounds += taken
+		spare -= taken
+		_play(_empty, -6.0))
+	tilt.tween_property(_held, "rotation", Vector3.ZERO, RELOAD_SECONDS * 0.3).set_trans(Tween.TRANS_SINE)
+	tilt.tween_callback(func() -> void:
+		_cooling = false
+		notice.emit(tr("Tabanca doldu: %d kurşun. Cebinde %d kurşun var.") % [rounds, spare]))
+
+
+func _take_shells(_steps: int) -> void:
+	if not is_open:
+		_slide(true, true)
+		return
+	if boxed <= 0:
+		return
+	var count := boxed
+	restock(0, spare + boxed)
+	_play(_empty, -12.0)
+	notice.emit(tr("%d mermi aldın. Tabanca elindeyken R: doldur.") % count)
 
 
 func fire() -> void:
@@ -60,7 +108,7 @@ func fire() -> void:
 	_cooling = true
 	if rounds <= 0:
 		_play(_empty, -8.0)
-		notice.emit(tr("Tabanca boş."))
+		notice.emit(tr("Tabanca boş.") if spare <= 0 else tr("Tabanca boş. R: doldur."))
 		get_tree().create_timer(0.3, false).timeout.connect(func() -> void: _cooling = false)
 		return
 	rounds -= 1
@@ -131,9 +179,9 @@ func _prompt() -> String:
 func _mark_hit() -> void:
 	var eye := _player.camera.global_position
 	var forward := -_player.camera.global_basis.z
-	var query := PhysicsRayQueryParameters3D.create(eye, eye + forward * REACH, 1, [_player.get_rid()])
+	var query := PhysicsRayQueryParameters3D.create(eye, eye + forward * REACH, 1 | DKFigure.BODY_LAYER, [_player.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty() or hit["collider"].name == "Talk":
+	if hit.is_empty() or hit["collider"].name in ["Talk", "Body"] and hit["collider"].get_parent() is DKFigure:
 		return
 	var glass: bool = hit["collider"].is_in_group(DKTrainCar.GLASS)
 	var mark := Node3D.new()
@@ -187,8 +235,8 @@ func _build_drawer() -> void:
 	for x in [-1, 1]:
 		box.box("tray", wood, Vector3(x * (SIZE.x * 0.5 - 0.02), -0.02, -SIZE.z * 0.5), Vector3(0.012, SIZE.y - 0.05, SIZE.z), false)
 	box.box("cloth", DKGreybox.paint(Color(0.38, 0.13, 0.11), 0.08), Vector3(0, -SIZE.y * 0.5 + 0.021, -SIZE.z * 0.5 + 0.02), Vector3(SIZE.x - 0.06, 0.006, SIZE.z - 0.08), false)
-	box.box("shells", DKGreybox.paint(Color(0.5, 0.42, 0.28)), Vector3(0.15, -0.035, -0.09), Vector3(0.08, 0.05, 0.06), false)
 	box.finish()
+	_build_shells()
 	_stored = make_gun(LAYER)
 	_stored.position = Vector3(0.06, -0.04, -0.21)
 	_stored.rotation = Vector3(0, PI * 0.5, PI * 0.5)
@@ -198,6 +246,29 @@ func _build_drawer() -> void:
 	spot.collision_layer = DKInteractable.TALK_LAYER
 	spot.set_meta(HOLD_META, true)
 	spot.used.connect(_use)
+
+
+## Çekmecenin sağındaki mermi kutusu: kapağı açık karton, içinde pirinç kovanlar.
+func _build_shells() -> void:
+	_box_of_shells = Node3D.new()
+	_box_of_shells.position = Vector3(0.155, -0.052, -0.075)
+	_tray.add_child(_box_of_shells)
+	var card := DKGreybox.paint(Color(0.5, 0.42, 0.28))
+	var brass := DKGreybox.paint(DKTrainCar.BRASS.lightened(0.1), 0.03, 0.01)
+	var box := DKGreybox.new(_box_of_shells, LAYER)
+	box.box("shells", card, Vector3.ZERO, Vector3(0.09, 0.034, 0.07), false)
+	for i in BOXED:
+		box.box("shells", brass, Vector3(-0.033 + 0.0132 * (i % 6), 0.02, -0.014 + 0.028 * (i / 6)), Vector3(0.009, 0.012, 0.009), false)
+	box.finish()
+	var spot := DKInteractable.create(_box_of_shells, Vector3(0, 0.03, 0.03), Vector3(0.12, 0.12, 0.2), func() -> String:
+		return tr("Mermi kutusu: %d mermi al") % boxed if is_open else _prompt())
+	spot.collision_layer = DKInteractable.TALK_LAYER
+	spot.set_meta(HOLD_META, true)
+	spot.used.connect(func(steps: int) -> void:
+		if boxed > 0 and is_open and steps > 0:
+			_take_shells(steps)
+		else:
+			_use(steps))
 
 
 func _build_held() -> void:

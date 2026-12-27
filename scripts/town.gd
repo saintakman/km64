@@ -43,6 +43,7 @@ func _init(root: Node3D, config: Dictionary, door_z: float, rear: float, station
 	_box = DKGreybox.new(root)
 	_box.occludes = true
 	_kit = DKStationKit.new(root)
+	_kit.solid = true
 	_kit.cell = CELL
 	root.add_child(_body)
 	area = Rect2(config["area"][0], config["area"][1], config["area"][2] - config["area"][0], config["area"][3] - config["area"][1])
@@ -778,6 +779,7 @@ func _thing_laundry(o: Dictionary) -> void:
 	for x in [-2.2, 2.2]:
 		_box.box("laundry", _paint(WOOD), foot + Vector3(x, 1.1, 0), Vector3(0.1, 2.2, 0.1), false)
 	_box.box("laundry", _paint(DARK), foot + Vector3(0, 2.1, 0), Vector3(4.4, 0.02, 0.02), false)
+	_block(foot + Vector3(0, 1.1, 0), Vector3(4.5, 2.2, 0.14))
 	for i in 7:
 		var cloth: Color = [Color(0.76, 0.74, 0.68), Color(0.5, 0.24, 0.22), Color(0.34, 0.42, 0.54), Color(0.66, 0.6, 0.42)][i % 4]
 		var tall := 0.6 + 0.25 * (i % 3)
@@ -793,6 +795,7 @@ func _thing_truck(o: Dictionary) -> void:
 func _thing_speaker(o: Dictionary) -> void:
 	var foot := _at(o["at"][0], 0, o["at"][1])
 	_box.box("townspeaker", _paint(DARK), foot + Vector3(0, 2.6, 0), Vector3(0.12, 5.2, 0.12), false)
+	_block(foot + Vector3(0, 1.2, 0), Vector3(0.2, 2.4, 0.2))
 	for i in 3:
 		var turn := TAU * i / 3.0
 		_box.box("townspeaker", _paint(Color(0.42, 0.43, 0.42)), foot + Vector3(sin(turn) * 0.26, 4.9, cos(turn) * 0.26), Vector3(0.4, 0.4, 0.42), false, Vector3(0, turn, 0))
@@ -823,7 +826,7 @@ func _wire(from: Vector3, to: Vector3) -> void:
 	for i in 7:
 		var middle := (from + to) * 0.5
 		_box.box("townwire%d" % int(middle.x + middle.z), _paint(Color(0.3, 0.3, 0.32)), _at(middle.x, 0.45 + i * 0.38, middle.z), Vector3(long, 0.022, 0.022), false, Vector3(0, turn, 0))
-	_block(_at((from.x + to.x) * 0.5, 1.5, (from.z + to.z) * 0.5), Vector3(long, 3.0, 0.3), Vector3(0, turn, 0))
+	_block(_at((from.x + to.x) * 0.5, 1.5, (from.z + to.z) * 0.5), Vector3(long, 3.0, 0.75), Vector3(0, turn, 0))
 
 
 ## Kitin parçası: "part", yeri, yönü, boyu. "solid" [x, y, z] verilirse içinden geçilmez.

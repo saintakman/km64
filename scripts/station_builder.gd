@@ -55,6 +55,7 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	_box.far_model = true
 	if config.get("kit", false):
 		_kit = DKStationKit.new(root)
+		_kit.solid = true
 		_front = {"low": "tugla", "wall": "siva", "tint": "#ebe6db", "window": "pencere", "pier": "paye", "roof": "flat"}
 		_front.merge(config.get("front", {}), true)
 		_lamp_color = Color(str(config.get("lamp", "#ff8f33")))
@@ -433,10 +434,12 @@ func _kit_stall(id: String, color: Color, x: float, z: float) -> void:
 	_kit.halo(Vector3(x + 0.1, PLATFORM + 2.05, z), Color(1.0, 0.76, 0.46), 1.0, 0.5)
 	if id == "tea":
 		_kit.place("soba", Vector3(x + 1.0, PLATFORM, z - 1.75), -PI * 0.5)
+		_barrier(Vector3(x + 1.0, PLATFORM + 0.6, z - 1.75), Vector3(0.6, 1.2, 0.6))
 		_smoke(Vector3(x + 1.0, PLATFORM + 3.0, z - 1.7), 0.2, 9)
 	else:
 		_kit.place("sandik", Vector3(x + 0.35, PLATFORM, z + 1.75), 0.2)
 		_kit.place("sandik", Vector3(x + 0.4, PLATFORM + 0.52, z + 1.72), -0.25, Vector3(0.8, 0.8, 0.8))
+		_barrier(Vector3(x + 0.36, PLATFORM + 0.5, z + 1.74), Vector3(0.75, 1.0, 0.62))
 
 
 func _box_stall(id: String, color: Color, x: float, z: float) -> void:
@@ -667,7 +670,10 @@ func _lived_in() -> void:
 	var y := PLATFORM
 	if config.has("clutter"):
 		for thing in CLUTTER[config["clutter"]]:
-			_kit.place(thing[0], Vector3(thing[1], y + thing[2], thing[3]), thing[4])
+			var z: float = thing[3]
+			if hall != null and thing[1] > 7.0 and absf(z - _door_z()) < 1.3:
+				z = _door_z() + 1.5                      # kapının önü boş kalır
+			_kit.place(thing[0], Vector3(thing[1], y + thing[2], z), thing[4])
 		_fire(Vector3(5.7, y, 16.5))
 		_fire(Vector3(6.6, y, -29.0))
 		return
@@ -1221,6 +1227,7 @@ func _kit_checkpoint() -> void:
 	for part in spans:
 		for i in 7:
 			_box.box("wire2", wire, Vector3(BACK - 0.29 - maxf(0.0, i - 5) * 0.17, PLATFORM + 0.45 + i * 0.38, (part.x + part.y) * 0.5), Vector3(0.022, 0.022, part.y - part.x), false)
+		_barrier(Vector3(BACK - 0.22, 0.8, (part.x + part.y) * 0.5), Vector3(0.5, 3.0, part.y - part.x))      # tellerin içine girilmez
 	_barrier(Vector3(7.7, PLATFORM + 1.15, gate + 3.2), Vector3(1.3, 2.3, 1.3))
 	_kit.place("kulube", Vector3(7.7, PLATFORM, gate + 3.2))
 	_box.box("boothwindow", DKDaylight.lamp(WINDOW), Vector3(7.02, PLATFORM + 1.5, gate + 3.2), Vector3(0.05, 0.66, 0.78), false)

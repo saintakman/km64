@@ -36,6 +36,7 @@ const BED := Vector3(-1.38, 0.45, -4.45)      ## makinistin yatağı; oyun burad
 const CORRIDOR_POSTERS := ["omuz", "ihbar", "ekmek", "yildiz"]
 const ROOM_POSTERS := ["fisilti", "makas", "cocuk", "telsiz"]
 const ENTRY_TRAVEL := 0.9       ## biniş kapısı: açıkken kenarı boşluğa 2 cm taşar, duvarın kesitiyle aynı düzlemde titreşmez
+const DOOR_SECONDS := 0.5       ## kompartıman kapısının açılıp kapanma süresi; bu süre dolmadan yeniden oynatılamaz
 const DOOR_TRAVEL := 0.77      ## kompartıman kapısının rayda aldığı yol
 
 const CREAM := Color(0.66, 0.6, 0.47)
@@ -61,6 +62,8 @@ const NOSE_COLORS := {
 
 var drive: DKTrainDrive
 var station_here := Callable()   ## tren bir garda duruyorsa garın kodunu, yoksa "" döndürür
+
+var _room_doors := {}             ## kompartıman -> kapısı
 
 var home: DKTrainHome             ## yatak odası
 var console: DKCabConsole         ## göstergeler ve hız kolu
@@ -446,6 +449,26 @@ func _build_nose(wall_z: float, forward: float) -> void:
 		for facet in 4:
 			_quad(tool, low[facet], low[facet + 1], high[facet + 1], high[facet])
 		_add_surface(tool, ROOF_GREY)
+	# Camın altındaki tabla, üstündeki tavan ve eteğin altı: kabukla duvarın arası açık kalmaz
+	for shelf in [[NOSE[0], DARK], [NOSE[7], Color(0.2, 0.21, 0.2)], [NOSE[8], ROOF_GREY.darkened(0.4)], [ROOF[0], ROOF_GREY]]:
+		var ring := _nose_ring(shelf[0], wall_z, forward)
+		var lid := SurfaceTool.new()
+		lid.begin(Mesh.PRIMITIVE_TRIANGLES)
+		lid.set_smooth_group(-1)
+		for facet in 3:
+			for p in [ring[0], ring[facet + 1], ring[facet + 2]]:
+				lid.add_vertex(p)
+		_add_surface(lid, shelf[1])
+	# Kabuğun yan kenarıyla vagonun köşesi arası
+	for side in [-1.0, 1.0]:
+		var seam := SurfaceTool.new()
+		seam.begin(Mesh.PRIMITIVE_TRIANGLES)
+		seam.set_smooth_group(-1)
+		for i in NOSE.size() - 1:
+			var low := Vector3(side * float(NOSE[i][1]), NOSE[i][0], wall_z)
+			var high := Vector3(side * float(NOSE[i + 1][1]), NOSE[i + 1][0], wall_z)
+			_quad(seam, low, high, Vector3(side * (SIDE - 0.06), high.y, wall_z - forward * 0.03), Vector3(side * minf(SIDE - 0.06, absf(low.x)), low.y, wall_z - forward * 0.03))
+		_add_surface(seam, DARK)
 	var box := DKGreybox.new(self)
 	var dark := DKGreybox.paint(DARK)
 	var green := DKGreybox.paint(NOSE_COLORS["green"], 0.06)
@@ -535,7 +558,9 @@ func _add_surface(tool: SurfaceTool, color: Color) -> void:
 	tool.deindex()
 	var front := DKGreybox.tinted(tool.commit_to_arrays(), DKGreybox.paint(color, 0.07), Vector2.ZERO)
 	var back := front.duplicate(true)
-	(back[Mesh.ARRAY_VERTEX] as PackedVector3Array).reverse()
+	var points: PackedVector3Array = back[Mesh.ARRAY_VERTEX]
+	points.reverse()
+	back[Mesh.ARRAY_VERTEX] = points       # dizi kopyalanarak gelir: geri konmazsa iç yüz hiç çizilmez
 	var normals: PackedVector3Array = back[Mesh.ARRAY_NORMAL]
 	normals.reverse()
 	for i in normals.size():
@@ -644,13 +669,36 @@ func _sliding_door(from: float, title: String, sign_text: String) -> void:
 	leaf.box("leaf", brass, Vector3(hang - 0.018, 1.02, from + 0.66), Vector3(0.004, 0.12, 0.04), false)
 	leaf.finish()
 	_text(sign_text, Vector3(hang + 0.023, 1.8, center), PI * 0.5, 0.0085, Color(0.95, 0.8, 0.42), INSIDE).reparent(door)
-	var state := {"open": false}
+	var state := {"open": false, "slide": null}
+	var move := func(open: bool) -> void:
+		if state["open"] == open:
+			return
+		state["open"] = open
+		if state["slide"] != null:
+			state["slide"].kill()
+		var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		state["slide"] = tween
+		tween.tween_property(door, "position:z", -DOOR_TRAVEL if open else 0.0, DOOR_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	if sign_text.is_valid_int():
+		_room_doors[int(sign_text) - 1] = {"state": state, "move": move, "at": Vector3(PARTITION_X, 0, center)}
 	var handle := DKInteractable.create(door, Vector3(hang, 1.0, center), Vector3(0.05, 1.98, 0.8), func() -> String:
 		return "%s: %s" % [title, "kapat" if state["open"] else tr("aç")])
-	handle.used.connect(func(_steps: int) -> void:
-		state["open"] = not state["open"]
-		var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-		tween.tween_property(door, "position:z", -DOOR_TRAVEL if state["open"] else 0.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT))
+	handle.wait = DOOR_SECONDS       # art arda basınca kapı yolunu bitirmeden dönmez
+	handle.used.connect(func(_steps: int) -> void: move.call(not state["open"]))
+
+
+## Yolcunun kendi kapısını açması ya da kapatması. Eşikte duran oyuncunun üstüne kapanmaz.
+func move_room_door(room: int, open: bool, player: Node3D = null) -> void:
+	if not _room_doors.has(room):
+		return
+	var door: Dictionary = _room_doors[room]
+	if not open and player != null and to_local(player.global_position).distance_to(door["at"]) < 0.9:
+		return
+	door["move"].call(open)
+
+
+func is_room_open(room: int) -> bool:
+	return _room_doors.has(room) and _room_doors[room]["state"]["open"]
 
 
 # --- İdare vagonu ---
@@ -725,7 +773,7 @@ func _build_entry_door() -> void:
 	handle.used.connect(_use_door)
 	# Peronla vagon arasındaki basamak: görünmez rampa üstünde yürünür
 	var low := DKStationBuilder.PLATFORM - 0.005
-	_platform_only.append(_ramp([Vector2(1.7, 0), Vector2(1.77, 0), Vector2(2.52, low), Vector2(1.7, -0.12), Vector2(2.52, low - 0.1)]))
+	_platform_only.append(_ramp([Vector2(1.7, 0), Vector2(1.77, 0), Vector2(2.52, low), Vector2(1.7, -0.12), Vector2(2.52, low - 0.1)], low))
 	var step := DKGreybox.new(self)
 	step.box("step", DKGreybox.paint(DARK), Vector3(1.94, -0.16, -5.55), Vector3(0.3, 0.05, 0.86), false)
 	step.finish()
@@ -747,13 +795,18 @@ func _build_entry_door() -> void:
 
 
 ## Kapının önündeki görünmez rampa. outline: yandan kesitin köşeleri (x, y). Eşikle aynı hizada başlar, takılacak kenar kalmaz.
-func _ramp(outline: Array) -> CollisionShape3D:
+## foot verilirse iki yanı da o yüksekliğe eğimle iner: basamağa yandan da çıkılır, kenarına takılınmaz.
+func _ramp(outline: Array, foot := NAN) -> CollisionShape3D:
 	var ramp := _ghost(Vector3(0, 0, -5.55), Vector3.ONE)
 	var wedge := ConvexPolygonShape3D.new()
 	var points := PackedVector3Array()
 	for corner in outline:
 		for z in [-0.45, 0.45]:
 			points.append(Vector3(corner.x, corner.y, z))
+	if not is_nan(foot):
+		for x in [SIDE + 0.06, 2.52]:
+			for z in [-1.0, 1.0]:
+				points.append(Vector3(x, foot, z))
 	wedge.points = points
 	ramp.shape = wedge
 	return ramp

@@ -1491,13 +1491,13 @@
   "en": "You can't get off on the viaduct",
   "de": "Auf dem Viadukt kann man nicht aussteigen"
  },
- "WASD, Shift: koş · Tık: kullan · H: korna · M: harita · V: dışarı · N: gar · G: gece · Esc": {
-  "en": "WASD, Shift: run · Click: use · H: horn · M: map · V: outside · N: station · G: night · Esc",
-  "de": "WASD, Shift: rennen · Klick: benutzen · H: Horn · M: Karte · V: außen · N: Bahnhof · G: Nacht · Esc"
+ "WASD, Shift: koş, Ctrl: eğil · Tık: kullan · H: korna · M: harita · V: dışarı · N: gar · G: gece · Esc": {
+  "en": "WASD, Shift: run, Ctrl: crouch · Click: use · H: horn · M: map · V: outside · N: station · G: night · Esc",
+  "de": "WASD, Shift: rennen, Strg: ducken · Klick: benutzen · H: Horn · M: Karte · V: außen · N: Bahnhof · G: Nacht · Esc"
  },
- "WASD, Shift: koş · Tık: kullan · M: harita · N: gar · G: gece · Esc": {
-  "en": "WASD, Shift: run · Click: use · M: map · N: station · G: night · Esc",
-  "de": "WASD, Shift: rennen · Klick: benutzen · M: Karte · N: Bahnhof · G: Nacht · Esc"
+ "WASD, Shift: koş, Ctrl: eğil · Tık: kullan · M: harita · N: gar · G: gece · Esc": {
+  "en": "WASD, Shift: run, Ctrl: crouch · Click: use · M: map · N: station · G: night · Esc",
+  "de": "WASD, Shift: rennen, Strg: ducken · Klick: benutzen · M: Karte · N: Bahnhof · G: Nacht · Esc"
  },
  "YASAK EŞYA": {
   "en": "FORBIDDEN ITEMS",
@@ -3078,5 +3078,29 @@
  "rötara %d dk": {
   "en": "%d min until late",
   "de": "%d Min. bis Verspätung"
+ },
+ "Yedek mermi yok. Çekmecedeki kutuya bak.": {
+  "en": "No spare rounds. Check the box in the drawer.",
+  "de": "Keine Ersatzpatronen. Sieh in der Schachtel in der Schublade nach."
+ },
+ "Yedek mermi kalmadı.": {
+  "en": "No spare rounds left.",
+  "de": "Keine Ersatzpatronen mehr."
+ },
+ "Tabanca doldu: %d kurşun. Cebinde %d kurşun var.": {
+  "en": "Pistol loaded: %d rounds. %d rounds in your pocket.",
+  "de": "Pistole geladen: %d Schuss. %d Patronen in der Tasche."
+ },
+ "%d mermi aldın. Tabanca elindeyken R: doldur.": {
+  "en": "You took %d rounds. With the pistol in hand, R: reload.",
+  "de": "Du hast %d Patronen genommen. Mit der Pistole in der Hand, R: nachladen."
+ },
+ "Tabanca boş. R: doldur.": {
+  "en": "The pistol is empty. R: reload.",
+  "de": "Die Pistole ist leer. R: nachladen."
+ },
+ "Mermi kutusu: %d mermi al": {
+  "en": "Ammunition box: take %d rounds",
+  "de": "Patronenschachtel: %d Patronen nehmen"
  }
 }

@@ -166,6 +166,7 @@ func arrive(code: String) -> void:
 	var talk := DKInteractable.create(hustler, Vector3(0, 0.88, 0), Vector3(0.5, 1.75, 0.42), func() -> String: return tr("%s: konuş") % "Lena")
 	talk.name = "Talk"
 	talk.collision_layer = DKInteractable.TALK_LAYER | 1
+	talk.wait = DKInteractable.TALK_WAIT
 	talk.used.connect(func(steps: int) -> void:
 		if steps > 0 and _scene.view == _scene.View.WALK:
 			_scene.life.flags["hustler_met"] = true

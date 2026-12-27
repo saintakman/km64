@@ -36,6 +36,9 @@ const FOOT := 11              ## ayak kemikleri yalnızca Blender modelinde vard
 const APART := 0.52            ## iki insanın ortası arasında kalan en az uzaklık
 const LOOK_OUT := 1.4          ## yürüyen, önündekini bu kadar kala görür
 const TILE := 1.5
+const BODY_LAYER := 4          ## oyuncuyu durduran gövdenin çarpışma katmanı; bakış ışını görmez
+const BODY := Vector2(0.23, 1.6)     ## gövdenin yarıçapı ve boyu
+const LOWERED := ["sit", "read", "lie", "cards", "toast"]      ## bu duruşlarda gövde yol kesmez
 const PER_FRAME := 6           ## bir karede ağı takılan insan sayısı
 
 static var watched: Node3D     ## muhafızların gözünün takıldığı kişi (oyuncu)
@@ -55,6 +58,9 @@ var look := {}
 
 var avoids := true             ## yürürken başkalarının çevresinden dolaşır
 var ground: DKStationMap       ## varsa basılan yerin yüksekliğini ve duvarları bilir
+var ground_at := Vector3.ZERO  ## haritanın sıfırı, üst düğümün koordinatında
+
+var _solid: CollisionShape3D
 
 var _route: Array[Vector3] = []
 var _patrol: Array[Vector3] = []
@@ -254,6 +260,8 @@ func _process(delta: float) -> void:
 	if _task >= 0:
 		_dress()
 	_time += delta
+	if _solid != null and _solid.disabled == (is_visible_in_tree() and not mode in LOWERED):
+		_solid.disabled = not _solid.disabled
 	var moving := _step(delta)
 	_swing = move_toward(_swing, 1.0 if moving else 0.0, delta * 5.0)
 	_saved += delta
@@ -308,12 +316,16 @@ func _step(delta: float) -> bool:
 			return false
 		way = turned.normalized()
 	var next := position + Vector3(way.x, 0, way.y) * minf(speed * pace * delta, flat.length())
-	if ground != null and way.dot(flat.normalized()) < 0.98 and not ground.is_open(next):
+	if ground != null and way.dot(flat.normalized()) < 0.98 and not ground.is_open(next - ground_at):
+		# Kaçarken duvara, tezgâha girecekse yolundan ayrılmaz; yolu da doluysa bekler
 		way = flat.normalized()
 		next = position + Vector3(way.x, 0, way.y) * minf(speed * pace * delta, flat.length())
+		if _stuck < 3.0 and ground.is_open(position - ground_at) and not ground.is_open(next - ground_at):
+			_stuck += delta
+			return false
 	# Çok beklerse aradan sıyrılır
 	_stuck = maxf(_stuck - delta * 0.5, 0.0) if pace > 0.6 else _stuck + delta
-	next.y = ground.floor_at(next) if ground != null else position.y + to.y * minf(speed * pace * delta / flat.length(), 1.0)
+	next.y = ground.floor_at(next - ground_at) + ground_at.y if ground != null else position.y + to.y * minf(speed * pace * delta / flat.length(), 1.0)
 	turn_to(atan2(way.x, way.y), delta)
 	position = next
 	_stride += speed * pace * delta / _pace(speed) * STANCE
@@ -626,7 +638,27 @@ func _build(layers: int) -> void:
 		_task = WorkerThreadPool.add_task(_weave)
 	_seen.aabb = AABB(Vector3(-0.6, 0, -0.6), Vector3(1.2, 1.9, 1.3))
 	add_child(_seen)
+	if mode != "statue":
+		_add_body()
 	_animate(0.0)
+
+
+## Oyuncu insanların içinden geçemez. Gövde insanla birlikte yürür.
+func _add_body() -> void:
+	var body := AnimatableBody3D.new()
+	body.name = "Body"
+	body.sync_to_physics = false
+	body.collision_layer = BODY_LAYER
+	body.collision_mask = 0
+	_solid = CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = BODY.x / scale.x
+	shape.height = BODY.y
+	_solid.shape = shape
+	_solid.position.y = BODY.y * 0.5 + 0.05
+	_solid.disabled = mode in LOWERED
+	body.add_child(_solid)
+	add_child(body)
 
 
 ## İş parçacığında çalışır: gar kurulurken onlarca insan kareyi bekletmesin.

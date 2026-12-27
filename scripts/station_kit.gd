@@ -15,16 +15,23 @@ const SPAN := {SIVA: 3.0, TUGLA: 1.6, PERON: 3.6, KAR: 1.6, KAGIT: 0.5, KUTUK: 2
 const WALLS := {"siva": SIVA, "tugla": TUGLA, "boyali_tahta": BOYALI, "kutuk": KUTUK, "beton": BETON, "tas": TAS}      ## station_life.json, "front"      ## dokunun bir döşemesi kaç metre
 const LAMP_SEATS := 8
 const FLOATING := ["sundurma_cati", "sarkit_lamba", "paye", "pencere", "kar_yigini", "pencere_ahsap", "pencere_beton", "paye_ahsap", "paye_beton", "sacak", "kapi", "kar_sacagi"]      ## altına gölge konmayanlar
+## Oyuncunun ve yürüyenlerin içinden geçemediği eşya. Bakış ışını görmez: gövdesi DKFigure.BODY_LAYER katmanındadır.
+const SOLID := ["el_arabasi", "sandik", "cuval", "fici", "varil", "odun", "denk", "bavul_yesil", "bavul_kahve", "bavul_kucuk", "cop_kovasi", "kizak", "komur_yigini", "tas_yigini",
+	"tomruk_yigini", "tel_diregi", "lamba_diregi", "sundurma_diregi", "kamyon", "at", "soba", "bank", "tezgah", "kar_yigini", "bariyer", "hus", "cam"]
+const POSTS := ["lamba_diregi", "sundurma_diregi", "tel_diregi", "hus", "cam"]      ## yalnızca gövdesinin ayağı engeldir
 const FLOOR := -0.25
 
 static var _ids := {}
 static var _material: ShaderMaterial
 static var _contact_material: ShaderMaterial
 
+var solid := false                    ## SOLID parçalar çarpışma kutusu alsın mı
+
 var cell := CELL                      ## bu kadar yakındaki parçalar tek ağda toplanır
 var _root: Node3D
 var _layers := 1                      ## görünürlük katmanı; salonun parçaları salon lambalarıyla aydınlanır
 var _tools := {}
+var _goods: StaticBody3D
 var _glow := SurfaceTool.new()
 var _glows := 0
 var _contact := SurfaceTool.new()
@@ -58,11 +65,35 @@ func place(part: String, at: Vector3, yaw := 0.0, size := Vector3.ONE) -> void:
 
 func place_at(part: String, at: Transform3D) -> void:
 	_tool(at.origin, part in BIG).append_from(mesh_of(part), 0, at)
+	if solid and part in SOLID:
+		_wall(part, at)
 	if not part in FLOATING and absf(at.origin.y - FLOOR) < 0.05:
 		var box := mesh_of(part).get_aabb()
 		if part in BIG:
 			box = AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 1, 0.4))
 		_shade(at, box.grow(0.16))
+
+
+## Parçanın çarpışma kutusu. Direkte tabanın üstündeki dar gövde, ötekilerde bütün parça.
+func _wall(part: String, at: Transform3D) -> void:
+	var box := mesh_of(part).get_aabb()
+	if part in POSTS:
+		box = AABB(Vector3(-0.13, 0, -0.13), Vector3(0.26, 2.4, 0.26))
+	elif part == "tezgah":
+		box = AABB(Vector3(-0.48, 0, -1.27), Vector3(1.7, 1.9, 2.54))      # saçağı değil, tezgâhla arka rafın arası
+	elif part == "kar_yigini":
+		box = AABB(box.position + Vector3(0.3, 0, 0.3), box.size - Vector3(0.6, 0.5, 0.6))
+	if _goods == null:
+		_goods = StaticBody3D.new()
+		_goods.name = "Goods"
+		_goods.collision_layer = DKFigure.BODY_LAYER
+		_goods.collision_mask = 0
+		_root.add_child(_goods)
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = box.size * at.basis.get_scale().abs()
+	shape.transform = Transform3D(at.basis.orthonormalized(), at * box.get_center())
+	_goods.add_child(shape)
 
 
 static func contact_material() -> ShaderMaterial:

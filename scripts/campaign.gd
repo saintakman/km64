@@ -295,6 +295,7 @@ func _talk_box(figure: DKFigure, who: String, start: Callable) -> void:
 	var talk := DKInteractable.create(figure, Vector3(0, 0.88, 0), Vector3(0.6, 1.8, 0.5), func() -> String: return tr("%s: konuş") % who)
 	talk.name = "Talk"
 	talk.collision_layer = DKInteractable.TALK_LAYER | 1
+	talk.wait = DKInteractable.TALK_WAIT
 	talk.used.connect(func(steps: int) -> void:
 		if steps > 0 and _scene.view == _scene.View.WALK:
 			start.call())
@@ -468,6 +469,7 @@ func _seat(id: String, look: Dictionary, seat: int, who: String, line: String) -
 	_scene.boarding.blocked.append(seat)
 	var talk := DKInteractable.create(figure, Vector3(0, DKFigure.HIP + 0.36, 0.14), Vector3(0.5, 0.86, 0.6), func() -> String: return tr("%s: konuş") % who)
 	talk.collision_layer = DKInteractable.TALK_LAYER
+	talk.wait = DKInteractable.TALK_WAIT
 	talk.used.connect(func(_steps: int) -> void:
 		if _scene.view == _scene.View.WALK:
 			_scene.say(who, line))

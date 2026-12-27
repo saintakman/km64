@@ -10,7 +10,11 @@ signal stepped(running: bool)        ## ayak yere bastı
 const WALK_SPEED := 1.9
 const RUN_SPEED := 4.2       ## Shift basılıyken
 const LOOK_SPEED := 0.0032
+const CROUCH_SPEED := 1.0     ## Ctrl basılıyken
 const EYE_HEIGHT := 1.6
+const CROUCH_EYE := 0.92
+const TALL := 1.7             ## gövdenin boyu, ayakta ve eğilince
+const LOW := 1.0
 const PICK_UP := 7.0         ## harekete geçerken hıza yaklaşma (1/sn): önce yavaş, sonra dolgun
 const SLOW_DOWN := 9.0       ## dururken
 const LOOK_EASE := 26.0      ## fare hareketinin kameraya akma hızı (1/sn)
@@ -23,6 +27,7 @@ var target: DKInteractable
 var seated := false
 var look_scale := 1.0    ## menüdeki fare hızı
 var motion := 1.0        ## menüdeki kamera sallanması: 0 kapalı, 1 tam
+var crouching := false
 var tipsy := 0.0         ## içki: 0 ayık, 1 sarhoş; baş yavaşça yalpalar
 var push := 0.0          ## trenin ivmesi, m/s²; fren yapınca öne, kalkarken geriye yaslanılır
 
@@ -48,6 +53,7 @@ var _wide := 0.0
 
 @onready var camera: Camera3D = $Camera
 @onready var _ray: RayCast3D = $Camera/Ray
+@onready var _body: CollisionShape3D = $Body
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -82,7 +88,7 @@ func use(steps: int) -> void:
 	if carrying.is_valid():
 		carrying.call(steps)
 	elif target != null:
-		target.used.emit(steps)
+		target.use(steps)
 
 
 ## Oturur. Yürüme tuşuna basınca stand_at noktasına kalkar.
@@ -96,12 +102,34 @@ func sit(at: Vector3, yaw: float, eye_height: float, stand_at: Vector3) -> void:
 
 
 func stand_up() -> void:
+	_crouch(false)
 	if seated:
 		seated = false
 		_glide = position - _stand_at
 		position = _stand_at
 		_was_at = position
 		stood_up.emit()
+
+
+## Eğilir ya da doğrulur. Başının üstü kapalıysa eğik kalır.
+func _crouch(value: bool) -> void:
+	if value == crouching:
+		return
+	if not value and is_inside_tree():
+		var above := PhysicsShapeQueryParameters3D.new()
+		var head := CapsuleShape3D.new()
+		head.radius = 0.18
+		head.height = TALL - 0.1
+		above.shape = head
+		above.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, TALL * 0.5 + 0.06, 0))
+		above.collision_mask = collision_mask
+		above.exclude = [get_rid()]
+		if not get_world_3d().direct_space_state.intersect_shape(above, 1).is_empty():
+			return
+	crouching = value
+	var tall := LOW if value else TALL
+	(_body.shape as CapsuleShape3D).height = tall
+	_body.position.y = tall * 0.5 + 0.01
 
 
 ## Ray ek yeri ya da makas: gövde kısa bir an çöker ve yayla geri gelir.
@@ -123,13 +151,14 @@ func _physics_process(delta: float) -> void:
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	_was_at = position
 	target = _find_target()
-	_eye = lerpf(_eye, _seat_eye if seated else EYE_HEIGHT, 1.0 - exp(-6.0 * delta))
+	_eye = lerpf(_eye, _seat_eye if seated else CROUCH_EYE if crouching else EYE_HEIGHT, 1.0 - exp(-(9.0 if crouching else 6.0) * delta))
 	if seated:
 		position = position.lerp(_seat_at, 1.0 - exp(-7.0 * delta))
 		if wish != Vector3.ZERO:
 			stand_up()
 		return
-	var speed := RUN_SPEED if Input.is_physical_key_pressed(KEY_SHIFT) else WALK_SPEED
+	_crouch(Input.is_physical_key_pressed(KEY_CTRL))
+	var speed := CROUCH_SPEED if crouching else RUN_SPEED if Input.is_physical_key_pressed(KEY_SHIFT) else WALK_SPEED
 	var goal := basis * wish.normalized() * speed
 	# İki kademeli yumuşatma: hız birden sıçramaz, S biçiminde artar ve azalır
 	var rate := PICK_UP if wish != Vector3.ZERO else SLOW_DOWN

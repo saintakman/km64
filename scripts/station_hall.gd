@@ -280,13 +280,14 @@ func _tiles(pale: Color, dark: Color) -> void:
 
 
 ## Pervaz ve içeri açık duran iki kanat. way: salonun içi hangi yönde (x).
+## Pervaz boşluğun içine 1,5 cm taşar: duvarın kesitiyle aynı düzlemde kalırsa iki yüzey titreşir.
 func _door_frame(x: float, way: float, z: float, trim: Material) -> void:
 	var y := space.position.y
 	for side in [-1, 1]:
-		box.box("doortrim", trim, Vector3(x + 0.02 * way, y + DOOR.y * 0.5, z + side * (DOOR.x * 0.5 + 0.06)), Vector3(0.12, DOOR.y, 0.12), false)
+		box.box("doortrim", trim, Vector3(x + 0.02 * way, y + DOOR.y * 0.5, z + side * (DOOR.x * 0.5 + 0.045)), Vector3(0.12, DOOR.y, 0.12), false)
 		box.box("leaf", paint(DKStationBuilder.WOOD), Vector3(x + 0.43 * way, y + 1.22, z + side * (DOOR.x * 0.5 + 0.1)), Vector3(0.82, 2.4, 0.06), false)
 		box.box("leaf", paint(Color(0.66, 0.5, 0.22)), Vector3(x + 0.74 * way, y + 1.1, z + side * (DOOR.x * 0.5 + 0.05)), Vector3(0.04, 0.2, 0.08), false)
-	box.box("doortrim", trim, Vector3(x + 0.02 * way, y + DOOR.y + 0.06, z), Vector3(0.12, 0.12, DOOR.x + 0.24), false)
+	box.box("doortrim", trim, Vector3(x + 0.02 * way, y + DOOR.y + 0.045, z), Vector3(0.124, 0.12, DOOR.x + 0.21), false)
 
 
 ## Tablolar duvarlara sırayla dağılır; her biri en geniş boşluğun ortasına asılır.

@@ -19,6 +19,7 @@ const EXIT := Vector3(8.0, FLOOR, DOOR_Z + 13.0)
 const ORIGIN_CHANCE := 0.3     ## temiz yolcunun da geldiği köyü söyleme olasılığı
 const WOMEN_SHARE := 0.45      ## her garda binenlerin en az bu kadarı kadındır
 const SEATS_PER_ROOM := 2
+const CLOSES_DOOR := 0.45      ## yerine geçen yolcunun kompartıman kapısını kapatma olasılığı
 const RESTLESS := 0.4          ## yolcunun gardan kalkarken duruş değiştirme olasılığı
 const ARREST_FROM := [Vector3(5.6, FLOOR, DOOR_Z - 7.5), Vector3(6.4, FLOOR, DOOR_Z - 8.3)]   ## askerler buradan gelir
 const ARREST_BY := [Vector3(3.62, FLOOR, DOOR_Z - 0.62), Vector3(3.7, FLOOR, DOOR_Z + 0.5)]   ## yolcunun iki yanı
@@ -57,6 +58,7 @@ var station: DKStation               ## trenin durduğu gar; inenler ve geri çe
 var crowd := -1                       ## gece dönüşünde binecek yolcu; -1 ise günün ayarı
 var blocked: Array = []               ## askerin ve yol insanlarının oturduğu yerler
 var story := Callable()               ## (gar, gün) -> o garda binecek hikâye yolcuları
+var player: Node3D                     ## eşikteyse kapı üstüne kapanmaz
 var _visited := ""                     ## sırası kurulmuş gar
 var _open := false
 
@@ -348,6 +350,18 @@ func _seat(entry: Dictionary) -> void:
 	_stepping_in.erase(entry)
 	entry["figure"].queue_free()
 	_take_seat(entry["passenger"])
+	_shut_door(aboard.back())
+
+
+## Yerine geçen yolcu kapıyı açık bulur. Yarıya yakını biraz sonra arkasından çeker.
+func _shut_door(entry: Dictionary) -> void:
+	var room: int = entry["seat"] % DKTrainCar.COMPARTMENTS
+	_car.move_room_door(room, true)
+	if randf() > CLOSES_DOOR:
+		return
+	await get_tree().create_timer(randf_range(1.5, 6.0)).timeout
+	if is_instance_valid(_car) and entry in aboard:
+		_car.move_room_door(room, false, player)
 
 
 ## seat -1 ise ilk boş yer, pose "" ise rastgele bir duruş seçilir.
@@ -383,6 +397,7 @@ func _let_talk(entry: Dictionary) -> void:
 	var talk := DKInteractable.create(figure, Vector3(0, 0.9 if tall else DKFigure.HIP + 0.36, 0.05 if tall else 0.14), Vector3(0.5, 1.7 if tall else 0.86, 0.42 if tall else 0.6), func() -> String:
 		return tr("%s: konuş") % name_of(entry["passenger"]))
 	talk.collision_layer = DKInteractable.TALK_LAYER
+	talk.wait = DKInteractable.TALK_WAIT
 	talk.used.connect(func(_steps: int) -> void:
 		if atmosphere != null:
 			entry["said"] = int(entry.get("said", -1)) + 1

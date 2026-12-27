@@ -139,6 +139,7 @@ func _build_lantern(root: Node3D) -> void:
 	root.add_child(flame)
 	var talk := DKInteractable.create(lantern, Vector3(0, 0.88, 0), Vector3(0.6, 1.8, 0.5), func() -> String: return tr("%s: konuş") % tr("Fenerli kadın"))
 	talk.collision_layer = DKInteractable.TALK_LAYER | 1
+	talk.wait = DKInteractable.TALK_WAIT
 	talk.used.connect(func(_steps: int) -> void: _meet())
 
 

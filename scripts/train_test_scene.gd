@@ -25,7 +25,7 @@ const REFUSALS := {
 	"not_stamped": "Önce Yol Fişini damgala.",
 }
 const HELP := {
-	View.WALK: "WASD, Shift: koş · Tık: kullan · H: korna · M: harita · V: dışarı · N: gar · G: gece · Esc",
+	View.WALK: "WASD, Shift: koş, Ctrl: eğil · Tık: kullan · H: korna · M: harita · V: dışarı · N: gar · G: gece · Esc",
 	View.DESK: "Tık: eline al · Sağ tık: çevir · K: kurallar · Boşluk: geri ver · E: kalk",
 	View.MAP: "",
 	View.LOG: "",
@@ -35,7 +35,9 @@ const HELP := {
 	View.INSPECT: "",
 	View.OUTSIDE: "Fare: çevir · V: içeri dön · N: sonraki gar · G: gündüz/gece",
 }
-const HELP_AFOOT := "WASD, Shift: koş · Tık: kullan · M: harita · N: gar · G: gece · Esc"   ## trenin dışında yürürken
+## Dış kameranın giremediği oylum: tren ve çevresindeki pay.
+const HULL := AABB(Vector3(-2.3, -2.0, -9.9), Vector3(4.6, 5.6, 36.8))
+const HELP_AFOOT := "WASD, Shift: koş, Ctrl: eğil · Tık: kullan · M: harita · N: gar · G: gece · Esc"   ## trenin dışında yürürken
 
 var drive: DKTrainDrive
 var data: DKDataLoader
@@ -68,6 +70,9 @@ var saves: DKSaveCard              ## yatakta açılan kayıt yuvaları
 
 var _hall := AudioStreamPlayer.new()   ## gar salonunun uğultusu
 var _orbit := Vector2(0.75, 0.16)
+var _orbit_kept := _orbit
+var _outside_side := 1.0      ## dış kameranın trenin hangi yanında olduğu: 1 doğu, -1 batı
+var _outside_at := Vector3.ZERO
 var _speech_time := 0.0
 var _joint := 0.0
 var _desk_blend := 0.0           ## 0 oyuncunun gözü, 1 masa başı
@@ -141,6 +146,7 @@ func _ready() -> void:
 	messages.clear()
 	add_child(sidearm)
 	sidearm.setup(player, comforts.hands)
+	boarding.player = player
 	sidearm.notice.connect(notify)
 	add_child(log_book)
 	log_book.setup(data, Vector3(1.12, 0.9, -8.03))
@@ -631,7 +637,7 @@ func state() -> Dictionary:
 		"player": INSIDE_SPOT if is_afoot() else player.position, "yaw": player.rotation.y, "pitch": player.camera.rotation.x,
 		"in_chair": player.seated and not comforts.on_toilet,
 		"boarding": boarding.state(), "comforts": comforts.state(), "log": log_book.state(), "marks": marks.items,
-		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index, "life": life.state(), "atmosphere": atmosphere.state(), "trip": trip.state(), "campaign": campaign.state(), "morning": life.morning}
+		"systems": systems.state(), "rounds": sidearm.rounds, "shells": [sidearm.boxed, sidearm.spare], "radio": radio.current, "tutorial": tutorial.index, "life": life.state(), "atmosphere": atmosphere.state(), "trip": trip.state(), "campaign": campaign.state(), "morning": life.morning}
 
 
 func restore(saved: Dictionary) -> void:
@@ -658,6 +664,8 @@ func restore(saved: Dictionary) -> void:
 	if saved.has("systems"):
 		systems.restore(saved["systems"])
 	sidearm.rounds = saved["rounds"]
+	var shells: Array = saved.get("shells", [DKSidearm.BOXED, 0])      # eski kayıtta yoktur
+	sidearm.restock(int(shells[0]), int(shells[1]))
 	if saved["radio"] >= 0:
 		radio.tune(saved["radio"])
 	# v0.05 kayıtlarında vagon dardı: oyuncu güvenli bir yere konur
@@ -957,6 +965,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					notify("Trene dışarıdan yalnızca içindeyken bakabilirsin.")
 				elif view == View.WALK:
 					set_outside(true)
+			KEY_R:
+				if view == View.WALK:
+					sidearm.reload()
 			KEY_N:
 				_jump_next()
 			KEY_G:
@@ -1140,9 +1151,28 @@ func _update_outside_camera() -> void:
 		offset.x = clampf(offset.x, -5.2, 7.6)
 	if world.in_tunnel():
 		offset = Vector3(clampf(offset.x, -2.4, 2.4), clampf(offset.y, 0.0, 3.6), offset.z)
-	_outside_camera.position = center + offset
-	_outside_camera.position.y = maxf(_outside_camera.position.y, DKWorldScroller.GROUND_Y + (2.4 if _last_station != "" and offset.x > 0.0 else 0.5))
+	var at := center + offset
+	at.y = maxf(at.y, DKWorldScroller.GROUND_Y + (2.4 if _last_station != "" and offset.x > 0.0 else 0.5))
+	at = _keep_outside(at)
+	_outside_camera.position = at
 	_outside_camera.look_at(center)
+
+
+## Dış kamera trenin içine giremez: yan duvara ya da çatıya dayanır. Öteki yana çatının üstünden veya burnun önünden geçilir.
+func _keep_outside(at: Vector3) -> Vector3:
+	var along := at.z > HULL.position.z and at.z < HULL.end.z
+	if along and at.y < HULL.end.y:
+		if _outside_at.y >= HULL.end.y and absf(at.x) < HULL.end.x:
+			at.y = HULL.end.y                                 # çatıdan iniyor
+		elif at.x * _outside_side < HULL.end.x:
+			if at.x * _outside_side < 0.0:
+				_orbit.x = _orbit_kept.x                      # duvara dayandı, öteki yana sıçramaz
+			at.x = _outside_side * HULL.end.x
+	if not along or at.y >= HULL.end.y or at.x * _outside_side >= HULL.end.x:
+		_outside_side = signf(at.x) if at.x != 0.0 else _outside_side
+	_orbit_kept = _orbit
+	_outside_at = at
+	return at
 
 
 func _update_sound(delta: float) -> void:
