@@ -3,9 +3,13 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.07**.
+Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.08**.
 
-## Sıradaki sürüme girecekler
+## v0.07 (27.12.2026)
+Windows dosyası: depoda `surumler/Km64-v0.07.exe`.
+
+**Yeni:**
+- [[35 Gün]]: gün sınırı kalktı; her günün genelgesi, yolcuları, sahneleri, gazetesi; yedi final
 - [[Kapı Masası]]: üç boyutlu bavul, eşyayı ele alma, soru, ihbar ve askerler
 - [[Sığınak ve Ses]]: yeni sesler, izleyen adam, vurulan kapı, konuşan yolcular
 - [[Görsel Dil]]: nokta nişan, incele, yumuşak hareket, küçültülmüş yazılar
@@ -13,6 +17,10 @@ Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazıl�
 - [[Garlar]]: işi olan gezenler, şehre açılan kapılar, içine girilen dükkânlar, çıkılabilen anıt
 - [[Yaşam Sistemi]]: birahane, kıraathane, dinlenme evi, isteğe bağlı gece seferi
 - [[İpuçları]]: vurulan kapının izi, makasçı ve önceki makinistin defteri
+- [[Garlar]]: Temra-2, Sevrak-6, Tayga-9, Krasna-7, Gorny-3 ve Sektör-9 kasabaları
+- [[Hat Haritası]]: yeniden kurulan on köy, 35 yol kenarı sahnesi, rastgele karşılaşmalar
+- [[Dünya Atlası]]: bayrak, arma, Başkan portresi
+- [[Görsel Dil]]: Sessiz arayüz, Barlow ve Courier Prime yazılar, karlı 64 levhalı masaüstü simgesi
 
 ## v0.06 (26.12.2026)
 Windows dosyası: depoda `surumler/Km64-v0.06.exe`.
