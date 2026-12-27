@@ -97,7 +97,7 @@ func _stall_rows() -> Array:
 
 
 func _town(town_config: Dictionary, stalls: Dictionary) -> void:
-	town = DKTown.new(root, town_config, _door_z(), rear(), config["building"], _front, _smoke)
+	town = DKTown.new(root, town_config, float(config["hall"]["town_door"]), rear(), config["building"], _front, _smoke)
 	for clock in town.hands:
 		var spot: Transform3D = clock[0]
 		_clock_hands(spot * Vector3(0, 0, 0.12), clock[1])

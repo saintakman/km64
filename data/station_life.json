@@ -111,7 +111,7 @@
         "parts": [
           {"part": "ticket", "z": 8.4, "width": 3.2, "sign": "KONTROL", "bars": true, "color": "#3b4640"},
           {"part": "turnstiles", "z": 12.1, "x": [3.5, 4.6], "rail": [[2.1, 3.4], [4.7, 6.6]]},
-          {"part": "mask_lockers", "z": 12.9, "count": 9},
+          {"part": "mask_lockers", "z": 12.9, "count": 6},
           {"part": "punch_clock", "wall": "right", "at": 3.3, "text": "KARTINI BAS"},
           {"part": "air_gauge", "wall": "back", "at": 20.4, "y": 2.1, "text": "HAVA ÖLÇÜMÜ · KÜKÜRT"},
           {"part": "benches", "x": 3.0, "z": [18.4], "color": "#59625c"},
@@ -126,7 +126,7 @@
         "people": {"sitting": 3, "queue": 3, "walker": 2, "stand": 3, "soldier": 3, "crowd": ["worker", "worker", "miner", "smith"]},
         "exhibits": {
           "punch_clock": ["Kart saati", "Her vardiyanın kartı ayrı. Birkaç göz boş, boşların adı kazınmış."],
-          "mask_lockers": ["Maske dolapları", "\"Siren çalarsa: önce maske, sonra çocuk.\" Dokuz dolap, dokuz maske. Hepsi kullanılmış."],
+          "mask_lockers": ["Maske dolapları", "\"Siren çalarsa: önce maske, sonra çocuk.\" Altı dolap, altı maske. Hepsi kullanılmış."],
           "air_gauge": ["Hava saatleri", "Üç ibre de kırmızıda. Camların üstüne \"normal\" diye kâğıt yapıştırılmış."]
         }
       }
@@ -147,7 +147,7 @@
       "glow_strength": 0.08,
       "snow": 3800,
       "hall": {
-        "z": [3, 13], "town_door": 9.8,
+        "z": [3, 13], "town_door": 9.2,
         "height": 3.1,
         "wall": "#6b4c30",
         "surface": {"wall": "kutuk", "tint": "#e8d2b0", "floor": "tahta", "floor_tint": "#94714a", "ceiling": "tahta", "ceiling_tint": "#9c7c58", "trim": "#3a2615", "beams": 5},
@@ -155,9 +155,9 @@
         "parts": [
           {"part": "ticket", "z": 4.9, "width": 2.4, "sign": "KASA", "color": "#5b3d22"},
           {"part": "fireplace", "wall": "right", "at": 2.35},
-          {"part": "long_table", "x": 2.95, "z": 10.6, "length": 1.9},
+          {"part": "long_table", "x": 2.95, "z": 10.9, "length": 1.9},
           {"part": "antlers", "wall": "left", "at": 1.35, "y": 2.05},
-          {"part": "timetable", "at": 7.3, "y": 2.05, "width": 2.1},
+          {"part": "timetable", "at": 7.1, "y": 2.05, "width": 2.1},
           {"part": "saws", "wall": "left", "at": 3.4, "y": 2.0},
           {"part": "log_slice", "wall": "back", "at": 12.05, "y": 1.75},
           {"part": "woodpile", "x": 0.32, "z": 11.7},

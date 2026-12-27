@@ -21,6 +21,7 @@ func _run() -> void:
 	await process_frame
 	await _check_halls()
 	await _check_town()
+	await _check_every_town()
 	await _check_line()
 	await _check_systems()
 	_check_doors()
@@ -78,6 +79,37 @@ func _check_town() -> void:
 	var people: Array = station.people.filter(func(f: DKFigure) -> bool: return station.is_in_town(f.global_position))
 	_check(people.size() >= 12, "kasabada %d kişi var" % people.size())
 	_check(station._builder.town.exhibits.size() >= 6, "kasabada bakılacak %d yer var" % station._builder.town.exhibits.size())
+
+
+## Yedi garın yedisinde: oyuncu salonun arka kapısından yürüyüp çıkabiliyor, perondan her kapıya, dükkâna ve tezgâha yol var.
+func _check_every_town() -> void:
+	var player: DKPlayerController = scene.player
+	for stop in scene.data.route_map["stations"]:
+		var code := str(stop["code"])
+		scene.stop_at(code)
+		await process_frame
+		var station: DKStation = scene.world.station(code)
+		var builder: DKStationBuilder = station._builder
+		var hall: DKStationHall = builder.hall
+		var door: Array = hall.town_door()[0]
+		player.position = Vector3(hall.space.end.x - 0.9, DKStationBuilder.PLATFORM + 0.02, (door[0] + door[1]) * 0.5)
+		player.rotation.y = -PI * 0.5
+		_hold(KEY_W, true)
+		for i in 180:
+			await physics_frame
+		_hold(KEY_W, false)
+		_check(station.is_in_town(player.global_position) and player.position.x > builder.rear() + 3.0, "%s: salondan kasabaya yürünüyor: %s" % [code, player.position])
+		var map := builder.ground_map()
+		var platform := Vector3(4.8, DKStationBuilder.PLATFORM, -3.0)
+		var ends := {}
+		for i in builder.town.doors.size():
+			ends["kapı %d" % i] = builder.town.doors[i].front()
+		for shop in builder.town.shops:
+			ends["dükkân " + shop.id] = shop.transform * shop.doorstep()
+		for stall in builder.town.stalls:
+			ends["tezgâh " + str(stall["id"])] = stall["at"]
+		var closed := ends.keys().filter(func(what: String) -> bool: return map.path(platform, ends[what]).is_empty())
+		_check(ends.size() > 0 and closed.is_empty(), "%s: perondan %d yere yol var %s" % [code, ends.size(), closed])
 
 
 func _check_line() -> void:
