@@ -1,6 +1,14 @@
 # Değişiklik Günlüğü
 
 ## Yayımlanmamış
+- **35 gün:** Gün sınırı kalktı. Her günün genelgesi, telsizi, yolcuları, sahneleri, gazetesi ve gün sonu notu var; yedi final oynanır (`scripts/campaign.gd`, `data/campaign.json`, `story_scenes.json`).
+- **Altı kasaba:** Temra-2, Sevrak-6, Tayga-9, Krasna-7, Gorny-3 ve Sektör-9'un arka kapısı açıldı (`data/towns.json`, `town_life.json`). Dükkânlar garda dururken de açık, süre rötara yazılır.
+- **Yol:** on köy yeniden kuruldu, 35 yol kenarı sahnesi, 17 rastgele karşılaşma (`data/villages.json`, `roadside.json`, `road_meetings.json`).
+- **Devlet:** bayrak, arma, Başkan portresi, bayraklı harita (`assets/state/`, `assets/posters/`).
+- **Mesajlar:** Merkez telsiz sesiyle düz, olaylar daktilo sesiyle italik yazar (`scripts/messages.gd`). Karda yürüme sesi yumuşadı.
+- **Denge:** Aynı gün kaçan hatalar şüpheyi en çok 1 artırır; Liyakat eşiği 12'den 30'a çıktı.
+- **Düzeltmeler:** Gün 3'ten sonra durak listesi boş kalıp oyun çöküyordu; rüşvet alanı olmayan yolcuda masa hata veriyordu.
+- **Bot ve test:** `tools/oyun_botu.gd` oyunu baştan sona oynar; `campaign_test` 35 günün tutarlılığını ölçer.
 - **Konsol:** göstergeler, simgeli ve öbekli on iki tuş ve yeni hız kolu tek gövdede (`scripts/cab_console.gd`, `cab_panel.gd`). Radyo oturulan yerden uzanılır.
 - **Vagon:** tuvalet çay köşesine kaydı, yatak bölümü genişledi, kabin ve pencere perdeleri (`scripts/curtain.gd`), sürgülü gardırop. Kurşun delikleri bir süre sonra kaybolur.
 - **Eşya:** incelenen nesnelerin arkası var, bavul çeşitleri arttı, kupa kulpundan tutulur.

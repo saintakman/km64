@@ -41,7 +41,18 @@ Ayar: `station_life.json` içinde `hall` (`parts`, `pictures`, `exhibits`). Kod:
 ## Korvan kasabası
 Korvan salonunun arka kapısından **Gar Meydanı**'na çıkılır, sahne değişmez. Ortada feneri yanan Hat İşçisi Anıtı, çevresinde Tarife Dairesi, Yıldız Sineması, dükkânlar, tramvay ve durağı, tezgâhlar, ilan tahtası, telefon kulübesi, arkada iki avlu. Anıtın kaidesine çıkılır. Yaklaşık 40 kişi yaşar. Yedi dükkânın içine girilir → [[Yaşam Sistemi]]. **Gar lojmanı** gece kapı vurulana kadar kilitlidir → [[Sığınak ve Ses]]. Bakılan yerler tek cümle söyler, ipucu taşımaz.
 
-**Uzun vadeli plan:** Her garın arkasında kendi karakterine göre bir yerleşke olacak. Şimdilik yalnızca Korvan'ınki var.
+## Öteki kasabalar
+Her garın arka kapısı kendi yerleşkesine açılır.
+
+| Kasaba | Yerleşim | Yalnızca orada |
+| :-- | :-- | :-- |
+| Korvan | Gar Meydanı | Sinema, kitapçı, kıraathane, dinlenme evi |
+| Temra-2 · Baraj Mahallesi | Ahşap evler, pazar, donmuş göl, ufukta baraj | Kahvehane, balık tezgâhı, buzda balıkçılar, 1 No'lu çark |
+| Sevrak-6 · İşçi Bloğu 3 | Beton bloklar, borular, vardiya otobüsü | İşçi lokantası, kültür köşesinde kâğıt, avluda karaborsa, sansürlü posta |
+| Tayga-9 · Tomruk Kampı | Kütük evler, büyük ateş, tomruk yığınları | Pansiyon, av tezgâhı, çam votkası |
+| Krasna-7 · Madenci Sırası | Tuğla sıra evler, kuyu kulesi, vagonet yolu | İşçi Kulübü'nün arka salonu, Birahane 84, madenci duvarı |
+| Gorny-3 · Taş Sokağı | Taş evler, ocak basamakları, bitmemiş dev baş | Dört masalı lokanta, taş oyuncak tezgâhı |
+| Sektör-9 · Kapalı Yerleşim | Çift tel, projektör, barakalar, tören alanı | Dağıtım penceresi, sessiz yemekhane; çocuk yok |
 
 Peronda ve salonda insan uğultusu yok: rüzgâr, uzak ayak sesi, saat, yankı (`tools/gar_sesleri.py`).
 
@@ -49,7 +60,7 @@ Peronda ve salonda insan uğultusu yok: rüzgâr, uzak ayak sesi, saat, yankı (
 1. `data/towns.json` içine garın koduyla yeni bir bölüm yaz: meydan, sokaklar, binalar, eşyalar, insanlar, sözler. KORVAN örnektir.
 2. `station_life.json` içinde garın `hall` bölümüne `town_door` (arka kapının yeri) ekle.
 3. Yeni bir eşya gerekiyorsa `scripts/town.gd` içine `_thing_<ad>` yaz.
-4. İçine girilen dükkân: binaya `towns.json` içinde `shop` ver, odayı `rooms` altında tanımla, eşyasını `scripts/shop_rooms.gd` içine `_room_<ad>` olarak yaz. Tezgâhtaki satış `life.json` içinde aynı `shop` adıyla bağlanır.
+4. İçine girilen dükkân: binaya `towns.json` içinde `shop` ver, odayı `rooms` altında tanımla, eşyasını `scripts/shop_rooms.gd` içine `_room_<ad>` olarak yaz. Tezgâhtaki satış `town_life.json` (Korvan: `life.json`) içinde aynı `shop` adıyla bağlanır.
 5. Adları `translations.json` içine ekle, `route_test`, `clipping_test` ve `language_test` koş.
 
 ## Yeni gar parçası eklemek

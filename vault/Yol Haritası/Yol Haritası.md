@@ -17,8 +17,9 @@ Depo: https://github.com/saintakman/km64
   - [ ] Üç vagon, makinistin eşyaları ve harita → [[MV-761]], [[Sığınak ve Ses]], [[Hat Haritası]] (ilk taslak hazır)
   - [ ] Seyir defteri ile tek bir karanlık köy ve `ERR_ORIGIN_CLAIM` → [[Seyir Defteri]] (ilk hali hazır, sorgu kartları yok)
 - [ ] **Faz 1 — Görsel ve ses kimliği.** → [[Görsel Dil]]
-- [ ] **Yaşam sistemi (GDD v4.3).** Önce tek tam gün (oynanıyor, v0.06), eğlenceliyse 2. gün → [[Yaşam Sistemi]]
+- [x] **Yaşam sistemi (GDD v4.3).** 35 günün hepsi oynanıyor → [[Yaşam Sistemi]]
 - [ ] **Faz 2 — Gün 1 Vertical Slice.** → [[İlk 6 Gün Yolcuları]]
+- [ ] **35 günün hikâyesi ve yedi kasaba.** Oynanıyor, kişinin denemesi bekleniyor → [[35 Gün]]
 - [ ] **Faz 3 — A katmanı (Bölüm 1–2), sonra B katmanı (Bölüm 3–4).** → [[Kampanya Haftaları]]
 - [ ] **Faz 4 — Cila, Steam demosu (Gün 1–3).**
 

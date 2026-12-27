@@ -17,6 +17,8 @@ Km 64 hikâyesi anlatılmaz, belgelerden, gazete küpürlerinden, telsiz cızır
 - [[Belirsiz Anlar]] — en fazla 3, hiçbiri doğrulanmaz
 - [[Örtbas Maddeleri]] — genelgelerin sakladığı şeyler
 - [[İpuçları]] — 12 kaynak, 4 kanal
+- [[35 Gün]] — günlerin tamamı
+- [[Dünya Atlası]] — devlet, komşular, siyasi akış
 - [[Finaller]] — 7 son
 
 ## Bağlantılar

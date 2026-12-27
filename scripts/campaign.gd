@@ -694,11 +694,18 @@ func _on_decided(passenger: Dictionary, decision: String) -> void:
 		return
 	_outcome(passenger, "approve")
 	for error in passenger.get("errors", []):
-		var risk := int(error.get("suspicion_if_approved", 0))
-		if risk > 0 and not passenger.get("is_story", false):
-			_scene.life.campaign.apply_outcome({"suspicion": risk})
+		if int(error.get("suspicion_if_approved", 0)) > 0 and not passenger.get("is_story", false):
+			_log_mistake()
 	if passenger.get("archetype", "") == "smuggler" and not passenger.get("errors", []).is_empty() and not passenger.get("is_story", false):
 		_scene.life.campaign.apply_outcome({"news_flag": "missing_courier"})
+
+
+## Merkez gün sonunda tek rapor yazar: aynı gün kaçan belge hataları şüpheyi en çok config.mistakes.per_day artırır.
+func _log_mistake() -> void:
+	var logged := int(done.get("mistakes", 0))
+	if logged < int(config["mistakes"]["per_day"]):
+		done["mistakes"] = logged + 1
+		_scene.life.campaign.apply_outcome({"suspicion": 1})
 
 
 func _outcome(passenger: Dictionary, decision: String) -> void:

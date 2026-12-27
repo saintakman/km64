@@ -2,7 +2,7 @@ extends SceneTree
 ## Km 64 — oyunu baştan sona oynayan bot. Belge kontrolü, telsiz, karşılaşma, arıza, imza, akşam ve uyku oyuncunun kullandığı
 ## düğme ve kartlardan geçer; hata, takılma ve boş kalan metin raporlanır.
 ## Çalıştırma: godot --headless --fixed-fps 10 --script res://tools/oyun_botu.gd -- huy=memur [gun=35] [sur=1] [tohum=1] [yaz=/tmp/rapor.json]
-## huy: memur (kurala uyar), merhamet (herkesi alır), kacakci (rüşvet), kuzey, iz (ipucu), umursamaz. sur=1: garların arasını atlamadan sürer.
+## huy: memur (kurala uyar), merhamet (herkesi alır), kacakci (rüşvet), kuzey, iz (ipucu), safdil (hikâyedekileri geçirir), siradan (arada yanılır), umursamaz. sur=1: garların arasını atlamadan sürer.
 
 const PATIENCE := 900                ## bir adımın ilerlemeden sürebileceği kare
 ## Huyların tartısı: seçimlerin sonuçlarına verilen ağırlık.
@@ -13,6 +13,8 @@ const TASTES := {
 	"kuzey": {"north_line_trust": 6, "clue": 3, "suspicion": -3, "switch": "side_line"},
 	"iz": {"clue": 9, "yuri_trust": 6, "suspicion": -4, "switch": "rusted_line"},
 	"umursamaz": {"switch": "main_line"},
+	"safdil": {"humanity": 3, "suspicion": -6, "switch": "main_line"},
+	"siradan": {"suspicion": -3, "switch": "main_line"},
 }
 
 var scene: Node3D
@@ -175,7 +177,7 @@ func _judge(passenger: Dictionary) -> void:
 		scene.ask(question["id"]) if not question["id"] in ["open_bag", "report", "contraband", "bribe"] else null
 	if scene.questions.questions.size() > 11:
 		_problem("soru listesi taştı: %d" % scene.questions.questions.size())
-	if int(passenger.get("bribe_amount", 0)) > 0 and args["huy"] == "kacakci":
+	if int(passenger.get("bribe_amount", 0)) > 0 and args["huy"] == "kacakci" and int(life.campaign.stats["suspicion"]) < 5:
 		scene.ask("bribe")
 	var clean: bool = passenger.get("errors", []).is_empty()
 	var item: String = scene.boarding.inspection.contraband_of(passenger)
@@ -186,6 +188,12 @@ func _judge(passenger: Dictionary) -> void:
 		"kuzey", "iz", "kacakci":
 			if passenger.get("is_story", false) or passenger.get("bribed", false):
 				decision = _best_outcome(passenger)
+		"safdil":
+			if passenger.get("is_story", false):
+				decision = "approve"
+		"siradan":
+			if rng.randf() < 0.12:
+				decision = "reject" if decision == "approve" else "approve"
 		"umursamaz":
 			decision = "approve" if rng.randf() < 0.6 else "reject"
 		"memur":
@@ -194,7 +202,8 @@ func _judge(passenger: Dictionary) -> void:
 				await _frames(20)
 				return
 	for document in scene.desk.documents:
-		document.set("decision", decision)
+		if document.doc_key == "travel_slip":      # yalnızca sefer fişi damgalanır
+			document.set("decision", decision)
 	var was: Dictionary = scene.boarding.current
 	scene.desk.hand_back_all()
 	if not await _until(func() -> bool: return scene.boarding.current != was, "yolcu belgesini almadı"):

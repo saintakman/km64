@@ -22,7 +22,7 @@ GDD v4.3. Oyuncu yalnızca bir treni işletmemeli; o trenin içinde kendisine ai
 ## Gün 1 (oynanıyor)
 07:10 uyanma, Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza (yat ya da gece seferini kendin sür) → Korvan, maaş → akşam şehirde → yatak → gazete → mesai kartı.
 
-**2. gün kapalıdır.** Eğlenceliyse genişletilir.
+Uyuyunca Gün 2 başlar; 35 günün hepsi oynanır. Bkz. [[35 Gün]].
 
 | Yer | Ne var |
 | :-- | :-- |
@@ -62,15 +62,17 @@ Battaniye, roman ve kartpostal kabinde görünür. Kaynak: `data/life.json`, kod
 Eş Vera, çocuk Misha ve anne köyde. Her mektup para istemez, çoğu sıradan haberdir. Gönderilen ve gönderilmeyen paranın sonucu sonraki mektuplarda görünür, kimse suçlamaz.
 
 ## Kasabalar
-| Kasaba | Karakter | Sıra |
+| Kasaba | Yerleşim | Yalnızca orada |
 | :-- | :-- | :-- |
-| Korvan | Başkent | 1 (açık) |
-| Temra-2 | Küçük kasaba | 2 |
-| Sevrak-6 | Sanayi | sonra |
-| Tayga-9 | Orman | sonra |
-| Krasna-7 | Maden | sonra |
-| Gorny-3 | Dağ | sonra |
-| Sektör-9 | Kapalı bölge | sonra |
+| Korvan | Gar Meydanı | Sinema, kitapçı, kıraathane, dinlenme evi |
+| Temra-2 · Baraj Mahallesi | Ahşap evler, pazar, donmuş göl, ufukta baraj | Kahvehane, balık tezgâhı, buzda balıkçılar, 1 No'lu çark |
+| Sevrak-6 · İşçi Bloğu 3 | Beton bloklar, borular, vardiya otobüsü | İşçi lokantası, kültür köşesinde kâğıt, avluda karaborsa, sansürlü posta |
+| Tayga-9 · Tomruk Kampı | Kütük evler, büyük ateş, tomruk yığınları | Pansiyon, av tezgâhı, çam votkası |
+| Krasna-7 · Madenci Sırası | Tuğla sıra evler, kuyu kulesi, vagonet yolu | İşçi Kulübü'nün arka salonu, Birahane 84, madenci duvarı |
+| Gorny-3 · Taş Sokağı | Taş evler, ocak basamakları, bitmemiş dev baş | Dört masalı lokanta, taş oyuncak tezgâhı |
+| Sektör-9 · Kapalı Yerleşim | Çift tel, projektör, barakalar, tören alanı | Dağıtım penceresi, sessiz yemekhane; çocuk yok |
+
+Akşam ve serbest saatte gezilir. Gün 2'den sonra vardiyada da: tren garda durdukça dükkânlar açık, harcanan dakika rötar payından (45 dk) düşer. Mallar döneme göre değişir (8–26 yabancı mal, 27'den sonra darlık). Kaynak: `data/town_life.json`.
 
 ## Sınırlar
 - **Kumar:** bahsi oyuncu koyar, ihtimal yazar, bir gecede en çok 20 R kaybedilir, borç en çok 60 R.
