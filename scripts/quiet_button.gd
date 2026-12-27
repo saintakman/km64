@@ -5,6 +5,7 @@ extends Button
 const SPEED := 6.0
 
 var line_color := Color.WHITE
+var underline := true             ## hat üstündeki düğmelerde çizgi yerine tren gösterir
 
 var _line := 0.0
 
@@ -25,6 +26,13 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Seçili değilken ve seçiliyken yazının rengi.
+func tint(rest: Color, lit: Color) -> void:
+	add_theme_color_override("font_color", rest)
+	for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		add_theme_color_override(state, lit)
+
+
 ## Yazının düğme içindeki yeri.
 func words_rect() -> Rect2:
 	var font_size := get_theme_font_size("font_size")
@@ -39,6 +47,6 @@ func words_rect() -> Rect2:
 
 
 func _draw() -> void:
-	if _line > 0.0:
+	if underline and _line > 0.0:
 		var words := words_rect()
 		draw_rect(Rect2(words.position.x, words.end.y + 2.5, words.size.x * smoothstep(0.0, 1.0, _line), 1.25), line_color)
