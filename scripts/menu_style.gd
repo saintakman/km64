@@ -78,6 +78,15 @@ static func link(parent: Node, text: String, rect: Rect2, font_size := SMALL_SIZ
 	return out
 
 
+## Hat çizgisindeki bir durağın düğmesi.
+static func stop(parent: Node, track: DKLineTrack, index: int, text: String, rect: Rect2, font_size: int, align := HORIZONTAL_ALIGNMENT_LEFT) -> DKQuietButton:
+	var out := link(parent, text, rect, font_size, align)
+	out.underline = false
+	out.tint(SOFT, WHITE)
+	track.follow(out, index)
+	return out
+
+
 static func glass_box() -> StyleBoxFlat:
 	return box(GLASS, GLASS, 0)
 

@@ -1,6 +1,11 @@
 # Değişiklik Günlüğü
 
 ## Yayımlanmamış
+
+## v0.08
+- **Hat çizgisi:** Esc ekranı, ana menü, kayıtlı oyunlar ve sürüş göstergesi aynı dili kullanır: seçenekler durak, seçim kırmızı trendir (`scripts/line_track.gd`).
+- **Esc ekranı** küçüldü; solda saat, gün, yer, sıradaki gar ve son kayıt yazar. İlerlemeyi silebilen seçenekler kesik raydadır (`scripts/pause_menu.gd`).
+- **Kayıtlar:** dolu yuva dolu durak, boş yuva soluk duraktır (`scripts/save_card.gd`).
 - **Bavul:** kapalı ya da aralanan bavuldan eşya taşmaz; içindekiler kapak kalktıkça kabarır. Çıkın artık tepesinden düğümlü kapanır. Kenara konan giysiler bavul kapanırken içeri girer (`scripts/bag_model.gd`, `bag_view.gd`).
 
 ## v0.07

@@ -1295,6 +1295,10 @@
   "en": "Left click: open the desk · Right click: close the door",
   "de": "Linksklick: Tisch aufklappen · Rechtsklick: Tür schließen"
  },
+ "Son kayıt %s": {
+  "en": "Last save %s",
+  "de": "Gespeichert %s"
+ },
  "Son kayıttan sonraki ilerleme silinir.": {
   "en": "Progress since the last save will be lost.",
   "de": "Alles seit dem letzten Speichern geht verloren."
@@ -1934,10 +1938,6 @@
  "Yol Fişini eline al. Sağdan Onay ya da Red seç (1, 2), fişin ön yüzüne bas.": {
   "en": "Pick up the Travel Slip. Choose Approve or Reject on the right (1, 2) and stamp the front.",
   "de": "Nimm den Reiseschein. Wähle rechts Ja oder Nein (1, 2) und stemple die Vorderseite."
- },
- "Mola, sefer 761 bekliyor": {
-  "en": "Paused, train 761 is waiting",
-  "de": "Pause, Zug 761 wartet"
  },
  "Yatak": {
   "en": "Bed",

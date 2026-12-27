@@ -23,6 +23,7 @@ Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabel
 ## Ekran arayüzü (Sessiz)
 Kutu ve çerçeve yok, sahnenin üstünde ince beyaz yazı var. Ekranda sürekli yalnızca saat durur. **Tab** günü, görevi, parayı ve tuşları açar; görev ya da para değişince kendiliğinden kısa süre görünür. Sürerken hız, kol ve sıradaki garın çizgisi eklenir. Konuşma, üstünde konuşanın adıyla altyazı gibi çıkar. Seçili satırın altı çizilir. Kâğıtlar (mektup, görev kâğıdı, pusula) gerçek kâğıt gibi durur. Kod: `scripts/quiet_hud.gd`, `scripts/quiet_button.gd`, `scripts/menu_style.gd`.
 
+- **Hat çizgisi:** Esc ekranı, ana menü, kayıtlı oyunlar ve sürüş göstergesi aynı çizgiyi kullanır. Seçenek bir duraktır, seçim oraya kayan kırmızı trendir. İlerlemeyi silebilen seçenekler kesik raydadır, boş kayıt yuvası soluk duraktır. Konuşmada ve kapı masasında kullanılmaz (`scripts/line_track.gd`).
 - **Nişan:** yarı saydam küçük nokta, halkası yoktur; eşyanın üstüne ya da çok yakınına gelince yanında ad ve iş yazar (`scripts/aim_ring.gd`).
 - **Ele alınan eşya:** arka plan flu, eşya ortada, adı ve cümlesi sağda; kutu yok (`scripts/inspect_view.gd`).
 
@@ -30,7 +31,7 @@ Kutu ve çerçeve yok, sahnenin üstünde ince beyaz yazı var. Ekranda sürekli
 Ekrandaki ve dünyadaki hareketler yavaş başlar, yavaş biter: yürüyüş, bakış, kapılar, bavul kapağı, ele alma. Kamera sallanması ayardan kapatılır.
 
 ## Açılış ekranı ve ikon
-Gündüz, sisin içinde karlı çamlar ve aralarından gelen tren; üstte ince **Km 64**, altında "Sefer 761, 1987 kışı". Menü altta tek sıradır. Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Üstünde ana menü durur → [[Oyunun Girişi]]. Masaüstü simgesi gece karında duran, üstü karlı **64** levhalı siyah-beyaz kilometre direğidir (`tools/simge/`, `assets/icon/`).
+Gündüz, sisin içinde karlı çamlar ve aralarından gelen tren; üstte ince **Km 64**, altında "Sefer 761, 1987 kışı". Menü altta, bir hattın durakları gibi tek sıradır. Üstüne kar yağar. Resim oyunun içinden çekilir, dışarıdan görsel kullanılmaz. Üstünde ana menü durur → [[Oyunun Girişi]]. Masaüstü simgesi gece karında duran, üstü karlı **64** levhalı siyah-beyaz kilometre direğidir (`tools/simge/`, `assets/icon/`).
 
 ## Tablolar ve afişler
 Trende, gar cephelerinde ve salonlarda devlet afişleri, manzara tabloları, genelgeler. Hepsi bizim çizimimiz (`tools/afisler.py`, `scripts/poster.gd`). Gerçek afiş ya da amblem kopyalanmaz. 22 afiş, 5 tablo; trende aynı afiş iki kez asılmaz.

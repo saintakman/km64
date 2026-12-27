@@ -29,6 +29,7 @@ func _run() -> void:
 
 	_check(title._music.playing and title._music.stream.loop, "menü müziği çalıyor")
 	_check(title._buttons["continue"].disabled and title._buttons["load"].disabled, "kayıt yokken Devam et ve Kayıtlı oyunlar kapalı")
+	_check(title._track.faint == [0, 2] and title._track.stops.size() == DKTitleScreen.ENTRIES.size(), "kapalı seçeneklerin durağı soluk")
 	title.press("settings")
 	_check(title.settings.visible, "ayarlar açılıyor")
 	var language: String = DKSettings.values["language"]

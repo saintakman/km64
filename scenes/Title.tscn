@@ -81,7 +81,7 @@ offset_bottom = 24.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_small")
 theme_override_font_sizes/font_size = 11
-text = "v0.07"
+text = "v0.08"
 horizontal_alignment = 2
 
 [node name="Shade" type="ColorRect" parent="."]

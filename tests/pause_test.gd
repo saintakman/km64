@@ -24,6 +24,12 @@ func _run() -> void:
 	scene.drive.speed_kmh = 70.0
 	await _press(KEY_ESCAPE)
 	_check(menu.visible and paused, "Esc menüyü açıyor, oyun duruyor")
+	_check(menu._words["clock"].text == scene.drive.clock_text() and menu._words["day"].text != "" and menu._words["place"].text != "", "solda saat, gün ve yer yazıyor")
+	menu._buttons["settings"].grab_focus()
+	await create_timer(0.8).timeout
+	_check(menu._track.train.is_equal_approx(menu._track.stops[2]), "kırmızı tren seçilen durağa kayıyor")
+	for id in menu._buttons:
+		_check(menu._buttons[id].position.x > menu.LINE.x + 5.0, "%s yazısı çizginin üstüne binmiyor" % id)
 	var km: float = scene.drive.km
 	var clock: float = scene.drive.clock_seconds
 	await create_timer(0.6).timeout
@@ -35,6 +41,7 @@ func _run() -> void:
 	menu.settings.step("fov", 1)
 	_check(is_equal_approx(scene.player.look_scale, DKSettings.values["mouse_speed"] / 100.0) and DKSettings.values["mouse_speed"] != before["mouse_speed"], "fare hızı değişiyor")
 	_check(is_equal_approx(scene.player.camera.fov, DKSettings.values["fov"]) and DKSettings.values["fov"] != before["fov"], "bakış açısı değişiyor")
+	_check(menu._spine.visible and not menu._card.visible, "ayarlar açıkken duraklar gizli, çizgi yerinde")
 	menu.settings.step("mouse_speed", -1)
 	menu.settings.step("fov", -1)
 	await _press(KEY_ESCAPE)

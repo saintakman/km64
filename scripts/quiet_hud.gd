@@ -22,8 +22,7 @@ var _lever: Label
 var _limit: Label
 var _from: Label
 var _to: Label
-var _track := Control.new()
-var _part := 0.0
+var _track := DKLineTrack.new()
 var _money := -1
 var _peek_money := 0.0
 var _peek_goal := 0.0
@@ -46,11 +45,10 @@ func _ready() -> void:
 	_lever = DKMenuStyle.words(self, "", Rect2(438, 52, 180, 12), 9, HORIZONTAL_ALIGNMENT_RIGHT)
 	_limit = DKMenuStyle.words(self, "", Rect2(438, 64, 180, 12), 9, HORIZONTAL_ALIGNMENT_RIGHT, DKMenuStyle.ROSE)
 	_track.size = size
-	_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_track.draw.connect(_draw_track)
+	_track.stops = [Vector2(LINE_X.x, LINE_Y), Vector2(LINE_X.y, LINE_Y)]
 	add_child(_track)
-	_from = DKMenuStyle.words(_track, "", Rect2(LINE_X.x, 21, 118, 11), 8)
-	_to = DKMenuStyle.words(_track, "", Rect2(LINE_X.y - 170, 21, 170, 11), 8, HORIZONTAL_ALIGNMENT_RIGHT)
+	_from = DKMenuStyle.words(_track, "", Rect2(LINE_X.x - 2, 23, 118, 11), 8)
+	_to = DKMenuStyle.words(_track, "", Rect2(LINE_X.y - 168, 23, 170, 11), 8, HORIZONTAL_ALIGNMENT_RIGHT)
 	for part in [_clock, _rest, _cash, _speed, _lever, _limit, _from, _to, _goal]:
 		part.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	for part in [_rest, _goal, _cash]:
@@ -88,21 +86,11 @@ func refresh(delta: float, state: Dictionary) -> void:
 		_from.text = state["from"]
 		if state["to"] != "":
 			_to.text = state["to"]
-		_part = state["part"]
-		_track.queue_redraw()
+		_track.put(Vector2(lerpf(LINE_X.x, LINE_X.y, state["part"]), LINE_Y))
 
 
 func _fade(part: Control, shown: bool, delta: float) -> void:
 	part.modulate.a = move_toward(part.modulate.a, 1.0 if shown else 0.0, delta * 4.0)
-
-
-func _draw_track() -> void:
-	_track.draw_line(Vector2(LINE_X.x, LINE_Y), Vector2(LINE_X.y, LINE_Y), Color.WHITE, 1.0, true)
-	for x in [LINE_X.x, LINE_X.y]:
-		_track.draw_circle(Vector2(x, LINE_Y), 2.0, Color.WHITE, true, -1.0, true)
-	var at := Vector2(lerpf(LINE_X.x, LINE_X.y, _part), LINE_Y)
-	_track.draw_circle(at, 4.0, Color(1, 1, 1, 0.35), true, -1.0, true)
-	_track.draw_circle(at, 2.4, Color.WHITE, true, -1.0, true)
 
 
 func _fade_rect(rect: Rect2, top: Color, bottom: Color) -> void:

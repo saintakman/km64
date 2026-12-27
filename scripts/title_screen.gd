@@ -1,11 +1,12 @@
 class_name DKTitleScreen
 extends Control
-## Ana menü: sisin içindeki tren, ortada oyunun adı, altta tek sıra düğme ve menü müziği. Motorun açılış resmi (assets/title/acilis.png) bu ekranın
+## Ana menü: sisin içindeki tren, ortada oyunun adı, altta hattın durakları gibi dizilen seçenekler ve menü müziği. Motorun açılış resmi (assets/title/acilis.png) bu ekranın
 ## menüsüz hâlidir, geçiş görünmez. Tren sahnesi arkada yüklenir. Resimler tools/acilis_gorseli.gd ile oyunun içinden çekilir.
 
 const GAME := "res://scenes/TrainTest.tscn"
 const MUSIC := preload("res://assets/audio/music/menu.ogg")
 const FADE_SECONDS := 1.2
+const LINE := Vector2(58, 304)     ## ilk durak
 const ENTRIES := {
 	"continue": "Devam et", "new": "Yeni oyun", "load": "Kayıtlı oyunlar", "settings": "Ayarlar", "credits": "Emeği geçenler", "quit": "Çıkış"}
 const CREDITS := [
@@ -22,6 +23,7 @@ var saves: DKSaveCard
 
 var _buttons := {}
 var _menu := Control.new()
+var _track := DKLineTrack.new()
 var _starting := false
 var _asked := false              ## yeni oyun otomatik kaydı silecek, onay bekleniyor
 var _note: Label
@@ -121,26 +123,21 @@ func _build() -> void:
 	_menu.size = Vector2(640, 360)
 	_menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_menu)
-	var row := HBoxContainer.new()
-	row.position = Vector2(30, 306)
-	row.size = Vector2(580, 28)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 0)
-	_menu.add_child(row)
+	_menu.add_child(_track)
+	var pitch := (640.0 - 2.0 * LINE.x) / (ENTRIES.size() - 1)
+	_track.stops = range(ENTRIES.size()).map(func(i: int) -> Vector2: return LINE + Vector2(i * pitch, 0))
 	for id in ENTRIES:
-		if not _buttons.is_empty():
-			var gap := Control.new()
-			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(gap)
-		_buttons[id] = _entry(row, ENTRIES[id])
-		_buttons[id].pressed.connect(press.bind(id))
+		var i := _buttons.size()
+		var button := DKMenuStyle.stop(_menu, _track, i, ENTRIES[id], Rect2(LINE.x + (i - 0.5) * pitch, LINE.y - 9, pitch, 44), 11, HORIZONTAL_ALIGNMENT_CENTER)
+		button.pressed.connect(press.bind(id))
+		_buttons[id] = button
 	var empty := DKSaveSlots.latest() == ""
 	for id in ["continue", "load"]:
 		_buttons[id].disabled = empty
 		_buttons[id].focus_mode = Control.FOCUS_NONE if empty else Control.FOCUS_ALL
+	_track.faint = [0, 2] if empty else []
 	_buttons["new" if empty else "continue"].grab_focus()
-	_note = DKMenuStyle.words(_menu, "", Rect2(0, 284, 640, 16), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.ROSE)
+	_note = DKMenuStyle.words(_menu, "", Rect2(0, 272, 640, 16), DKMenuStyle.SMALL_SIZE, HORIZONTAL_ALIGNMENT_CENTER, DKMenuStyle.ROSE)
 	saves = DKSaveCard.create(self, Vector2(160, 134))
 	saves.picked.connect(load_slot)
 	saves.closed.connect(func() -> void:
@@ -160,11 +157,3 @@ func _build() -> void:
 	back.name = "Back"
 	back.pressed.connect(_close_credits)
 	move_child(_shade, -1)
-
-
-func _entry(row: Control, text: String) -> Button:
-	var button := DKMenuStyle.link(row, text, Rect2(0, 0, 0, 28), 15)
-	button.mouse_entered.connect(func() -> void:
-		if not button.disabled:
-			button.grab_focus())
-	return button

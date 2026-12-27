@@ -157,6 +157,7 @@ func _ready() -> void:
 	map.travel_requested.connect(travel_to)
 	add_child(menu)
 	menu.setup(player)
+	menu.about = _pause_words
 	menu.visibility_changed.connect(func() -> void: $Hud.visible = not menu.visible)
 	menu.restart_requested.connect(_restart_day)
 	menu.load_requested.connect(load_slot)
@@ -1060,6 +1061,17 @@ func _place_words() -> void:
 	_notice.size = Vector2(265, 32) if held else Vector2(150, 46) if at_desk else Vector2(440, 22)
 	_notice.vertical_alignment = VERTICAL_ALIGNMENT_TOP if held else VERTICAL_ALIGNMENT_BOTTOM
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if at_desk and not held else HORIZONTAL_ALIGNMENT_CENTER
+
+
+## Esc menüsünün solundaki satırlar.
+func _pause_words() -> Dictionary:
+	var place := _last_station if _last_station != "" else tr("Km %d") % roundi(maxf(drive.line_km(), 0.0))
+	var to := next_call()
+	if to != "" and to != _last_station and drive.speed_kmh > 1.0:
+		place += " · %s, %.1f km" % [to, maxf(_track_km(to) - drive.km, 0.0)]
+	var record := DKSaveSlots.read(DKSaveSlots.latest())
+	return {"clock": drive.clock_text(), "day": "%s, %s" % [tr("Gün %d") % day, DKCampaignCalendar.date_for_day(data.days_config, day)],
+		"place": place, "saved": tr("Son kayıt %s") % record["clock"] if not record.is_empty() else ""}
 
 
 func _hud_state() -> Dictionary:

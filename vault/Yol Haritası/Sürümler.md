@@ -3,7 +3,14 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.08**.
+Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.09**.
+
+## v0.08 (27.12.2026)
+Windows dosyası: depoda `surumler/Km64-v0.08.exe`.
+
+**Yeni:**
+- [[Görsel Dil]]: hat çizgisi; Esc ekranı, ana menü, kayıtlar ve sürüş göstergesi duraklar ve kırmızı trenle
+- [[Kapı Masası]]: kapalı bavuldan eşya taşmıyor, çıkın tepesinden düğümlü kapanıyor
 
 ## v0.07 (27.12.2026)
 Windows dosyası: depoda `surumler/Km64-v0.07.exe`.
