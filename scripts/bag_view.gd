@@ -11,6 +11,8 @@ signal asked(item: String)
 
 const LIFT := 0.55                      ## bavulun gelişi
 const LID_TIME := 0.85
+const PACK_TIME := 0.2                  ## kapanırken kenardaki giysilerin içeri girişi
+const FADE := 0.4
 const REACH_ASIDE := 0.32               ## kenara konan giysinin uzaklığı
 const TABLE := Color(0.33, 0.22, 0.14)
 
@@ -18,7 +20,7 @@ var bag: DKBagModel
 var stage: DKItemStage
 var hand: DKInspectView
 var ring := DKAimRing.new()
-var things: Array = []                  ## {"id", "node", "home", "aside", "cover", "hidden", "box"}
+var things: Array = []                  ## {"id", "node", "home", "packed", "aside", "cover", "hidden", "box"}; packed: bavul kapalıyken durduğu yer
 var held := -1
 var passenger := {}
 
@@ -26,6 +28,8 @@ var _config := {}
 var _blur := ColorRect.new()
 var _hint: Label
 var _holder := Node3D.new()
+var _moving: Tween                      ## açılış ya da kapanış
+var _settling: Tween                    ## yerine konan eşya
 var _open := false
 var _ready_to_search := false
 var _shown := 0.0
@@ -100,9 +104,14 @@ func open(owner_passenger: Dictionary) -> void:
 	visible = true
 	_hint.text = tr("Tık: eline al · Sağ tık ya da Esc: kapat")
 	_holder.position = Vector3(0, 0.0, 0.7)
-	var tween := create_tween()
+	bag.open_amount = 0.0
+	var tween := _new_move()
 	tween.tween_property(_holder, "position", Vector3.ZERO, LIFT).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(bag, "open_amount", 1.0, LID_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	# Daha önce kenara konmuş giysiler kapak açılınca yine kenara çıkar
+	var out := things.filter(func(thing: Dictionary) -> bool: return thing["aside"])
+	if not out.is_empty():
+		tween.tween_method(_glide.bind(_places(out, "home")), 0.0, 1.0, 0.2)
 	tween.tween_callback(func() -> void: _ready_to_search = true)
 
 
@@ -118,7 +127,7 @@ func _pack(contents: Dictionary) -> void:
 	var order: Array = contents["items"].duplicate()
 	order.sort_custom(func(a: String, b: String) -> bool: return is_banned(a) and not is_banned(b))
 	for id in order:
-		var node := DKItemModels.build(id, bag, passenger)
+		var node := DKItemModels.build(id, bag.contents, passenger)
 		var box := DKItemModels.bounds(node)
 		var cover: bool = DKItemModels.COVERS.has(id)
 		var thing := {"id": id, "node": node, "cover": cover, "hidden": id == hidden, "aside": false, "box": box}
@@ -129,6 +138,7 @@ func _pack(contents: Dictionary) -> void:
 		if thing["hidden"]:
 			node.visible = false
 			thing["home"] = Transform3D(Basis.IDENTITY, Vector3.ZERO)
+			thing["packed"] = thing["home"]
 			continue
 		var place := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), bag.slot(_take_slot(slots, first if count > 0 and is_banned(id) else 0.0, rng)))
 		if box.size.y > 0.115:
@@ -138,23 +148,64 @@ func _pack(contents: Dictionary) -> void:
 		place.basis = place.basis.scaled(Vector3.ONE * room)
 		var turned := Transform3D(place.basis, Vector3.ZERO) * box
 		place.origin -= Vector3(turned.get_center().x, turned.position.y, turned.get_center().z)
+		place = _inside(place, box)
 		node.transform = place
 		thing["home"] = place
+		thing["packed"] = place
 		high = maxf(high, bag.floor_y + turned.size.y)
 	# Giysiler en üste serilir; bir tanesi bavulun yarısını örter
 	for i in covers.size():
 		var box: AABB = covers[i]["box"]
 		var side := first if i % 2 == 0 else -first
 		var place := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.08, 0.08)), Vector3(side * (DKBagModel.INSIDE.x * 0.5 - box.size.x * 0.5), high + 0.002 + 0.02 * (i / 2), 0))
+		place = _inside(place, box)
 		covers[i]["home"] = place
+		covers[i]["packed"] = place
 		covers[i]["side"] = side
 		covers[i]["row"] = i / 2
 		covers[i]["node"].transform = place
-	# Daha önce kenara konmuş giysiler kenarda bekler
 	for thing in covers:
 		if contents.get("aside", []).has(thing["id"]):
 			thing["aside"] = true
-			thing["node"].transform = _aside(thing)
+			thing["home"] = _aside(thing)
+	_press_down()
+
+
+## Dönmüş eşyanın ucu bavulun duvarından çıkmasın diye içeri kaydırılır.
+func _inside(place: Transform3D, box: AABB) -> Transform3D:
+	var turned := place * box
+	var half := DKBagModel.INSIDE * 0.5 - Vector2.ONE * 0.004
+	place.origin.x += maxf(-half.x - turned.position.x, 0.0) - maxf(turned.end.x - half.x, 0.0)
+	place.origin.z += maxf(-half.y - turned.position.z, 0.0) - maxf(turned.end.z - half.y, 0.0)
+	return place
+
+
+## Bavula içeride ne olduğunu bildirir: kapak kapanırken onları bastırır.
+func _press_down() -> void:
+	var boxes: Array[AABB] = []
+	for thing in things:
+		if not thing["hidden"]:
+			boxes.append((thing["packed"] as Transform3D) * (thing["box"] as AABB))
+	bag.packed = boxes
+
+
+func _new_move() -> Tween:
+	if _moving != null:
+		_moving.kill()
+	if _settling != null:
+		_settling.kill()
+	_moving = create_tween()
+	return _moving
+
+
+func _places(moved: Array, where: String) -> Array:
+	return moved.map(func(thing: Dictionary) -> Array: return [thing["node"], thing["node"].transform, thing[where]])
+
+
+## Eşyaları bavulun kenarının üstünden geçirerek taşır. places: [düğüm, nereden, nereye]
+func _glide(amount: float, places: Array) -> void:
+	for place in places:
+		place[0].transform = (place[1] as Transform3D).interpolate_with(place[2], smoothstep(0.0, 1.0, amount)).translated(Vector3(0, 0.14 * sin(PI * amount), 0))
 
 
 ## side verilirse o yandaki boş göz seçilir: yasak eşya giysinin altında kalır.
@@ -181,7 +232,12 @@ func close() -> void:
 	_open = false
 	_ready_to_search = false
 	ring.aim("")
-	var tween := create_tween()
+	# Kenardaki ve havadaki eşya önce içeri girer, kapak sonra kapanır
+	var tween := _new_move()
+	var out := things.filter(func(thing: Dictionary) -> bool: return not thing["hidden"] and not thing["node"].transform.is_equal_approx(thing["packed"]))
+	if not out.is_empty():
+		tween.tween_method(_glide.bind(_places(out, "packed")), 0.0, 1.0, PACK_TIME)
+		_shown = 1.0 + PACK_TIME / FADE
 	tween.tween_property(bag, "open_amount", 0.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tween.parallel().tween_property(_holder, "position", Vector3(0, 0, 0.75), 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	closed.emit()
@@ -228,6 +284,8 @@ func _feel_lining() -> void:
 			things[i]["hidden"] = false
 			passenger["bag"]["hidden"] = ""
 			things[i]["home"] = Transform3D(Basis(Vector3.UP, 0.2), Vector3(0.02, bag.floor_y + 0.1, 0.05))
+			things[i]["packed"] = _inside(things[i]["home"], things[i]["box"])
+			_press_down()
 			pick(i)
 			return
 	_hint.text = tr("Astarın altı boş.")
@@ -264,13 +322,14 @@ func _on_put_back() -> void:
 		thing["home"] = _aside(thing)
 	var home: Transform3D = thing["home"]
 	node.transform = home.translated(Vector3(0, 0.14, 0.05))
-	create_tween().tween_property(node, "transform", home, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_settling = create_tween()
+	_settling.tween_property(node, "transform", home, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _process(delta: float) -> void:
 	if not visible:
 		return
-	_shown = move_toward(_shown, 1.0 if _open else 0.0, delta / 0.4)
+	_shown = move_toward(_shown, 1.0 if _open else 0.0, delta / FADE)
 	if _shown <= 0.0 and not _open:
 		visible = false
 		return

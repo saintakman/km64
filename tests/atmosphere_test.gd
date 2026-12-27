@@ -24,6 +24,7 @@ func _run() -> void:
 	await _check_inspect()
 	await _check_walk()
 	await _check_watcher()
+	_check_closed_bags()
 	await _check_bag()
 	await _check_report()
 	await _check_riders()
@@ -159,6 +160,55 @@ func _call_carrier() -> Dictionary:
 	return carriers[0]["passenger"]
 
 
+## Kapak kapalıyken ve aralanırken hiçbir eşyanın hiçbir noktası bavuldan dışarı çıkmaz.
+func _check_closed_bags() -> void:
+	var bag: DKBagView = scene.bag
+	var config: Dictionary = bag._config
+	var goods: Array = config["items"].keys().filter(func(id: String) -> bool: return not DKItemModels.COVERS.has(id))
+	var worst := -1.0
+	var where := ""
+	var turn := 0
+	for kind in DKBagModel.KINDS:
+		for round in 4:
+			var items: Array = DKItemModels.COVERS.slice(turn % 3, turn % 3 + 2)
+			for i in 5:
+				items.append(goods[(turn * 5 + i) % goods.size()])
+			turn += 1
+			bag.passenger = {"id": "deneme%d" % turn, "bag": {"kind": kind, "items": items, "aside": [items[0]]}}
+			bag.things.clear()
+			bag.bag = DKBagModel.create(kind, "deneme")
+			scene.add_child(bag.bag)
+			bag._pack(bag.passenger["bag"])
+			for amount in [0.0, 0.08, 0.2, 0.35]:
+				bag.bag.open_amount = amount
+				for thing in bag.things:
+					var out := _sticks_out(bag.bag, thing["node"])
+					if out > worst:
+						worst = out
+						where = "%s, %s, açıklık %.2f" % [kind, thing["id"], amount]
+			bag.bag.free()
+	bag.bag = null
+	bag.things.clear()
+	_check(worst < 0.001, "kapalı ve aralık bavuldan eşya taşmıyor (%.1f mm: %s)" % [worst * 1000.0, where])
+
+
+## Eşyanın bavulun dış yüzünden en çok ne kadar çıktığı, metre; içerideyse eksi.
+func _sticks_out(model: DKBagModel, item: Node3D) -> float:
+	var half := DKBagModel.INSIDE * 0.5 + Vector2.ONE * DKBagModel.WALL
+	var out := -1.0
+	for mesh in item.find_children("*", "MeshInstance3D", true, false):
+		var at: Transform3D = model.global_transform.affine_inverse() * mesh.global_transform
+		for point in mesh.mesh.get_faces():
+			var inside: Vector3 = at * point
+			out = maxf(out, maxf(absf(inside.x) - half.x, absf(inside.z) - half.y))
+			if model.shape == "bundle":
+				out = maxf(out, inside.y - DKBagModel.BUNDLE_ROOM - 0.004)
+			else:
+				var roof := DKBagModel.LID if model.shape == "case" else 0.0
+				out = maxf(out, (model._lid.transform.affine_inverse() * inside).y - roof)
+	return out
+
+
 func _check_bag() -> void:
 	var passenger: Dictionary = await _call_carrier()
 	var bag: DKBagView = scene.bag
@@ -206,7 +256,8 @@ func _check_bag() -> void:
 	await create_timer(0.4).timeout
 	bag.close()
 	_check(scene.desk.active and scene.questions.questions.size() == 8, "bavul kapanınca iki yeni soru listede duruyor")
-	await create_timer(0.6).timeout
+	await create_timer(0.75).timeout
+	_check(not bag.visible and bag.things.all(func(thing: Dictionary) -> bool: return thing["node"].transform.is_equal_approx(thing["packed"])), "kapanan bavulda kenardaki giysiler de içeride")
 
 
 func _check_report() -> void:
