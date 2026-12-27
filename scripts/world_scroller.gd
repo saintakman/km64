@@ -200,6 +200,24 @@ func turn(at_km: float) -> void:
 	_stale = true
 
 
+## Yol kenarı sahnesi kurulabilecek açık arazi mi?
+func is_open_km(km: float) -> bool:
+	return _is_open(floori(km * _meters_per_km / CHUNK))
+
+
+func biome_at(km: float) -> String:
+	return _biome_at(km * _meters_per_km)
+
+
+## Bugünün misafirlerini hattan siler.
+func drop_guests() -> void:
+	for place in _places:
+		if place.get("guest", false) and place["node"] != null:
+			place["node"].free()
+			place["node"] = null
+	_places = _places.filter(func(p: Dictionary) -> bool: return not p.get("guest", false))
+
+
 ## Hat boyunda bekleyen biri: yalnızca bu seferde kurulur. build(kök) çağrılır.
 func add_guest(km: float, build: Callable) -> void:
 	_add_place(km, build)

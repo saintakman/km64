@@ -3,6 +3,8 @@ extends Node
 ## Seçimli karşılaşmalar: makasçı ve önceki makinistin defteri, trene gelen kadın, gece seferindeki kaçak ve fenerli kadın.
 ## Sözler ve sonuçlar data/encounters.json içindedir; kartı DKLifeDay gösterir.
 
+signal finished(id: String, choice: Dictionary)   ## kart kapandı; choice son seçim
+
 const DATA := "res://data/encounters.json"
 const LODGE := "lodge"                ## makasçının oturduğu lojman (towns.json)
 const HUSTLER_SPOT := Vector3(5.1, DKStationBuilder.PLATFORM, -3.0)
@@ -38,7 +40,7 @@ func is_open() -> bool:
 	return scene_id != ""
 
 
-## step: "start" ya da sahnenin başka bir adımı.
+## step: "start" ya da sahnenin başka bir adımı. Adımda "body" satırları koşullu olabilir: {"text", "if", ...}.
 func open(id: String, step := "start") -> void:
 	scene_id = id
 	_step = config[id][step]
@@ -47,7 +49,13 @@ func open(id: String, step := "start") -> void:
 		var choice: Dictionary = _step["choices"][i]
 		if _fits(choice):
 			buttons.append({"id": "choice%d" % i, "text": choice["text"], "off": int(choice.get("cost", 0)) > _scene.life.money()})
-	var card := {"title": _step["title"], "body": _step["body"], "buttons": buttons, "closable": false}
+	var body: Array = []
+	for line in _step["body"]:
+		if line is String:
+			body.append(line)
+		elif _scene.campaign.fits(line):
+			body.append(line["text"])
+	var card := {"title": _step["title"], "body": body, "buttons": buttons, "closable": false}
 	if _step.has("sub"):
 		card["sub"] = _step["sub"]
 	if _step.get("paper", false):
@@ -58,10 +66,9 @@ func open(id: String, step := "start") -> void:
 
 
 func _fits(choice: Dictionary) -> bool:
-	var flags: Dictionary = _scene.life.flags
 	if choice.get("paid", false) and not _scene.life.is_active():
 		return false
-	return (not choice.has("if") or flags.has(choice["if"])) and not (choice.has("unless") and flags.has(choice["unless"]))
+	return _scene.campaign.fits(choice)
 
 
 func choose(button: String) -> void:
@@ -84,6 +91,7 @@ func _apply(choice: Dictionary) -> void:
 	life.close_card()
 	if id == "hustler":
 		leave()
+	finished.emit(id, choice)
 
 
 func stop() -> void:
@@ -95,7 +103,7 @@ func stop() -> void:
 
 ## Kapı vurulana kadar lojmanda kimse yoktur. Sonra lamba yanar, izler oraya gider.
 func _lodge_life() -> void:
-	if _scene.life.phase != "evening":
+	if _scene.life.phase != "evening" or _scene.life.town != _scene.life.config["home"]:
 		return
 	var station: DKStation = _scene.world.station(_scene.life.config["home"])
 	if station == null:
@@ -142,10 +150,9 @@ func arrive(code: String) -> void:
 	leave()
 	if DKDaylight.is_day or _scene.life.flags.has("hustler_met"):
 		return
-	if _scene.life.is_active():
-		if _scene.life.phase != "evening":
-			return
-	elif posmod(hash("%s/%d" % [code, _scene.day]), NIGHTS) != 0:
+	if _scene.life.is_active() and not _scene.life.phase in ["free", "evening"] or not _scene.campaign._visit.is_empty():
+		return
+	if (not _scene.life.is_active() or _scene.day > int(_scene.life.config["day"])) and posmod(hash("%s/%d" % [code, _scene.day]), NIGHTS) != 0:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
@@ -162,7 +169,7 @@ func arrive(code: String) -> void:
 	talk.used.connect(func(steps: int) -> void:
 		if steps > 0 and _scene.view == _scene.View.WALK:
 			_scene.life.flags["hustler_met"] = true
-			open("hustler"))
+			open("hustler", "again" if _scene.life.flags.has("lena") or _scene.life.flags.has("lena_tea") else "start"))
 
 
 ## Kadın gara döner; gar yoksa silinir.

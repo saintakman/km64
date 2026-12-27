@@ -15,6 +15,7 @@ const GLASS_SIZE := Vector2(DKTrainCar.WINDSCREEN[1] - DKTrainCar.WINDSCREEN[0],
 const WIPER_HOME := 1.32
 
 var pressure := 8.0
+var frost_factor := 1.0         ## buz çözücü varsa donma yavaşlar
 var frost := 0.0                 ## ön camdaki buz, 0-1
 var snow := 0.0                  ## ön camdaki kar, 0-1
 var horns := 0                   ## çalınan korna sayısı
@@ -186,7 +187,7 @@ func _update_glass(delta: float) -> void:
 	if _panel.states["Cam ısıtma"]:
 		frost -= delta / float(_config["frost"]["melt_seconds"])
 	else:
-		frost += delta / float(_config["frost"]["grow_seconds"]) * (0.5 if _panel.states["Kabin havalandırması"] else 1.0)
+		frost += delta / float(_config["frost"]["grow_seconds"]) * frost_factor * (0.5 if _panel.states["Kabin havalandırması"] else 1.0)
 	frost = clampf(frost, 0.0, 1.0)
 	if moving:
 		snow += delta / float(_config["snow"]["cover_seconds"]) * (float(_config["snow"]["plough_factor"]) if _panel.states["Kar küreyici"] else 1.0)

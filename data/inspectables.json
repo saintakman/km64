@@ -9,7 +9,16 @@
     "home_train": ["Oyuncak tren", "Misha verdi. “Sen büyüğünü sürersin” dedi.", "Tekerleğinden biri dönmüyor. Hangisi olduğunu bilen tek kişi köyde."],
     "old_books": ["Eski kitaplar", "Önceki makinistten kalmış. Yönetmeliğin altmış dördüncü sayfası yırtık.", "Kış Masalları'nın içinde kuru bir yaprak. Bu hatta çınar yetişmez."],
     "novel": ["Buzun Altındaki Irmak", "İlk cümle: “Irmak donunca susmaz, yalnızca duyulmaz.”"],
-    "postcard": ["Kartpostal", "Güneşli bir sahil. Arkasına “bir gün” yazmak geldi içinden, yazmadın."]
+    "postcard": ["Kartpostal", "Güneşli bir sahil. Arkasına “bir gün” yazmak geldi içinden, yazmadın."],
+    "thermos": ["Termos", "Anna'nın getirdiği. Kapağı ters döner, dişleri başkasının eline alışmış.", "İçi boş. Yine de çalkalayınca bir ses geliyor gibi."],
+    "whistle": ["Hat düdüğü", "Mavi lambanın yanında asılıydı. Üstünde HAT 38 yazıyor.", "Çalmadın. Çalsan kimin geleceğini bilmiyorsun."],
+    "oldcard": ["Solmuş kartpostal", "“Vardım. Burada herkes iyi. Sayılar alfabeden kolaymış.”", "Alıcı hanesinde yalnızca bir kelime var: Eve."],
+    "tape": ["Kaset", "Km 160'taki bekçinin sesi: “Duman sarı. Rüzgâr batıdan. Kuşlar yok.”", "Sonunda on saniye hiçbir şey yok. En uzun yeri orası."],
+    "toy": ["Tahta vagon", "Bıçakla oyulmuş bir 761. Çocuk eliyle yazılmış, büyük eliyle zımparalanmış.", "Yeni tekerleği hâlâ reçine kokuyor."],
+    "stamp": ["Tahliye damgası", "1977 TAHLİYE. Lastiğinde hâlâ mürekkep var.", "Kaç kâğıda basıldığını saymak mümkün: harflerin kenarı yenmiş."],
+    "photo": ["Yeşil damlı okul", "On altı çocuk, gözleri güneşten kısılmış. Soldan üçüncü Yuri'nin oğlu.", "Okulun damı boyanmış fotoğrafta tek renkli yer. Biri sonradan boyamış."],
+    "page": ["Yırtık sayfa", "“Km 64. Özel sefer. 41 yolcu, 3 vagon.” Yazı düzgün. Yazan titrememiş.", "Yırtık kenarı senin defterinin dikişine oturuyor."],
+    "lamp": ["Pirinç lamba", "Km 341'deki büfeden. Fitili temiz, gazı dolu.", "Yakmıyorsun. Yakarsan birine borçlu olduğun belli olacak."]
   },
   "pictures": {
     "cocuk_cizimi": ["Çocuk resmi", "Misha çizmiş. Üç kişi ele ele, tren duruyor. Boyun vagondan uzun."],

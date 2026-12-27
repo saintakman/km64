@@ -1,5 +1,5 @@
 extends SceneTree
-## Km 64 — yaşam sisteminin ilk tam günü: sabah mektubu, vardiya, maaş, Korvan akşamı, havale, kayıt, uyku, gazete. 2. güne geçiş yok.
+## Km 64 — yaşam sisteminin ilk tam günü: sabah mektubu, vardiya, maaş, Korvan akşamı, havale, kayıt, uyku, gazete. 2. güne geçiş.
 ## Çalıştırma: godot --headless --script res://tests/life_test.gd
 
 var _failures := 0
@@ -176,8 +176,9 @@ func _check_night() -> void:
 	await create_timer(0.4).timeout
 	_check(life.card.shift.is_punched() and life.card.has_button("end"), "kutu delindi, damga indi")
 	life.card.press("end")
-	await scene_changed
-	_check(current_scene is DKTitleScreen, "gün bitti, ana menü; 2. güne geçilmedi")
+	await _frames(6)
+	_check(scene.day == 2 and life.phase != "evening" and life.money() == 17 and scene.car.home.has_node("Item_blanket"), "2. güne geçildi; para ve battaniye duruyor")
+	_check(scene.calls[0] == "KORVAN" and scene.station_here() == "KORVAN", "ikinci gün Korvan'dan başlıyor")
 
 
 ## Hangi haber çıkarsa çıksın yazılar sayfaya sığmalı.

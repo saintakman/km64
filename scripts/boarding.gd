@@ -35,6 +35,8 @@ const ERROR_NAMES := {
 	"ERR_ORIGIN_CLAIM": "geldiğini söylediği köy karanlıktı, defterinde yazıyor",
 	"ERR_ZONE_DATE": "bölge izninin tarihi geçmiş",
 	"ERR_CONTRABAND": "bavulunda yasak eşya var",
+	"ERR_VOID_CARD": "karnesi bu sabahki genelgeyle geçersiz",
+	"ERR_BACK_SYMBOL": "fişin arkasında yasak bir işaret var",
 }
 
 var waiting: Array[Dictionary] = []    ## {"passenger", "figure"}
@@ -53,6 +55,8 @@ var log_book: DKLogBook               ## karanlık köy kayıtları yolcunun yal
 var dark_settlements: Array = []
 var station: DKStation               ## trenin durduğu gar; inenler ve geri çevrilenler onun kapılarından çıkar
 var crowd := -1                       ## gece dönüşünde binecek yolcu; -1 ise günün ayarı
+var blocked: Array = []               ## askerin ve yol insanlarının oturduğu yerler
+var story := Callable()               ## (gar, gün) -> o garda binecek hikâye yolcuları
 var _visited := ""                     ## sırası kurulmuş gar
 var _open := false
 
@@ -162,9 +166,8 @@ func close_desk() -> void:
 
 func _passengers_for(code: String, day: int, next_calls: Array) -> Array:
 	var out: Array = []
-	for passenger in _data.get_story_day(day).get("passengers", []) if crowd < 0 else []:
-		if passenger["board_station"] == code:
-			out.append(passenger)
+	if crowd < 0 and story.is_valid():
+		out = story.call(code, day)
 	var week := _data.get_week_for_day(day)
 	var limits: Array = week["passengers_per_day"]
 	# Günün yolcuları biniş yapılan iki gara bölünür, ilk garda bir kişi fazla olabilir
@@ -173,7 +176,7 @@ func _passengers_for(code: String, day: int, next_calls: Array) -> Array:
 		count = int(week["boarding_split"][0 if next_calls.size() > 1 else 1])
 	if crowd >= 0:
 		count = crowd
-	count = mini(maxi(count, 1), _car.seat_count() - aboard.size())
+	count = mini(maxi(count, 1), _car.seat_count() - aboard.size() - blocked.size())
 	var women := out.filter(func(p: Dictionary) -> bool: return DKFigure.is_woman(p["visuals"])).size()
 	while out.size() < count:
 		var known: Array = log_book.dark_places() if log_book != null else []
@@ -352,7 +355,7 @@ func _take_seat(passenger: Dictionary, seat := -1, pose := "") -> void:
 	var taken := aboard.map(func(e: Dictionary) -> int: return e["seat"])
 	if seat < 0:
 		seat = 0
-		while taken.has(seat):
+		while taken.has(seat) or blocked.has(seat):
 			seat += 1
 	var settled := {"passenger": passenger, "figure": null, "seat": seat, "pose": ""}
 	aboard.append(settled)

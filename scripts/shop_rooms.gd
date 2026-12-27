@@ -11,6 +11,8 @@ const IRON := Color(0.24, 0.24, 0.26)
 const SWITCHMAN := {"model": "sofor", "dye": Color(0.7, 0.72, 0.9)}      ## çay evinde de lojmanda da aynı adam
 const WHITE := Color(0.78, 0.76, 0.7)
 
+static var stock_day := 1                 ## günün tarihi: devlet mağazasının rafı siyasete göre dolar
+
 var shop: DKShop
 var box: DKGreybox
 var root: Node3D
@@ -74,6 +76,10 @@ func _stop(at: Vector3, size: Vector3) -> void:
 ## Duvarlar, döşeme, tavan, lambri. panel: lambrinin boyu.
 func _shell(wall: Color, dado: Color, ground: Color, panel := 1.1, ceiling := Color(0.62, 0.58, 0.5)) -> void:
 	var tall := DKShop.TALL
+	if not shop.paint.is_empty():      # aynı oda başka kasabada başka boyadadır
+		wall = Color(str(shop.paint[0]))
+		dado = Color(str(shop.paint[1]))
+		ground = Color(str(shop.paint[2]))
 	for side in [-1, 1]:
 		_b(wall, Vector3(side * (w + 0.05), tall * 0.5, -d * 0.5), Vector3(0.1, tall, d), true, Vector3.ZERO, "wall%d" % side)
 		_b(dado, Vector3(side * (w - 0.012), panel * 0.5, -d * 0.5), Vector3(0.024, panel, d), false, Vector3.ZERO, "wall%d" % side)
@@ -752,3 +758,70 @@ func _room_rest() -> void:
 	_who("hostess", Vector3(1.05, 0, -d + 1.35), -0.5, "drink", "katya", {"model": "dokumaci", "dye": Color(1.5, 0.75, 0.45), "mug": "vodka"})
 	_who("officer", Vector3(w - 0.72, 0, -2.85), -PI * 0.5, "toast", "officer", {"mug": "vodka"})
 	_who("miner", Vector3(w - 0.72, 0, -3.8), -PI * 0.5, "sit", "sleeper")
+
+
+## İşçi yemekhanesi: uzun masalar, tepsi tezgâhı, kazanlar, kart gözü.
+func _room_canteen() -> void:
+	_shell(Color(0.6, 0.63, 0.58), Color(0.3, 0.42, 0.38), Color(0.46, 0.46, 0.44), 1.4)
+	var bar := -d + 1.7
+	_counter(Vector3(-0.5, 0, bar), Vector3(w * 2.0 - 1.6, 0.95, 0.7), Color(0.52, 0.55, 0.54), Color(0.66, 0.68, 0.68), 5)
+	_deal(Vector3(-0.5, 1.0, bar), Vector3(w * 2.0 - 1.8, 0.6, 0.8))
+	for i in 3:
+		_tube(Color(0.6, 0.62, 0.63), Vector3(-w + 1.3 + i * 1.0, 0.95, bar - 0.05), 0.28, 0.34, 0.26)
+		_tube([Color(0.6, 0.3, 0.14), Color(0.66, 0.58, 0.36), Color(0.42, 0.46, 0.26)][i], Vector3(-w + 1.3 + i * 1.0, 1.24, bar - 0.05), 0.25, 0.03)
+	for i in 6:
+		_b(Color(0.62, 0.64, 0.64), Vector3(w - 1.6, 0.97 + i * 0.022, bar), Vector3(0.44, 0.012, 0.32))
+	var rows := maxi(int((d - 3.4) / 1.75), 1)
+	for i in rows:
+		var z := -1.35 - i * 1.75
+		_table(Vector3(-0.55, 0, z), Vector3(w * 2.0 - 2.1, 0.75, 0.72), Color(0.5, 0.52, 0.5))
+		for way in [-1, 1]:
+			_b(Color(0.34, 0.28, 0.2), Vector3(-0.55, 0.43, z + way * 0.62), Vector3(w * 2.0 - 2.2, 0.05, 0.28))
+			for x in [-w + 0.9, w - 1.95]:
+				_b(IRON, Vector3(x, 0.21, z + way * 0.62), Vector3(0.06, 0.42, 0.22))
+		for k in 4:
+			var at := Vector3(-w + 1.1 + k * (w * 2.0 - 2.9) / 3.0, 0.755, z + 0.14 * (1 if k % 2 == 0 else -1))
+			_tube(Color(0.7, 0.71, 0.7), at, 0.1, 0.05, 0.12)
+			if k % 3 == 0:
+				_loaf(at + Vector3(0.2, 0, 0.05), Color(0.36, 0.24, 0.14), 0.16, 0.4)
+	_placard("YEMEK HAKTIR\nTABAĞINI SIYIR", Vector3(-0.5, 2.45, -d + 0.03), Vector2(2.4, 0.6), 0.0)
+	_placard("KART BASMAYAN ÇORBA ALAMAZ", Vector3(-w + 0.02, 2.1, -2.2), Vector2(2.0, 0.3), PI * 0.5, Color(0.94, 0.9, 0.78), Color(0.2, 0.3, 0.28))
+	_poster("ekmek", Vector3(w - 0.03, 1.95, -1.7), -PI * 0.5, 0.8)
+	_poster("birlik", Vector3(w - 0.03, 1.95, -3.2), -PI * 0.5, 0.8)
+	for i in 3:
+		_lamp(Vector3(-0.6 + 0.4 * (i % 2), 2.45, -1.3 - i * (d - 2.2) / 2.4), Color(0.94, 0.93, 0.78), 1.4, 5.0, Color(0.4, 0.44, 0.42))
+	_who("buffet", Vector3(-0.8, 0, bar - 0.65), 0.0, "vendor", "cook")
+	_who("worker", Vector3(-w + 1.35, 0, bar + 0.8), PI, "idle", "worker")
+	_who("smith", Vector3(-w + 1.3, 0, -1.35 - 0.62), 0.0, "sit", "smith")
+	_who("worker", Vector3(0.1, 0, -1.35 - 0.62), 0.0, "sit", "eater")
+	if rows > 1:
+		_who("miner", Vector3(-0.6, 0, -3.1 + 0.62), PI, "sit", "miner")
+		_who("elder", Vector3(-w + 1.4, 0, -3.1 - 0.62), 0.0, "sit", "elder")
+
+
+## Devlet mağazası: vitrin dolu, raf günün siyasetine göre dolar ve boşalır.
+func _room_store() -> void:
+	_shell(Color(0.68, 0.64, 0.54), Color(0.4, 0.3, 0.24), Color(0.44, 0.4, 0.34))
+	var bar := -d + 1.6
+	_counter(Vector3(-0.35, 0, bar), Vector3(w * 2.0 - 0.8, 1.0, 0.5), Color(0.4, 0.3, 0.22), Color(0.56, 0.46, 0.32), 4)
+	_deal(Vector3(-0.35, 1.1, bar), Vector3(w * 2.0 - 0.9, 0.55, 0.6))
+	_b(IRON, Vector3(-1.0, 1.12, bar), Vector3(0.3, 0.22, 0.26))      # terazi
+	_tube(Color(0.66, 0.66, 0.64), Vector3(-1.0, 1.24, bar), 0.18, 0.03)
+	var full := 9 if stock_day in range(8, 27) else 5 if stock_day < 8 else 2
+	_shelves(Vector3(-0.2, 0, -d + 0.18), w * 2.0 - 0.7, 5, 0.6, 0.42, func(at: Callable, long: float, level: int) -> void:
+		for i in int(long / 0.17):
+			if hash([level, i, 5]) % 10 >= full:
+				continue
+			var foreign := stock_day in range(8, 27) and level == 2
+			_b([Color(0.86, 0.52, 0.12), Color(0.8, 0.76, 0.3), Color(0.24, 0.46, 0.6)][i % 3] if foreign else [Color(0.5, 0.42, 0.3), Color(0.56, 0.54, 0.48), Color(0.42, 0.3, 0.24)][(i / 3 + level) % 3],
+				at.call(-long * 0.5 + 0.09 + i * 0.17, 0.0, 0.1), Vector3(0.12, 0.17 + 0.04 * (level % 2), 0.14)))
+	for i in 3:
+		_table(Vector3(-w + 0.45, 0, -0.95 - i * 0.95), Vector3(0.6, 0.8, 0.8), Color(0.42, 0.32, 0.22))
+		_b([Color(0.44, 0.3, 0.2), Color(0.3, 0.34, 0.4), Color(0.6, 0.56, 0.46)][i], Vector3(-w + 0.45, 0.89, -0.95 - i * 0.95), Vector3(0.36, 0.18, 0.5))
+	_placard("VİTRİNDEKİ MAL SATILIK DEĞİLDİR", Vector3(-0.2, 2.74, -d + 0.03), Vector2(2.6, 0.26), 0.0)
+	_placard("BUGÜN: YOK\nYARIN: SOR" if stock_day >= 27 else "DOST ÜLKE MALI\nKİŞİ BAŞI BİR" if stock_day >= 8 else "KARNENİ GÖSTER\nSIRANI BİL", Vector3(w - 0.02, 1.95, -1.7), Vector2(1.2, 0.56), -PI * 0.5, Color(0.9, 0.86, 0.7), Color(0.24, 0.26, 0.24))
+	_lamp(Vector3(-0.2, 2.4, -1.5), Color(1.0, 0.86, 0.62), 1.5, 5.0)
+	_lamp(Vector3(-0.2, 2.4, -d + 1.0), Color(1.0, 0.86, 0.62), 1.2, 4.4)
+	_who("clerk", Vector3(-0.2, 0, bar - 0.6), 0.0, "idle", "clerk")
+	_who("mother", Vector3(0.1, 0, bar + 0.85), PI, "idle", "mother")
+	_who("elder", Vector3(0.5, 0, bar + 1.6), PI - 0.2, "idle", "elder")

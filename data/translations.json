@@ -1836,7 +1836,7 @@
   "de": "Anschlagbrett"
  },
  "İmzala, Korvan'a dön": {
-  "en": "Sign, return to Korvan",
+  "en": "Sign, go back to Korvan",
   "de": "Unterschreiben, zurück nach Korvan"
  },
  "İşaretli hat haritası": {
@@ -2514,5 +2514,569 @@
  "Afiş: açılan kapı": {
   "en": "Poster: the opening door",
   "de": "Plakat: die sich öffnende Tür"
+ },
+ "karnesi bu sabahki genelgeyle geçersiz": {
+  "en": "the card was voided by this morning's directive",
+  "de": "der Ausweis ist seit der Verordnung von heute früh ungültig"
+ },
+ "fişin arkasında yasak bir işaret var": {
+  "en": "there is a banned mark on the back of the slip",
+  "de": "auf der Rückseite des Scheins ist ein verbotenes Zeichen"
+ },
+ "%s Duracaksan şimdi fren yap.": {
+  "en": "%s Brake now if you mean to stop.",
+  "de": "%s Bremse jetzt, wenn du halten willst."
+ },
+ "%s: %d m": {
+  "en": "%s: %d m",
+  "de": "%s: %d m"
+ },
+ "Makas kolu: çevir (%d)": {
+  "en": "Switch lever: throw (%d)",
+  "de": "Weichenhebel: umlegen (%d)"
+ },
+ "Makas kolu: yerinde": {
+  "en": "Switch lever: set",
+  "de": "Weichenhebel: sitzt"
+ },
+ "İleride: %s. İstersen dur.": {
+  "en": "Ahead: %s. Stop if you like.",
+  "de": "Voraus: %s. Halte, wenn du magst."
+ },
+ "Yaklaşma zili: %s": {
+  "en": "Approach bell: %s",
+  "de": "Annäherungsglocke: %s"
+ },
+ "Görev kâğıdı: vardiyayı başlat": {
+  "en": "Duty sheet: start the shift",
+  "de": "Dienstzettel: Schicht beginnen"
+ },
+ "Sefer saati. Tren seni bekliyor; hazır olunca görev kâğıdını imzala.": {
+  "en": "It is time. The train is waiting; sign the duty sheet when you are ready.",
+  "de": "Es ist Zeit. Der Zug wartet; unterschreibe den Dienstzettel, wenn du bereit bist."
+ },
+ "Yolcular indi, hat boş. İmzala, soba yanıyor.": {
+  "en": "The passengers are off, the line is empty. Sign, the stove is lit.",
+  "de": "Die Fahrgäste sind draußen, die Strecke ist leer. Unterschreibe, der Ofen brennt."
+ },
+ "İmzala": {
+  "en": "Sign",
+  "de": "Unterschreiben"
+ },
+ "Yolcular indi. Akşam senin.": {
+  "en": "The passengers are off. The evening is yours.",
+  "de": "Die Fahrgäste sind draußen. Der Abend gehört dir."
+ },
+ "Burada kalabilir ya da yedek makinistle Korvan'a dönebilirsin; yolu uyuyarak geçersin.": {
+  "en": "You can stay here, or ride back to Korvan with the relief driver and sleep on the way.",
+  "de": "Du kannst hierbleiben oder mit dem Ersatzfahrer nach Korvan zurückfahren und unterwegs schlafen."
+ },
+ "İmzala, akşamı %s kasabasında geçir": {
+  "en": "Sign, spend the evening in %s",
+  "de": "Unterschreiben, den Abend in %s verbringen"
+ },
+ "İmzala, vardiyayı başlat": {
+  "en": "Sign, start the shift",
+  "de": "Unterschreiben, Schicht beginnen"
+ },
+ "Depo istek formu": {
+  "en": "Depot request form",
+  "de": "Depot-Anforderung"
+ },
+ "takılı": {
+  "en": "fitted",
+  "de": "eingebaut"
+ },
+ "Vazgeç": {
+  "en": "Never mind",
+  "de": "Lieber nicht"
+ },
+ "DEPO İSTEK FORMU": {
+  "en": "DEPOT REQUEST FORM",
+  "de": "DEPOT-ANFORDERUNG"
+ },
+ "Rötar": {
+  "en": "Delay",
+  "de": "Verspätung"
+ },
+ "Yolcuların bahşişi": {
+  "en": "Passengers' tips",
+  "de": "Trinkgeld der Fahrgäste"
+ },
+ "Vardiyaya daha var. Uzanırsan sefer saatinde uyanırsın.": {
+  "en": "The shift is a while off. Lie down and you will wake when it starts.",
+  "de": "Bis zur Schicht ist noch Zeit. Leg dich hin, du wachst rechtzeitig auf."
+ },
+ "Uzan, sefer saatine kadar uyu": {
+  "en": "Lie down, sleep until the shift",
+  "de": "Hinlegen, bis zur Schicht schlafen"
+ },
+ "Kalk": {
+  "en": "Get up",
+  "de": "Aufstehen"
+ },
+ "Soba yanıyor. Rüzgâr vagonun altından geçiyor, içeri girmiyor.": {
+  "en": "The stove is lit. The wind passes under the car and does not come in.",
+  "de": "Der Ofen brennt. Der Wind zieht unter dem Wagen durch und kommt nicht herein."
+ },
+ "KİMLİĞİ": {
+  "en": "IDENTITY",
+  "de": "IDENTITÄT"
+ },
+ "Işığı söndür": {
+  "en": "Put out the light",
+  "de": "Licht löschen"
+ },
+ "Düzeltme": {
+  "en": "Correction",
+  "de": "Berichtigung"
+ },
+ "Ertesi sabahın gazetesi.": {
+  "en": "The next morning's paper.",
+  "de": "Die Zeitung vom nächsten Morgen."
+ },
+ "Gün": {
+  "en": "Day",
+  "de": "Tag"
+ },
+ "Km 64 için bulunan ipucu": {
+  "en": "Clues found about Km 64",
+  "de": "Gefundene Hinweise zu Km 64"
+ },
+ "Yolda tanınan": {
+  "en": "Met along the line",
+  "de": "Unterwegs getroffen"
+ },
+ "Belgelerin arasında katlanmış para var.": {
+  "en": "There is folded money among the papers.",
+  "de": "Zwischen den Papieren liegt gefaltetes Geld."
+ },
+ "Gün %d · %s · %s": {
+  "en": "Day %d · %s · %s",
+  "de": "Tag %d · %s · %s"
+ },
+ "Yolcular daha gelmedi. Kapı senin için açık.": {
+  "en": "No passengers yet. The door is open for you.",
+  "de": "Noch keine Fahrgäste. Die Tür steht dir offen."
+ },
+ "Gar boş. Vardiya bitti.": {
+  "en": "The station is empty. The shift is over.",
+  "de": "Der Bahnhof ist leer. Die Schicht ist vorbei."
+ },
+ "Parayı cebine koy · %d R": {
+  "en": "Pocket the money · %d R",
+  "de": "Geld einstecken · %d R"
+ },
+ "Fişin arkasındaki işaret ne?": {
+  "en": "What is the mark on the back of the slip?",
+  "de": "Was ist das Zeichen auf der Rückseite?"
+ },
+ "Para cebinde. Karar hâlâ senin, ama artık bedeli var.": {
+  "en": "The money is in your pocket. The decision is still yours, but now it has a price.",
+  "de": "Das Geld steckt in deiner Tasche. Du entscheidest noch immer, aber jetzt kostet es etwas."
+ },
+ "Makas çevrilmeden gidilmez. Kapıyı aç, in, kolu çevir.": {
+  "en": "You cannot go on until the switch is thrown. Open the door, get down, turn the lever.",
+  "de": "Ohne umgelegte Weiche geht es nicht weiter. Tür öffnen, aussteigen, Hebel umlegen."
+ },
+ "Yanında durdun. Kapıyı açabilirsin.": {
+  "en": "You stopped right beside them. You can open the door.",
+  "de": "Du stehst direkt daneben. Du kannst die Tür öffnen."
+ },
+ "Makas donmuş. Kapıyı aç, in, rayın yanındaki kolu çevir.": {
+  "en": "The switch is frozen. Open the door, get down, turn the lever beside the rail.",
+  "de": "Die Weiche ist gefroren. Tür öffnen, aussteigen, den Hebel neben dem Gleis umlegen."
+ },
+ "Makasın önündesin. Kapıyı aç, in, kol seni bekliyor.": {
+  "en": "You are at the switch. Open the door, get down, the lever is waiting.",
+  "de": "Du stehst vor der Weiche. Tür öffnen, aussteigen, der Hebel wartet."
+ },
+ "Buz çatırdadı. Biraz daha.": {
+  "en": "The ice cracked. A little more.",
+  "de": "Das Eis knackt. Noch ein Stück."
+ },
+ "Makas oturdu. Trene bin, kapıyı kapat, yola devam.": {
+  "en": "The switch is set. Get in, close the door, drive on.",
+  "de": "Die Weiche sitzt. Einsteigen, Tür schließen, weiterfahren."
+ },
+ "Parasını aldın, yine de geri çevirdin. Bunu birine anlatacak.": {
+  "en": "You took the money and still turned them away. They will tell someone.",
+  "de": "Du hast das Geld genommen und sie trotzdem abgewiesen. Das wird sich herumsprechen."
+ },
+ "Soruşturma": {
+  "en": "Investigation",
+  "de": "Untersuchung"
+ },
+ "Eve Dönüş": {
+  "en": "Going Home",
+  "de": "Heimkehr"
+ },
+ "Açık Vagon": {
+  "en": "The Open Carriage",
+  "de": "Der offene Wagen"
+ },
+ "Altın Bilet": {
+  "en": "The Golden Ticket",
+  "de": "Das goldene Billett"
+ },
+ "Ters Tepen Merhamet": {
+  "en": "Mercy Backfires",
+  "de": "Gnade mit Folgen"
+ },
+ "Liyakat": {
+  "en": "Merit",
+  "de": "Verdienst"
+ },
+ "Sonsuz Vardiya": {
+  "en": "The Endless Shift",
+  "de": "Die endlose Schicht"
+ },
+ "Hat düdüğü": {
+  "en": "Line whistle",
+  "de": "Streckenpfeife"
+ },
+ "Solmuş kartpostal": {
+  "en": "Faded postcard",
+  "de": "Verblasste Postkarte"
+ },
+ "Kaset": {
+  "en": "Cassette",
+  "de": "Kassette"
+ },
+ "Tahta vagon": {
+  "en": "Wooden train",
+  "de": "Holzeisenbahn"
+ },
+ "Tahliye damgası": {
+  "en": "Evacuation stamp",
+  "de": "Räumungsstempel"
+ },
+ "Yeşil damlı okul": {
+  "en": "School with the green roof",
+  "de": "Schule mit dem grünen Dach"
+ },
+ "Yırtık sayfa": {
+  "en": "Torn page",
+  "de": "Zerrissene Seite"
+ },
+ "Pirinç lamba": {
+  "en": "Brass lamp",
+  "de": "Messinglampe"
+ },
+ "Islak çizmeler": {
+  "en": "Wet boots",
+  "de": "Nasse Stiefel"
+ },
+ "Duvardaki levha": {
+  "en": "Sign on the wall",
+  "de": "Schild an der Wand"
+ },
+ "Bakanlığın levhası": {
+  "en": "The ministry's sign",
+  "de": "Schild des Ministeriums"
+ },
+ "Kurşun kalemle doldurulan form": {
+  "en": "Form filled in pencil",
+  "de": "Mit Bleistift ausgefülltes Formular"
+ },
+ "1 numaralı çark": {
+  "en": "Turbine wheel No. 1",
+  "de": "Turbinenrad Nr. 1"
+ },
+ "Duvar yazısı": {
+  "en": "Writing on the wall",
+  "de": "Wandinschrift"
+ },
+ "Vardiya otobüsü": {
+  "en": "Shift bus",
+  "de": "Schichtbus"
+ },
+ "İşçi Kulübü": {
+  "en": "Workers' Club",
+  "de": "Arbeiterklub"
+ },
+ "Madenci duvarı": {
+  "en": "Miners' wall",
+  "de": "Bergmannsmauer"
+ },
+ "Yerin Altına": {
+  "en": "To Those Below",
+  "de": "Denen unter Tage"
+ },
+ "Bitmemiş baş": {
+  "en": "Unfinished head",
+  "de": "Unvollendeter Kopf"
+ },
+ "Kahvehane": {
+  "en": "Coffee house",
+  "de": "Kaffeehaus"
+ },
+ "Gerçek kahve": {
+  "en": "Real coffee",
+  "de": "Echter Kaffee"
+ },
+ "Balık çorbası": {
+  "en": "Fish soup",
+  "de": "Fischsuppe"
+ },
+ "Pişi": {
+  "en": "Fried dough",
+  "de": "Schmalzgebäck"
+ },
+ "Yarım somun (karnesiz)": {
+  "en": "Half a loaf (no ration card)",
+  "de": "Halber Laib (ohne Karte)"
+ },
+ "30 R gönder": {
+  "en": "Send 30 R",
+  "de": "30 R senden"
+ },
+ "Balık tezgâhı": {
+  "en": "Fish stall",
+  "de": "Fischstand"
+ },
+ "Tütsülenmiş balık": {
+  "en": "Smoked fish",
+  "de": "Räucherfisch"
+ },
+ "Tuzlu balık, köye paket": {
+  "en": "Salted fish, parcel home",
+  "de": "Salzfisch, Paket nach Hause"
+ },
+ "Çocuk çorabı, köye paket": {
+  "en": "Child's socks, parcel home",
+  "de": "Kindersocken, Paket nach Hause"
+ },
+ "Balıkçı Birahanesi": {
+  "en": "Fishermen's beer hall",
+  "de": "Fischerkneipe"
+ },
+ "Kızarmış sazan": {
+  "en": "Fried carp",
+  "de": "Gebratener Karpfen"
+ },
+ "İşçi lokantası": {
+  "en": "Workers' canteen",
+  "de": "Arbeiterkantine"
+ },
+ "Vardiya yemeği": {
+  "en": "Shift meal",
+  "de": "Schichtessen"
+ },
+ "Vardiya yemeği (eksik)": {
+  "en": "Shift meal (short)",
+  "de": "Schichtessen (gekürzt)"
+ },
+ "Komposto": {
+  "en": "Stewed fruit",
+  "de": "Kompott"
+ },
+ "Sağlık ocağı": {
+  "en": "Health post",
+  "de": "Gesundheitsstelle"
+ },
+ "Öksürük pastili": {
+  "en": "Cough drops",
+  "de": "Hustenpastillen"
+ },
+ "Ateş düşürücü, köye paket": {
+  "en": "Fever medicine, parcel home",
+  "de": "Fiebermittel, Paket nach Hause"
+ },
+ "Postane · sansür": {
+  "en": "Post office · censor",
+  "de": "Postamt · Zensur"
+ },
+ "Kültür köşesi": {
+  "en": "Culture corner",
+  "de": "Kulturecke"
+ },
+ "Bar · Vardiya Sonu": {
+  "en": "Bar · End of Shift",
+  "de": "Bar · Schichtende"
+ },
+ "Yabancı viski": {
+  "en": "Foreign whisky",
+  "de": "Ausländischer Whisky"
+ },
+ "Avludaki eskici": {
+  "en": "Junk dealer in the yard",
+  "de": "Trödler im Hof"
+ },
+ "Portakal, köye paket": {
+  "en": "Oranges, parcel home",
+  "de": "Orangen, Paket nach Hause"
+ },
+ "Yabancı sabun": {
+  "en": "Foreign soap",
+  "de": "Ausländische Seife"
+ },
+ "Konserve et": {
+  "en": "Tinned meat",
+  "de": "Dosenfleisch"
+ },
+ "Bir haber": {
+  "en": "A piece of news",
+  "de": "Eine Neuigkeit"
+ },
+ "Pansiyon Üç Çam": {
+  "en": "Three Pines boarding house",
+  "de": "Pension Drei Kiefern"
+ },
+ "Çam çayı": {
+  "en": "Pine tea",
+  "de": "Kieferntee"
+ },
+ "Mantar çorbası": {
+  "en": "Mushroom soup",
+  "de": "Pilzsuppe"
+ },
+ "Kamp Ocağı": {
+  "en": "Camp Hearth",
+  "de": "Lagerfeuer-Schenke"
+ },
+ "Kvas": {
+  "en": "Kvass",
+  "de": "Kwass"
+ },
+ "Çam votkası": {
+  "en": "Pine vodka",
+  "de": "Kiefernwodka"
+ },
+ "Tavşan yahnisi": {
+  "en": "Hare stew",
+  "de": "Hasenragout"
+ },
+ "Kamp bakkalı ve posta": {
+  "en": "Camp store and post",
+  "de": "Lagerladen und Post"
+ },
+ "Mum": {
+  "en": "Candle",
+  "de": "Kerze"
+ },
+ "Avcının tezgâhı": {
+  "en": "Hunter's stall",
+  "de": "Jägerstand"
+ },
+ "Kurutulmuş et": {
+  "en": "Dried meat",
+  "de": "Trockenfleisch"
+ },
+ "Tavşan kürkü eldiven, köye paket": {
+  "en": "Hare-fur mittens, parcel home",
+  "de": "Hasenfellhandschuhe, Paket nach Hause"
+ },
+ "Kulübün arka salonu": {
+  "en": "Back room of the club",
+  "de": "Hinterzimmer des Klubs"
+ },
+ "Birahane 84 Numara": {
+  "en": "Beer Hall No. 84",
+  "de": "Kneipe Nr. 84"
+ },
+ "Kara bira": {
+  "en": "Dark beer",
+  "de": "Schwarzbier"
+ },
+ "Kemik haşlama": {
+  "en": "Boiled bones",
+  "de": "Knochensud"
+ },
+ "Mağaza 7": {
+  "en": "Store 7",
+  "de": "Laden 7"
+ },
+ "Kara ekmek ve domuz yağı": {
+  "en": "Black bread and lard",
+  "de": "Schwarzbrot mit Schmalz"
+ },
+ "Kara ekmek (karnesiz)": {
+  "en": "Black bread (no ration card)",
+  "de": "Schwarzbrot (ohne Karte)"
+ },
+ "Çocuk botu, köye paket": {
+  "en": "Child's boots, parcel home",
+  "de": "Kinderstiefel, Paket nach Hause"
+ },
+ "Meydandaki eskici": {
+  "en": "Junk dealer in the square",
+  "de": "Trödler auf dem Platz"
+ },
+ "Yabancı çikolata, köye paket": {
+  "en": "Foreign chocolate, parcel home",
+  "de": "Ausländische Schokolade, Paket nach Hause"
+ },
+ "Çörek tezgâhı": {
+  "en": "Bun stall",
+  "de": "Gebäckstand"
+ },
+ "Patatesli çörek": {
+  "en": "Potato bun",
+  "de": "Kartoffelbrötchen"
+ },
+ "Dört Masa Lokantası": {
+  "en": "Four Tables eatery",
+  "de": "Gasthaus Vier Tische"
+ },
+ "Kuzu çorbası": {
+  "en": "Lamb soup",
+  "de": "Lammsuppe"
+ },
+ "Kooperatif": {
+  "en": "Cooperative",
+  "de": "Genossenschaft"
+ },
+ "Dağ peyniri ve ekmek": {
+  "en": "Mountain cheese and bread",
+  "de": "Bergkäse und Brot"
+ },
+ "Bal, köye paket": {
+  "en": "Honey, parcel home",
+  "de": "Honig, Paket nach Hause"
+ },
+ "El işi tezgâhı": {
+  "en": "Craft stall",
+  "de": "Handwerksstand"
+ },
+ "Taş lokomotif, köye paket": {
+  "en": "Stone locomotive, parcel home",
+  "de": "Steinlokomotive, Paket nach Hause"
+ },
+ "Ustayla konuş": {
+  "en": "Talk to the mason",
+  "de": "Mit dem Meister reden"
+ },
+ "Atkı, köye paket": {
+  "en": "Scarf, parcel home",
+  "de": "Schal, Paket nach Hause"
+ },
+ "Dağıtım 7": {
+  "en": "Distribution 7",
+  "de": "Ausgabe 7"
+ },
+ "Kişi payı: ekmek, tuz": {
+  "en": "Personal share: bread, salt",
+  "de": "Pro Kopf: Brot, Salz"
+ },
+ "Memnuniyet formu": {
+  "en": "Satisfaction form",
+  "de": "Zufriedenheitsformular"
+ },
+ "Mektup kabul": {
+  "en": "Letters accepted",
+  "de": "Briefannahme"
+ },
+ "Sessiz yemekhane": {
+  "en": "Silent canteen",
+  "de": "Stille Kantine"
+ },
+ "Bir kepçe": {
+  "en": "One ladle",
+  "de": "Eine Kelle"
+ },
+ "rötara %d dk": {
+  "en": "%d min until late",
+  "de": "%d Min. bis Verspätung"
  }
 }

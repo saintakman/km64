@@ -1088,6 +1088,101 @@ func _postcard() -> void:
 	words("GÜNEŞLİ SAHİL", Vector3(0.02, 0.0036, 0.041), 0.011, INK)
 
 
+# --- Yoldan kalanlar: hatıra rafı ---
+
+func _thermos() -> void:
+	_termos()
+
+
+func _whistle() -> void:
+	tube(BRASS.lightened(0.06), Vector3(-0.012, 0.014, 0), 0.0135, 0.02, Vector3(PI * 0.5, 0, 0), -1.0, 24)
+	block(BRASS.lightened(0.06), Vector3(0.02, 0.022, 0), Vector3(0.046, 0.011, 0.018), 0.003)
+	block(INK, Vector3(0.004, 0.0282, 0), Vector3(0.009, 0.002, 0.013), 0.0004)
+	ring(BRASS, Vector3(-0.031, 0.02, 0), 0.0065, 0.0012, Vector3(PI * 0.5, 0, 0))
+	words("HAT 38", Vector3(-0.012, 0.014, 0.0104), 0.0052, INK)
+
+
+## Göl resmi solmuş; arkasında yalnızca "Eve" yazar.
+func _oldcard() -> void:
+	block(Color(0.82, 0.76, 0.62), Vector3(0, 0.001, 0), Vector3(0.17, 0.002, 0.12), 0.001)
+	block(Color(0.66, 0.69, 0.66), Vector3(0, 0.002, -0.026), Vector3(0.15, 0.002, 0.048), 0.0005)
+	block(Color(0.5, 0.57, 0.55), Vector3(0, 0.002, 0.012), Vector3(0.15, 0.002, 0.03), 0.0005)
+	block(Color(0.55, 0.52, 0.42), Vector3(0, 0.002, 0.037), Vector3(0.15, 0.002, 0.022), 0.0005)
+	for i in 5:
+		block(Color(0.4, 0.45, 0.38), Vector3(-0.05 + i * 0.024, 0.0032, -0.004), Vector3(0.012, 0.001, 0.014 + 0.004 * (i % 3)), 0.0004)
+
+
+func _back_oldcard() -> void:
+	under("Eve\n\nMart 1977", Vector3(0, 0, 0), 0.013, NAVY, DKType.HAND)
+
+
+func _tape() -> void:
+	block(Color(0.13, 0.13, 0.14), Vector3(0, 0.006, 0), Vector3(0.1, 0.012, 0.064), 0.002)
+	block(CREAM.darkened(0.08), Vector3(0, 0.0122, -0.008), Vector3(0.084, 0.001, 0.036), 0.0006)
+	for x in [-0.021, 0.021]:
+		tube(Color(0.06, 0.06, 0.07), Vector3(x, 0.0131, -0.004), 0.0078, 0.001, Vector3.ZERO, -1.0, 18)
+		ring(CREAM, Vector3(x, 0.0137, -0.004), 0.0045, 0.0008)
+	words("KM 160 · ŞUBAT 1977", Vector3(0, 0.0131, -0.0195), 0.0066, INK, Vector3(-PI * 0.5, 0, 0), DKType.TYPED)
+
+
+func _back_tape() -> void:
+	under("DUMAN SARI", Vector3(0, 0, 0), 0.009, CREAM, DKType.HAND)
+
+
+func _toy() -> void:
+	_toy_train(Color(0.62, 0.46, 0.29), Color(0.56, 0.4, 0.24))
+	words("761", Vector3(-0.012, 0.0125, 0.0293), 0.013, INK, Vector3.ZERO, DKType.HAND)
+
+
+func _stamp() -> void:
+	tube(WOOD, Vector3(0, 0.052, 0), 0.011, 0.056, Vector3.ZERO, 0.008, 20)
+	ball(WOOD.lightened(0.08), Vector3(0, 0.086, 0), Vector3(0.032, 0.028, 0.032))
+	block(WOOD.darkened(0.2), Vector3(0, 0.017, 0), Vector3(0.072, 0.016, 0.038), 0.003)
+	block(Color(0.34, 0.13, 0.13), Vector3(0, 0.005, 0), Vector3(0.068, 0.008, 0.034), 0.0008)
+
+
+func _back_stamp() -> void:
+	under("1977 TAHLİYE\nSEVRAK ESKİ GAR", Vector3(0, 0, 0), 0.0068, Color(0.75, 0.4, 0.38))
+
+
+## Yeşil damlı okul, önünde on altı çocuk.
+func _photo() -> void:
+	block(CREAM, Vector3(0, 0.001, 0), Vector3(0.17, 0.002, 0.124), 0.0008)
+	block(Color(0.72, 0.68, 0.56), Vector3(0, 0.002, -0.028), Vector3(0.156, 0.001, 0.054), 0.0003)
+	block(Color(0.56, 0.5, 0.38), Vector3(0, 0.002, 0.026), Vector3(0.156, 0.001, 0.056), 0.0003)
+	block(Color(0.83, 0.78, 0.64), Vector3(0, 0.003, -0.006), Vector3(0.098, 0.001, 0.03), 0.0003)
+	block(Color(0.3, 0.46, 0.33), Vector3(0, 0.0034, -0.027), Vector3(0.11, 0.001, 0.016), 0.0003)
+	for i in 5:
+		block(Color(0.34, 0.31, 0.26), Vector3(-0.036 + i * 0.018, 0.0038, -0.007), Vector3(0.008, 0.001, 0.012), 0.0002)
+	for i in 16:
+		var at := Vector3(-0.0525 + (i % 8) * 0.015, 0.004, 0.018 + (i / 8) * 0.017)
+		block([Color(0.3, 0.28, 0.26), Color(0.42, 0.3, 0.27), Color(0.27, 0.32, 0.35)][i % 3], at + Vector3(0, 0, 0.006), Vector3(0.0085, 0.001, 0.011), 0.0003)
+		tube(Color(0.8, 0.68, 0.55), at + Vector3(0, 0, -0.002), 0.0031, 0.001, Vector3.ZERO, -1.0, 10)
+
+
+func _back_photo() -> void:
+	under("Yelnitsa, 1976\nsoldan üçüncü", Vector3(0, 0, 0), 0.012, NAVY, DKType.HAND)
+
+
+func _page() -> void:
+	block(Color(0.83, 0.79, 0.66), Vector3(0, 0.0008, 0), Vector3(0.12, 0.0014, 0.165), 0.0005)
+	for i in 8:
+		block(Color(0.55, 0.58, 0.62), Vector3(0, 0.0017, -0.05 + i * 0.016), Vector3(0.104, 0.0002, 0.0006), 0.0001)
+	words("Km 64\nözel sefer\n41 yolcu, 3 vagon", Vector3(-0.004, 0.002, -0.012), 0.0118, NAVY, Vector3(-PI * 0.5, 0, 0), DKType.HAND)
+
+
+func _back_page() -> void:
+	under("vagon ısıtması:\ntalep edilmedi", Vector3(0, 0, 0), 0.0108, NAVY, DKType.HAND)
+
+
+func _lamp() -> void:
+	tube(BRASS, Vector3(0, 0.022, 0), 0.034, 0.04, Vector3.ZERO, 0.026, 24)
+	tube(BRASS.lightened(0.1), Vector3(0, 0.05, 0), 0.015, 0.016, Vector3.ZERO, -1.0, 20)
+	tube(Color(0.86, 0.72, 0.5), Vector3(0, 0.094, 0), 0.02, 0.072, Vector3.ZERO, 0.013, 20)
+	tube(BRASS, Vector3(0.022, 0.05, 0), 0.0045, 0.012, Vector3(0, 0, PI * 0.5), -1.0, 12)
+	ring(BRASS, Vector3(-0.037, 0.03, 0), 0.0135, 0.0018, Vector3(PI * 0.5, 0, 0))
+
+
 ## Duvardan alınmış afiş ya da resim: dik durur.
 static func picture_sheet(id: String, parent: Node3D) -> Node3D:
 	var wide := 0.26 if id in DKPoster.PAINTINGS or id == "cocuk_cizimi" else 0.19
