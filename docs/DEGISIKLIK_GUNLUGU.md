@@ -3,6 +3,7 @@
 ## Yayımlanmamış
 
 ## v0.08
+- **Mac paketi:** aynı sürüm `surumler/Km64-v0.08-mac.zip` olarak da çıkarıldı (`export_presets.cfg`, macOS). Mac'te denenmedi.
 - **Hat çizgisi:** Esc ekranı, ana menü, kayıtlı oyunlar ve sürüş göstergesi aynı dili kullanır: seçenekler durak, seçim kırmızı trendir (`scripts/line_track.gd`).
 - **Esc ekranı** küçüldü; solda saat, gün, yer, sıradaki gar ve son kayıt yazar. İlerlemeyi silebilen seçenekler kesik raydadır (`scripts/pause_menu.gd`).
 - **Kayıtlar:** dolu yuva dolu durak, boş yuva soluk duraktır (`scripts/save_card.gd`).
