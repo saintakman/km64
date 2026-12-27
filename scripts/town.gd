@@ -32,6 +32,8 @@ var lamp_color := LAMP                   ## sokak lambalarının ışığı; "la
 var _root: Node3D
 var _box: DKGreybox
 var _kit: DKStationKit
+var _rooms := DKWindowRooms.new()         ## üst katların pencereleri
+var _drift := DKSnowDrift.new()           ## duvar diplerindeki kar
 var _body := StaticBody3D.new()
 var _smoke: Callable
 
@@ -71,6 +73,8 @@ func _init(root: Node3D, config: Dictionary, door_z: float, rear: float, station
 	for spot in config.get("arms", []):
 		DKFlag.plaque(_root, _at(spot[0], spot[1], spot[2]), spot[3], spot[4])
 	_far(config["far"])
+	_rooms.finish(root)
+	_drift.finish(root)
 	_kit.finish()
 	_box.finish()
 
@@ -145,14 +149,14 @@ func _ground(door_z: float, rear: float) -> void:
 	# Kaldırım taşları meydanla sokağı ayırır; köy yolunda kaldırım yoktur
 	for street in look["streets"] if look.get("kerbs", true) else []:
 		for z in range(int(street[1]), int(street[3]), 4):
-			_box.box("kerb%d" % z, _paint(Color(0.42, 0.42, 0.43)), _at(street[0], 0.05, z + 2.0), Vector3(0.22, 0.1, 3.9), false)
+			_box.round_box("kerb%d" % z, _paint(Color(0.42, 0.42, 0.43)), _at(street[0], 0.05, z + 2.0), Vector3(0.22, 0.12, 3.9), 0.03)
 	# Kapıdan sokağa inen merdiven; oyuncu görünmeyen eğimden yürür
 	var stone := _paint(Color(0.46, 0.45, 0.43))
 	var landing := DKStationBuilder.PLATFORM - GROUND
-	_box.box("landing", stone, _at(rear + 0.75, landing * 0.5, door_z), Vector3(1.5, landing, 4.4))
+	_box.round_box("landing", stone, _at(rear + 0.75, landing * 0.5, door_z), Vector3(1.5, landing, 4.4), 0.035, true)
 	for i in 4:
 		var top := landing * (4 - i) / 5.0
-		_box.box("stairs", _paint(Color(0.46, 0.45, 0.43).lightened(0.05 * (i % 2))), _at(rear + 1.7 + i * 0.4, top * 0.5, door_z), Vector3(0.4, top, 4.4), false)
+		_box.round_box("stairs", _paint(Color(0.46, 0.45, 0.43).lightened(0.05 * (i % 2))), _at(rear + 1.7 + i * 0.4, top * 0.5, door_z), Vector3(0.44, top, 4.4), 0.035)
 	var run := 2.1
 	var slope := atan2(landing, run)
 	_block(_at(rear + 1.5 + run * 0.5, landing * 0.5, door_z) - Vector3(sin(slope), cos(slope), 0) * 0.1, Vector3(Vector2(landing, run).length(), 0.2, 4.4), Vector3(0, 0, -slope))
@@ -166,6 +170,10 @@ func _ground(door_z: float, rear: float) -> void:
 
 
 func _paving(rect: Rect2, y: float, tint: Color, layer := DKStationKit.PERON) -> void:
+	_drift.rim(rect, GROUND + y + 0.012)
+	if layer == DKStationKit.KAR:
+		_kit.rolling(layer, rect, GROUND + y, tint, 0.16)
+		return
 	var columns := ceili(rect.size.x / PIECE)
 	var rows := ceili(rect.size.y / PIECE)
 	var size := rect.size / Vector2(columns, rows)
@@ -189,6 +197,7 @@ func _station_rear(door_z: float, rear: float, building: Dictionary, front: Dict
 	var holes := [[along - half, along + half, floor_y, floor_y + DKStationHall.DOOR.y]]
 	_skin(side, size.z, 0.0, 1.7, DKStationKit.WALLS[front["low"]], Color(0.9, 0.9, 0.92), holes)
 	_skin(side, size.z, 1.7, top, DKStationKit.WALLS[front["wall"]], Color(str(front["tint"])), holes)
+	_drift.along(side * Transform3D(Basis.IDENTITY, Vector3(0, 0.025, 0.03)), 0.0, size.z, [[along - 2.5, along + 2.5]])
 	var columns := floori(size.z / STEP)
 	for row in 2:
 		for i in columns:
@@ -253,8 +262,25 @@ func _building(b: Dictionary) -> void:
 			holes.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 		_skin(spot, wide, 0.0, 1.3, DKStationKit.WALLS[b["low"]], tint.darkened(0.12), holes)
 		_skin(spot, wide, 1.3, tall, DKStationKit.WALLS[b["wall"]], tint, holes)
+		_bank(spot, wide, b["faces"].get(side, {}))
 		if b["faces"].has(side):
 			_face(spot, wide, b, b["faces"][side], hash([b["id"], side]))
+
+
+## Binanın dibine savrulmuş kar; kapıların önü açıktır.
+func _bank(spot: Transform3D, wide: float, face: Dictionary) -> void:
+	var gaps: Array = []
+	for shop in face.get("shops", []):
+		var door := float(shop["at"]) + float(shop.get("width", 3.4)) * 0.5 - 0.68      # DKShop._door_x
+		gaps.append([door - 0.75, door + 0.75])
+	for x in face.get("door", []):
+		gaps.append([float(x) - 0.95, float(x) + 0.95])
+	for wide_door in ["portico", "marquee"]:
+		if face.has(wide_door):
+			var half := float(face[wide_door]["width"]) * 0.5 + 0.6 if wide_door == "portico" else 2.4
+			gaps.append([float(face[wide_door]["at"]) - half, float(face[wide_door]["at"]) + half])
+	var reach := 0.13 if face.has("shops") else 0.0      # dükkânın panosu duvardan öndedir
+	_drift.along(spot * Transform3D(Basis.IDENTITY, Vector3(0, 0.03, reach)), 0.0, wide, gaps)
 
 
 ## Beşik çatı: karlı iki yüz, uçlarda duvarın rengi. Mahya uzun kenar boyuncadır.
@@ -368,10 +394,10 @@ func _turned(spot: Transform3D, size: Vector3) -> Vector3:
 func _window(spot: Transform3D, x: float, y: float, part: String, lit: bool, detailed := true) -> void:
 	if detailed:
 		_kit.place_at(part, spot * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, y, 0)))
-	var pane := DKDaylight.lamp(WINDOW if lit else DIM, Color(0.25, 0.28, 0.31))
 	var trim := _paint(Color(0.55, 0.53, 0.48))
 	_box.box("frame", trim, spot * Vector3(x, y, 0.03), _turned(spot, Vector3(1.2, 1.66, 0.1)), false)
-	_box.box("pane%s" % lit, pane, spot * Vector3(x, y, 0.07), _turned(spot, Vector3(1.0, 1.46, 0.08)), false)
+	_box.box("frame", _paint(DARK), spot * Vector3(x, y, 0.07), _turned(spot, Vector3(1.0, 1.46, 0.076)), false)
+	_rooms.add(spot * Transform3D(Basis.IDENTITY, Vector3(x, y, 0.111)), 1.0, 1.46, lit, hash([snappedf(spot.origin.x, 0.1), snappedf(spot.origin.z, 0.1), snappedf(x, 0.1), snappedf(y, 0.1)]))
 	_box.box("frame", trim, spot * Vector3(x, y + 0.2, 0.1), _turned(spot, Vector3(1.0, 0.07, 0.06)), false)
 	_box.box("frame", trim, spot * Vector3(x, y, 0.1), _turned(spot, Vector3(0.07, 1.46, 0.06)), false)
 
@@ -416,7 +442,7 @@ func _portico(spot: Transform3D, o: Dictionary, _tall: float) -> void:
 	var wide := float(o["width"])
 	var stone := _paint(Color(0.56, 0.53, 0.46))
 	for i in 3:
-		_box.box("portico", _paint(Color(0.48, 0.46, 0.42)), spot * Vector3(x, 0.06 + i * 0.12, 0.85 - i * 0.2), _turned(spot, Vector3(wide + 1.0 - i * 0.4, 0.12, 1.7 - i * 0.4)), false)
+		_box.round_box("portico", _paint(Color(0.48, 0.46, 0.42)), spot * Vector3(x, 0.06 + i * 0.12, 0.85 - i * 0.2), _turned(spot, Vector3(wide + 1.0 - i * 0.4, 0.12, 1.7 - i * 0.4)), 0.03)
 	_block(spot * Vector3(x, 1.0, 0.1), _turned(spot, Vector3(wide, 2.0, 0.6)))
 	var column := CylinderMesh.new()
 	column.top_radius = 0.3
@@ -510,6 +536,10 @@ func _wall(from: Vector3, to: Vector3, tall: float) -> void:
 				_kit.panel(DKStationKit.TUGLA, at + Vector3(-way * half.x, -half.y, way * half.z), Vector3(way * half.x * 2.0, 0, 0), Vector3(0, tall, 0), Color(0.86, 0.84, 0.82), 0.6)
 		_box.box("walltop%d" % int(center.x + center.z), _paint(SNOW), at + Vector3(0, half.y + 0.06, 0), Vector3(half.x * 2.0 + 0.1, 0.14, half.z * 2.0 + 0.1), false)
 		_box.box("walltop%d" % int(center.x + center.z), _paint(Color(0.3, 0.2, 0.17)), at, Vector3(maxf(half.x * 2.0 - 0.02, 0.1), tall, maxf(half.z * 2.0 - 0.02, 0.1)), false)
+	for way in [-1, 1]:
+		var out := Vector3(way, 0, 0) if from.x == to.x else Vector3(0, 0, way)
+		var foot := _at(middle.x, 0.025, middle.z) + out * 0.155
+		_drift.along(Transform3D(Basis(Vector3.UP.cross(out), Vector3.UP, out), foot), -long * 0.5, long * 0.5, [], 1.15)
 	assert(along.is_normalized())
 
 
@@ -821,6 +851,9 @@ func _wire(from: Vector3, to: Vector3) -> void:
 	var way := (to - from).normalized()
 	var turn := atan2(-way.z, way.x)
 	var count := maxi(ceili(long / 3.0), 1)
+	for way_out in [1.0, -1.0]:
+		var out: Vector3 = way.cross(Vector3.UP) * way_out
+		_drift.along(Transform3D(Basis(Vector3.UP.cross(out), Vector3.UP, out), _at((from.x + to.x) * 0.5, 0.02, (from.z + to.z) * 0.5)), -long * 0.5, long * 0.5, [], 0.8)
 	for i in count + 1:
 		_kit.place("tel_diregi", _at(from.x, 0, from.z) + way * long * i / count, turn + PI * 0.5)
 	for i in 7:

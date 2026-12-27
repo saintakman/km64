@@ -6,9 +6,10 @@ extends RefCounted
 const NIGHT_LIGHTS := "night_light"   ## yalnızca gece yanan ışık ve parlamaların grubu
 const LOOKS := {
 	"night": {"sky": Color(0.052, 0.07, 0.108), "ambient": Color(0.4, 0.5, 0.7), "energy": 0.42, "fog": 0.013, "sun": 0.09},
-	"day": {"sky": Color(0.5, 0.52, 0.545), "ambient": Color(0.66, 0.67, 0.69), "energy": 0.82, "fog": 0.0105, "sun": 0.34},
+	"day": {"sky": Color(0.5, 0.52, 0.545), "ambient": Color(0.66, 0.67, 0.69), "energy": 0.74, "fog": 0.0105, "sun": 0.5},
 }
 
+const SHADOW_REACH := 34.0          ## güneş gölgesinin düştüğü uzaklık (m)
 const HAZE := {      ## garın çevresine çöken sis; yaklaştıkça bu görünüme geçilir
 	"night": {"sky": Color(0.092, 0.108, 0.14), "ambient": Color(0.43, 0.5, 0.64), "energy": 0.44, "fog": 0.023},
 	"day": {"sky": Color(0.56, 0.575, 0.6), "ambient": Color(0.66, 0.67, 0.69), "energy": 0.8, "fog": 0.019},
@@ -67,10 +68,31 @@ static func apply(day: bool, environment: Environment, sun: DirectionalLight3D) 
 	sun.light_color = Color(0.86, 0.9, 1.0) if day else Color(0.5, 0.64, 1.0)     # gece: ay
 	sun.light_cull_mask = 0xFFFFF if day else 1
 	sun.visible = true
+	_grade(day, environment, sun)
+	DKSkyDome.tone(look["sky"], day)
+	DKWindowRooms.set_day(day)
 	for material in _lamps.values():
 		material.albedo_color = material.get_meta("off" if day else "on")
 	for node in sun.get_tree().get_nodes_in_group(NIGHT_LIGHTS):
 		node.visible = not day
+
+
+## Renk, ortam gölgesi ve güneşin gölgesi. Gölge yalnızca yakına düşer (tek parça harita), gece yerini lambalarınki alır (DKLampShadows).
+static func _grade(day: bool, environment: Environment, sun: DirectionalLight3D) -> void:
+	environment.ssao_enabled = true
+	environment.ssao_radius = 0.7
+	environment.ssao_intensity = 1.5
+	environment.ssao_power = 1.4
+	environment.adjustment_enabled = true
+	environment.adjustment_contrast = 1.06 if day else 1.02
+	environment.adjustment_saturation = 0.92 if day else 0.86
+	sun.shadow_enabled = day
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = SHADOW_REACH
+	sun.directional_shadow_fade_start = 0.75
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 1.2
+	sun.shadow_blur = 1.4
 
 
 ## amount 0: hattın havası, 1: garın sisi.
@@ -80,6 +102,7 @@ static func haze(environment: Environment, amount: float) -> void:
 	var sky: Color = (from["sky"] as Color).lerp(to["sky"], amount)
 	environment.background_color = sky
 	environment.fog_light_color = sky
+	DKSkyDome.tone(sky, is_day)
 	environment.fog_density = lerpf(from["fog"], to["fog"], amount)
 	environment.ambient_light_color = (from["ambient"] as Color).lerp(to["ambient"], amount)
 	environment.ambient_light_energy = lerpf(from["energy"], to["energy"], amount)

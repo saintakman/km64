@@ -35,6 +35,7 @@ var _valley_material: ShaderMaterial
 var _viaduct := Vector2.ZERO       ## [başladığı, bittiği metre]
 var _tunnel := Vector2.ZERO
 var _roadside := {}                ## DKRoadside.plan: parça numarası -> sahne
+var _field := DKSnowField.new()    ## tümsekli kar
 var _walkable: StaticBody3D         ## yalnızca gar dışında inilince kurulan zemin ve ağaç gövdeleri
 
 
@@ -79,9 +80,12 @@ func _is_open(index: int) -> bool:
 func set_travelled(meters: float) -> void:
 	if meters == travelled and not _chunks.is_empty() and not _stale:
 		return             # duran trende manzara yerindedir
+	if _stale:
+		_survey()
 	_stale = false
 	travelled = meters
 	_ground_material.set_shader_parameter("travel", fposmod(meters, 4000.0))
+	_level(meters)
 	_sleepers.position.z = fposmod(meters, SLEEPER_GAP)
 	var first := floori((meters - BEHIND) / CHUNK)
 	var last := floori((meters + AHEAD) / CHUNK)
@@ -110,6 +114,30 @@ func set_travelled(meters: float) -> void:
 			place["node"].position.z = -ahead
 
 
+## Köyün, garın, köprünün ve yol kenarı sahnelerinin altı düz kalır.
+func _survey() -> void:
+	_field.flats.clear()
+	for place in _places:
+		_field.flats.append(Vector2(place["m"], SIGHT_CLEAR))
+	for span in [_viaduct, _tunnel]:
+		_field.flats.append(Vector2((span.x + span.y) * 0.5, (span.y - span.x) * 0.5 + AHEAD + BEHIND + CHUNK * 5.0))
+	for index in _roadside:
+		_field.flats.append(Vector2((index + 0.5) * CHUNK, CHUNK * 0.5))
+
+
+func _level(meters: float) -> void:
+	if _field.flats.is_empty():
+		_survey()
+	var near := PackedVector4Array()
+	for spot in _field.flats:
+		var z := meters - spot.x
+		if z + spot.y + DKSnowField.SOFT > -AHEAD - 100.0 and z - spot.y - DKSnowField.SOFT < BEHIND + 60.0 and near.size() < 12:
+			near.append(Vector4(z, spot.y, 0, 0))
+	_ground_material.set_shader_parameter("flat_count", near.size())
+	near.resize(12)
+	_ground_material.set_shader_parameter("flats", near)
+
+
 ## Trenin tam boyu tünelde mi?
 func in_tunnel() -> bool:
 	return travelled > _tunnel.x + 8.0 and travelled < _tunnel.y - 8.0
@@ -133,9 +161,7 @@ func set_walkable(value: bool) -> void:
 		return
 	_walkable = StaticBody3D.new()
 	add_child(_walkable)
-	var ground := BoxShape3D.new()
-	ground.size = Vector3(160, 1, 240)
-	_add_shape(ground, Vector3(0, GROUND_Y - 0.5, 0))
+	_add_shape(_field.walkable(travelled, 80.0, 120.0), Vector3(0, GROUND_Y, 0))
 	var trunk := CylinderShape3D.new()
 	trunk.radius = 0.45
 	trunk.height = 4.0
@@ -237,15 +263,15 @@ func _biome_at(meters: float) -> String:
 func _build_track() -> void:
 	var ground := MeshInstance3D.new()
 	_ground = ground
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(500, 640)
-	ground.mesh = plane
+	ground.mesh = DKSnowField.mesh(640.0)
+	ground.custom_aabb = AABB(Vector3(-250, -1, -320), Vector3(500, 6, 640))
 	ground.position = Vector3(0, GROUND_Y, -100)
 	_ground_material = ShaderMaterial.new()
 	_ground_material.shader = preload("res://scripts/snow_ground.gdshader")
 	ground.material_override = _ground_material
 	_valley_material = _ground_material.duplicate()
 	_valley_material.set_shader_parameter("ballast", Color(0.5, 0.56, 0.66))      # vadide ray yatağı yok
+	_ground_material.set_shader_parameter("swell", 1.0)
 	add_child(ground)
 	var box := DKGreybox.new(self)
 	for x in [-DKTrainCar.GAUGE, DKTrainCar.GAUGE]:
@@ -292,7 +318,7 @@ func _build_chunk(index: int) -> Node3D:
 			height *= 1.3
 			spots.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(1, height, 1)), Vector3(x, GROUND_Y - DKLineScenery.VALLEY - 0.1, -z)))
 			continue
-		spots.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(1, height, 1) * rng.randf_range(0.85, 1.2)), Vector3(x, GROUND_Y - 0.1, -z)))
+		spots.append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(1, height, 1) * rng.randf_range(0.85, 1.2)), Vector3(x, GROUND_Y - 0.1 + _field.height(x, start + z), -z)))
 	chunk.set_meta("trees", spots)
 	if not spots.is_empty():
 		for level in _trees.size():
@@ -307,7 +333,7 @@ func _build_chunk(index: int) -> Node3D:
 			trees.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			# Parçanın içindeki her ağaç düzeyini kendi uzaklığından seçer; hiçbiri bu düzeyde değilse ağ hiç çizilmez
 			var reach := trees.multimesh.get_aabb().size.length() * 0.5 + 2.0
-			trees.visibility_range_begin = maxf(float(TREE_LEVELS[level][0]) - reach, 0.0)
+			trees.visibility_range_begin = maxf(float(TREE_LEVELS[level][0]) * DKGreybox.FADE - reach, 0.0)
 			if TREE_LEVELS[level][1] > 0.0:
 				trees.visibility_range_end = float(TREE_LEVELS[level][1]) + reach
 			chunk.add_child(trees)

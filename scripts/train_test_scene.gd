@@ -397,6 +397,12 @@ func leave_life() -> void:
 
 
 func set_daylight(value: bool) -> void:
+	($Snow/Line.material_override as ShaderMaterial).set_shader_parameter("night", not value)
+	if get_node_or_null("Sky") == null:
+		var sky := DKSkyDome.new()
+		sky.name = "Sky"
+		add_child(sky)
+		add_child(DKLampShadows.new())
 	DKDaylight.apply(value, $Environment.environment, $Sun)
 	world.set_snow_color(DAY_SNOW if value else NIGHT_SNOW)
 	world.rebuild_places()
@@ -1128,11 +1134,15 @@ func _name_of(passenger: Dictionary) -> String:
 	return DKBoarding.name_of(passenger)
 
 
+var _snow_drift := Vector3.ZERO
+
+
 func _update_snow() -> void:
-	# Duran trende kar savrulmaz, süzülür
-	var pace := lerpf(0.3, 1.0, clampf(drive.speed_kmh / 50.0, 0.0, 1.0))
-	for flakes in $Snow.get_children():
-		flakes.speed_scale = pace
+	# Duran trende kar savrulmaz, süzülür. Garın kendi karı varsa hattınki yağmaz
+	_snow_drift += Vector3(-0.5, -1.05, maxf(drive.speed_ms(), 0.0) * 0.55 + 0.35) * get_process_delta_time()
+	var falling: ShaderMaterial = $Snow/Line.material_override
+	falling.set_shader_parameter("drift", _snow_drift)
+	falling.set_shader_parameter("streak", drive.speed_kmh * 0.0011)
 	var station := world.station(_last_station) if _last_station != "" else null
 	var bored := world.in_tunnel()
 	if bored != _in_tunnel:
@@ -1140,7 +1150,7 @@ func _update_snow() -> void:
 		$Snow.visible = not bored
 		var look: Dictionary = DKDaylight.LOOKS["day" if DKDaylight.is_day else "night"]
 		get_world_3d().environment.ambient_light_energy = look["energy"] * (0.35 if bored else 1.0)
-	$Snow/East.visible = station == null or not (station.is_in_hall(player.global_position) or station.is_in_shop(player.global_position))
+	$Snow/Line.visible = station == null or not station.has_snowfall()
 
 
 func _update_outside_camera() -> void:

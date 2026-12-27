@@ -9,11 +9,12 @@ extends RefCounted
 const REACH: Array[Vector2] = [      ## [en büyük yüzünün kenarı (m), göründüğü uzaklık (m)]
 	Vector2(0.3, 35), Vector2(1.6, 90), Vector2(INF, 260)]
 const FAR_FROM := 120.0              ## bundan ötede bölümler yerine tek parça uzak model (HLOD) çizilir
+const FADE := 0.86                   ## parça görünme uzaklığının bu kadarından sonra eriyerek kaybolur (world.gdshader)
 const OCCLUDER_AREA := 1.5           ## m²; bundan küçük yüzler örtücü sayılmaz
 const INDOOR_REACH := 0.4            ## vagonun içi yalnızca pencerelerden görünür, ayrıntısı daha erken bırakılır
 const CELL := {1: 14.0, 2: 2.7, 4: 9.0}   ## katmana göre, bu kadar yakındaki bölümler tek ağda birleşir (ışık sınırı aşılmaz)
 const STRONGEST_GRAIN := 0.12
-const SHADOW_SIZE := 0.12            ## bundan küçük parçalar gölge düşürmez
+const SHADOW_SIZE := 0.5             ## bundan küçük ağlar ve vagonun, salonun içi gölge düşürmez
 
 static var _materials := {}
 
@@ -51,6 +52,48 @@ func box(section: String, material: Material, center: Vector3, size: Vector3, so
 		collision.position = center
 		collision.rotation = rotation
 		_body.add_child(collision)
+
+
+## Kenarları hafif yuvarlatılmış kutu: basamak, eşik, bordür. soft: yuvarlağın yarıçapı (m).
+func round_box(section: String, material: Material, center: Vector3, size: Vector3, soft := 0.03, solid := false, rotation := Vector3.ZERO) -> void:
+	if solid:
+		box(section, material, center, size - Vector3.ONE * soft, true, rotation)      # çarpışma ve köşe araları
+	add_mesh(section, material, _soft_box(size, minf(soft, size[size.min_axis_index()] * 0.45)), Transform3D(Basis.from_euler(rotation), center))
+
+
+## Her yüz 3 x 3 kareye bölünür; kenar karelerinin noktaları köşe küresine çekilir, normaller oradan alınır.
+static func _soft_box(size: Vector3, soft: float) -> ArrayMesh:
+	var key := "soft/%s/%s" % [size.snappedf(0.001), soft]
+	if _materials.has(key):
+		return _materials[key]
+	var half := size * 0.5
+	var core := half - Vector3.ONE * soft
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for axis in 3:
+		for way in [-1.0, 1.0]:
+			var u := (axis + 1) % 3
+			var v := (axis + 2) % 3
+			var cuts_u := [-half[u], -core[u], core[u], half[u]]
+			var cuts_v := [-half[v], -core[v], core[v], half[v]]
+			for i in 3:
+				for j in 3:
+					var quad: Array = []
+					for corner in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]:
+						var p := Vector3.ZERO
+						p[axis] = way * half[axis]
+						p[u] = cuts_u[corner[0]]
+						p[v] = cuts_v[corner[1]]
+						var middle := p.clamp(-core, core)
+						var normal := (p - middle).normalized()
+						quad.append([middle + normal * soft, normal])
+					for k in ([0, 2, 1, 0, 3, 2] if way > 0.0 else [0, 1, 2, 0, 2, 3]):
+						tool.set_normal(quad[k][1])
+						tool.set_uv(Vector2.ZERO)
+						tool.add_vertex(quad[k][0])
+	tool.index()
+	_materials[key] = tool.commit()
+	return _materials[key]
 
 
 func add_mesh(section: String, material: Material, mesh: Mesh, at: Transform3D) -> void:
@@ -120,7 +163,7 @@ func finish() -> void:
 		far_parts[part[0]].append(part[1])
 	for material in far_parts:
 		var instance := _add_instance(join(far_parts[material]), material, REACH.back().y)
-		instance.visibility_range_begin = maxf(FAR_FROM - instance.get_aabb().size.length() * 0.5 - 2.0, 0.0)
+		instance.visibility_range_begin = maxf(FAR_FROM * FADE - instance.get_aabb().size.length() * 0.5 - 2.0, 0.0)
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_tools.clear()
 	_add_occluder()
@@ -145,7 +188,7 @@ func _add_instance(mesh: ArrayMesh, material: Material, reach: float) -> MeshIns
 	if reach > 0.0:
 		# Uzaklık kutunun ortasından ölçülür; en yakın köşesi görünürken bütün ağ silinmesin
 		instance.visibility_range_end = reach + length * 0.5 + 2.0
-	if length < SHADOW_SIZE:
+	if length < SHADOW_SIZE or layers != 1:
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_root.add_child(instance)
 	return instance
@@ -184,7 +227,10 @@ static func tinted(arrays: Array, material: Material, span: Vector2) -> Array:
 	var grain: Array = material.get_meta("grain") if painted_with else [0.0, 1.0]
 	var colors := PackedColorArray()
 	colors.resize(count)
-	colors.fill(material.get_meta("paint") if painted_with else Color.WHITE)
+	var paint_color: Color = material.get_meta("paint") if painted_with else Color.WHITE
+	colors.fill(paint_color)
+	if painted_with:
+		_bake_shade(arrays, colors, paint_color)
 	var stains := PackedVector2Array()
 	stains.resize(count)
 	stains.fill(Vector2(grain[0] / STRONGEST_GRAIN, 1.0 / (grain[1] * 32.0)))
@@ -192,6 +238,18 @@ static func tinted(arrays: Array, material: Material, span: Vector2) -> Array:
 	arrays[Mesh.ARRAY_TEX_UV] = stains
 	arrays[Mesh.ARRAY_TEX_UV2] = _spans(arrays, span)
 	return arrays
+
+
+## Ortam gölgesi köşe rengine işlenir: alta bakan yüz ve yere değen kenar koyudur, ekranda bedeli yoktur.
+static func _bake_shade(arrays: Array, colors: PackedColorArray, color: Color) -> void:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	for i in points.size():
+		if normals[i].y < -0.7:
+			colors[i] = color * 0.68
+		elif absf(normals[i].y) < 0.3 and (absf(points[i].y - DKWorldScroller.GROUND_Y) < 0.06 or absf(points[i].y - DKStationBuilder.PLATFORM) < 0.04):
+			colors[i] = color * 0.72
+		colors[i].a = color.a
 
 
 static func _spans(arrays: Array, span: Vector2) -> PackedVector2Array:

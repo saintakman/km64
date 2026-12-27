@@ -12,6 +12,8 @@ varying float stain;
 varying float fade_in;
 varying float fade_out;
 
+const float FADE = 0.86;       // DKGreybox.FADE
+
 const float BAYER[16] = {
 	0.031, 0.531, 0.156, 0.656, 0.781, 0.281, 0.906, 0.406,
 	0.219, 0.719, 0.094, 0.594, 0.969, 0.469, 0.844, 0.344 };
@@ -19,8 +21,12 @@ const float BAYER[16] = {
 void vertex() {
 	vec3 at = whole ? NODE_POSITION_WORLD : (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float away = distance(CAMERA_POSITION_WORLD, at);
-	fade_in = UV2.x > 0.0 ? clamp((away - UV2.x + 2.0) * 0.25, 0.0, 1.0) : 1.0;
-	fade_out = UV2.y > 0.0 ? clamp((away - UV2.y + 2.0) * 0.25, 0.0, 1.0) : 0.0;
+	// Geçiş uzaklığın son yüzde on dördüne yayılır; uzaktan gelen ağaç ve direk birden belirmez
+	fade_in = UV2.x > 0.0 ? clamp((away - UV2.x * FADE) / (UV2.x * (1.0 - FADE)), 0.0, 1.0) : 1.0;
+	fade_out = UV2.y > 0.0 ? clamp((away - UV2.y * FADE) / (UV2.y * (1.0 - FADE)), 0.0, 1.0) : 0.0;
+	if (whole) {
+		fade_out = max(fade_out, smoothstep(255.0, 318.0, away));
+	}
 	spot = VERTEX * UV.y * vec3(1.0, -1.0, 1.0);
 	stain = UV.x;
 	facing = abs(NORMAL);

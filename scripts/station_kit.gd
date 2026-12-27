@@ -23,6 +23,7 @@ const FLOOR := -0.25
 
 static var _ids := {}
 static var _material: ShaderMaterial
+static var _near_material: ShaderMaterial
 static var _contact_material: ShaderMaterial
 
 var solid := false                    ## SOLID parçalar çarpışma kutusu alsın mı
@@ -50,6 +51,14 @@ static func material() -> ShaderMaterial:
 		_material.shader = preload("res://shaders/gar.gdshader")
 		_material.set_shader_parameter("layers", LAYERS)
 	return _material
+
+
+## NEAR uzaklığında eriyerek kaybolan küçük eşyanın malzemesi.
+static func material_near() -> ShaderMaterial:
+	if _near_material == null:
+		_near_material = material().duplicate()
+		_near_material.set_shader_parameter("reach", NEAR)
+	return _near_material
 
 
 static func mesh_of(part: String) -> Mesh:
@@ -139,6 +148,32 @@ func panel(layer: int, corner: Vector3, right: Vector3, up: Vector3, tint := Col
 		tool.add_vertex(p)
 
 
+## Tümsekli zemin: rect (x, z), y tabanı, swell en yüksek tümsek. Kenarları tabana iner; ayak kara biraz gömülür, çarpışması düzdür.
+func rolling(layer: int, rect: Rect2, y: float, tint: Color, swell: float) -> void:
+	const PACE := 1.5
+	var columns := maxi(ceili(rect.size.x / PACE), 1)
+	var rows := maxi(ceili(rect.size.y / PACE), 1)
+	var span: float = SPAN.get(layer, 1.0)
+	var lift := func(p: Vector2) -> float:
+		var rim := minf(minf(p.x - rect.position.x, rect.end.x - p.x), minf(p.y - rect.position.y, rect.end.y - p.y))
+		var wave := 0.5 + 0.28 * sin(p.x * 0.83 + p.y * 0.37) + 0.22 * sin(p.y * 1.21 - p.x * 0.52 + 1.7)
+		return y + swell * wave * smoothstep(0.0, 2.5, rim)
+	for i in columns:
+		for j in rows:
+			var corners: Array[Vector2] = []
+			for c in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+				corners.append(rect.position + rect.size * Vector2((i + c.x) / columns, (j + c.y) / rows))
+			var tool := _tool(Vector3(corners[0].x + PACE * 0.5, y, corners[0].y + PACE * 0.5), true, true)
+			for k in [0, 1, 2, 0, 2, 3]:
+				var p := corners[k]
+				var here: float = lift.call(p)
+				var slope := Vector3(here - lift.call(p + Vector2(0.4, 0)), 0.4, here - lift.call(p + Vector2(0, 0.4)))
+				tool.set_color(Color(tint.r * 0.5, tint.g * 0.5, tint.b * 0.5, layer / 255.0))
+				tool.set_normal(slope.normalized())
+				tool.set_uv(p / span)
+				tool.add_vertex(Vector3(p.x, here, p.y))
+
+
 ## Üçgen alınlık; köşeler dışarıdan bakınca saat yönünde.
 func gable(layer: int, a: Vector3, b: Vector3, c: Vector3, tint := Color(1, 1, 1)) -> void:
 	var tool := _tool((a + b + c) / 3.0, true, true)
@@ -203,7 +238,8 @@ func finish() -> void:
 		instance.material_override = material()
 		instance.layers = _layers
 		if not key[1] or _layers != 1:
-			instance.visibility_range_end = NEAR
+			instance.material_override = material_near()
+			instance.visibility_range_end = NEAR + instance.mesh.get_aabb().size.length() * 0.5
 		_root.add_child(instance)
 	_tools.clear()
 	var contact := MeshInstance3D.new()
@@ -224,9 +260,8 @@ func finish() -> void:
 		DKDaylight.night_only(glow)
 
 
-## Kar yağışı: tek ağ, tek çizim, işlemciye yük yok. lamps: ışığın altından geçen tanelerin parladığı z'ler.
-## street: binanın arkasındaki kasabanın başladığı x; kasaba yoksa INF.
-static func snowfall(root: Node3D, count: int, lamps: Array, roof: Vector4, street := INF) -> void:
+## Kar tanelerinin ağı: her tane bir üçgen, yeri ve boyu kar.gdshader'da bulunur.
+static func flakes(count: int) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 64
 	var tool := SurfaceTool.new()
@@ -237,8 +272,14 @@ static func snowfall(root: Node3D, count: int, lamps: Array, roof: Vector4, stre
 			tool.set_color(seed_color)
 			tool.set_uv2(corner)
 			tool.add_vertex(Vector3.ZERO)
+	return tool.commit()
+
+
+## Kar yağışı: tek ağ, tek çizim, işlemciye yük yok. lamps: ışığın altından geçen tanelerin parladığı z'ler.
+## street: binanın arkasındaki kasabanın başladığı x; kasaba yoksa INF.
+static func snowfall(root: Node3D, count: int, lamps: Array, roof: Vector4, street := INF) -> void:
 	var snow := MeshInstance3D.new()
-	snow.mesh = tool.commit()
+	snow.mesh = flakes(count)
 	snow.custom_aabb = AABB(Vector3(-20, -5, -60), Vector3(40 if street == INF else 90, 20, 120))
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/kar.gdshader")

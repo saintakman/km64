@@ -230,6 +230,11 @@ func _process(delta: float) -> void:
 		_builder.clock_hands[i].rotation.x = TAU * turn
 
 
+## Garın kendi karı yağıyor mu?
+func has_snowfall() -> bool:
+	return _builder.has_kit()
+
+
 ## Oyuncu gara yaklaştıkça sis yoğunlaşır, uzaklaştıkça hattın havasına döner.
 func _settle_haze() -> void:
 	var camera := get_viewport().get_camera_3d()

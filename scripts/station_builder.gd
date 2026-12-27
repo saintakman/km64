@@ -38,6 +38,8 @@ var town: DKTown                           ## salonun arkasındaki yerleşke; ka
 var fires: Array[Vector3] = []             ## yanan varillerin yeri; çevresinde ısınanlar durur
 
 var _box: DKGreybox
+var _rooms := DKWindowRooms.new()
+var _drift := DKSnowDrift.new()
 var _kit: DKStationKit                     ## Blender parçaları; yalnızca "kit": true olan garda
 var _flames: Array = []                    ## [ışık, gücü]
 var _front := {}                           ## binanın yüzü: low, wall (DKStationKit.WALLS), tint, window, pier, roof
@@ -84,6 +86,8 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 		_lived_in()
 		_air()
 		_kit.finish()
+	_rooms.finish(root)
+	_drift.finish(root)
 	_box.finish()
 
 
@@ -326,7 +330,8 @@ func _building() -> void:
 				_hall_window(Vector3(face, y, z), trim)
 				continue
 			_box.box("frames", trim, Vector3(face - 0.03, y, z), Vector3(0.1, 1.66, 1.2), false)
-			_box.box("panes", DKDaylight.lamp(WINDOW if lit else Color(0.05, 0.06, 0.08), Color(0.25, 0.28, 0.31)), Vector3(face - 0.07, y, z), Vector3(0.08, 1.46, 1.0), false)
+			_box.box("frames", _paint(DARK), Vector3(face - 0.07, y, z), Vector3(0.076, 1.46, 1.0), false)
+			_rooms.add(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(face - 0.111, y, z)), 1.0, 1.46, lit, hash([code, row, i, 5]))
 			_box.box("bars", trim, Vector3(face - 0.1, y + 0.2, z), Vector3(0.06, 0.07, 1.0), false)
 			_box.box("bars", trim, Vector3(face - 0.1, y, z), Vector3(0.06, 1.46, 0.07), false)
 	# Kapı, basamak ve üstündeki yazı
