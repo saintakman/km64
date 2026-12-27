@@ -131,6 +131,8 @@ func _check_tutorial() -> void:
 
 
 func _check_hall() -> void:
+	# Vardiya bitince ışınlanma kapanır; iki garın salonu da görülsün diye gündüze dönülür
+	scene.life.phase = "shift"
 	for code in ["KORVAN", "TEMRA-2"]:
 		scene.travel_to(code)
 		await process_frame
