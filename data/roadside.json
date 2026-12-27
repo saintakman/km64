@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "notes": "Hat boyunda görülen küçük sahneler (scripts/roadside.gd). every: aynı türün iki görünüşü arasında kalan en az kilometre. weight: seçilme ağırlığı. variants: her görünüşte sıradaki değişik hâl kurulur, aynı hâl art arda gelmez. gaps: iki sahne arasındaki boşluk (50 metrelik parça sayısı, tekrarlananlar daha sık seçilir). lines: tren durunca konuşulabilen kişilerin sözleri; ipucu taşımaz."
+  },
+  "gaps": [1, 1, 2, 2, 3, 3, 4, 5, 7],
+  "biomes": {
+    "steppe": ["fence", "hay", "crossing", "sleepers", "pond", "birches", "wagon", "scarecrow", "sleigh", "cemetery", "busstop", "tractor", "kids", "pylons", "gang", "camp", "ruin", "speaker", "billboard", "crows", "culvert", "drift"],
+    "taiga": ["logs", "sleepers", "stumps", "birches", "wagon", "shrine", "drift", "camp", "gang", "loggers", "deer", "trapper", "ruin", "pond", "crossing", "culvert", "tower", "walker"],
+    "mountain": ["rocks", "drift", "shrine", "sleepers", "avalanche", "gang", "culvert", "tower", "walker", "deer", "ruin", "camp", "quarry"],
+    "industrial": ["pipes", "wagon", "junk", "crossing", "drift", "chimney", "pylons", "post", "billboard", "gang", "speaker", "busstop", "tractor", "crows", "column"]
+  },
+  "kinds": {
+    "fence": {"every": 9, "weight": 2, "variants": 3}, "hay": {"every": 9, "weight": 2, "variants": 2}, "crossing": {"every": 24, "weight": 2, "variants": 7},
+    "sleepers": {"every": 14, "weight": 1, "variants": 2}, "pond": {"every": 27, "weight": 2, "variants": 6}, "birches": {"every": 4, "weight": 3, "variants": 3},
+    "wagon": {"every": 22, "weight": 1, "variants": 3}, "scarecrow": {"every": 26, "weight": 1, "variants": 2}, "logs": {"every": 11, "weight": 2, "variants": 2},
+    "stumps": {"every": 9, "weight": 2, "variants": 2}, "shrine": {"every": 24, "weight": 1, "variants": 3}, "drift": {"every": 5, "weight": 3, "variants": 1},
+    "rocks": {"every": 3, "weight": 4, "variants": 1}, "avalanche": {"every": 17, "weight": 1, "variants": 1}, "pipes": {"every": 6, "weight": 2, "variants": 2},
+    "junk": {"every": 9, "weight": 2, "variants": 1}, "chimney": {"every": 15, "weight": 1, "variants": 2}, "sleigh": {"every": 21, "weight": 1, "variants": 3},
+    "cemetery": {"every": 45, "weight": 1, "variants": 2}, "busstop": {"every": 28, "weight": 1, "variants": 3}, "tractor": {"every": 24, "weight": 1, "variants": 3},
+    "kids": {"every": 38, "weight": 1, "variants": 3}, "pylons": {"every": 12, "weight": 1, "variants": 1}, "gang": {"every": 32, "weight": 1, "variants": 3},
+    "camp": {"every": 34, "weight": 1, "variants": 3}, "ruin": {"every": 28, "weight": 1, "variants": 3}, "speaker": {"every": 22, "weight": 1, "variants": 1},
+    "billboard": {"every": 26, "weight": 1, "variants": 3}, "crows": {"every": 14, "weight": 1, "variants": 1}, "culvert": {"every": 13, "weight": 1, "variants": 2},
+    "loggers": {"every": 24, "weight": 1, "variants": 2}, "deer": {"every": 20, "weight": 1, "variants": 2}, "trapper": {"every": 40, "weight": 1, "variants": 1},
+    "tower": {"every": 32, "weight": 1, "variants": 2}, "walker": {"every": 24, "weight": 1, "variants": 3}, "quarry": {"every": 20, "weight": 2, "variants": 1},
+    "post": {"every": 18, "weight": 1, "variants": 2}, "column": {"every": 24, "weight": 1, "variants": 2}
+  },
+  "lines": {
+    "driver": ["Yarım saattir bariyerin kalkmasını bekliyorum. Bekçi uyuyor, bariyer çalışıyor.", "Motoru kapatırsam bir daha çalışmaz. Kapatmazsam mazot biter. Hesap ortada.", "Yük belgesinde “makine parçası” yazıyor. Patates bu, vallahi patates.", "Trenin durduğunu ilk kez görüyorum. Hayırdır?", "Direksiyon donmuş, eldivenim yapıştı. İki elim burada, tokalaşamam."],
+    "fisher": ["Balık yok. Balık olmadığını evde de bilirdim ama evde hanım var.", "Üç saat, bir levrek. O da bana acıdı galiba.", "Sessiz ol memur, buz konuşuyor. Çatlarsa söyler.", "Kota geldi: ayda kırk kilo balık. Gölün haberi yok.", "Rakı içimi ısıtıyor, ayaklarıma söz geçiremiyor."],
+    "elder": ["Bu hattı babam döşedi. Bir maaş alacağı var hâlâ.", "Eskiden trenler geç gelirdi, şimdi insanlar geç gidiyor.", "Saatim durdu. Seni görünce kurdum: demek akşam olmuş.", "Baston değil bu, çit direği. Çiti yaktık."],
+    "child": ["Rayın üstüne kapik koyduk! Ezersen bize ver!", "Düdük çal! Bir kere! Ne olur!", "Ben de makinist olacağım. Ama sıcak yerde.", "Okul kapalı. Soba yok. En sevdiğim okul."],
+    "mother": ["Un gelecek dediler. Tren sen misin?", "Üç çocuk, iki çizme. Sırayla çıkıyorlar dışarı.", "Yürümek ısıtıyor. Durunca düşünüyorum, düşününce üşüyorum."],
+    "hunter": ["Kurt izi sandım, köpekmiş. Köpek sandım, müfettişmiş.", "Tüfeğin ruhsatı var, merminin yok. Taşıyorum işte.", "Tavşan bile tek tek geziyor bu kış."],
+    "worker": ["Rayı düzeltiyoruz. Geçen hafta da düzelttik. Aynı ray.", "Şu taşı görüyor musun? Müdür o. Ona rapor veriyoruz.", "Yavaş geç memur, vidalar bizim kadar gevşek.", "Kazma benim, sap devletin. Kırılırsa ikimiz de suçluyuz."],
+    "logger": ["Ağaç düşerken bağırıyoruz. Kimse yok ama yönetmelik öyle.", "Balta donunca üfleme, dudağın kalır. Vasya'nın dudağı kaldı.", "Kâğıda gidiyor bunlar. Kâğıda bizim ne kestiğimizi yazıyorlar."],
+    "soldier": ["Durmayın. Durduysanız da görmediniz.", "Burada bir şey yok. O yüzden bekliyoruz.", "Nöbet dört saat. Dördüncü saat altı saat sürüyor."],
+    "student": ["Otobüs salı gelirdi. Bugün ne?", "Tezim köprüler üzerine. Köprüyü yasakladılar."],
+    "railwayman": ["Hat temiz. Temiz demek, kar var ama ray da var demek.", "Fenerin gazı bitiyor, benim emekliliğim geliyor. Bakalım hangisi önce."],
+    "citizen": ["Şehre yürüyorum. Kaç kilometre kaldı, söyleme.", "Trene binecek param olsa trene binmezdim, ekmek alırdım."]
+  }
+}

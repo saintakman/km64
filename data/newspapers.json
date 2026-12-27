@@ -175,6 +175,20 @@
       "trigger_flag": "erased_document_accepted",
       "label": "Nüfus Dairesi",
       "body": "Kaldırılmış yerleşim birimlerine kayıtlı karnelerin yenilenmesi için son tarih yaklaşıyor. Yenilenmeyen karneler geçersiz sayılacaktır."
+    },
+    {
+      "id": "NEWS_SIDE_SOMEONE_REPORTED",
+      "priority": 66,
+      "trigger_flag": "someone_reported",
+      "label": "Asayiş",
+      "body": "{last_name} {first_name} adlı yurttaş hattaki bir kontrolde trenden alındı. Eşyası devlette, kendisi de."
+    },
+    {
+      "id": "NEWS_SIDE_SOMEONE_WRONGED",
+      "priority": 64,
+      "trigger_flag": "someone_wronged",
+      "label": "Kayıp / Duyuru",
+      "body": "{last_name} {first_name} adlı yurttaş belgeleri tamken peronda kaldı. Belgelerin üşümediği görüldü."
     }
   ],
   "weather_reports_by_biome": {
@@ -254,7 +268,11 @@
   "document_notices": {
     "notes": "Belge değişiminden bir gece önceki gazetede, o günün bayrağına bağlı bir yan kutu yoksa çıkar.",
     "items": [
-      { "day": 1, "label": "Düzeltme", "body": "Sefer 761'in eski makinisti hakkında yazdıklarımız yanlıştır. Böyle biri hiç olmamıştır." },
+      {
+        "day": 1,
+        "label": "Düzeltme",
+        "body": "Sefer 761'in eski makinisti hakkında yazdıklarımız yanlıştır. Böyle biri hiç olmamıştır."
+      },
       {
         "day": 8,
         "label": "Duyuru",

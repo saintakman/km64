@@ -10,6 +10,8 @@ extends RefCounted
 ##   blocked_compartments: Array[int]  -> ör. [1] (Gün 29+ askerler), [4] (devletin el koyduğu geceler, Gün 15+); bu kompartımanlara yolcu yerleştirilmez
 
 ##   sex: "female" / "male"            -> yolcunun cinsiyetini belirler; yoksa rastgele
+##   clean: bool                       -> hata eklenmez (hikâye yolcuları)
+##   archetype: String                 -> yolcu türünü belirler
 ##   force_foreign: bool               -> yabancı yolcu üretir (documents.changes[].guarantee günleri için)
 
 var data: DKDataLoader
@@ -32,6 +34,7 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 	var date_str: String = DKCampaignCalendar.date_for_day(data.days_config, day_num)
 	var year: int = DKCampaignCalendar.year_for_day(data.days_config, day_num)
 	var archetype: String = _pick_archetype(week_num, week.get("archetype_weights", {}))
+	archetype = str(ctx.get("archetype", archetype))
 	var is_male: bool = ctx["sex"] == "male" if ctx.has("sex") else rng.randf() < 0.52
 
 	var doc_meta: Dictionary = data.documents.get("meta", {})
@@ -43,7 +46,7 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 			if not foreign_ok.has(archetype):
 				archetype = "citizen"
 		elif foreign_ok.has(archetype):
-			is_foreign = rng.randf() < float(doc_meta.get("foreign_share", 0.0))
+			is_foreign = not ctx.get("clean", false) and rng.randf() < float(doc_meta.get("foreign_share", 0.0))
 
 	# 1) Temiz kayıt
 	var names: Dictionary = data.names_pool.get("foreign", {}) if is_foreign else data.names_pool
@@ -126,7 +129,7 @@ func generate_passenger(day_num: int, board_code: String, exit_code: String, ctx
 		passenger["ministry_pass"] = _build_ministry_pass(year)
 
 	# 2) Kontrollü hata enjeksiyonu
-	if rng.randf() < float(week.get("error_rate", 0.45)):
+	if not ctx.get("clean", false) and rng.randf() < float(week.get("error_rate", 0.45)):
 		var prev_date: String = DKCampaignCalendar.date_for_day(data.days_config, day_num - 1)
 		_inject_error(passenger, day_num, prev_date, year, active_docs, ctx, bool(week.get("bribes_enabled", true)))
 

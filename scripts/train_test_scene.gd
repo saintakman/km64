@@ -55,6 +55,7 @@ var papers := DKDeskPapers.new()       ## kural kitapçığı
 var hand := DKInspectView.new()        ## ele alınıp incelenen eşya
 var bag := DKBagView.new()             ## masada açılan bavul
 var atmosphere := DKAtmosphere.new()   ## sesler, izleyen adam, vurulan kapı
+var messages := DKMessages.new()       ## olay yazıları ve telsiz
 var ring := DKAimRing.new()            ## nişan ve çevresinde beliren halka
 var questions := DKQuestionMenu.new()
 var tutorial := DKTutorial.new()
@@ -62,11 +63,11 @@ var film: DKNewsreel
 var life := DKLifeDay.new()        ## Gün 1: sabahtan uykuya tam bir gün
 var encounters := DKEncounters.new()   ## makasçı, trene gelen kadın, yoldakiler
 var trip := DKReturnTrip.new()     ## isteğe bağlı gece dönüşü
+var campaign := DKCampaign.new()   ## 35 günün hikâyesi
 var saves: DKSaveCard              ## yatakta açılan kayıt yuvaları
 
 var _hall := AudioStreamPlayer.new()   ## gar salonunun uğultusu
 var _orbit := Vector2(0.75, 0.16)
-var _notice_time := 0.0
 var _speech_time := 0.0
 var _joint := 0.0
 var _desk_blend := 0.0           ## 0 oyuncunun gözü, 1 masa başı
@@ -103,6 +104,8 @@ var _saved_time := 0.0
 
 func _ready() -> void:
 	data = get_node("/root/DataLoader")
+	add_child(messages)
+	messages.setup(self)
 	drive = DKTrainDrive.new(data)
 	drive.cruise_released.connect(func(zone: Dictionary) -> void:
 		notify(tr("Kol bıraktı: Km %d'den sonra sınır %d km/s. Fren yap.") % [zone["km_range"][0], zone["limit_kmh"]]))
@@ -130,8 +133,12 @@ func _ready() -> void:
 	add_child(systems)
 	systems.setup(car, panel, drive)
 	systems.notice.connect(notify)
-	systems.spoke.connect(say)
-	_notice_time = 0.0
+	systems.spoke.connect(func(who: String, line: String) -> void:
+		if who == "Merkez":
+			hq(line)
+		else:
+			say(who, line))
+	messages.clear()
 	add_child(sidearm)
 	sidearm.setup(player, comforts.hands)
 	sidearm.notice.connect(notify)
@@ -175,7 +182,9 @@ func _ready() -> void:
 		questions.reset()
 		_found = boarding.inspection.contraband_of(passenger) if passenger["bag"].get("found", false) else ""
 		_list_questions()
-		say(_name_of(passenger), line))
+		say(_name_of(passenger), line)
+		if int(passenger.get("bribe_amount", 0)) > 0 and life.is_active():
+			notify("Belgelerin arasında katlanmış para var."))
 	boarding.judged.connect(func(text: String) -> void:
 		_speech_time = 0.0
 		notify(text))
@@ -208,6 +217,9 @@ func _ready() -> void:
 	encounters.setup(self)
 	add_child(trip)
 	trip.setup(self)
+	add_child(campaign)
+	campaign.setup(self)
+	boarding.story = campaign.boarders
 	life.ended.connect(func() -> void: get_tree().change_scene_to_file(DKPauseMenu.TITLE))
 	add_child(atmosphere)
 	atmosphere.setup(self)
@@ -241,30 +253,74 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Günün garları, sırayla. calls akşam tek gara düşer; bu değişmez.
+func day_calls() -> Array:
+	var week: Dictionary = data.get_week_for_day(day)
+	if week.has("calls"):
+		return week["calls"]
+	for service in data.route_map["weekly_service"]:
+		if int(service["week"]) == int(week["week"]):
+			return service["calls"]
+	return calls
+
+
 ## Seferi ilk garda, kalkıştan önce, tren dururken başlatır.
 func start_day(new_day: int) -> void:
 	day = new_day
-	var week := int(data.get_week_for_day(day)["week"])
-	for service in data.route_map["weekly_service"]:
-		if int(service["week"]) == week:
-			calls = service["calls"]
-	calls = data.get_week_for_day(day).get("calls", calls)
+	DKShopRooms.stock_day = day
+	calls = day_calls()
 	boarding.clear()
 	boarding.crowd = -1
 	trip.stop()
+	campaign.clear_day()
 	encounters.reset()
 	atmosphere.reset()
 	desk.present_passenger({})
 	var departure: PackedStringArray = str(DKDaylight.timetable(data, day)["dep"]).split(":")
 	drive.clock_seconds = (int(departure[0]) * 60 + int(departure[1]) - BOARDING_MINUTES) * 60.0
 	radio.day = day
+	world.set_day(day)
 	world.hut_lit = day % 2 == 1
 	set_daylight(DKDaylight.is_day_service(data.days_config, day))
 	stop_at(str(calls[0]))
 	if day == int(life.config["day"]):
 		life.begin()
+	elif life.carried:
+		life.wake()
 	else:
 		life.stop()
+	life.carried = false
+	if life.is_active():
+		campaign.begin_day()
+		life.morning = {"life": life.state(), "campaign": campaign.state()}
+
+
+## Gece bitti: ertesi günün sabahı, oyuncu yatağının yanında.
+func begin_next_day() -> void:
+	life.carried = true
+	start_day(day + 1)
+	encounters.stop()
+	view = View.WALK
+	$Hud.visible = true
+	messages.clear()
+	_speech_time = 0.0
+	player.stand_up()
+	player.camera.make_current()
+	player.rotation.y = WAKE_YAW
+	player.camera.rotation.x = -0.1
+	player.position = INSIDE_SPOT
+	player.settle()
+	_enable_player(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	notify(tr("Gün %d · %s · %s") % [day, DKCampaignCalendar.date_for_day(data.days_config, day), calls[0]])
+	campaign.morning()
+
+
+## Vardiya başladı: kapı açıksa sıra hemen kurulur.
+func begin_boarding() -> void:
+	campaign.arrive(station_here())
+	if car.is_door_open():
+		_on_door_opened()
 
 
 ## Yeni oyun: açılış filmi, ardından Gün 1.
@@ -283,7 +339,7 @@ func begin_new_game() -> void:
 	start_day(int(life.config["day"]))
 	view = View.WALK
 	$Hud.visible = true
-	_notice_time = 0.0
+	messages.clear()
 	_speech_time = 0.0
 	player.stand_up()
 	player.camera.make_current()
@@ -352,15 +408,29 @@ func jump_to(km: float) -> void:
 	world.set_travelled(drive.distance_m())
 
 
+## Oyunun anlattığı olay: italik, daktiloyla yazılır.
 func notify(text: String) -> void:
-	_notice.text = text
-	_notice_time = 7.0
+	messages.tell(text)
+	_show_notice(text, true)
+
+
+## Merkez'den ya da başka bir yerden telsizle gelen söz.
+func hq(line: String, who := "") -> void:
+	messages.radio(line, who)
 
 
 func say(who: String, line: String) -> void:
 	_speaker.text = who
+	_speaker.add_theme_color_override("font_color", DKMenuStyle.SOFT)
 	_speech.text = line
-	_speech_time = 6.0
+	_speech_time = maxf(6.0, line.length() * 0.075)
+
+
+## Olay yazısı italik ve harf harf, sürüş uyarısı düzdür.
+func _show_notice(text: String, told: bool) -> void:
+	_notice.text = text
+	_notice.add_theme_font_override("font", DKType.ITALIC if told else DKType.TEXT)
+	_notice.visible_characters = messages.letters() if told else -1
 
 
 ## Tren bir garda duruyorsa kodu, yoksa "".
@@ -403,8 +473,11 @@ func next_call() -> String:
 func _process(delta: float) -> void:
 	# Son garda fren kendiliğinden basar
 	var end := str(calls.back())
-	drive.end_km = _track_km(end) - _brake_distance() / drive.meters_per_km()
-	drive.update(delta)
+	drive.end_km = minf(_track_km(end), campaign.hold_km()) - _brake_distance() / drive.meters_per_km()
+	if life.phase == "free":
+		drive.end_km = drive.km        # vardiya başlamadan kalkılmaz
+	if view != View.LIFE:              # kâğıt okunurken dünya bekler
+		drive.update(delta)
 	world.set_travelled(drive.distance_m())
 	if view == View.FILM:
 		_hum.volume_db = -80.0
@@ -458,6 +531,7 @@ func _track_station() -> void:
 		boarding.station = station
 		_chime.play()
 		atmosphere.arrive()
+		campaign.arrive(here)
 		encounters.arrive(here)
 		var lines: Array = station.announcements() if station != null else []
 		if not lines.is_empty():
@@ -482,6 +556,7 @@ func _leave_station() -> void:
 	comforts.leave_outside()
 	atmosphere.leave_station()
 	encounters.leave()
+	campaign.leave_platform()
 	boarding.depart()
 	_last_station = ""
 	if is_afoot():
@@ -499,11 +574,18 @@ func _on_door_opened() -> void:
 		world.set_walkable(true)
 		notify("Basamaktan karın üstüne inebilirsin.")
 		trip.door_opened()
+		campaign.door_opened()
 		return
 	world.set_walkable(false)
 	var here := station_here()
 	if life.phase == "evening":
 		notify("Akşam kimse binmiyor. Kapı senin için açık.")
+		return
+	if life.phase == "free":
+		notify("Yolcular daha gelmedi. Kapı senin için açık.")
+		return
+	if life.phase == "night":
+		notify("Gar boş. Vardiya bitti.")
 		return
 	boarding.station = world.station(here)
 	var left := boarding.open_doors(here, day, calls.slice(calls.find(here) + 1))
@@ -526,7 +608,13 @@ func _restart_day() -> void:
 	log_book.restart(day)
 	sidearm.reset()
 	tutorial.stop()
+	var dawn := life.morning.duplicate(true)
 	start_day(day)
+	if day != int(life.config["day"]) and not dawn.is_empty():
+		life.restore(dawn["life"])
+		campaign.restore(dawn["campaign"])
+		drive.clock_seconds = life.starts_at() - 40.0 * 60.0 if life.phase == "shift" else life._seconds(life.config["free_from"])
+		life.morning = dawn
 	player.position = INSIDE_SPOT
 	player.settle()
 	notify(tr("Gün %d baştan başladı.") % day)
@@ -542,7 +630,7 @@ func state() -> Dictionary:
 		"player": INSIDE_SPOT if is_afoot() else player.position, "yaw": player.rotation.y, "pitch": player.camera.rotation.x,
 		"in_chair": player.seated and not comforts.on_toilet,
 		"boarding": boarding.state(), "comforts": comforts.state(), "log": log_book.state(), "marks": marks.items,
-		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index, "life": life.state(), "atmosphere": atmosphere.state(), "trip": trip.state()}
+		"systems": systems.state(), "rounds": sidearm.rounds, "radio": radio.current, "tutorial": tutorial.index, "life": life.state(), "atmosphere": atmosphere.state(), "trip": trip.state(), "campaign": campaign.state(), "morning": life.morning}
 
 
 func restore(saved: Dictionary) -> void:
@@ -554,6 +642,8 @@ func restore(saved: Dictionary) -> void:
 	drive.lever = saved["lever"]
 	drive.clock_seconds = saved["seconds"]
 	life.restore(saved.get("life", {}))
+	campaign.restore(saved.get("campaign", {}))
+	life.morning = saved.get("morning", {})
 	trip.restore(saved.get("trip", {}))
 	atmosphere.restore(saved.get("atmosphere", {}))
 	jump_to(saved["km"])
@@ -635,6 +725,9 @@ func open_map() -> void:
 ## Gar bu seferin durağı değilse durak olur. Otomatik kayıt yazılmaz, bakmaya gelen ilerlemesini kaybetmez.
 func travel_to(code: String) -> void:
 	map.close()
+	if life.phase in ["evening", "night", "free"]:
+		notify("Tren bu gece burada. Garlara vardiyada gidilir.")
+		return
 	if trip.running:
 		notify("Dönüş seferindesin. Yol Korvan'a.")
 		return
@@ -700,7 +793,7 @@ func close_desk() -> void:
 		notify("Önce kapıdaki yolcunun belgelerini geri ver.")
 		return
 	desk.active = false
-	_notice_time = 0.0
+	messages.clear()
 	boarding.close_desk()
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "_desk_blend", 0.0, 0.6).set_trans(Tween.TRANS_SINE)
@@ -715,6 +808,18 @@ func _list_questions() -> void:
 	var list: Array = boarding.inspection.config["questions"].duplicate()
 	if _found != "":
 		list.append_array([{"id": "contraband", "text": "Bu eşya ne?"}, {"id": "report", "text": "Askerlere haber ver"}])
+	var passenger: Dictionary = boarding.current.get("passenger", {})
+	if life.is_active() and day > 1 and not passenger.is_empty():
+		if int(passenger.get("bribe_amount", 0)) > 0 and not passenger.get("bribed", false):
+			list.append({"id": "bribe", "text": tr("Parayı cebine koy · %d R") % int(passenger["bribe_amount"])})
+		if passenger.get("travel_slip", {}).get("back_symbol") != null and passenger.get("dialogue", {}).has("ask_back_symbol"):
+			list.append({"id": "symbol", "text": "Fişin arkasındaki işaret ne?"})
+		if _found == "" and passenger.get("outcomes", {}).has("report"):
+			list.append({"id": "report", "text": "Askerlere haber ver"})
+		if campaign.owned.has("UPG_LEDGER_INDEX"):
+			list.append({"id": "ledger", "text": "Fihriste bak"})
+		if campaign.owned.has("UPG_RADIO_VERIFY"):
+			list.append({"id": "centre", "text": "Merkez'e sor"})
 	questions.questions = list
 
 
@@ -742,6 +847,20 @@ func ask(question: String) -> void:
 			return
 		"report":
 			boarding.report(_found)
+			return
+		"bribe":
+			campaign.take_bribe(passenger)
+			notify("Para cebinde. Karar hâlâ senin, ama artık bedeli var.")
+			_list_questions()
+			return
+		"symbol":
+			say(_name_of(passenger), passenger["dialogue"]["ask_back_symbol"])
+			return
+		"ledger":
+			notify(campaign.look_up(passenger))
+			return
+		"centre":
+			campaign.ask_centre(passenger)
 			return
 	say(_name_of(passenger), boarding.inspection.answer(passenger, question))
 	if question == "open_bag" and boarding.inspection.can_search(passenger):
@@ -868,8 +987,14 @@ func _jump_next() -> void:
 		notify("Önce masadan kalk.")
 		return
 	var next := next_call()
-	if life.phase == "evening":
+	if life.phase in ["evening", "night", "done"]:
 		notify("Günü bitirmek için yatağına yat.")
+		return
+	if life.phase == "free":
+		life.start_shift()
+		return
+	if campaign.is_held():
+		notify("Makas çevrilmeden gidilmez. Kapıyı aç, in, kolu çevir.")
 		return
 	if next == "" and life.is_active():
 		life.finish_shift()
@@ -878,6 +1003,14 @@ func _jump_next() -> void:
 		start_day(day % int(data.days_config["meta"]["total_days"]) + 1)
 		notify(tr("Gün %d · %s seferi · %s") % [day, tr("gündüz") if DKDaylight.is_day else tr("gece"), calls[0]])
 		return
+	var stop: float = campaign.must_stop_before(_track_km(next))
+	if stop < INF:
+		drive.clock_seconds += (stop - drive.km) / MISS_KMH * 3600.0
+		_leave_station()
+		drive.speed_kmh = 0.0
+		drive.lever = DKTrainDrive.BRAKE
+		jump_to(stop)
+		return
 	drive.clock_seconds += (_track_km(next) - drive.km) / MISS_KMH * 3600.0
 	stop_at(next)
 
@@ -885,15 +1018,14 @@ func _jump_next() -> void:
 # --- Görüntü ve ses ---
 
 func _update_hud(delta: float) -> void:
-	_notice_time -= delta
-	_speech_time -= delta
+	var playing := view in [View.WALK, View.DESK, View.OUTSIDE]
+	if playing:
+		_speech_time -= delta
 	if _speech_time <= 0.0 and (view != View.DESK or not desk.has_documents()):
 		_speech.text = ""
-	if _notice_time <= 0.0:
-		_notice.text = ""
+	messages.refresh(delta, playing, _speech_time > 0.0)
 	var hint := _driving_hint()
-	if hint != "":
-		_notice.text = hint
+	_show_notice(hint if hint != "" else messages.told, hint == "")
 	ring.visible = view == View.WALK
 	ring.aim(tr(player.target.prompt.call()) if player.target != null and view == View.WALK else "")
 	_help.text = HELP[view] if papers.showing == "" and not bag.is_open() else ""
@@ -955,8 +1087,8 @@ func _hud_state() -> Dictionary:
 func _driving_hint() -> String:
 	if drive.is_speeding():
 		return "Makas bölgesinde sınırı aşıyorsun."
-	var lantern := trip.hint(_brake_distance())
-	if lantern != "" and _notice_time <= 2.0:
+	var lantern := trip.hint(_brake_distance()) + campaign.hint(_brake_distance())
+	if lantern != "" and messages.told_time <= 2.0:
 		return lantern
 	var next := next_call()
 	if next == "" or drive.speed_kmh < 1.0:

@@ -462,12 +462,9 @@ func _flag(root: Node3D, foot: Vector3, tall: float, wide: float) -> void:
 	box.box("pole%s" % foot, _paint(GOLD, 0.0), foot + Vector3(0, tall * 0.5, 0), Vector3(0.05, tall, 0.05), false)
 	box.finish()
 	var cloth := Node3D.new()
-	cloth.position = foot + Vector3(0, tall - wide * 0.34, 0)
+	cloth.position = foot + Vector3(0, tall - 0.04, 0)
 	root.add_child(cloth)
-	var sheet := DKGreybox.new(cloth)
-	sheet.box("cloth", _paint(RED, 0.0), Vector3(0, 0, wide * 0.5), Vector3(0.03, wide * 0.62, wide), false)
-	sheet.box("cloth", _paint(GOLD, 0.0), Vector3(0, 0, wide * 0.5), Vector3(0.045, wide * 0.2, wide * 0.2), false, Vector3(PI * 0.25, 0, 0))
-	sheet.finish()
+	DKFlag.fly(cloth, Vector3.ZERO, wide, -PI * 0.5)
 	_flags.append(cloth)
 
 

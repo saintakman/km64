@@ -57,7 +57,15 @@ func _initialize() -> void:
 		needed[step["text"]] = "tutorial.json"
 	# Bakılan şeylerin adı istemde çevrilir, okunan cümle Türkçe kalır
 	var halls: Array = _json("station_life")["stations"].values().map(func(s: Dictionary) -> Dictionary: return s["hall"])
-	for place in halls + [_json("towns")["KORVAN"]]:
+	var towns := _json("towns")
+	for code in towns:
+		if towns[code] is Dictionary and towns[code].has("exhibits"):
+			halls.append(towns[code])
+	for places in _json("town_life")["towns"].values():
+		for place in places:
+			for thing in [place] + place["offers"]:
+				needed[thing["name"]] = "town_life.json"
+	for place in halls:
 		for exhibit in place.get("exhibits", {}).values():
 			needed[exhibit[0]] = "bakılan"
 	for group in ["home", "pictures"]:

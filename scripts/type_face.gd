@@ -3,6 +3,7 @@ extends RefCounted
 ## Oyunun yazı tipleri ve üç boyutlu dünyadaki yazılar. Ekran 640x360 düzenindedir, yazılar pencerenin kendi çözünürlüğünde çizilir.
 
 const TEXT := preload("res://assets/fonts/Barlow-Medium.ttf")                    ## menüler, uyarılar, konuşmalar
+const ITALIC := preload("res://assets/fonts/Barlow-MediumItalic.ttf")              ## oyunun anlattığı olaylar
 const LARGE := preload("res://assets/fonts/Barlow-Regular.ttf")                  ## 16 ve üstü ekran yazıları
 const TITLE := preload("res://assets/fonts/Barlow-Light.ttf")                    ## oyunun adı, saat, hız
 const SIGN := preload("res://assets/fonts/Barlow-SemiBold.ttf")                  ## tabelalar

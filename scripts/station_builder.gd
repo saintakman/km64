@@ -33,6 +33,7 @@ var clock_hands: Array[Node3D] = []        ## [akrep, yelkovan]
 var hall: DKStationHall                    ## binanın içi; içi kapalı garlarda null
 
 var hall_openings: Array = []              ## salonun önündeki boşluklar: [z0, z1, y0, y1]
+var _keep := Rect2()                       ## yerleşkenin yeri: garın uzak manzarası buraya konmaz
 var town: DKTown                           ## salonun arkasındaki yerleşke; kasabası olmayan garda null
 var fires: Array[Vector3] = []             ## yanan varillerin yeri; çevresinde ısınanlar durur
 
@@ -58,6 +59,11 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 		_front.merge(config.get("front", {}), true)
 		_lamp_color = Color(str(config.get("lamp", "#ff8f33")))
 		_canopy = "canopy" in config.get("features", [])
+	if not town_config.is_empty():
+		var area: Array = town_config["area"]
+		_keep = Rect2(area[0], area[1], area[2] - area[0], area[3] - area[1])
+		for b in town_config["buildings"]:
+			_keep = _keep.expand(Vector2(b["at"][2], b["at"][3]))
 	_platform(_door_z())
 	_building()
 	for feature in config.get("features", []):
@@ -69,6 +75,8 @@ func _init(station_root: Node3D, station_code: String, station_config: Dictionar
 	if config.has("hall") and hall.exit == null:
 		_side_gate()
 	_signs()
+	# Her garda devletin bayrağı: peronun kuzey ucunda, tren girerken ilk görülen şey
+	DKFlag.pole(root, Vector3(8.2, PLATFORM, -38.5), 7.4, 2.8, PI * 0.5 + 0.8)
 	if not town_config.is_empty():
 		_town(town_config, stalls)
 	if _kit != null:
@@ -89,7 +97,7 @@ func _stall_rows() -> Array:
 
 
 func _town(town_config: Dictionary, stalls: Dictionary) -> void:
-	town = DKTown.new(root, town_config, _door_z(), rear(), config["building"], _front, _smoke)
+	town = DKTown.new(root, town_config, float(config["hall"]["town_door"]), rear(), config["building"], _front, _smoke)
 	for clock in town.hands:
 		var spot: Transform3D = clock[0]
 		_clock_hands(spot * Vector3(0, 0, 0.12), clock[1])
@@ -105,6 +113,11 @@ func _town(town_config: Dictionary, stalls: Dictionary) -> void:
 
 func _paint(color: Color) -> StandardMaterial3D:
 	return DKGreybox.paint(color)
+
+
+## Garın arkasındaki manzara parçası burada durabilir mi: yerleşkenin sokağına ve binasına girmez.
+func _clear(x: float, z: float, room := 0.0) -> bool:
+	return not _keep.has_area() or not _keep.grow(room).has_point(Vector2(x, z))
 
 
 ## Binanın arka yüzü (x).
@@ -459,6 +472,18 @@ func _goods(id: String, x: float, z: float, ground := PLATFORM) -> void:
 		"fish":
 			for i in 9:
 				_box.box("goods" + id, _paint(Color(0.45, 0.5, 0.54)), Vector3(x - 0.05, goods + 0.03, z - 0.95 + i * 0.23), Vector3(0.46, 0.06, 0.11), false, Vector3(0, 0.25 * (i % 2), 0))
+		"hunter":
+			for i in 5:
+				_box.box("goods" + id, _paint([Color(0.4, 0.28, 0.17), Color(0.5, 0.46, 0.4), Color(0.6, 0.36, 0.18)][i % 3]), Vector3(x - 0.36, ground + 1.7, z - 0.9 + i * 0.44), Vector3(0.05, 0.7, 0.32), false)
+				_box.box("goods" + id, _paint(Color(0.42, 0.16, 0.13)), Vector3(x - 0.05, goods + 0.05, z - 0.9 + i * 0.44), Vector3(0.4, 0.1, 0.2), false)
+		"craft":
+			for i in 6:
+				var stone := Color(0.62, 0.6, 0.56).darkened(0.08 * (i % 3))
+				_box.box("goods" + id, _paint(stone), Vector3(x - 0.1, goods + 0.08, z - 0.95 + i * 0.38), Vector3(0.2, 0.16, 0.2), false)
+				_box.box("goods" + id, _paint(stone.lightened(0.12)), Vector3(x - 0.1, goods + 0.22 + 0.04 * (i % 2), z - 0.95 + i * 0.38), Vector3(0.12, 0.16 + 0.08 * (i % 2), 0.12), false)
+		"black":
+			for i in 5:
+				_box.box("goods" + id, _paint([Color(0.66, 0.2, 0.16), Color(0.86, 0.5, 0.14), Color(0.3, 0.4, 0.56), Color(0.76, 0.72, 0.6)][i % 4]), Vector3(x - 0.1 + 0.16 * (i % 2), goods + 0.07, z - 0.85 + i * 0.4), Vector3(0.24, 0.14, 0.18), false, Vector3(0, 0.2 * i, 0))
 		"knitwear":
 			for i in 8:
 				var wool: Color = [Color(0.55, 0.2, 0.18), Color(0.7, 0.66, 0.56), Color(0.24, 0.32, 0.42), Color(0.5, 0.42, 0.22)][i % 4]
@@ -851,10 +876,7 @@ func _feature_canopy() -> void:
 
 func _feature_banners() -> void:
 	for z in [-17.0, 24.0, 37.0]:
-		_box.box("banner", _paint(DARK), Vector3(8.4, PLATFORM + 2.3, z), Vector3(0.1, 4.6, 0.1), false)
-		_box.box("banner", _paint(Color(0.5, 0.12, 0.1)), Vector3(8.35, PLATFORM + 3.3, z - 0.6), Vector3(0.05, 2.2, 1.0), false)
-		_box.box("banner", _paint(Color(0.72, 0.58, 0.26)), Vector3(8.32, PLATFORM + 3.5, z - 0.6), Vector3(0.03, 0.5, 0.12), false, Vector3(0.6, 0, 0))
-		_box.box("banner", _paint(Color(0.72, 0.58, 0.26)), Vector3(8.32, PLATFORM + 3.5, z - 0.6), Vector3(0.03, 0.5, 0.12), false, Vector3(-0.6, 0, 0))
+		DKFlag.pole(root, Vector3(8.4, PLATFORM, z), 4.6, 1.7, PI * 0.5)
 
 
 ## Şehir silueti: aynı kalıptan çıkmış apartman blokları.
@@ -921,7 +943,8 @@ func _feature_dam() -> void:
 			_kit.halo(lamp, Color(1.0, 0.8, 0.5), 7.0, 0.7)
 			_kit.halo(lamp - Vector3(5, 9, -4), Color(0.7, 0.85, 1.0), 12.0, 0.16)
 		for i in 3:
-			_kit.place("pilon", Vector3(24.0 + i * 13.0, GROUND, -34.0 - i * 5.0), 1.2)
+			if _clear(24.0 + i * 13.0, -34.0 - i * 5.0, 3.0):
+				_kit.place("pilon", Vector3(24.0 + i * 13.0, GROUND, -34.0 - i * 5.0), 1.2)
 		return
 	for i in 7:
 		var z := -96.0 + i * 16.0
@@ -967,7 +990,7 @@ func _feature_trees() -> void:
 		var pines: bool = config.get("clutter", "") == "work"
 		for i in (54 if pines else 26):
 			var at := Vector3(pick.randf_range(18, 46), GROUND, pick.randf_range(-62, 62))
-			if absf(at.z - float(config["building"]["z"])) < 11.0 and at.x < 21.0:
+			if absf(at.z - float(config["building"]["z"])) < 11.0 and at.x < 21.0 or not _clear(at.x, at.z, 2.5):
 				continue
 			_kit.place("cam" if pines or i % 4 == 0 else "hus", at, pick.randf() * TAU, Vector3.ONE * pick.randf_range(0.7, 1.35))
 		if pines:      # hattın öbür yanı
@@ -1052,8 +1075,9 @@ func _feature_truck() -> void:
 	if _kit != null:
 		_kit.place("kamyon", Vector3(13.4, GROUND, -4.0), 0.06)
 		if config.get("clutter", "") == "army":
-			_kit.place("kamyon", Vector3(17.2, GROUND, -6.5), -0.05)
-			_kit.place("kamyon", Vector3(17.6, GROUND, -16.0), 0.12)
+			for spot in [[17.2, -6.5, -0.05], [17.6, -16.0, 0.12]]:
+				if _clear(spot[0], spot[1], 1.6):
+					_kit.place("kamyon", Vector3(spot[0], GROUND, spot[1]), spot[2])
 		return
 	var at := Vector3(13.4, GROUND, -5.0)
 	var green := _paint(Color(0.26, 0.3, 0.22))
@@ -1078,6 +1102,8 @@ func _feature_smelter() -> void:
 	if _kit != null:
 		for i in 3:
 			var at := Vector3(36.0 + i * 8.0, GROUND, -46.0 + i * 25.0)
+			if _keep.has_area():      # yerleşkenin arkasına çekilir
+				at.x = maxf(at.x, _keep.end.x + 9.0 + i * 3.0)
 			_kit.place("fabrika", at + Vector3(5, 0, 0))
 			_kit.place("baca", at + Vector3(4, 0, 11.5))
 			for z in [-6.0, -2.0, 2.0, 6.0]:
@@ -1099,8 +1125,9 @@ func _feature_logs() -> void:
 	if _kit != null:
 		for pile in 4:
 			_kit.place("tomruk_yigini", Vector3(13.2 + 0.5 * (pile % 2), GROUND, -36.0 + pile * 8.0), 0.05 - 0.1 * (pile % 2))
-		_kit.place("tomruk_yigini", Vector3(18.6, GROUND, -30.0), 0.2)
-		_kit.place("tomruk_yigini", Vector3(18.2, GROUND, -21.0), -0.1)
+		for spot in [[18.6, -30.0, 0.2], [18.2, -21.0, -0.1]]:
+			if _clear(spot[0], spot[1], 2.5):
+				_kit.place("tomruk_yigini", Vector3(spot[0], GROUND, spot[1]), spot[2])
 		return
 	var log_mesh := CylinderMesh.new()
 	log_mesh.top_radius = 0.28
@@ -1121,7 +1148,13 @@ func _feature_coal() -> void:
 		pick.seed = hash(code)
 		var mine := code == "KRASNA-7"
 		for i in 7:
-			_kit.place("komur_yigini" if mine else "tas_yigini", Vector3(pick.randf_range(19, 30), GROUND - 0.1, -46 + i * 13.0), pick.randf() * TAU, Vector3.ONE * pick.randf_range(0.8, 1.3))
+			var heap := Vector3(pick.randf_range(19, 30), GROUND - 0.1, -46 + i * 13.0)
+			var turn := pick.randf() * TAU
+			var size := pick.randf_range(0.8, 1.3)
+			if _clear(heap.x, heap.z, 6.0):
+				_kit.place("komur_yigini" if mine else "tas_yigini", heap, turn, Vector3.ONE * size)
+		if _keep.has_area():
+			return      # kuyu kulesi ve elek yerleşkenin kendi verisindedir
 		if mine:
 			_kit.place("kuyu_kulesi", Vector3(27, GROUND, -13))
 			_kit.halo(Vector3(26, GROUND + 13.6, -13), Color(1.0, 0.5, 0.2), 4.0, 0.7)
@@ -1152,6 +1185,8 @@ func _feature_village() -> void:
 	var spots := [[21.0, -40.0, 0.12, 1.0], [23.5, -29.0, -0.1, 0.95], [28.0, -6.0, 0.05, 1.05], [23.0, 26.0, -0.12, 1.0], [26.0, 37.0, 0.15, 0.92], [35.0, -20.0, 0.0, 1.0], [34.0, 12.0, 0.1, 1.1]]
 	for i in mini(spots.size(), int(config.get("houses", 7))):
 		var spot: Array = spots[i]
+		if not _clear(spot[0] + 2.6, spot[1], 4.0):
+			continue
 		var at := Transform3D(Basis(Vector3.UP, spot[2]) * Basis.from_scale(Vector3.ONE * spot[3]), Vector3(spot[0], GROUND, spot[1]))
 		_kit.place_at("ev", at)
 		for z in [-1.9, 0.0, 1.9]:

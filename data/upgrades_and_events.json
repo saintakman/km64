@@ -381,7 +381,7 @@
         {
           "stat": "state_trust",
           "op": ">=",
-          "value": 12
+          "value": 30
         },
         {
           "stat": "suspicion",

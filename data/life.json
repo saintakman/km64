@@ -455,5 +455,18 @@
   "passed": "Fener arkada küçüldü, sonra söndü.",
   "taken": "Bu mu? İyi iş, memur. Primin zarfında.",
   "thanks": "Kız olursa adını sorarım size. Erkek olursa sormam, asker yaparlar."
+ },
+ "free_from": "15:30",
+ "later_goals": {
+  "letter": "Kapının karşısındaki mektubu oku",
+  "free": "%s seferine kadar vakit senin. Hazırsan görev kâğıdını imzala.",
+  "board": "%s: kapıyı aç, yolcuları al",
+  "depart": "%s garına kalk",
+  "drive": "%s garına sür",
+  "fault": "Trenden in, donmuş makasın kolunu çevir",
+  "unload": "%s: kapıyı aç, yolcular insin",
+  "sign": "Kapının karşısındaki görev kâğıdını imzala",
+  "evening": "Akşam senin. Kasaba garın arkasında. Günü bitirmek için yat.",
+  "night": "Vardiya bitti. Yat, gün kapansın."
  }
 }

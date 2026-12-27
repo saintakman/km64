@@ -1,4 +1,4 @@
-# Km 64 — Ana Oyun Tasarım Dokümanı (GDD v4.3)
+# Km 64 — Ana Oyun Tasarım Dokümanı (GDD v4.4)
 
 **Belge sürümü:** v4.3 (v4.2 + yaşam simülasyonu + yeni ekonomi). Dosya adı bağlantılar bozulmasın diye aynı kaldı.
 **Çalışma başlığı:** *Km 64*
@@ -11,7 +11,13 @@
 
 ---
 
-## 0. v4.0 – v4.3'te Ne Değişti?
+## 0. v4.0 – v4.4'te Ne Değişti?
+
+- **v4.4 — 35 günün hepsi oynanır:** Gün sınırı kalktı. Her günün genelgesi, telsizi, yolcuları, sahnesi, gazetesi ve gün sonu notu var (§5C, §12). Yedi finalin hepsine ulaşılıyor.
+- **v4.4 — Dünya atlası:** Bayrak, arma, Devlet Konseyi Başkanı Pavel Makarov, dört komşu ülke, aile kasabası Varnitsa ve 35 günlük siyasi akış (§9).
+- **v4.4 — Yedi kasaba:** Her garın arkasında girilen dükkânları olan bir yerleşke (§5D).
+- **v4.4 — Yol:** On köyün her biri kendi düzeninde; 35 çeşit yol kenarı sahnesi ve durulup konuşulan 17 rastgele karşılaşma (§14).
+- **v4.4 — Denge:** Aynı gün kaçan belge hataları şüpheyi en çok 1 artırır; Liyakat için devlet güveni 30 gerekir (§9, §11).
 
 - **v4.3 — Yaşam:** Oyuncu yalnızca tren işletmez, trenin içinde yaşar. Gün dört parçadır: sabah, vardiya, akşam, gece. Gün, oyuncu uyuyunca biter (§5).
 - **v4.3 — Ekonomi:** Para dört yere gider: kendine, ailene, trene, kasabaya (§10). Aile mektup yazar (§5E).
@@ -148,7 +154,7 @@ Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
 **Kasaba:** Korvan salonunun arka kapısından **Gar Meydanı**'na çıkılır, sahne değişmez. Ortada feneri yanan Hat İşçisi Anıtı, çevresinde Tarife Dairesi, Yıldız Sineması, dükkânlar, tramvay ve durağı, tezgâhlar, ilan tahtası, telefon kulübesi, arkada iki avlu. Anıtın kaidesine çıkılır. Yaklaşık 40 kişi yaşar. Postane, çay evi, ekmekçi, kitapçı, birahane, kıraathane ve Dinlenme Evi No. 4'ün içine girilir: tezgâh, raflar, esnaf ve müşteri vardır, alışveriş tezgâhta yapılır. Gar lojmanı da buradadır (§6C2). Bakılan yerler tek cümle söyler, ipucu taşımaz.
 
-**Uzun vadeli plan:** Her garın arkasında kendi karakterine göre bir yerleşke olacak. Şimdilik yalnızca Korvan'ınki var.
+**Öteki kasabalar:** Her garın arka kapısı kendi yerleşkesine açılır (§5D).
 
 **Sesler:** Peronda ve salonda insan sesi yoktur: rüzgâr, uzak ayak sesleri, saat ve salonun yankısı duyulur.
 
@@ -300,6 +306,16 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 | 3 (20–27) | Dağ geçitleri | 5–6 | %55 | Gün 23+ yeni Yol Fişi (Y-9) | B |
 | 4 (28–35) | Kapalı bölge | 4–5 | %65 | + Bölge Giriş İzni (Gün 29+ ranza 14) | B |
 
+**Ülkenin gidişi:**
+
+| Günler | Ülke | Trende ve kasabada |
+| :-- | :-- | :-- |
+| 1–7 | Kapalı, merkezî yönetim | Katı belge kuralları, az yabancı, karneli raf |
+| 8–14 | Kontrollü açılma | Yabancı yolcu, kahve, portakal, viski |
+| 15–21 | Hızlanan açılma | Çelişen genelgeler, Dostluk Treni |
+| 22–26 | Sabotaj | Temra trafosu patlar; kim yaptı, üç ayrı cevap var, hiçbiri doğrulanmaz |
+| 27–35 | Yeniden kapanma | İzinler iptal, sıkıyönetim, boş raflar, pahalı ekmek |
+
 - **Gündüz seferleri:** Bütün seferler gece değil. Gün 1 vardiyası sabah 08:00'de. Gün 3, 7, 11, 16, 20, 24, 27, 31 kasvetli, gri bir gündüzde geçer (kalkış Bölüm 1–2'de 12:00, Bölüm 3'te 11:00, Bölüm 4'te 10:00). Hikâyenin gece geçen günleri gece kaldı. (`days_config.day_service`)
 
 **Sefer türleri:** kuzey, güney, mekik, çok günlük bölge, özel görev. **Ana çizgi hep kuzeye, Km 64'e doğrudur.** Olağan dönüş yolu imzayla atlanır ya da isteyen oyuncu tarafından **gece seferi** olarak sürülür.
@@ -307,16 +323,17 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 **Gece seferi (Gün 1, Temra-2 → Korvan, isteğe bağlı):** Yolcular inince görev kâğıdında iki seçenek çıkar. Yatarsan yedek makinist sürer, akşam Korvan'da uyanırsın. Kendin sürersen 19:20'de üç yolcuyla kalkılır ve 18 R prim alınır; yolda istediğin an yatabilirsin. Yolda küçük kararlar vardır: merkezin "durmayın" emri, arka kompartımandaki kaçak, Km 22'de fener sallayan hemşire, sonra telsizden gelen soru. Hiçbiri zorunlu değildir, hepsinin izi gün sonu notunda ya da garda görünür. (`data/life.json` → `return`, `data/encounters.json`)
 
 ### D. Kasabalar
-| Kasaba | Karakter | Sıra |
+| Kasaba | Yerleşim | Yalnızca orada |
 | :-- | :-- | :-- |
-| Korvan | Başkent: kalabalık, pahalı, her şey var, herkes izler | 1 (açık) |
-| Temra-2 | Küçük kasaba: herkes herkesi tanır, ucuz ve yavaş | 2 |
-| Sevrak-6 | Sanayi: vardiya düdüğüne göre yaşar | sonra |
-| Tayga-9 | Orman: odun, av, uzun sessizlik | sonra |
-| Krasna-7 | Maden: maaş günü canlı, öbür günler boş | sonra |
-| Gorny-3 | Dağ: taşocağı, rüzgâr, az insan | sonra |
-| Sektör-9 | Kapalı bölge: akşamı izne bağlı | sonra |
+| Korvan | Gar Meydanı | Sinema, kitapçı, kıraathane, dinlenme evi |
+| Temra-2 · Baraj Mahallesi | Ahşap evler, pazar, donmuş göl, ufukta baraj | Kahvehane, balık tezgâhı, buzda balıkçılar, 1 No'lu çark |
+| Sevrak-6 · İşçi Bloğu 3 | Beton bloklar, borular, vardiya otobüsü | İşçi lokantası, kültür köşesinde kâğıt, avluda karaborsa, sansürlü posta |
+| Tayga-9 · Tomruk Kampı | Kütük evler, büyük ateş, tomruk yığınları | Pansiyon, av tezgâhı, çam votkası |
+| Krasna-7 · Madenci Sırası | Tuğla sıra evler, kuyu kulesi, vagonet yolu | İşçi Kulübü'nün arka salonu, Birahane 84, madenci duvarı |
+| Gorny-3 · Taş Sokağı | Taş evler, ocak basamakları, bitmemiş dev baş | Dört masalı lokanta, taş oyuncak tezgâhı |
+| Sektör-9 · Kapalı Yerleşim | Çift tel, projektör, barakalar, tören alanı | Dağıtım penceresi, sessiz yemekhane; çocuk yok |
 
+- **Ne zaman gezilir:** Akşam ve serbest saatte rahatça. Gün 2'den sonra vardiyada da, tren garda durduğu sürece; harcanan dakika rötar payından (45 dk) düşer.
 - **Sosyal hayat:** çay evi, sinema, pazar, postane, kitapçı, birahane. Bakılan her yer küçük bir şey söyler, görev vermez.
 - **Kumar:** Bahsi oyuncu koyar, ihtimal açıkça yazar. **Bir gecede en çok 20 R kaybedilir**, borç 60 R'de kesilir. Saat durduğu için bu sınır şarttır. Korvan'da kıraathanenin arka masasında oynanır: 5 R, üçte bir ihtimalle 10 R.
 - **Birahane:** Bira, votka, yemek; içince bakış biraz sallanır. Masalarda önceki makinistin adı geçmeden sözü geçer.
@@ -324,7 +341,7 @@ Gün 1 = 09.02.1987, Gün 35 = 15.03.1987. İlk 3 gün öğrenme günüdür (§1
 - Kumar ve gece hayatı yaş sınırını yükseltir.
 
 ### E. Aile
-Eş Vera, çocuk Misha ve anne köydedir. Mektuplar posta gözüne gelir.
+Eş Vera, çocuk Misha ve anne Varnitsa'dadır. Mektuplar posta gözüne gelir.
 - **Her mektup para istemez.** Çoğu sıradan haberdir: kar, okul, komşu.
 - İhtiyaçlar: hastalık, onarım, yakacak, okul. Para postaneden gönderilir.
 - Gönderilen ve gönderilmeyen paranın sonucu sonraki mektuplarda görünür. Kimse suçlamaz; suçu oyuncu kendi bulur.
@@ -450,9 +467,12 @@ Kabin panelinin üstünde, iplikle bağlı kalemiyle resmî bir defter. **Serbes
 ## 9. Dünya, Örgütler, Gazete
 
 - **Hat:** Korvan → Temra-2 → Sevrak-6 (1980 öncesi adı: Sevrak), ardından Tayga-9, Krasna-7, Gorny-3, Sektör-9. Silinmiş: Km 64 Yerleşkesi. Ayrıntı ve km'ler için §14.
+- **Devlet:** Kuzey Birleşik İşçi Cumhuriyeti. Başkan Pavel Makarov, demiryolcu çocuğu; karikatür değil, kendi düzenini zorunlu gören biri. Slogan: "Birlikte üretir, birlikte yaşarız." Halk: "Birlikte susarız." Kurumların çekişmesi oyuncuya birbirini boşa düşüren genelgelerle ulaşır.
+- **Bayrak ve arma:** Tuğla kırmızısı, kirli krem ve çelik mavisi; sekiz köşeli yıldız, dişli ve raylar. Haritada, garlarda, vagonlarda ve evraklarda görünür.
+- **Komşular:** Batı Kıyı Cumhuriyeti, Güney Limanları Birliği, Drazna Federal Cumhuriyeti, Veyra Adaları. Hiçbiri mutlak iyi ya da kötü değildir.
 - **Kuzey Hattı:** Fiş arkasında kırık makas işaretiyle tanınır. Yerinden edilmiş insanların akrabalarını bulmalarına ve geri dönmelerine yardım eder. Kurye geçirmek, paket bırakmak, diplomat engellemek ister. Gün 29'da Yuri ipliğiyle kesişir.
 - **Karaborsa:** İdeolojisiz bir kâr ağı.
-- **Şüphe eşikleri:** 2 (ihtar), 4 (müfettiş biner ve defteri okur), 7 (tutuklama). Art arda 3 temiz günde şüphe 1 azalır.
+- **Şüphe eşikleri:** 2 (ihtar), 4 (müfettiş biner ve defteri okur), 7 (tutuklama). Art arda 3 temiz günde şüphe 1 azalır. Merkez günde tek rapor yazar: aynı gün kaçan belge hataları şüpheyi en çok 1 artırır (`campaign.json → mistakes`).
 - **Kuzeyin Sesi gazetesi:** Yalnızca o günün bayraklarıyla çağrılır. Aşınma günlerinde aynı olayı müjde diliyle duyurur.
 
 ---
@@ -463,7 +483,9 @@ Kabin panelinin üstünde, iplikle bağlı kalemiyle resmî bir defter. **Serbes
 
 **Gelir:** maaş, temiz gün primi, ihbar ödülü, rüşvet, karaborsa. **Kazanç ve ceza şüphe sistemiyle birlikte ayarlanır:** maaş dar geçindirir, rüşvet ve karaborsa rahatlatır ama şüphe getirir. Maaş her şeye yeterse rüşvetin anlamı kalmaz.
 
-**Hesap:** 35 günlük maaş 2100 R, bütün yükseltmeler 2210 R. Aile ve kişisel harcama da eklenince oyuncu yükseltmelerin yaklaşık yarısını alabilir; bu bilerek böyledir. Fiyatlar ikinci gün kodlanırken yeniden tartılacak.
+**Kasabada fiyat:** Mal ve fiyat kasabaya ve döneme göre değişir: 8–26. günlerde yabancı mal, 27'den sonra darlık (`data/town_life.json`).
+
+**Hesap:** 35 günlük maaş 2100 R, bütün yükseltmeler 2210 R. Aile ve kişisel harcama da eklenince oyuncu yükseltmelerin yaklaşık yarısını alabilir; bu bilerek böyledir. Botla denendi: kurala uyan oyuncu yükseltme aldıkça cebinde 150–650 R ile gezer, rüşvet alan Gün 35'te 2500 R'yi geçer.
 
 **Gün 1 (oynanıyor, `data/life.json`):** Cepte 12 R. Maaş 60 R; hatasız gün +5 R, yanlış karar −8 R. Akşam cepte en çok 77 R olur; Korvan'daki her şey 123 R tutar, köydeki soba borusu tek başına 30 R'dir.
 
@@ -490,7 +512,7 @@ Maaş +60 R, rötar cezası −15 R, uyandırmama cezası −20 R. Yakıt mazot.
 | 80 | Açık Vagon | Kuzey Hattı güveni ≥ 5 ve `side_line` |
 | 70 | Altın Bilet | para ≥ 1200 ve rüşvet ≥ 4 |
 | 60 | Ters Tepen Merhamet | onaylanan sabotajcı ≥ 2 |
-| 50 | Liyakat | devlet güveni ≥ 12, şüphe ≤ 1 ve `main_line` |
+| 50 | Liyakat | devlet güveni ≥ 30, şüphe ≤ 1 ve `main_line` |
 | 10 | Sonsuz Vardiya | varsayılan |
 
 **Eve Dönüş:** Paslı hat çamların arasından geçer. Temel taşlarının ortasında tek bir kulübe var, sobası sıcak, kimse yok. Yuri iner ve kar üstünde yürüyüp gider. Kabinde onun fotoğrafı asılı kalır. Ertesi sabahki gazete: *"SEFER 761 KM 64'TE HATTAN ÇIKTI — Kurtarma ekipleri aracın boş olduğunu bildirdi."*
@@ -510,7 +532,51 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 | 5 | Km 64 Donmuş Makas #12 onarımı ve ilk örtbas maddesi. | Yuri Demski |
 | 6 | Kırık makas işareti ve ilk rüşvet teklifi. | Mila Orska |
 
-- **Gün 1 baştan sona (v4.3):** 07:10 uyanma ve Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza → 17:40 Korvan, maaş → akşam şehirde → yatak → gazete → mesai kartı. **Oyun şimdilik burada biter, 2. gün kapalıdır.**
+### 35 günün tamamı
+
+| Gün | Ne olur | Hikâye sahnesi |
+| :-- | :-- | :-- |
+| 1 | İlk vardiya, ilk maaş, Korvan akşamı | Oleg Brodek işi öğretir |
+| 2 | Tarihi geçen bilet | Nadia Kova |
+| 3 | İlk arıza: donmuş makas | Tamir |
+| 4 | Bakanlık kartı, Nöbet Devri | Viktor Salov ilk kez |
+| 5 | Km 64 makası, ilk örtbas maddesi | Yuri Demski, eski tarihli yayın |
+| 6 | Kırık makas işareti, rüşvet | Mila Orska |
+| 7 | Sevrak-6 kapalı bölge, işçi kantini | Brodek'in yarım cümlesi |
+| 8 | Ölçülü açılım; vagona genelge panosu | Pano, pazar |
+| 9 | İlk yabancı konuk | Elin Marsh haritadaki düzlüğü sorar |
+| 10 | Eski adlar yasak | Yuri sarı bacayı sorar |
+| 11 | Portakal, yabancı mal | Anna |
+| 12 | Merkezin gece yoklaması | "Uyuyorum" diyen memur |
+| 13 | Tayga hattı, Görev Sevk Kâğıdı | Orman |
+| 14 | Merkez dışı yayın yasağı | Yuri'nin sarı karı, Marta Weiss'in sayımı, kırk bir isim |
+| 15 | 4. Kompartımana el konur | Kapının ardındaki |
+| 16 | Aynı gün iki zıt genelge | İki kâğıt, Viktor'un çayı |
+| 17 | Mavi izinler bir gecede eski | Elin, kırmızı izin |
+| 18 | Tarifede olmayan ışıklar | Okulun fotoğrafı |
+| 19 | Telsize kayıt kutusu | Mila'nın paketi |
+| 20 | Dostluk Treni | Bando |
+| 21 | **Kırılım:** KM64-YRL karneleri geçersiz | Yuri "bu sabah yok oldum" der |
+| 22 | Temra trafosu patlar | Turuncu ufuk, üç ayrı açıklama |
+| 23 | Yol Fişi Y-9 olur, suçlu aranır | Danil, eşkâle uyan adam |
+| 24 | Ocaklarda patlayıcı sayımı | Taşçının sandık kapağı: üstünde devletin arması |
+| 25 | Gece müziği kalkar, yan hat haritadan silinir | Yuri'nin bıraktığı tahliye emri |
+| 26 | Dostluk biter | Elin döner |
+| 27 | Bütün yabancı izinleri iptal | Kompartıman numaraları |
+| 28 | Bakanlıklar birleşir | Viktor, kartsız, dönüşü boş |
+| 29 | **Kırılım:** Sıkıyönetim ve mühürlü vagon | On yedi "sandık" |
+| 30 | Askerler trende | Yuri'yi geçirmek |
+| 31 | Sektör-9'da işçilerle konuşma yasağı | Üçüncü tekeri tanıyan süpürgeci |
+| 32 | İhbar kotası | İzleyen adam trene biner |
+| 33 | Kişisel eşya yasağı | Eşyalar, arşiv sorusu |
+| 34 | Fırtına öncesi | Kimsenin koymadığı zarf, Mila'nın teklifi |
+| 35 | **Kırılım:** Son Makas | Üç yol, yedi final |
+
+Metinler: `data/campaign.json`, `data/story_scenes.json`, `data/road_meetings.json`. Yürüten: `scripts/campaign.gd`.
+
+### Gün 1
+
+- **Gün 1 baştan sona (v4.3):** 07:10 uyanma ve Vera'nın mektubu → 08:00 Korvan'dan kalkış → 09:00 Temra-2, yolcular iner → görev kâğıdına imza → 17:40 Korvan, maaş → akşam şehirde → yatak → gazete → mesai kartı. Uyuyunca Gün 2 başlar.
 - **Önceki makinist:** Gazetenin "Düzeltme" köşesi böyle birinin hiç olmadığını yazar. Örgüt ya da köy ipliği açmaz.
 - **Gün 1 yolcuları:** Korvan'da 5 kişi (Oleg Brodek ve dört kişi), hepsi Temra-2'de iner. En az biri kadındır.
 - **Gün 1 kuralları:** Yol Fişi + İkamet Karnesi zorunlu; tarih, isim veya güzergâh uyuşmayan alınmaz; yolcular inmeden önce uyandırılır. Bakanlık Muafiyet Kartı kuralı Gün 4 genelgesinde gelir.

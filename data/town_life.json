@@ -1,0 +1,151 @@
+{
+  "meta": {"notes": "Korvan dışındaki kasabaların dükkânları. Biçim life.json places ile aynıdır: shop kasabadaki dükkânın kimliği, ya da at ve size tezgâhın yeri. days [ilk, son]: malın bulunduğu günler (8-26 dost ülke malı, 27 sonrası darlık). Yer ve mal adları çevrilir, sözler Türkçe kalır."},
+  "towns": {
+    "TEMRA-2": [
+      {"id": "tea", "shop": "tea", "name": "Kahvehane", "text": "Kahvehanede kahve yok. Çay göl suyundan, pencere baraja bakıyor.", "offers": [
+        {"id": "tea", "name": "Çay iç", "cost": 2, "minutes": 20, "line": "", "lines": ["Çay geldi. Yan masadaki ihtiyar bardağını göle kaldırdı: “Bizim köye.”", "Kahveci bardağı sildi: “Sizin hattın gece saati yanlış. Otuz sekiz kilometrede kırk dakika mı olur?”"]},
+        {"id": "coffee", "name": "Gerçek kahve", "cost": 9, "minutes": 20, "line": "Dost ülke kahvesi. Bütün kahvehane sustu, kokusunu dinledi.", "days": [8, 26]},
+        {"id": "soup", "name": "Balık çorbası", "cost": 6, "minutes": 30, "line": "Balık küçük, kemiği büyük. Yine de sıcak. Doydun.", "meal": true}
+      ]},
+      {"id": "bread", "shop": "bread", "name": "Ekmekçi", "text": "Fırın elektrikli; akşam onda kesiliyor. Kuyruktakiler saate bakıyor.", "offers": [
+        {"id": "bun", "name": "Pişi", "cost": 3, "minutes": 10, "line": "Pişi yağlı kâğıtta. Kâğıt dünkü gazete.", "meal": true, "days": [1, 26]},
+        {"id": "bun_ration", "name": "Yarım somun (karnesiz)", "cost": 7, "minutes": 20, "line": "Yarım somunun yarısı talaş. Fırıncı gözünü kaçırdı.", "meal": true, "days": [27, 35]}
+      ]},
+      {"id": "post", "shop": "post", "name": "Postane", "text": "Göl altı adreslere havale yapılmaz yazıyor. Köy adresini iki kere soruyorlar.", "offers": [
+        {"id": "send10", "name": "10 R gönder", "cost": 10, "minutes": 15, "send": 10, "line": "Havale yazıldı. Köye dört günde varır."},
+        {"id": "send20", "name": "20 R gönder", "cost": 20, "minutes": 15, "send": 20, "line": "Havale yazıldı. Vera imzasını tanır, rakamı da."},
+        {"id": "send30", "name": "30 R gönder", "cost": 30, "minutes": 15, "send": 30, "line": "Havale yazıldı. Memur rakamı iki kere okudu, birini kendi defterine yazdı."}
+      ]},
+      {"id": "fish", "name": "Balık tezgâhı", "at": [26.7, 1.05, 5.2], "size": [1.0, 0.5, 2.5], "text": "“Dün gölde, bugün tezgâhta, yarın sende.”", "offers": [
+        {"id": "smoked", "name": "Tütsülenmiş balık", "cost": 5, "minutes": 10, "line": "Balığı tren yolunda, ayakta yedin. Kılçığını göle attın, balıkçı başını salladı.", "meal": true},
+        {"id": "fish_home", "name": "Tuzlu balık, köye paket", "cost": 12, "minutes": 15, "line": "Balıkçı paketi kendisi bağladı. “Vera'ya söyle, bir gece suda bekletsin.”", "send": 12}
+      ]},
+      {"id": "wool", "name": "Yüncü tezgâhı", "at": [26.7, 1.05, 9.0], "size": [1.0, 0.5, 2.5], "text": "“Baraj işçilerinin karıları örüyor. Kocalar suyun içinde, yün dışarıda.”", "offers": [
+        {"id": "blanket", "name": "Örgü battaniye", "cost": 26, "minutes": 10, "line": "Battaniyeyi aldın. Yatağının üstüne serilecek.", "item": "blanket"},
+        {"id": "socks_home", "name": "Çocuk çorabı, köye paket", "cost": 8, "minutes": 10, "line": "Bir çift küçük çorap. Misha'nın ayağı büyümüştür, bir numara büyüğünü seçtin.", "send": 8}
+      ]},
+      {"id": "pub", "shop": "pub", "name": "Balıkçı Birahanesi", "text": "“Balık yiyen bira içer, bira içen konuşur, konuşan balık olur. Ne veriyim memur?”", "offers": [
+        {"id": "beer", "name": "Bira", "cost": 4, "minutes": 20, "line": "", "lines": ["Bira balık kokuyor. Barda her şey balık kokuyor. Sen de artık.", "Dalgıç kulağına eğildi: “Aşağıda okulun saati hâlâ asılı lan. On bire on var.”"], "drink": 0.22},
+        {"id": "vodka", "name": "Votka", "cost": 6, "minutes": 15, "line": "", "lines": ["İçin ısındı, dışın dondu. Baraj gibi oldun amına koyayım.", "Osip şişeyi masada bıraktı: “Hesabı şişe tutar.”"], "drink": 0.4},
+        {"id": "stew", "name": "Kızarmış sazan", "cost": 7, "minutes": 25, "line": "Sazan tabaktan büyüktü. Doydun, kılçığı cebine koydun; niye bilmiyorsun.", "meal": true}
+      ]}
+    ],
+    "SEVRAK-6": [
+      {"id": "canteen", "shop": "canteen", "name": "İşçi lokantası", "text": "Tepsini uzatıyorsun. Aşçı kepçeyi tartar gibi tutuyor.", "offers": [
+        {"id": "ration", "name": "Vardiya yemeği", "cost": 5, "minutes": 20, "line": "", "lines": ["Lahana, patates, bir de adı konmamış parça. Doydun.", "Karşındaki işçi tabağına bakmadan yedi. Sen de öyle yaptın."], "meal": true, "days": [1, 26]},
+        {"id": "ration_thin", "name": "Vardiya yemeği (eksik)", "cost": 8, "minutes": 25, "line": "Çorbanın dibinde tabağın çiçeği görünüyor. Yarım doydun, tam ödedin.", "meal": true, "days": [27, 35]},
+        {"id": "compote", "name": "Komposto", "cost": 2, "minutes": 10, "line": "Bir kayısı. İki kişi kayısına baktı."}
+      ]},
+      {"id": "pharmacy", "shop": "pharmacy", "name": "Sağlık ocağı", "text": "Cam bölmenin arkasında boş raflar, önünde öksüren bir sıra.", "offers": [
+        {"id": "cough", "name": "Öksürük pastili", "cost": 3, "minutes": 10, "line": "Pastil kömür tadında. Memurun önerisi: “Nefesi azaltın.”"},
+        {"id": "fever_home", "name": "Ateş düşürücü, köye paket", "cost": 14, "minutes": 20, "line": "Kutunun üstü yabancı yazılı. Hemşire Türkçe yazısını elle ekledi: ÇOCUĞA YARIM.", "send": 14, "days": [8, 26]}
+      ]},
+      {"id": "post", "shop": "post", "name": "Postane · sansür", "text": "Memur mektubunu yüksek sesle okuyor, sonra ‘uygundur’ diyor.", "offers": [
+        {"id": "send10", "name": "10 R gönder", "cost": 11, "minutes": 15, "send": 10, "line": "Havale açıldı, okundu, kapandı. Köye dört günde varır."},
+        {"id": "send20", "name": "20 R gönder", "cost": 21, "minutes": 15, "send": 20, "line": "Havale açıldı, okundu, kapandı. Vera imzasını tanır, rakamı da."},
+        {"id": "send30", "name": "30 R gönder", "cost": 31, "minutes": 15, "send": 30, "line": "Havale açıldı, okundu, kapandı. Memur rakamı iki kere okudu, birini kendi defterine yazdı."}
+      ]},
+      {"id": "cards", "shop": "cards", "name": "Kültür köşesi", "text": "“Burada kumar oynanmaz, kültür paylaşılır. Beş koy, tutarsa on al.”", "offers": [
+        {"id": "wager", "name": "Bir el oyna (şansın üçte bir)", "cost": 5, "minutes": 12, "line": "", "wager": {"chance": 0.3333, "win": 10, "won": "Kız geldi. %d R kazandın. Dökümcü masayı yumrukladı, sonra elini sıktı.", "lost": "%d R gitti. “Üzülme memur, vardiya parası zaten kimseye ait değil.”"}},
+        {"id": "cards_tea", "name": "Yalnızca çay iç", "cost": 2, "minutes": 20, "line": "Ters tutulan gazetenin arkasında bir adam uyuyordu."}
+      ]},
+      {"id": "pub", "shop": "pub", "name": "Bar · Vardiya Sonu", "text": "“Vardiyan bitti mi? Bitmediyse de iç, kimse saymıyor. Sayan var ama o da içiyor.”", "offers": [
+        {"id": "beer", "name": "Bira", "cost": 4, "minutes": 20, "line": "", "lines": ["Biranın üstünde ince bir kurum tabakası. Üfledin, yine geldi.", "Ocakçı masaya yumruğunu koydu: “Şu bacayı ben yaktım lan. Söndürmeye gelince kimse yok.”"], "drink": 0.22},
+        {"id": "vodka", "name": "Votka", "cost": 6, "minutes": 15, "line": "", "lines": ["Boğazın döküm kanalı gibi. Lyudmil: “Bu daha ilk potası.”", "Laborant votkaya turnusol batırdı, kırmızı çıktı. “Sadık bu,” dedi, içti."], "drink": 0.4},
+        {"id": "whisky", "name": "Yabancı viski", "cost": 18, "minutes": 20, "line": "Şişe yabancı, içi yerli. Yine de etiketi yüksek sesle okudunuz.", "drink": 0.45, "days": [8, 26]}
+      ]},
+      {"id": "black", "name": "Avludaki eskici", "at": [23.1, 1.05, -34.6], "size": [1.0, 0.5, 2.5], "text": "Eski ütüler, kırık saatler. Tezgâhın altında portakal kokusu var. Adam portakaldan söz etmiyor.", "offers": [
+        {"id": "orange", "name": "Portakal, köye paket", "cost": 16, "minutes": 15, "line": "Üç portakal, üç kat gazete. Misha hayatında portakal görmedi. Kabuğunu saklayacaktır.", "send": 16, "days": [8, 26]},
+        {"id": "soap", "name": "Yabancı sabun", "cost": 10, "minutes": 10, "line": "Sabunu cebine koydun. Bütün gün cebin senden daha iyi koktu.", "days": [8, 26]},
+        {"id": "tin", "name": "Konserve et", "cost": 12, "minutes": 10, "line": "Kutuyu avluda açtın. Etiketi yok, tadı var. Doydun.", "meal": true, "days": [27, 35]},
+        {"id": "news", "name": "Bir haber", "cost": 6, "minutes": 10, "line": "", "lines": ["Eskici ütüyü inceler gibi yaptı: “Kuzeye boş giden vagonlar dönüşte daha hafif. Boştan hafif ne olur, sen düşün.”", "“Senin trende memur değişirse kasketi buraya düşer. Senden öncekininki burada. Satılık değil.”"]}
+      ]}
+    ],
+    "TAIGA-9": [
+      {"id": "tea", "shop": "tea", "name": "Pansiyon Üç Çam", "text": "Kütüklerin arası yosun dolu. Çaydanlık sobanın üstünde hiç inmiyor.", "offers": [
+        {"id": "tea", "name": "Çam çayı", "cost": 2, "minutes": 20, "line": "", "lines": ["Çay reçine tadında. Pansiyoncu: “Diş düşürmez, düşeni de tutmaz.”", "Orman bekçisi defterini kapattı: “Marta Weiss, on dört yıl, her gece kuş saydı. Gece kuş uçmaz.”"]},
+        {"id": "soup", "name": "Mantar çorbası", "cost": 6, "minutes": 30, "line": "Mantarı kim topladı diye sormadın. Kepçeyi koyan güldü. Doydun.", "meal": true}
+      ]},
+      {"id": "pub", "shop": "pub", "name": "Kamp Ocağı", "text": "“Balta dışarı, dil içeri. Ne koyayım?”", "offers": [
+        {"id": "beer", "name": "Kvas", "cost": 3, "minutes": 15, "line": "", "lines": ["Ekmekten bira. Ekmek azalınca biradan ekmek yapıyorlarmış.", "Deli Pavlik bardağını senin bardağına vurdu: “Sen de mi isteyerek geldin? Vay salak.”"], "drink": 0.12},
+        {"id": "vodka", "name": "Çam votkası", "cost": 5, "minutes": 15, "line": "", "lines": ["Bir yudumda orman. İkincide yangın. Üçüncüyü ayı içti galiba.", "Dokuz parmaklı bıçkıcı saydı: “On içki. Bak bende on parmak varmış.”"], "drink": 0.45},
+        {"id": "stew", "name": "Tavşan yahnisi", "cost": 7, "minutes": 25, "line": "Tavşan mıydı, kimse yemin etmedi. Doydun ulan, gerisi avcının derdi.", "meal": true}
+      ]},
+      {"id": "store", "shop": "store", "name": "Kamp bakkalı ve posta", "text": "Bir raf un, bir raf çivi, bir raf boş. Boş olanın etiketi en uzunu.", "offers": [
+        {"id": "candle", "name": "Mum", "cost": 3, "minutes": 10, "line": "Mum içyağından. Aç kalırsan yenir dedi bakkal, şaka yapmıyordu."},
+        {"id": "send10", "name": "10 R gönder", "cost": 10, "minutes": 15, "send": 10, "line": "Havale kızakla gidecek. Köye dört günde varır."},
+        {"id": "send20", "name": "20 R gönder", "cost": 20, "minutes": 15, "send": 20, "line": "Havale kızakla gidecek. Vera imzasını tanır, rakamı da."},
+        {"id": "send30", "name": "30 R gönder", "cost": 30, "minutes": 15, "send": 30, "line": "Havale kızakla gidecek. Memur rakamı iki kere okudu, birini kendi defterine yazdı."}
+      ]},
+      {"id": "hunter", "name": "Avcının tezgâhı", "at": [30.5, 1.05, 11.4], "size": [1.0, 0.5, 2.5], "text": "Tilki, kurt, bir de adını söylemediği bir post.", "offers": [
+        {"id": "jerky", "name": "Kurutulmuş et", "cost": 5, "minutes": 10, "line": "Çiğnemesi bir kilometre sürdü. Doydun.", "meal": true},
+        {"id": "fur_home", "name": "Tavşan kürkü eldiven, köye paket", "cost": 20, "minutes": 15, "line": "Avcı küçük boyunu bulana kadar üç sandık açtı. “Oğlan soğuk tutmaz artık.”", "send": 20}
+      ]}
+    ],
+    "KRASNA-7": [
+      {"id": "cards", "shop": "cards", "name": "Kulübün arka salonu", "text": "“Okuma saati bitti, kura saati başladı. Beş koy memur, tutarsa on.”", "offers": [
+        {"id": "wager", "name": "Bir el oyna (şansın üçte bir)", "cost": 5, "minutes": 12, "line": "", "wager": {"chance": 0.3333, "win": 10, "won": "As geldi. %d R kazandın. Tek kollu adam kâğıtları senin yerine topladı.", "lost": "%d R kuyuya düştü. Çıkaran yok."}},
+        {"id": "cards_tea", "name": "Yalnızca çay iç", "cost": 2, "minutes": 20, "line": "İki yıldır aynı sayfada olan adam sayfayı çevirdi. Herkes sustu."}
+      ]},
+      {"id": "pub", "shop": "pub", "name": "Birahane 84 Numara", "text": "“Duvardaki bardağa dokunma, o aşağıda kalanın. Ötekilerden hangisini istersen.”", "offers": [
+        {"id": "beer", "name": "Kara bira", "cost": 4, "minutes": 20, "line": "", "lines": ["Bira kara, köpük gri. Dragan: “Yıkadım lan bardağı. Suyu kara.”", "Kör Bahadır elini masada gezdirip bardağını buldu: “Kazma sesi değildi o. Bak bunu bir trenciye bir de sana söyledim.”"], "drink": 0.24},
+        {"id": "vodka", "name": "Votka", "cost": 6, "minutes": 15, "line": "", "lines": ["Asansör gibi indi. Çıkışı belli değil.", "Vagonetçi kadehini kaldırdı: “Frensizlere!” Herkes içti amına koyayım, herkes."], "drink": 0.4},
+        {"id": "stew", "name": "Kemik haşlama", "cost": 7, "minutes": 25, "line": "Kemiğin üstünde et hatırası. Suyunu ekmekle sildin, doydun.", "meal": true}
+      ]},
+      {"id": "store", "shop": "store", "name": "Mağaza 7", "text": "Vitrindeki kavun alçıdan. Memur bir listeye, bir sana bakıyor.", "offers": [
+        {"id": "bread_m", "name": "Kara ekmek ve domuz yağı", "cost": 5, "minutes": 15, "line": "Ekmeği kömür tozuyla paylaştın. Doydun.", "meal": true, "days": [1, 26]},
+        {"id": "bread_c", "name": "Kara ekmek (karnesiz)", "cost": 10, "minutes": 25, "line": "Memur ekmeği tezgâhın altından verdi, parayı üstünden aldı.", "meal": true, "days": [27, 35]},
+        {"id": "boots_home", "name": "Çocuk botu, köye paket", "cost": 28, "minutes": 20, "line": "Dost ülke botu, 34 numara. Vera içine pamuk doldurur, iki kış gider.", "send": 28, "days": [8, 26]}
+      ]},
+      {"id": "post", "shop": "post", "name": "Postane", "text": "Kaza günleri telgraf kapalı. Bugün açık. Memur bunu iyi haber gibi söylüyor.", "offers": [
+        {"id": "send10", "name": "10 R gönder", "cost": 10, "minutes": 15, "send": 10, "line": "Havale yazıldı. Köye dört günde varır."},
+        {"id": "send20", "name": "20 R gönder", "cost": 20, "minutes": 15, "send": 20, "line": "Havale yazıldı. Vera imzasını tanır, rakamı da."},
+        {"id": "send30", "name": "30 R gönder", "cost": 30, "minutes": 15, "send": 30, "line": "Havale yazıldı. Memur rakamı iki kere okudu, birini kendi defterine yazdı."}
+      ]},
+      {"id": "black", "name": "Meydandaki eskici", "at": [20.5, 1.05, 3.4], "size": [1.0, 0.5, 2.5], "text": "Lambalar, kemerler, numaralı pirinç plakalar. Plakaların sahipleri sorulmuyor.", "offers": [
+        {"id": "chocolate", "name": "Yabancı çikolata, köye paket", "cost": 11, "minutes": 10, "line": "Kâğıdı altın renginde. Misha çikolatayı değil kâğıdı saklar.", "send": 11, "days": [8, 26]},
+        {"id": "sausage", "name": "Sucuk", "cost": 9, "minutes": 10, "line": "At mıydı? Vagonetin atı bu hafta görünmüyor. Doydun.", "meal": true}
+      ]},
+      {"id": "bun", "name": "Çörek tezgâhı", "at": [27.9, 1.05, 14.2], "size": [1.0, 0.5, 2.5], "text": "“Elin temizse al, elin kara ise iki al.”", "offers": [
+        {"id": "bun", "name": "Patatesli çörek", "cost": 3, "minutes": 10, "line": "Sıcak. Bir ısırık da kömür tozu. Doydun.", "meal": true}
+      ]}
+    ],
+    "GORNY-3": [
+      {"id": "tea", "shop": "tea", "name": "Dört Masa Lokantası", "text": "Dört masa var, üçü dolu, dördüncüsü sallanıyor. Altına taş koymuşlar.", "offers": [
+        {"id": "tea", "name": "Çay iç", "cost": 2, "minutes": 20, "line": "", "lines": ["Lokantacı bardağı bıraktı: “Son tünelde duvara vurma. Taş geri vuruyor.”", "Yaşlı usta çayını karıştırdı: “Yontmam için bana bir fotoğraf verdiler. Kesilmişti. Yanındaki kimdi, sormadım.”"]},
+        {"id": "soup", "name": "Kuzu çorbası", "cost": 8, "minutes": 30, "line": "Kuzu geçen yılın kuzusu. Ama tuzu yerinde. Doydun.", "meal": true}
+      ]},
+      {"id": "post", "shop": "post", "name": "Postane", "text": "Terazinin bir gözünde taş var. Hep oradaymış, hesabı ona göreymiş.", "offers": [
+        {"id": "send10", "name": "10 R gönder", "cost": 10, "minutes": 15, "send": 10, "line": "Havale yazıldı. Köye dört günde varır."},
+        {"id": "send20", "name": "20 R gönder", "cost": 20, "minutes": 15, "send": 20, "line": "Havale yazıldı. Vera imzasını tanır, rakamı da."},
+        {"id": "send30", "name": "30 R gönder", "cost": 30, "minutes": 15, "send": 30, "line": "Havale yazıldı. Memur rakamı iki kere okudu, birini kendi defterine yazdı."}
+      ]},
+      {"id": "store", "shop": "store", "name": "Kooperatif", "text": "Raflar tuz, sabun ve oyma kuşlarla dolu. Kuşlar turistler için. Turist yok.", "offers": [
+        {"id": "cheese", "name": "Dağ peyniri ve ekmek", "cost": 6, "minutes": 15, "line": "Peynir sert, ekmek daha sert. Dişin kazandı. Doydun.", "meal": true},
+        {"id": "honey_home", "name": "Bal, köye paket", "cost": 15, "minutes": 15, "line": "Küçük kavanoz, büyük etiket. Memur kapağı mumla kapattı.", "send": 15}
+      ]},
+      {"id": "craft", "name": "El işi tezgâhı", "at": [20.3, 1.05, 8.0], "size": [1.0, 0.5, 2.5], "text": "Taştan kuş, taştan at, taştan lokomotif. Yüz yok. Yüz yapmak izne bağlı.", "offers": [
+        {"id": "train_home", "name": "Taş lokomotif, köye paket", "cost": 13, "minutes": 15, "line": "Üstüne senin trenin numarasını kazıdı: 761. Misha her gece onu Km sıfıra koyacak.", "send": 13},
+        {"id": "craft_talk", "name": "Ustayla konuş", "cost": 0, "minutes": 10, "line": "“Burnu sekiz kere yaptım. Her seferinde fotoğraf değişti. Bir gün ağzı da isterler, o zaman kaçacağım.”"}
+      ]},
+      {"id": "wool", "name": "Yüncü tezgâhı", "at": [20.3, 1.05, 14.2], "size": [1.0, 0.5, 2.5], "text": "Gri yün, taş tozundan bembeyaz.", "offers": [
+        {"id": "blanket", "name": "Örgü battaniye", "cost": 22, "minutes": 10, "line": "Battaniyeyi aldın. Yatağının üstüne serilecek.", "item": "blanket"},
+        {"id": "scarf_home", "name": "Atkı, köye paket", "cost": 10, "minutes": 10, "line": "Vera için gri bir atkı. Yünü silkeleyince boz bir bulut kalktı.", "send": 10}
+      ]}
+    ],
+    "SEKTOR-9": [
+      {"id": "store", "shop": "store", "name": "Dağıtım 7", "text": "“Kişi başı bir. Kişi misiniz?” Pencere yalnızca bir el genişliğinde açılıyor.", "offers": [
+        {"id": "ration9", "name": "Kişi payı: ekmek, tuz", "cost": 4, "minutes": 20, "line": "Ekmeğin altında damga var: SEKTÖR DIŞINA ÇIKARILMAZ. Orada yedin. Doydun.", "meal": true},
+        {"id": "form", "name": "Memnuniyet formu", "cost": 0, "minutes": 10, "line": "Tek soru: “Ne kadar memnunsunuz?” Tek kutu: “Çok.” İşaretledin.", "once": true}
+      ]},
+      {"id": "post", "shop": "post", "name": "Mektup kabul", "text": "Zarf geçiyor, el geçmiyor. İçeride bir daktilo durmadan aynı satırı yazıyor.", "offers": [
+        {"id": "send10", "name": "10 R gönder", "cost": 12, "minutes": 15, "send": 10, "line": "Havale kabul edildi. Köye dört günde varır."},
+        {"id": "send20", "name": "20 R gönder", "cost": 22, "minutes": 15, "send": 20, "line": "Havale kabul edildi. Vera imzasını tanır, rakamı da."},
+        {"id": "send30", "name": "30 R gönder", "cost": 32, "minutes": 15, "send": 30, "line": "Havale kabul edildi. Memur rakamı iki kere okudu, birini kendi defterine yazdı."}
+      ]},
+      {"id": "canteen", "shop": "canteen", "name": "Sessiz yemekhane", "text": "Kaşık sesinden başka ses yok. Kaşık sesi de sayılı.", "offers": [
+        {"id": "ration", "name": "Bir kepçe", "cost": 3, "minutes": 20, "line": "", "lines": ["Yanındaki adam ekmeğini ikiye böldü, yarısını sana itti. Kimse görmedi. Doydun.", "Kaşığınla bir kere vurdun, yanlışlıkla. Karşıdan bir vuruş geldi. Sonra herkes yemeğine döndü. Doydun."], "meal": true}
+      ]}
+    ]
+  }
+}

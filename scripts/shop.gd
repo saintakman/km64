@@ -23,6 +23,7 @@ var cast: Array = []                       ## içeridekiler: {"role", "at", "yaw
 var exhibits: Array = []                   ## {"id", "at", "size"}
 var people: Array[DKFigure] = []
 var furnished := false
+var paint: Array = []                      ## duvar, lambri, döşeme rengi; boşsa odanın kendi rengi
 var locked := false:                       ## kilitliyse kapı açılmaz, içerisi karanlıktır
 	set = _set_locked
 var stirring: Array[Callable] = []         ## her karede saniye ile çağrılanlar
@@ -45,6 +46,7 @@ static func create(parent: Node3D, spot: Transform3D, config: Dictionary) -> DKS
 	shop.name = "Shop_" + shop.id
 	shop.wide = float(config.get("width", 3.4))
 	shop.deep = float(config.get("depth", 5.5))
+	shop.paint = config.get("paint", [])
 	parent.add_child(shop)
 	shop._front(Color(str(config["color"])), str(config["sign"]))
 	shop.add_child(shop._inside)

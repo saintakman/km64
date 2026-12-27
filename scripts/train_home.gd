@@ -12,6 +12,9 @@ const LAYER := DKTrainCar.INSIDE
 const BED := DKTrainCar.BED
 const EAST := DKTrainCar.PARTITION_X - 0.03     ## bölmenin kabine bakan yüzü
 const BACK := DKTrainCar.HOME.y - 0.025        ## tuvaletin duvarı
+## Yoldan kalanlar: x, duvarda mı, yükseklik
+const KEEPSAKES := {"thermos": [-1.33, false, 1.911], "tape": [-1.2, false, 1.911], "toy": [-1.04, false, 1.911], "stamp": [-0.9, false, 1.911], "lamp": [-0.78, false, 1.911], "whistle": [-0.66, false, 1.911],
+	"oldcard": [-0.8, true, 1.28], "photo": [-0.6, true, 1.28], "page": [-0.62, true, 1.72]}
 const STAND := Vector3(-0.8, 0, -3.78)          ## komodin
 const BOARD_Z := -4.98                         ## görev kâğıdı ve posta gözü: biniş kapısının karşısı
 const WARDROBE := Vector3(-0.1, 0, -4.95)
@@ -378,6 +381,9 @@ func show_letter(value: bool) -> void:
 func place(id: String) -> void:
 	if has_node("Item_" + id):
 		return
+	if KEEPSAKES.has(id):
+		_keep(id)
+		return
 	var root := Node3D.new()
 	root.name = "Item_" + id
 	add_child(root)
@@ -412,6 +418,34 @@ func place(id: String) -> void:
 			box.box("card", DKGreybox.paint(Color(1.0, 0.86, 0.3)), at + Vector3(-0.04, 0.03, -0.005), Vector3(0.022, 0.022, 0.003), false)
 			DKInspectView.offer_look(root, "home", "postcard", at, Vector3(0.18, 0.13, 0.04))
 	box.finish()
+
+
+## Yoldan kalan eşya: üst rafta durur ya da duvara iğnelenir. Raf ilk eşyayla birlikte gelir.
+func _keep(id: String) -> void:
+	var root := Node3D.new()
+	root.name = "Item_" + id
+	add_child(root)
+	var on_wall: bool = KEEPSAKES[id][1]
+	if not on_wall and not has_node("Item_shelf"):
+		var plank := Node3D.new()
+		plank.name = "Item_shelf"
+		add_child(plank)
+		var box := DKGreybox.new(plank, LAYER)
+		var wood := DKGreybox.paint(Color(0.42, 0.26, 0.15))
+		box.box("shelf", wood, Vector3(-1.0, 1.9, BACK - 0.08), Vector3(0.86, 0.022, 0.16), false)
+		for x in [-1.34, -0.66]:
+			box.box("shelf", wood, Vector3(x, 1.85, BACK - 0.05), Vector3(0.022, 0.08, 0.1), false)
+		box.finish()
+	var at := Vector3(KEEPSAKES[id][0], KEEPSAKES[id][2], BACK - (0.004 if on_wall else 0.09))
+	var model := DKItemModels.build(id, root)
+	model.position = at
+	model.rotation = Vector3(-PI * 0.5, 0, 0) if on_wall else Vector3(0, PI, 0)
+	if on_wall:
+		model.basis = Basis(Vector3.LEFT, Vector3.FORWARD, Vector3.DOWN)
+	for mesh in model.find_children("*", "VisualInstance3D", true, false):
+		mesh.layers = LAYER
+	var size := DKItemModels.bounds(model).size
+	DKInspectView.offer_look(root, "home", id, at + (Vector3.ZERO if on_wall else Vector3(0, size.y * 0.5, 0)), Vector3(size.x, size.z, 0.05) if on_wall else size + Vector3.ONE * 0.02)
 
 
 func clear_items() -> void:

@@ -12,6 +12,8 @@ tags: [km64, oynanis, sistem]
 
 Art arda **3 temiz günde** şüphe 1 azalır (`end_day()`).
 
+Merkez günde **tek rapor** yazar: aynı gün kaçan belge hataları şüpheyi en çok 1 artırır (`campaign.json`, `mistakes.per_day`).
+
 ## İstatistikler (`DKCampaignState`)
 - `money`: para (R)
 - `suspicion`: şüphe

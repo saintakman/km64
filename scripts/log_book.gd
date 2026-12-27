@@ -15,6 +15,7 @@ const SMALL_SIGHT := 60.0
 
 var pending: Array[Dictionary] = []   ## {"key", "id", "place", "note", "line", "day"}
 var entries: Array[Dictionary] = []   ## aynı biçimde, yazılmış satırlar
+var gaze_factor := 1.0         ## dürbün varsa yarıya iner
 var gaze := 0.0                ## bakışın bir şeyin üstünde kaldığı süre
 
 var _observations: Array = []
@@ -48,7 +49,7 @@ func watch(delta: float, camera: Camera3D, world: DKWorldScroller, service: Dict
 	if key == "":
 		return
 	gaze += delta
-	if gaze >= _gaze_seconds:
+	if gaze >= _gaze_seconds * gaze_factor:
 		_seen[key] = true
 		pending.append(found)
 		scratch()

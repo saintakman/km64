@@ -27,6 +27,7 @@ var shops: Array[DKShop] = []            ## içine girilen dükkânlar
 var stalls: Array = []                   ## {"id", "at"}: satıcının yeri
 var area: Rect2                          ## x, z
 var look: Dictionary
+var lamp_color := LAMP                   ## sokak lambalarının ışığı; "lamp" ile değişir
 
 var _root: Node3D
 var _box: DKGreybox
@@ -45,12 +46,15 @@ func _init(root: Node3D, config: Dictionary, door_z: float, rear: float, station
 	_kit.cell = CELL
 	root.add_child(_body)
 	area = Rect2(config["area"][0], config["area"][1], config["area"][2] - config["area"][0], config["area"][3] - config["area"][1])
+	lamp_color = Color(str(config.get("lamp", LAMP.to_html())))
 	_ground(door_z, rear)
 	_station_rear(door_z, rear, station, front)
 	for building in config["buildings"]:
 		_building(building)
 	for wall in config["walls"]:
 		_wall(Vector3(wall[0], 0, wall[1]), Vector3(wall[2], 0, wall[3]), wall[4])
+	for wire in config.get("wires", []):
+		_wire(Vector3(wire[0], 0, wire[1]), Vector3(wire[2], 0, wire[3]))
 	for end in config["ends"]:
 		_street_end(end)
 	for at in config["lamps"]:
@@ -61,6 +65,10 @@ func _init(root: Node3D, config: Dictionary, door_z: float, rear: float, station
 		_block(_at(spot[0], 1.5, spot[1]), Vector3(0.4, 3.0, 0.4))
 	for thing in config["things"]:
 		call("_thing_" + str(thing["thing"]), thing)
+	for spot in config.get("flags", []):
+		DKFlag.pole(_root, _at(spot[0], 0, spot[1]), spot[2], spot[2] * 0.36, PI * 0.5)
+	for spot in config.get("arms", []):
+		DKFlag.plaque(_root, _at(spot[0], spot[1], spot[2]), spot[3], spot[4])
 	_far(config["far"])
 	_kit.finish()
 	_box.finish()
@@ -130,11 +138,11 @@ func _ground(door_z: float, rear: float) -> void:
 	_block(Vector3(area.get_center().x, GROUND - 0.5, area.get_center().y), Vector3(area.size.x + 6.0, 1.0, area.size.y + 4.0))
 	_paving(Rect2(look["square"][0], look["square"][1], look["square"][2] - look["square"][0], look["square"][3] - look["square"][1]), 0.02, Color(1.0, 0.98, 0.95))
 	for yard in look["yards"]:
-		_paving(Rect2(yard[0], yard[1], yard[2] - yard[0], yard[3] - yard[1]), 0.015, Color(0.8, 0.82, 0.86), DKStationKit.KAR)
+		_paving(Rect2(yard[0], yard[1], yard[2] - yard[0], yard[3] - yard[1]), 0.015, Color(str(look.get("snow", "#ccd1db"))), DKStationKit.KAR)
 	for street in look["streets"]:
 		_paving(Rect2(street[0], street[1], street[2] - street[0], street[3] - street[1]), 0.03, Color(0.82, 0.84, 0.88))
-	# Kaldırım taşları meydanla sokağı ayırır
-	for street in look["streets"]:
+	# Kaldırım taşları meydanla sokağı ayırır; köy yolunda kaldırım yoktur
+	for street in look["streets"] if look.get("kerbs", true) else []:
 		for z in range(int(street[1]), int(street[3]), 4):
 			_box.box("kerb%d" % z, _paint(Color(0.42, 0.42, 0.43)), _at(street[0], 0.05, z + 2.0), Vector3(0.22, 0.1, 3.9), false)
 	# Kapıdan sokağa inen merdiven; oyuncu görünmeyen eğimden yürür
@@ -193,7 +201,7 @@ func _station_rear(door_z: float, rear: float, building: Dictionary, front: Dict
 	_box.box("porch", arch, side * Vector3(along, floor_y + 3.2, 0.75), Vector3(1.5, 0.4, 4.5), false)
 	_box.box("porch", _paint(SNOW), side * Vector3(along, floor_y + 3.46, 0.75), Vector3(1.6, 0.14, 4.6), false)
 	_box.box("porch", _paint(Color(0.17, 0.22, 0.28)), side * Vector3(along, floor_y + 3.2, 1.52), Vector3(0.05, 0.36, 3.2), false)
-	_text("KORVAN GARI" if look["name"].begins_with("Korvan") else str(look["name"]), side * Vector3(along, floor_y + 3.2, 1.56), PI * 0.5, 0.019, Color(0.92, 0.9, 0.8), 3.0)
+	_text(str(look.get("gate", "KORVAN GARI")), side * Vector3(along, floor_y + 3.2, 1.56), PI * 0.5, 0.019, Color(0.92, 0.9, 0.8), 3.0)
 	_glow_lamp(side * Vector3(along, floor_y + 2.86, 0.8), Color(1.0, 0.8, 0.5), 1.8, 6.5)
 
 
@@ -207,10 +215,14 @@ func _building(b: Dictionary) -> void:
 	var middle := (a + c) * 0.5
 	var size := c - a
 	var wall := Color(0.4, 0.38, 0.35)
-	_box.box(str(b["id"]) + "roof", _paint(SNOW), _at(middle.x, tall + 0.15, middle.y), Vector3(size.x + 0.5, 0.3, size.y + 0.5), false)
+	var steep: bool = b.get("roof", "") == "gable"
+	if steep:
+		_gable(b, middle, size, tall)
+	else:
+		_box.box(str(b["id"]) + "roof", _paint(SNOW), _at(middle.x, tall + 0.15, middle.y), Vector3(size.x + 0.5, 0.3, size.y + 0.5), false)
 	_box.box(str(b["id"]) + "roof", _paint(wall.lightened(0.15)), _at(middle.x, tall - 0.06, middle.y), Vector3(size.x + 0.44, 0.24, size.y + 0.44), false)
 	for i in 3:
-		var pipe := _at(lerpf(a.x, c.x, 0.3 + 0.2 * i), tall + 0.9, lerpf(a.y, c.y, 0.25 + 0.25 * i))
+		var pipe := _at(lerpf(a.x, c.x, 0.3 + 0.2 * i), tall + (0.9 if not steep else 0.6 + minf(size.x, size.y) * 0.3), lerpf(a.y, c.y, 0.25 + 0.25 * i))
 		_box.box(str(b["id"]) + "roof", _paint(wall.darkened(0.3)), pipe, Vector3(0.7, 1.4, 0.7), false)
 		if i == 1:
 			_smoke.call(pipe + Vector3(0, 1.1, 0), 0.5, 9)
@@ -242,6 +254,27 @@ func _building(b: Dictionary) -> void:
 		_skin(spot, wide, 1.3, tall, DKStationKit.WALLS[b["wall"]], tint, holes)
 		if b["faces"].has(side):
 			_face(spot, wide, b, b["faces"][side], hash([b["id"], side]))
+
+
+## Beşik çatı: karlı iki yüz, uçlarda duvarın rengi. Mahya uzun kenar boyuncadır.
+func _gable(b: Dictionary, middle: Vector2, size: Vector2, tall: float) -> void:
+	var along := size.y >= size.x      # mahya z boyunca mı
+	var span := minf(size.x, size.y)
+	var long := maxf(size.x, size.y)
+	var rise := span * 0.36
+	var turn := Basis(Vector3.UP, 0.0 if along else PI * 0.5)
+	var core := PrismMesh.new()
+	core.size = Vector3(span, rise, long - 0.04)
+	_box.add_mesh(str(b["id"]) + "roof", _paint(Color(str(b["tint"])).darkened(0.35)), core, Transform3D(turn, _at(middle.x, tall + rise * 0.5, middle.y)))
+	var slope := atan2(rise, span * 0.5)
+	var run := Vector2(span * 0.5, rise).length() + 0.5
+	for side in [-1, 1]:
+		var lean := turn * Basis(Vector3.BACK, -side * slope)
+		var center: Vector3 = _at(middle.x, tall + rise * 0.5, middle.y) + turn * Vector3(side * (span * 0.25 + 0.16 * cos(slope)), -0.16 * sin(slope), 0) + lean * Vector3(0, 0.1, 0)
+		for layer in [[0.12, WOOD.darkened(0.3), 0.0, 0.0], [0.16, SNOW, 0.13, -0.12]]:
+			var plank := BoxMesh.new()
+			plank.size = Vector3(run + layer[3], layer[0], long + 0.7 + layer[3])
+			_box.add_mesh(str(b["id"]) + "roof", _paint(layer[1]), plank, Transform3D(lean, center + lean * Vector3(0, layer[2], 0)))
 
 
 ## Zemin katında dükkân olan binanın gövdesi: üst katlar tek kutu, altta dükkânların yeri boştur. Yüzün düzleminde ölçülür.
@@ -506,8 +539,8 @@ func _lamp(at: Vector3) -> void:
 	_box.box("lamp%d" % int(at.z), _paint(DARK), at + Vector3(0, 4.42, 0), Vector3(0.42, 0.08, 0.42), false)
 	_box.box("lamp%d" % int(at.z), _paint(DARK), at + Vector3(0, 4.02, 0), Vector3(0.36, 0.06, 0.36), false)
 	_block(at + Vector3(0, 1.5, 0), Vector3(0.25, 3.0, 0.25))
-	_glow_lamp(at + Vector3(0, 4.2, 0), LAMP, 3.2, 12.0)
-	_kit.cone(at + Vector3(0, 4.1, 0), LAMP, 4.0, 2.6, 0.16)
+	_glow_lamp(at + Vector3(0, 4.2, 0), lamp_color, 3.2, 12.0)
+	_kit.cone(at + Vector3(0, 4.1, 0), lamp_color, 4.0, 2.6, 0.16)
 
 
 func _glow_lamp(at: Vector3, color: Color, energy: float, reach: float) -> void:
@@ -557,12 +590,12 @@ func _thing_monument(o: Dictionary) -> void:
 	_box.box("monument", _paint(Color(0.4, 0.24, 0.2)), foot + Vector3(0, top + 0.14, 0), Vector3(1.1, 0.28, 1.1))
 	_block(foot + Vector3(0, top + 1.8, 0), Vector3(0.9, 3.4, 0.9))
 	_box.box("monument", _paint(Color(0.62, 0.48, 0.24)), foot + Vector3(-1.265, 1.08, 0), Vector3(0.04, 0.6, 1.5), false)
-	_text("HAT İŞÇİSİNE", foot + Vector3(-1.292, 1.08, 0), -PI * 0.5, 0.013, Color(0.16, 0.1, 0.06), 1.3)
+	_text(str(o.get("text", "HAT İŞÇİSİNE")), foot + Vector3(-1.292, 1.08, 0), -PI * 0.5, 0.013, Color(0.16, 0.1, 0.06), 1.3)
 	var bronze := StandardMaterial3D.new()
 	bronze.albedo_color = Color(0.24, 0.29, 0.23)
 	bronze.metallic = 0.55
 	bronze.roughness = 0.5
-	var worker := DKFigure.create({"model": "makasci", "head": 0, "coat": Color.WHITE, "style": "padded", "hat": "cap", "hat_color": Color.WHITE, "scale": 1.0, "size": 1.0, "metal": bronze, "tool": "lamp"}, "statue")
+	var worker := DKFigure.create({"model": str(o.get("model", "makasci")), "head": 0, "coat": Color.WHITE, "style": "padded", "hat": "cap", "hat_color": Color.WHITE, "scale": 1.0, "size": 1.0, "metal": bronze, "tool": str(o.get("tool", "lamp"))}, "statue")
 	worker.name = "Monument"
 	worker.position = foot + Vector3(0, top + 0.28, 0)
 	worker.rotation.y = -PI * 0.5
@@ -775,3 +808,327 @@ func _thing_bench(o: Dictionary) -> void:
 
 func _thing_snow(o: Dictionary) -> void:
 	_kit.place("kar_yigini", _at(o["at"][0], 0, o["at"][1]), float(o["at"][2]), Vector3.ONE * 1.2)
+
+
+# --- Kuzeydeki kasabaların eşyası ---
+
+## Dikenli tel: direkler ve yedi sıra tel. Geçilmez.
+func _wire(from: Vector3, to: Vector3) -> void:
+	var long := from.distance_to(to)
+	var way := (to - from).normalized()
+	var turn := atan2(-way.z, way.x)
+	var count := maxi(ceili(long / 3.0), 1)
+	for i in count + 1:
+		_kit.place("tel_diregi", _at(from.x, 0, from.z) + way * long * i / count, turn + PI * 0.5)
+	for i in 7:
+		var middle := (from + to) * 0.5
+		_box.box("townwire%d" % int(middle.x + middle.z), _paint(Color(0.3, 0.3, 0.32)), _at(middle.x, 0.45 + i * 0.38, middle.z), Vector3(long, 0.022, 0.022), false, Vector3(0, turn, 0))
+	_block(_at((from.x + to.x) * 0.5, 1.5, (from.z + to.z) * 0.5), Vector3(long, 3.0, 0.3), Vector3(0, turn, 0))
+
+
+## Kitin parçası: "part", yeri, yönü, boyu. "solid" [x, y, z] verilirse içinden geçilmez.
+func _thing_kit(o: Dictionary) -> void:
+	var foot := _at(o["at"][0], float(o.get("y", 0.0)), o["at"][1])
+	var yaw := float(o.get("yaw", 0.0))
+	_kit.place(str(o["part"]), foot, yaw, Vector3.ONE * float(o.get("scale", 1.0)))
+	if o.has("solid"):
+		var size := Vector3(o["solid"][0], o["solid"][1], o["solid"][2])
+		var shift: Array = o.get("shift", [0, 0])
+		_block(foot + Basis(Vector3.UP, yaw) * Vector3(shift[0], size.y * 0.5, shift[1]), size, Vector3(0, yaw, 0))
+	if o.has("exhibit"):
+		_exhibit(str(o["exhibit"]), foot + Vector3(0, 1.0, 0), Vector3(o["look"][0], o["look"][1], o["look"][2]))
+
+
+## Kütük ev: pencereleri yanan, bacası tüten.
+func _thing_house(o: Dictionary) -> void:
+	var yaw := float(o.get("yaw", 0.0))
+	var at := Transform3D(Basis(Vector3.UP, yaw), _at(o["at"][0], 0, o["at"][1]))
+	var luck := hash(o["at"])
+	_kit.place_at("ev", at)
+	for z in [-1.9, 0.0, 1.9]:
+		var lit := hash([luck, z]) % 10 < 7
+		for part in [[Vector3(0.06, 1.24, 0.94), Vector3(0.09, 1.65, z), 0], [Vector3(0.05, 1.24, 0.05), Vector3(0.05, 1.65, z), 1], [Vector3(0.05, 0.05, 0.94), Vector3(0.05, 1.85, z), 1]]:
+			var pane := BoxMesh.new()
+			pane.size = part[0]
+			_box.add_mesh("townpane%s" % lit if part[2] == 0 else "townbar", DKDaylight.lamp(WINDOW if lit else DIM, Color(0.24, 0.26, 0.28)) if part[2] == 0 else _paint(Color(0.6, 0.62, 0.6)), pane, at * Transform3D(Basis.IDENTITY, part[1]))
+	_kit.halo(at * Vector3(-0.4, 1.6, 0), Color(1.0, 0.66, 0.3), 5.0, 0.28)
+	if luck % 2 == 0:
+		_smoke.call(at * Vector3(3.4, 6.6, 0.9), 0.5, 9)
+	_block(at * Vector3(2.6, 1.6, 0), Vector3(5.4, 3.2, 7.0), Vector3(0, yaw, 0))
+
+
+## Donmuş göl: koyu buz, kar bulutları, balıkçı delikleri, kıyıda uyarı levhası.
+func _thing_ice(o: Dictionary) -> void:
+	var a := Vector2(o["at"][0], o["at"][1])
+	var c := Vector2(o["at"][2], o["at"][3])
+	var middle := (a + c) * 0.5
+	_box.box("ice", _paint(Color(0.36, 0.45, 0.52)), _at(middle.x, 0.035, middle.y), Vector3(c.x - a.x, 0.03, c.y - a.y), false)
+	var pick := RandomNumberGenerator.new()
+	pick.seed = 7
+	for i in 14:
+		_box.box("icesnow", _paint(Color(0.66, 0.72, 0.78)), _at(pick.randf_range(a.x + 1.6, c.x - 1.6), 0.052, pick.randf_range(a.y + 1.6, c.y - 1.6)), Vector3(pick.randf_range(1.0, 3.0), 0.012, pick.randf_range(0.4, 1.4)), false, Vector3(0, pick.randf() * 0.5 - 0.25, 0))
+	for i in 9:
+		_box.box("icecrack", _paint(Color(0.2, 0.28, 0.35)), _at(pick.randf_range(a.x + 2.2, c.x - 2.2), 0.054, pick.randf_range(a.y + 2.2, c.y - 2.2)), Vector3(pick.randf_range(1.4, 3.6), 0.008, 0.035), false, Vector3(0, pick.randf() * TAU, 0))
+	for hole in o.get("holes", []):
+		var ring := CylinderMesh.new()
+		ring.top_radius = 0.3
+		ring.bottom_radius = 0.3
+		ring.height = 0.02
+		ring.radial_segments = 12
+		_box.add_mesh("icehole", _paint(Color(0.03, 0.05, 0.07)), ring, Transform3D(Basis.IDENTITY, _at(hole[0], 0.066, hole[1])))
+		for k in 6:
+			_box.box("icesnow", _paint(Color(0.74, 0.8, 0.86)), _at(hole[0] + cos(k * 1.05) * 0.4, 0.1, hole[1] + sin(k * 1.05) * 0.4), Vector3(0.2, 0.12, 0.2), false, Vector3(0.4 * k, k, 0.2))
+	var post := _at(o["sign"][0], 0, o["sign"][1])
+	_box.box("icesign", _paint(WOOD), post + Vector3(0, 0.8, 0), Vector3(0.09, 1.6, 0.09), false)
+	_box.box("icesign", _paint(Color(0.8, 0.66, 0.24)), post + Vector3(-0.06, 1.5, 0), Vector3(0.04, 0.6, 1.5), false)
+	_text(str(o["text"]), post + Vector3(-0.086, 1.5, 0), -PI * 0.5, 0.014, Color(0.1, 0.08, 0.06), 1.35)
+
+
+## Anıtlaştırılmış türbin çarkı.
+func _thing_turbine(o: Dictionary) -> void:
+	var foot := _at(o["at"][0], 0, o["at"][1])
+	_box.box("turbine", _paint(Color(0.44, 0.43, 0.41)), foot + Vector3(0, 0.45, 0), Vector3(1.6, 0.9, 3.0))
+	var steel := _paint(Color(0.32, 0.44, 0.5))
+	var hub := CylinderMesh.new()
+	hub.top_radius = 0.34
+	hub.bottom_radius = 0.34
+	hub.height = 0.8
+	_box.add_mesh("turbine", _paint(Color(0.62, 0.48, 0.24)), hub, Transform3D(Basis(Vector3.BACK, PI * 0.5), foot + Vector3(0, 2.3, 0)))
+	var ring := TorusMesh.new()
+	ring.inner_radius = 1.22
+	ring.outer_radius = 1.44
+	ring.rings = 22
+	ring.ring_segments = 6
+	_box.add_mesh("turbine", steel, ring, Transform3D(Basis(Vector3.BACK, PI * 0.5), foot + Vector3(0, 2.3, 0)))
+	for i in 10:
+		var a := TAU * i / 10.0
+		_box.box("turbine", steel, foot + Vector3(0, 2.3 + sin(a) * 0.78, cos(a) * 0.78), Vector3(0.5, 0.08, 1.0), false, Vector3(-a, 0, 0))
+	_block(foot + Vector3(0, 2.2, 0), Vector3(0.9, 3.0, 2.8))
+	_box.box("turbine", _paint(Color(0.62, 0.48, 0.24)), foot + Vector3(-0.81, 0.5, 0), Vector3(0.03, 0.5, 2.2), false)
+	_text(str(o["text"]), foot + Vector3(-0.83, 0.5, 0), -PI * 0.5, 0.013, Color(0.16, 0.1, 0.06), 2.0)
+	_exhibit("turbine", foot + Vector3(0, 1.6, 0), Vector3(1.7, 3.0, 3.1))
+
+
+## Yerden yüksek ısıtma boruları: ayaklar, sargı bezi, sızan buhar.
+func _thing_pipes(o: Dictionary) -> void:
+	var a := Vector3(o["at"][0], 0, o["at"][1])
+	var c := Vector3(o["at"][2], 0, o["at"][3])
+	var way := (c - a).normalized()
+	var long := a.distance_to(c)
+	var high := float(o.get("high", 3.4))
+	var turn := atan2(-way.z, way.x)
+	var middle := (a + c) * 0.5
+	for k in 2:
+		var pipe := CylinderMesh.new()
+		pipe.top_radius = 0.3 - 0.08 * k
+		pipe.bottom_radius = pipe.top_radius
+		pipe.height = long
+		pipe.radial_segments = 10
+		_box.add_mesh("pipes", _paint([Color(0.52, 0.5, 0.45), Color(0.44, 0.3, 0.24)][k]), pipe, Transform3D(Basis(Vector3.UP, turn) * Basis(Vector3.BACK, PI * 0.5), _at(middle.x, high, middle.z) + Basis(Vector3.UP, turn) * Vector3(0, 0, 0.36 - 0.72 * k)))
+	_box.box("pipes", _paint(SNOW), _at(middle.x, high + 0.31, middle.z) + Basis(Vector3.UP, turn) * Vector3(0, 0, 0.36), Vector3(long, 0.06, 0.32), false, Vector3(0, turn, 0))
+	var legs := maxi(int(long / 5.0), 1)
+	for i in legs + 1:
+		var foot := _at(a.x, 0, a.z) + way * (0.3 + (long - 0.6) * i / legs)
+		_box.box("pipes", _paint(Color(0.3, 0.3, 0.31)), foot + Vector3(0, high * 0.5 - 0.15, 0), Vector3(0.18, high - 0.3, 0.18), false)
+		_box.box("pipes", _paint(Color(0.3, 0.3, 0.31)), foot + Vector3(0, high - 0.32, 0), Vector3(0.16, 0.12, 1.4), false, Vector3(0, turn, 0))
+		_block(foot + Vector3(0, 1.2, 0), Vector3(0.3, 2.4, 0.3))
+	_smoke.call(_at(middle.x, high + 0.3, middle.z), 0.35, 7)
+
+
+## Gece vardiyasının otobüsü: farları kapalı, içi aydınlık.
+func _thing_bus(o: Dictionary) -> void:
+	var foot := _at(o["at"][0], 0, o["at"][1])
+	var body := _paint(Color(str(o.get("color", "#5f6f74"))))
+	_block(foot + Vector3(0, 1.4, 0), Vector3(2.3, 2.8, 7.6))
+	_box.box("bus", body, foot + Vector3(0, 0.95, 0), Vector3(2.26, 1.0, 7.6), false)
+	_box.box("bus", _paint(Color(0.72, 0.69, 0.6)), foot + Vector3(0, 2.5, 0), Vector3(2.26, 0.4, 7.6), false)
+	_box.box("bus", _paint(SNOW), foot + Vector3(0, 2.76, 0), Vector3(2.1, 0.14, 7.3), false)
+	_box.box("busglow", DKDaylight.lamp(Color(0.86, 0.66, 0.36), Color(0.24, 0.27, 0.3)), foot + Vector3(0, 1.87, 0), Vector3(2.16, 0.88, 7.48), false)
+	for side in [-1, 1]:
+		for i in 7:
+			_box.box("bus", body, foot + Vector3(side * 1.1, 1.87, -3.72 + i * 1.24), Vector3(0.07, 0.9, 0.14), false)
+		for z in [-2.4, 2.3]:
+			var wheel := CylinderMesh.new()
+			wheel.top_radius = 0.46
+			wheel.bottom_radius = 0.46
+			wheel.height = 0.26
+			wheel.radial_segments = 14
+			_box.add_mesh("bus", _paint(DARK), wheel, Transform3D(Basis(Vector3.BACK, PI * 0.5), foot + Vector3(side * 1.05, 0.46, z)))
+		_text(str(o["text"]), foot + Vector3(0, 2.52, side * 3.83), 0.0 if side > 0 else PI, 0.0125, Color(0.12, 0.08, 0.06), 1.9)
+	_kit.halo(foot + Vector3(-1.5, 1.9, 0), Color(1.0, 0.76, 0.42), 5.0, 0.22)
+	_light(foot + Vector3(-1.8, 1.9, 0), Color(1.0, 0.78, 0.46), 1.5, 6.0)
+	_exhibit("bus", foot + Vector3(0, 1.4, 0), Vector3(2.4, 2.7, 7.7))
+
+
+## Ateş: varilde ya da taş halkanın içinde; çevresine ışık verir.
+func _thing_fire(o: Dictionary) -> void:
+	var foot := _at(o["at"][0], 0, o["at"][1])
+	if o.get("barrel", false):
+		_kit.place("ates_varili", foot)
+	else:
+		for i in 9:
+			var a := TAU * i / 9.0
+			_box.box("campfire", _paint(Color(0.34, 0.33, 0.32).lightened(0.06 * (i % 3))), foot + Vector3(cos(a) * 0.62, 0.12, sin(a) * 0.62), Vector3(0.32, 0.26, 0.28), false, Vector3(0.2, a, 0.1))
+		for i in 4:
+			_box.box("campfire", _paint(Color(0.16, 0.11, 0.08)), foot + Vector3(0, 0.22, 0), Vector3(0.95, 0.13, 0.13), false, Vector3(0, i * 0.8, 0.24))
+	var top := 1.0 if o.get("barrel", false) else 0.42
+	for i in 3:
+		var flame := CylinderMesh.new()
+		flame.top_radius = 0.0
+		flame.bottom_radius = 0.17 - 0.03 * i
+		flame.height = 0.55 - 0.1 * i
+		flame.radial_segments = 6
+		_box.add_mesh("flame", DKGreybox.glow([Color(1.0, 0.5, 0.14), Color(1.0, 0.68, 0.22), Color(1.0, 0.84, 0.4)][i]), flame, Transform3D(Basis(Vector3.RIGHT, 0.12 * (i - 1)), foot + Vector3(0.1 * (i - 1), top + 0.2, 0.09 * (i % 2))))
+	_block(foot + Vector3(0, 0.5, 0), Vector3(0.8, 1.0, 0.8))
+	_kit.halo(foot + Vector3(0, top + 0.4, 0), Color(1.0, 0.56, 0.2), 4.6, 0.5)
+	_light(foot + Vector3(0, top + 0.9, 0), Color(1.0, 0.58, 0.24), 3.0, 9.0)
+	_smoke.call(foot + Vector3(0, top + 0.8, 0), 0.3, 8)
+
+
+## Madenci duvarı: isimler ve sönmeyen lambalar.
+func _thing_memorial(o: Dictionary) -> void:
+	var foot := _at(o["at"][0], 0, o["at"][1])
+	var long := float(o.get("long", 7.0))
+	_box.box("memorial", _paint(Color(0.24, 0.23, 0.23)), foot + Vector3(0, 1.2, 0), Vector3(0.4, 2.4, long))
+	_box.box("memorial", _paint(SNOW), foot + Vector3(0, 2.46, 0), Vector3(0.5, 0.12, long + 0.1), false)
+	_text(str(o["text"]), foot + Vector3(-0.212, 2.05, 0), -PI * 0.5, 0.02, Color(0.85, 0.74, 0.48), long - 0.8)
+	for i in 12:
+		for row in 3:
+			_box.box("memorialname", _paint(Color(0.42, 0.4, 0.37)), foot + Vector3(-0.206, 1.62 - row * 0.3, -long * 0.5 + 0.55 + i * (long - 1.1) / 11.0), Vector3(0.012, 0.08, 0.36 + 0.06 * (hash([i, row]) % 3)), false)
+	for i in 5:
+		var at := foot + Vector3(-0.42, 0.14, -long * 0.5 + 0.8 + i * (long - 1.6) / 4.0)
+		_box.box("memoriallamp", _paint(Color(0.55, 0.42, 0.2)), at, Vector3(0.16, 0.26, 0.16), false)
+		_box.box("bulb", DKDaylight.lamp(Color(1.0, 0.72, 0.36)), at + Vector3(0, 0.2, 0), Vector3(0.1, 0.12, 0.1), false)
+		_kit.halo(at + Vector3(-0.1, 0.2, 0), Color(1.0, 0.7, 0.34), 1.0, 0.5)
+	_light(foot + Vector3(-1.4, 1.0, 0), Color(1.0, 0.7, 0.36), 1.6, 6.0)
+	_exhibit("memorial", foot + Vector3(-0.1, 1.3, 0), Vector3(0.5, 2.2, long))
+
+
+## Bitmemiş dev baş: iskele, takoz ve kırık taş.
+func _thing_stone_giant(o: Dictionary) -> void:
+	var foot := _at(o["at"][0], 0, o["at"][1])
+	var stone := _paint(Color(0.55, 0.53, 0.5))
+	var rough := _paint(Color(0.47, 0.46, 0.44))
+	_box.box("giant", rough, foot + Vector3(0, 0.5, 0), Vector3(4.2, 1.0, 4.6))
+	_box.box("giant", stone, foot + Vector3(0, 1.7, 0), Vector3(1.9, 1.5, 2.0), false)
+	_box.box("giant", stone, foot + Vector3(0, 3.9, 0), Vector3(2.9, 3.2, 2.7), false)
+	_box.box("giant", stone, foot + Vector3(-0.1, 5.7, 0), Vector3(2.6, 0.7, 2.5), false)
+	_box.box("giant", rough, foot + Vector3(0.3, 4.6, 1.42), Vector3(1.8, 2.3, 0.4), false, Vector3(0, 0, 0.1))
+	_box.box("giant", stone, foot + Vector3(-1.6, 3.7, 0), Vector3(0.6, 1.1, 0.6), false, Vector3(0, 0, -0.16))
+	_box.box("giant", stone, foot + Vector3(-1.52, 4.65, 0), Vector3(0.36, 0.3, 2.2), false)
+	_box.box("giant", _paint(Color(0.3, 0.29, 0.28)), foot + Vector3(-1.47, 4.25, -0.68), Vector3(0.06, 0.3, 0.6), false)
+	_box.box("giant", _paint(SNOW), foot + Vector3(-0.1, 6.1, 0), Vector3(2.5, 0.14, 2.4), false)
+	_block(foot + Vector3(0, 3.0, 0), Vector3(3.2, 6.0, 3.0))
+	for x in [-2.5, 2.3]:
+		for z in [-2.6, 0.0, 2.6]:
+			_box.box("scaffold", _paint(WOOD), foot + Vector3(x, 3.2, z), Vector3(0.12, 6.4, 0.12), false)
+		for y in [2.2, 4.4]:
+			_box.box("scaffold", _paint(WOOD.lightened(0.1)), foot + Vector3(x, y, 0), Vector3(0.8, 0.07, 5.6), false)
+	for z in [-2.6, 2.6]:
+		_box.box("scaffold", _paint(WOOD), foot + Vector3(-0.1, 4.4, z), Vector3(4.9, 0.1, 0.1), false)
+	_text(str(o["text"]), foot + Vector3(-2.12, 0.6, 0), -PI * 0.5, 0.02, Color(0.16, 0.13, 0.1), 3.6)
+	_light(foot + Vector3(-3.4, 2.4, 1.0), Color(1.0, 0.82, 0.56), 2.0, 9.0)
+	_exhibit("giant", foot + Vector3(-1.0, 2.0, 0), Vector3(3.0, 3.6, 4.0))
+
+
+## Yontulmuş taş blokları: üst üste, üstlerinde numara.
+func _thing_blocks(o: Dictionary) -> void:
+	var foot := _at(o["at"][0], 0, o["at"][1])
+	for i in int(o.get("count", 5)):
+		var level := 1 if i >= 3 else 0
+		var at := foot + Vector3(0.12 * (i % 2), 0.45 + level * 0.9, (i - level * 3) * 1.5 - 1.5 + level * 0.7)
+		_box.box("stoneblock", _paint(Color(0.52, 0.5, 0.47).lightened(0.05 * (i % 3))), at, Vector3(1.3, 0.88, 1.4), true, Vector3(0, 0.05 * (i % 2), 0))
+		_box.box("stoneblock", _paint(SNOW), at + Vector3(0, 0.47, 0), Vector3(1.2, 0.06, 1.3), false, Vector3(0, 0.05 * (i % 2), 0))
+		_text("G3 · %d" % (640 + i * 7 + int(foot.z)), at + Vector3(-0.66, 0.1, 0), -PI * 0.5, 0.01, Color(0.5, 0.14, 0.1), 1.0)
+
+
+## Kaya yamacı: taş ocağının basamakları.
+func _thing_cliff(o: Dictionary) -> void:
+	var a := Vector2(o["at"][0], o["at"][1])
+	var c := Vector2(o["at"][2], o["at"][3])
+	var pick := RandomNumberGenerator.new()
+	pick.seed = hash(o["at"])
+	var steps := int(o.get("steps", 4))
+	for step in steps:
+		var x := lerpf(a.x, c.x, float(step) / steps)
+		var z := a.y
+		while z < c.y:
+			var long := pick.randf_range(4.0, 8.0)
+			var tall := (step + 1) * float(o.get("rise", 3.2)) + pick.randf_range(-0.5, 0.5)
+			var deep := (c.x - a.x) / steps + 1.2
+			_box.box("cliff%d" % int(z / 20.0), _paint(Color(0.45, 0.44, 0.42).lightened(pick.randf_range(-0.06, 0.08))), _at(x + deep * 0.5, tall * 0.5, z + long * 0.5), Vector3(deep, tall, long + 0.4), false, Vector3(0, pick.randf_range(-0.05, 0.05), pick.randf_range(-0.03, 0.03)))
+			_box.box("cliff%d" % int(z / 20.0), _paint(SNOW), _at(x + deep * 0.5 - 0.1, tall + 0.05, z + long * 0.5), Vector3(deep * 0.9, 0.2, long * 0.92), false)
+			z += long
+
+
+## Projektör direği: soğuk beyaz ışık, yere vuran koni.
+func _thing_floodlight(o: Dictionary) -> void:
+	var foot := _at(o["at"][0], 0, o["at"][1])
+	var way := float(o.get("yaw", 0.0))
+	_box.box("flood", _paint(Color(0.3, 0.31, 0.32)), foot + Vector3(0, 3.6, 0), Vector3(0.2, 7.2, 0.2), false)
+	_block(foot + Vector3(0, 1.5, 0), Vector3(0.4, 3.0, 0.4))
+	var head := Transform3D(Basis(Vector3.UP, way), foot + Vector3(0, 7.2, 0))
+	for side in [-0.45, 0.45]:
+		_box.box("flood", _paint(DARK), head * Vector3(side, 0, 0.1), Vector3(0.7, 0.5, 0.3), false, Vector3(0.7, way, 0))
+		_box.box("floodglow", DKDaylight.lamp(Color(0.85, 0.94, 1.0)), head * Vector3(side, -0.1, 0.27), Vector3(0.6, 0.4, 0.05), false, Vector3(0.7, way, 0))
+	_kit.halo(head * Vector3(0, -0.1, 0.4), Color(0.8, 0.92, 1.0), 5.0, 0.8)
+	_kit.cone(head * Vector3(0, -0.2, 0.6), Color(0.8, 0.92, 1.0), 7.0, 5.0, 0.1)
+	_light(head * Vector3(0, -2.4, 3.0), Color(0.84, 0.93, 1.0), 4.5, 15.0)
+
+
+## Nöbetçi kulübesi ve kollu bariyer.
+func _thing_post(o: Dictionary) -> void:
+	var foot := _at(o["at"][0], 0, o["at"][1])
+	_kit.place("kulube", foot)
+	_block(foot + Vector3(0, 1.2, 0), Vector3(1.6, 2.4, 1.6))
+	_box.box("townbooth", DKDaylight.lamp(WINDOW), foot + Vector3(-0.68, 1.5, 0), Vector3(0.05, 0.66, 0.78), false)
+	_kit.halo(foot + Vector3(-0.9, 1.5, 0), Color(1.0, 0.7, 0.36), 1.8, 0.45)
+	if o.has("bar"):
+		_kit.place("bariyer", _at(o["bar"][0], 0, o["bar"][1]), float(o["bar"][2]))
+	if o.has("text"):
+		_box.box("townbooth", _paint(Color(0.48, 0.12, 0.1)), foot + Vector3(-0.86, 2.62, 0), Vector3(0.05, 0.34, 1.7), false)
+		_text(str(o["text"]), foot + Vector3(-0.895, 2.62, 0), -PI * 0.5, 0.016, Color(0.92, 0.88, 0.76), 1.5)
+
+
+## Yazılı büyük pano: iki ayak üstünde, sokağa bakar.
+func _thing_billboard(o: Dictionary) -> void:
+	var yaw := float(o.get("yaw", -PI * 0.5))
+	var at := Transform3D(Basis(Vector3.UP, yaw), _at(o["at"][0], 0, o["at"][1]))
+	var wide := float(o.get("wide", 5.0))
+	for side in [-1, 1]:
+		_box.box("billboard", _paint(DARK), at * Vector3(side * (wide * 0.5 - 0.3), 1.6, -0.1), Vector3(0.14, 3.2, 0.14), false)
+		_block(at * Vector3(side * (wide * 0.5 - 0.3), 1.2, -0.1), Vector3(0.3, 2.4, 0.3))
+	_box.box("billboard", _paint(Color(0.24, 0.2, 0.17)), at * Vector3(0, 3.0, -0.02), Vector3(wide + 0.16, 1.76, 0.08), false, Vector3(0, yaw, 0))
+	_box.box("billboard", _paint(Color(str(o.get("color", "#7a211c")))), at * Vector3(0, 3.0, 0.03), Vector3(wide, 1.6, 0.06), false, Vector3(0, yaw, 0))
+	_box.box("billboard", _paint(SNOW), at * Vector3(0, 3.92, 0), Vector3(wide + 0.1, 0.12, 0.24), false, Vector3(0, yaw, 0))
+	_text(str(o["text"]), at * Vector3(0, 3.0, 0.07), yaw, 0.04, Color(0.93, 0.87, 0.7), wide - 0.5)
+
+
+## Vagonet yolu: dar ray, üstünde dolu vagonetler.
+func _thing_cart_track(o: Dictionary) -> void:
+	var x := float(o["at"][0])
+	var z0 := float(o["at"][1])
+	var z1 := float(o["at"][2])
+	for side in [-0.3, 0.3]:
+		_box.box("carttrack", _paint(Color(0.24, 0.22, 0.21)), _at(x + side, 0.06, (z0 + z1) * 0.5), Vector3(0.05, 0.05, z1 - z0), false)
+	for i in int((z1 - z0) / 0.9):
+		_box.box("carttrack", _paint(WOOD.darkened(0.3)), _at(x, 0.035, z0 + 0.45 + i * 0.9), Vector3(1.0, 0.04, 0.16), false)
+	for z in o.get("carts", []):
+		var foot := _at(x, 0, z)
+		_block(foot + Vector3(0, 0.55, 0), Vector3(1.0, 1.1, 1.6))
+		_box.box("cart", _paint(Color(0.36, 0.25, 0.19)), foot + Vector3(0, 0.62, 0), Vector3(0.9, 0.62, 1.5), false)
+		_box.box("cart", _paint(Color(0.07, 0.07, 0.08)), foot + Vector3(0, 0.98, 0), Vector3(0.78, 0.16, 1.36), false)
+		for dz in [-0.45, 0.45]:
+			_box.box("cart", _paint(DARK), foot + Vector3(0, 0.2, dz), Vector3(0.74, 0.26, 0.26), false)
+
+
+## Tören alanının boyalı çizgileri ve sıra numaraları.
+func _thing_parade(o: Dictionary) -> void:
+	var a := Vector2(o["at"][0], o["at"][1])
+	var c := Vector2(o["at"][2], o["at"][3])
+	var rows := int((c.x - a.x) / 2.2)
+	for i in rows:
+		_box.box("parade", _paint(Color(0.66, 0.65, 0.6)), _at(a.x + 1.1 + i * 2.2, 0.036, (a.y + c.y) * 0.5), Vector3(0.12, 0.012, c.y - a.y), false)
+	for i in int((c.y - a.y) / 3.0):
+		var number := _text(str(i + 1), _at(a.x + 0.5, 0.05, a.y + 1.5 + i * 3.0), -PI * 0.5, 0.03, Color(0.66, 0.65, 0.6), 1.0)
+		number.rotation.x = -PI * 0.5

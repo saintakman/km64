@@ -296,7 +296,7 @@ func _pictures() -> void:
 	var rail := float((config["surface"] as Dictionary).get("dado_height", 1.2)) + 0.1      # lambri pervazının üstü
 	for i in ids.size():
 		var id := str(ids[i])
-		var width := 1.0 if DKPoster.PAINTINGS.has(id) and id != "baskan" else 0.72
+		var width: float = {"baskan": 0.72, "atlas": 1.5, "arma": 1.0}.get(id, 1.0 if DKPoster.PAINTINGS.has(id) else 0.72)
 		var size := DKPoster.size_of(id, width)
 		var y := maxf(1.75, size.y * 0.5 + rail)
 		for step in walls.size():
