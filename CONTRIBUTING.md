@@ -38,6 +38,8 @@ Biten her sürüm iki yere eklenir: `vault/Yol Haritası/Sürümler.md` içine k
 
 Windows exe'si (4.8 dışa aktarma şablonları kuruluyken): `godot --headless --export-release Windows build/Km64-v0.02.exe`. `build/` commit'lenmez; biten sürümün exe'si `surumler/` klasörüne konur (Git LFS, sıradan pull'da inmez).
 
+Mac paketi: `godot --headless --export-release macOS build/Km64-v0.08-mac.zip` (Intel ve Apple Silicon, geçici imzalı, Apple onayı yok). Sürüm artınca `export_presets.cfg` içindeki macOS `short_version` ve `version` da güncellenir.
+
 ## Tasarım değişiklikleri
 
 - Tasarımın tek kaynağı `docs/KM64_GDD_v4_1.md`. Mekanik ya da hikâye değişikliği önce GDD'ye yazılır, sonra koda.

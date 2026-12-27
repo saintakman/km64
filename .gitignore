@@ -10,6 +10,7 @@
 !/surumler/*.exe
 *.pck
 *.zip
+!/surumler/*.zip
 export_credentials.cfg
 
 # Godot .NET (Mono sürümü otomatik oluşturabilir)
