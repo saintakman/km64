@@ -117,7 +117,7 @@
 **Asma kuralı:** Hiçbir tablo ya da tabela duvara, pervaza, direğe girmez, önünü sabit bir şey kapatmaz. `tests/clipping_test.gd` bütün garlarda ve trende hepsini tek tek ölçer.
 
 ### C. Kamera
-Bakış açısı 80° (ayarlardan 65–100 arası değişir). Birinci şahıs. Shift basılıyken koşulur (4,2 m/s, yürüme 1,9 m/s), yorulma yoktur. Trene dışarıdan bakış (V) yalnızca oyuncu trenin içindeyken açılır. Peronda kamera hafif titrer ve omuzlar kalkık durur. Kapı kapanınca kamera gevşer (FOV +2) ve titreme durur. Bu, sığınak hissinin bedensel karşılığı.
+Bakış açısı 80° (ayarlardan 65–100 arası değişir). Birinci şahıs. Shift basılıyken koşulur (4,2 m/s, yürüme 1,9 m/s), yorulma yoktur. Ctrl basılıyken eğilinir (1,0 m/s); üstünde tavan varken doğrulunmaz. Trene dışarıdan bakış (V) yalnızca oyuncu trenin içindeyken açılır; kamera trenin gövdesine girmez, yanına dayanır. Peronda kamera hafif titrer ve omuzlar kalkık durur. Kapı kapanınca kamera gevşer (FOV +2) ve titreme durur. Bu, sığınak hissinin bedensel karşılığı.
 
 ### D. Garlar ve Peron Hayatı
 Her gar kendi görünümü ve kalabalığıyla kurulur (`data/station_life.json`). Askerler nöbet tutar ve devriye gezer, yakından geçerken başlarıyla seni izler. Satıcılar tezgâhından seslenir, yolcular bekler, oturur, gezinir. Bakıp tıklayınca tek cümle söylerler. Peronda kimse açılmaz, bu sözler ipucu taşımaz.
@@ -136,7 +136,7 @@ Bütün garlar aynı parça takımıyla kurulur: Blender'da kodla üretilen mode
 
 Gece peronda siviller ve satıcılar azalır, askerler azalmaz.
 
-**Dolaşma:** Herkesin bir işi vardır: tarifeye bakar, sıraya girer, ateşte ısınır, birini uğurlar. İnsanlar birbirinin ve eşyanın içinden geçmez. Kalabalık garın karakterine göre azaltıldı. Trenden inenler hep bir kapıdan çıkar: Korvan'da şehre yürür, öteki garlarda salonun ya da çitin "ŞEHİR" kapısından geçer. Süpürücüler altı ayrı insandan seçilir.
+**Dolaşma:** Herkesin bir işi vardır: tarifeye bakar, sıraya girer, ateşte ısınır, birini uğurlar. İnsanlar birbirinin ve eşyanın içinden geçmez; oyuncu da insanların, tezgâhların ve çitlerin içinden geçemez. Yolcuların bir kısmı kompartımanına girince kapısını kapatır. Konuşmada sıradaki söz bir saniye, oda kapıları yarım saniye bekletir. Kalabalık garın karakterine göre azaltıldı. Trenden inenler hep bir kapıdan çıkar: Korvan'da şehre yürür, öteki garlarda salonun ya da çitin "ŞEHİR" kapısından geçer. Süpürücüler altı ayrı insandan seçilir.
 
 **İnsanlar:** 23 çeşit: madenci, oduncu, avcı, taşçı, demirci, balıkçı, hemşire, öğrenci, öğretmen, şoför, terzi, doktor, memur, ihtiyar, anne ve çocuk da var. Meslekler gara göre dağılır; kazma, balta, olta, baston, kitap, sepet ya da lamba taşırlar. Bazıları ikili, üçlü durur.
 
@@ -195,7 +195,7 @@ Telsiz müziği (Gün 25'te kaybolur), çay kahve köşesi ve semaver, kalorifer
 - *Sandalye:* Kabinde oturarak sürersin. Kol, kupa ve sigara oturduğun yerden uzanılacak mesafededir.
 - *Kupa:* Emaye, bir yüzünde **"Uyanık vatandaş uyumaz"**, öbür yüzünde hiç kapanmayan bir göz. Kabindeki bardaklıkta durur. Çay ya da kahve demliğinden doldurulur, altı yudumda biter.
 - *Sigara:* Kırmızı SEFER paketi, sarı filtreli sigara, kapaklı benzinli çakmak, küllük. Paketten al, yak, çek, küllükte söndür ya da **Q** ile yere at.
-- *Çekmece ve tabanca:* Kabindeki çekmecede altı mermili dolu bir tabanca durur. Alınır, ateş eder, yerine konur. Şimdilik kimseye etkisi yoktur, işlevi sonra yazılacak.
+- *Çekmece ve tabanca:* Kabindeki çekmecede altı mermili dolu bir tabanca ve yanında iki doldurmalık yedek mermi durur. Alınır, ateş eder, doldurulur, yerine konur. Şimdilik kimseye etkisi yoktur, işlevi sonra yazılacak.
 - *Yer değiştirme:* Küllük, paket ve çakmak sağ tıkla alınıp konsolun üstünde istenen boş yere konur; yerleri saklanır. Bardaklığın yeri sabittir ve tektir.
 - *Radyo:* Kabindedir. Sol tık istasyon arar: ibre kayar, kısa bir cızırtıdan sonra müzik açılır. Sağ tık kapatır. Beş istasyon: Satie, Bach ve üç özgün parça. Gün 25'ten itibaren yalnızca cızırtı. (`days_config.train.cab_radio`)
 - *Kupa tutuşu:* El kupayı kulpundan tutar.

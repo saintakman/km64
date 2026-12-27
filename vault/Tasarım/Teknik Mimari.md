@@ -61,7 +61,9 @@ Duman testi (proje kökünden): `godot --headless --import`, sonra `godot --head
 - **LOD:** 0–15, 15–35, 35–70, 70–120 m; insanlar ve ağaçlar dört ayrıntı düzeyinde. 120 m sonrası ağaç iki üçgen, gar tek parça uzak model. Geçiş, gölgelendiricide noktalı (dither) yapılır; motorun yumuşak geçişi Compatibility'de yok.
 - **Mesafe:** küçük parça 35 m, orta 90 m, büyük 260 m. `important` işaretlenen parça gizlenmez.
 - **Birleştirme:** Renkler vertex'e yazılır, düz boyalı her şey tek materyali paylaşır. Ağaçlar MultiMesh.
-- **Gölge:** Gölgeli tek ışık kapı masasının lambası, masa kapalıyken söner. Güneş gölgesi yok, bu yüzden cascade ayarı da yok.
+- **Gölge:** Gündüz güneş gölgesi 34 m içinde, tek parça (cascade yok). Gece kameraya en yakın iki lambanın 11 m içinde küp gölgesi var (`DKLampShadows`); Compatibility çift paraboloid gölgeyi desteklemez. İnsanın gölgesi üçüncü ayrıntı düzeyinden düşer. Kapı masasının lambası masa kapalıyken söner.
+- **Karartma:** Kutuların AO'su köşelerine işlenir (`DKGreybox._bake_shade`), üstüne SSAO gelir. Lightmap yok: garlar çalışırken kurulur.
+- **Zemin:** `DKSnowField.height()` ile `snow_ground.gdshader` içindeki `height()` aynı formüldür, `feel_test` denetler.
 - **Gar parçaları:** tek doku dizisi, tek materyal; küçük eşya 75 m sonra gizlenir. Garlar 160-250 bin üçgen.
 - Test: `tests/look_test.gd`.
 

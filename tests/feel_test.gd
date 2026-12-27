@@ -23,6 +23,7 @@ func _run() -> void:
 	await _check_reload()
 	await _check_doors()
 	_check_camera()
+	_check_land()
 	print("Yürüyüş denetimi: %s" % ("TAMAM" if _failures == 0 else "%d HATA" % _failures))
 	quit(0 if _failures == 0 else 1)
 
@@ -136,6 +137,27 @@ func _check_doors() -> void:
 		talk.use(1)
 	_check(lines[0] == 1, "konuşma satırları bir saniye bekliyor")
 	talk.free()
+
+
+## Tümsekli zemin garda ve köyde düz, açık arazide tümseklidir; yüksekliği gölgelendiricidekiyle aynı formüldür.
+func _check_land() -> void:
+	var field: DKSnowField = scene.world._field
+	var flat := true
+	for place in scene.world._places:
+		flat = flat and field.height(40.0, place["m"]) == 0.0
+	_check(flat, "garların ve köylerin altı düz")
+	var tallest := 0.0
+	var by_rail := 0.0
+	for i in 400:
+		tallest = maxf(tallest, field.height(60.0, i * 40.0))
+		by_rail = maxf(by_rail, field.height(4.0, i * 40.0))
+	_check(tallest > 0.6 and by_rail == 0.0, "açık arazi tümsekli (%.2f m), ray boyu düz" % tallest)
+	var shader: String = load("res://scripts/snow_ground.gdshader").code
+	var own: String = load("res://scripts/snow_field.gd").source_code
+	var same := true
+	for part in ["290.0 + x * 0.37", "170.0 - x * 0.21 + 1.3", "47.0 + x * 0.05", "81.0 - x * 0.034 + 2.1", "small * 0.34 * smoothstep(4.8, 13.0, side) + large * 3.2 * smoothstep(16.0, 95.0, side)"]:
+		same = same and shader.contains(part) and own.contains(part)
+	_check(same, "zeminin çizimi ile yürünen yüzeyi aynı")
 
 
 func _check_camera() -> void:

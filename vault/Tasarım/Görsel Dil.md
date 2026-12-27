@@ -18,7 +18,7 @@ Kurşuni gece, sodyum-turuncu peron lambaları, şablon (stencil) yazılı tabel
 
 **Garların havası:** Sis lambaların çevresinde parlar, kar ışığın içinde görünür, ufukta garın kendi ışığı durur: kapalı şehirlerde kızıl, ormanda neredeyse yok. Kapalı şehirlerin lambası sodyum değil, soğuk beyazdır → [[Garlar]].
 
-**Gündüz seferleri:** Güneşsiz, düz gri gök, yoğun sis, sönük lambalar, soluk renkler. Tek sıcak renk yine vagonun içidir. Günler: [[Kampanya Haftaları]].
+**Gündüz seferleri:** Bulutlu gri gök, yumuşak gölge, yoğun sis, sönük lambalar, soluk renkler. Tek sıcak renk yine vagonun içidir. Günler: [[Kampanya Haftaları]].
 
 ## Ekran arayüzü (Sessiz)
 Kutu ve çerçeve yok, sahnenin üstünde ince beyaz yazı var. Ekranda sürekli yalnızca saat durur. **Tab** günü, görevi, parayı ve tuşları açar; görev ya da para değişince kendiliğinden kısa süre görünür. Sürerken hız, kol ve sıradaki garın çizgisi eklenir. Konuşma, üstünde konuşanın adıyla altyazı gibi çıkar. Seçili satırın altı çizilir. Kâğıtlar (mektup, görev kâğıdı, pusula) gerçek kâğıt gibi durur. Kod: `scripts/quiet_hud.gd`, `scripts/quiet_button.gd`, `scripts/menu_style.gd`.

@@ -36,6 +36,8 @@ const FOOT := 11              ## ayak kemikleri yalnızca Blender modelinde vard
 const APART := 0.52            ## iki insanın ortası arasında kalan en az uzaklık
 const LOOK_OUT := 1.4          ## yürüyen, önündekini bu kadar kala görür
 const TILE := 1.5
+const SHADOW_LEVEL := 2            ## gölgeyi düşüren ayrıntı düzeyi
+const SHADOW_REACH := 26.0         ## insanın gölgesinin göründüğü uzaklık (m)
 const BODY_LAYER := 4          ## oyuncuyu durduran gövdenin çarpışma katmanı; bakış ışını görmez
 const BODY := Vector2(0.23, 1.6)     ## gövdenin yarıçapı ve boyu
 const LOWERED := ["sit", "read", "lie", "cards", "toast"]      ## bu duruşlarda gövde yol kesmez
@@ -683,6 +685,8 @@ func _dress() -> void:
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _woven[lod])
 		_add_level(lod, mesh, DKFigureMesh.material(), _skin)
+		if lod == SHADOW_LEVEL:
+			_cast(mesh, DKFigureMesh.material(), _skin)
 	_woven.clear()
 
 
@@ -694,13 +698,25 @@ func _add_level(lod: int, mesh: Mesh, material: Material, skin: Skin) -> MeshIns
 	instance.skin = skin
 	instance.skeleton = NodePath("..")
 	instance.custom_aabb = AABB(Vector3(-0.6, 0, -0.6), Vector3(1.2, 1.9, 1.3))
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lod == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # gölgeyi _cast() düşürür
 	# İki düzey sınırın iki yanında birlikte çizilir, gölgelendirici aralarında geçiş yapar
 	var span := DKFigureMesh.RANGES[lod]
 	instance.visibility_range_begin = maxf(span.x - 1.6, 0.0)
 	instance.visibility_range_end = span.y + 1.6
 	_bones.add_child(instance)
 	return instance
+
+
+## Gölge az üçgenli düzeyden düşer: gözle ayırt edilmez, gölge haritasını kat kat ucuzlatır.
+func _cast(mesh: Mesh, material: Material, skin: Skin) -> void:
+	if _layers != 1:
+		return
+	var shade := _add_level(0, mesh, material, skin)
+	shade.name = "Shadow"
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	shade.visibility_range_begin = 0.0
+	shade.visibility_range_end = SHADOW_REACH
+	shade.set_instance_shader_parameter("span", Vector2(0, SHADOW_REACH))
 
 
 ## Hazır modeli giydirir: ağlar bütün kopyalarda ortaktır, örülecek bir şey yoktur.
@@ -713,6 +729,7 @@ func _wear() -> void:
 		instance.set_instance_shader_parameter("dye", Vector3(dye.r, dye.g, dye.b))
 		instance.set_instance_shader_parameter("hat_dye", Vector3(hat_dye.r, hat_dye.g, hat_dye.b))
 		instance.set_instance_shader_parameter("bag", _hold != Vector2.ZERO)
+	_cast(_model.levels[SHADOW_LEVEL], DKFigureModel.material(look["model"]), _model.skin)
 	if look.get("rifle", false):
 		_sling_rifle()
 	if look.has("broom"):

@@ -41,7 +41,7 @@ Yaklaşırken ekranda kalan mesafe, sırası gelince "şimdi fren" uyarısı gö
 - Şimdilik yalnızca yürünür. Kulübe, makas ve köylerde etkileşim yok.
 
 ## Yürüme ve koşma
-WASD yürür (1,9 m/s), **Shift** basılıyken koşar (4,2 m/s). Yorulma yok.
+WASD yürür (1,9 m/s), **Shift** basılıyken koşar (4,2 m/s), **Ctrl** basılıyken eğilir (1,0 m/s). Yorulma yok.
 
 ## Kabin Dürbünü
 Yavaşlama bölgelerinde fark etme süresini yarıya indirir.

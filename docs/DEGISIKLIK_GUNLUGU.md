@@ -2,6 +2,17 @@
 
 ## Yayımlanmamış
 
+## v0.09
+- **Gökyüzü ve ışık:** bulutlu gök kubbesi, gündüz güneş gölgesi, gece en yakın iki lambanın gölgesi, köşe karartması (SSAO ve ağa işlenen AO), yeni renk ayarı (`scripts/sky_dome.gd`, `daylight.gd`, `lamp_shadows.gd`).
+- **Zemin:** hattın yanı tümseklidir ve üstünde yürünür; peron ve sokakta kabartma, duvar diplerinde ve zemin birleşimlerinde kar (`scripts/snow_field.gd`, `snow_drift.gd`, `shaders/gar.gdshader`).
+- **Pencereler:** üst katların camından oda içleri görünür (`scripts/window_rooms.gd`, `tools/odalar.py`).
+- **Kar taneleri** yüze yaklaşınca saydamlaşır, birden kaybolmaz; hatta da aynı kar yağar (`shaders/kar.gdshader`, `scripts/line_snow.gd`).
+- **Uzaklık:** ağaç ve binalar eriyerek belirir, uzaktaki yazı ve amblem pikselleşmez, bayrak lamba altında beyazlaşmaz.
+- **Çarpışma:** insanların, tezgâhların, çitlerin içinden geçilmez; tren basamağına yandan da çıkılır; satıcılar tezgâhın içine girmez.
+- **Oynanış:** Ctrl ile eğilme, çekmecede iki doldurmalık mermi, oda kapılarında 0,5 sn ve konuşmada 1 sn bekleme, bazı yolcular kapısını kapatır, V kamerası trene girmez.
+- **Düzeltmeler:** trenin burnundaki açıklar, gar kapısındaki ve pencere pervazlarındaki titreşme.
+- **Test:** `feel_test` yürümeyi, basamağı, çarpışmayı, eğilmeyi, mermiyi ve tümsekli zemini ölçer.
+
 ## v0.08
 - **Mac paketi:** aynı sürüm `surumler/Km64-v0.08-mac.zip` olarak da çıkarıldı (`export_presets.cfg`, macOS). Mac'te denenmedi.
 - **Hat çizgisi:** Esc ekranı, ana menü, kayıtlı oyunlar ve sürüş göstergesi aynı dili kullanır: seçenekler durak, seçim kırmızı trendir (`scripts/line_track.gd`).

@@ -92,7 +92,8 @@ static func _grade(day: bool, environment: Environment, sun: DirectionalLight3D)
 	sun.directional_shadow_fade_start = 0.75
 	sun.shadow_bias = 0.05
 	sun.shadow_normal_bias = 1.2
-	sun.shadow_blur = 1.4
+	sun.shadow_blur = 1.8
+	sun.shadow_opacity = 0.9
 
 
 ## amount 0: hattın havası, 1: garın sisi.

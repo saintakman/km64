@@ -4,9 +4,9 @@ extends Node
 ## Lamba değişirken gölge birden belirmez, koyulaşarak gelir.
 
 const MOST := 2
-const REACH := 13.0               ## kameradan bu kadar uzaktaki lambalar
+const REACH := 11.0               ## kameradan bu kadar uzaktaki lambalar
 const EVERY := 0.3                ## saniye
-const STRONG := 0.85
+const STRONG := 1.0
 
 var _wanted: Array = []
 var _lit: Array = []

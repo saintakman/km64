@@ -3,7 +3,16 @@ tags: [km64, surum]
 ---
 # Sürümler
 
-Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.09**.
+Numara yalnızca saintakman söyleyince 0.01 artar. Biten sürüm buraya yazılır, depoda aynı adla yayımlanır, Windows exe'si çıkarılır. Sıradaki: **v0.10**.
+
+## v0.09 (28.12.2026)
+Numarayı Gökay istedi. Windows dosyası: depoda `surumler/Km64-v0.09.exe`. Mac dosyası çıkarılmadı.
+
+**Yeni:**
+- [[Görsel Dil]]: gök kubbesi, gölgeler, köşe karartması, kabartmalı zemin, kar geçişleri, pencerelerin arkasında odalar
+- [[Garlar]]: içinden geçilmeyen insan, tezgâh ve çitler
+- [[Sürüş]]: tümsekli arazi, Ctrl ile eğilme, yandan çıkılan basamak
+- [[MV-761]]: çekmecede iki doldurmalık mermi, bekletmeli kapılar, kapısını kapatan yolcular
 
 ## v0.08 (27.12.2026)
 Windows dosyası: depoda `surumler/Km64-v0.08.exe`.

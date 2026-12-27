@@ -398,8 +398,8 @@ func _window(spot: Transform3D, x: float, y: float, part: String, lit: bool, det
 	_box.box("frame", trim, spot * Vector3(x, y, 0.03), _turned(spot, Vector3(1.2, 1.66, 0.1)), false)
 	_box.box("frame", _paint(DARK), spot * Vector3(x, y, 0.07), _turned(spot, Vector3(1.0, 1.46, 0.076)), false)
 	_rooms.add(spot * Transform3D(Basis.IDENTITY, Vector3(x, y, 0.111)), 1.0, 1.46, lit, hash([snappedf(spot.origin.x, 0.1), snappedf(spot.origin.z, 0.1), snappedf(x, 0.1), snappedf(y, 0.1)]))
-	_box.box("frame", trim, spot * Vector3(x, y + 0.2, 0.1), _turned(spot, Vector3(1.0, 0.07, 0.06)), false)
-	_box.box("frame", trim, spot * Vector3(x, y, 0.1), _turned(spot, Vector3(0.07, 1.46, 0.06)), false)
+	_box.box("frame", trim, spot * Vector3(x, y + 0.2, 0.1), _turned(spot, Vector3(0.99, 0.07, 0.06)), false)
+	_box.box("frame", trim, spot * Vector3(x, y, 0.1), _turned(spot, Vector3(0.07, 1.45, 0.06)), false)
 
 
 func _balcony(spot: Transform3D, x: float, y: float, kind: int) -> void:

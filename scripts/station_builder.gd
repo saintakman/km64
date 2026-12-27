@@ -332,8 +332,8 @@ func _building() -> void:
 			_box.box("frames", trim, Vector3(face - 0.03, y, z), Vector3(0.1, 1.66, 1.2), false)
 			_box.box("frames", _paint(DARK), Vector3(face - 0.07, y, z), Vector3(0.076, 1.46, 1.0), false)
 			_rooms.add(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(face - 0.111, y, z)), 1.0, 1.46, lit, hash([code, row, i, 5]))
-			_box.box("bars", trim, Vector3(face - 0.1, y + 0.2, z), Vector3(0.06, 0.07, 1.0), false)
-			_box.box("bars", trim, Vector3(face - 0.1, y, z), Vector3(0.06, 1.46, 0.07), false)
+			_box.box("bars", trim, Vector3(face - 0.1, y + 0.2, z), Vector3(0.06, 0.07, 0.99), false)
+			_box.box("bars", trim, Vector3(face - 0.1, y, z), Vector3(0.06, 1.45, 0.07), false)
 	# Kapı, basamak ve üstündeki yazı
 	var door_z := _door_z()
 	if _kit != null and not _canopy:
@@ -407,8 +407,8 @@ func _hall_front(face: float, base: float, size: Vector3, wall: Color, inside: V
 ## İçi görünen pencere: saydam cam, ince çıtalar. Gece salonun ışığı buradan perona sızar.
 func _hall_window(at: Vector3, trim: Material) -> void:
 	for side in [-1, 1]:
-		_box.box("frames", trim, at + Vector3(-0.03, 0, side * 0.55), Vector3(0.1, 1.66, 0.1), false)
-		_box.box("frames", trim, at + Vector3(-0.03, side * 0.78, 0), Vector3(0.1, 0.1, 1.2), false)
+		_box.box("frames", trim, at + Vector3(-0.03, 0, side * 0.56), Vector3(0.1, 1.66, 0.1), false)
+		_box.box("frames", trim, at + Vector3(-0.03, side * 0.79, 0), Vector3(0.1, 0.1, 1.2), false)
 	_box.box("bars", trim, at + Vector3(0.05, 0.2, 0), Vector3(0.06, 0.07, 1.0), false)
 	_box.box("bars", trim, at + Vector3(0.05, 0, 0), Vector3(0.06, 1.46, 0.07), false)
 	_box.box("hallglass", DKGreybox.glow(Color(1.0, 0.82, 0.5, 0.1)), at + Vector3(0.06, 0, 0), Vector3(0.02, 1.46, 1.0), false)
