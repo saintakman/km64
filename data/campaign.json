@@ -48,6 +48,10 @@
      "id": "nadia_2",
      "km": 28,
      "aboard": "NADIA"
+    },
+    {
+     "id": "aile_formu_2",
+     "wake": true
     }
    ],
    "news": [
@@ -148,6 +152,16 @@
      "id": "viktor_4",
      "km": 68,
      "aboard": "VIKTOR"
+    },
+    {
+     "id": "kura_4",
+     "station": "TEMRA-2",
+     "person": {
+      "name": "Roman Lunin",
+      "role": "citizen",
+      "model": "ogrenci"
+     },
+     "hello": "Memur bey! Yeni Şehir vagonu bu mu?"
     }
    ],
    "news": [
@@ -155,10 +169,13 @@
      "headline": "BAKANLIK HALKIN ARASINDA",
      "body": "Ağır Sanayi Bakanlığı görevlileri dün gece halkla aynı trende yolculuk etti. Halk ayrı kompartımanda memnun oldu.",
      "subhead": "Aynı ray, aynı ülkü",
-     "more": "Görevli çantasında ne olduğu sorusuna “gelecek” yanıtını verdi. Çanta kilitliydi."
+     "more": "Aynı gece ilk kura kafilesi Yeni Şehir'e uğurlandı: 38 yurttaş, 38 gülümseme. Anahtarlar varışta verilecek."
     }
    ],
    "notes": [
+    {
+     "text": "Yeni Şehir'e uğurlanan: 38. Deftere “hava güzel” yazdın."
+    },
     {
      "text": "Muafiyet kartı: aranmaz, sorulmaz. Çantanın ağırlığı kolundan belliydi."
     }
@@ -263,6 +280,23 @@
      "id": "mila_6",
      "km": 80,
      "aboard": "MILA"
+    },
+    {
+     "id": "viktor_6",
+     "station": "SEVRAK-6",
+     "at": [
+      "shift",
+      "evening"
+     ],
+     "person": {
+      "name": "Viktor Salov",
+      "role": "citizen",
+      "model": "memur"
+     },
+     "hello": "Memur. Gişeye mi? Sırada ben de varım.",
+     "unless": [
+      "viktor_harassed"
+     ]
     }
    ],
    "news": [
@@ -380,6 +414,16 @@
     {
      "id": "pazar_8",
      "km": 30
+    },
+    {
+     "id": "kura_8",
+     "station": "TEMRA-2",
+     "person": {
+      "name": "Stepan Sorin",
+      "role": "citizen",
+      "model": "demirci"
+     },
+     "hello": "Yeni Şehir için burası, değil mi?"
     }
    ],
    "news": [
@@ -391,6 +435,9 @@
     }
    ],
    "notes": [
+    {
+     "text": "Yeni Şehir'e uğurlanan: 78. Şarkı Sevrak'a kadar sürdü."
+    },
     {
      "text": "Koridorda çekiç sesi vardı. Duvarın artık okuma yazma biliyor."
     }
@@ -557,6 +604,16 @@
      "id": "yuri_10",
      "km": 32,
      "aboard": "YURI"
+    },
+    {
+     "id": "agafya_10",
+     "station": "TEMRA-2",
+     "person": {
+      "name": "Yaşlı kadın",
+      "role": "elder",
+      "model": "nine"
+     },
+     "hello": "Memur oğlum… 761 sizin tren mi?"
     }
    ],
    "news": [
@@ -590,7 +647,7 @@
       "text": "Çatıdan kar giriyor. Misha altına leğen koydu, adına ‘göl’ dedi.",
       "sent_below": 90
      },
-     "Atölyede ustabaşı yabancı bir testere görmüş. Üç gün anlattı. Sesi yokmuş."
+     "Muhtar kahvede kura kâğıdı dağıtmış. Bu hafta kimse tavuğunu, çatısını konuşmadı. Bir de annen patatesleri yine yaktı."
     ]
    },
    "circular": {
@@ -620,6 +677,10 @@
       "model": "ogretmen"
      },
      "hello": "Memur bey… Bu tren 761 mi?"
+    },
+    {
+     "id": "satir_11",
+     "wake": true
     }
    ],
    "news": [
@@ -691,7 +752,17 @@
    "scenes": [
     {
      "id": "yoklama_12",
-     "km": 40
+     "km": 72
+    },
+    {
+     "id": "kartpostal_12",
+     "station": "TEMRA-2",
+     "person": {
+      "name": "Agafya Lunin",
+      "role": "elder",
+      "model": "nine"
+     },
+     "hello": "Geldi! Kart geldi!"
     }
    ],
    "news": [
@@ -971,6 +1042,19 @@
      "unless": [
       "viktor_harassed"
      ]
+    },
+    {
+     "id": "vagon_16",
+     "station": "TAIGA-9",
+     "at": [
+      "shift",
+      "evening"
+     ],
+     "person": {
+      "name": "Hat bekçisi",
+      "role": "railwayman"
+     },
+     "hello": "Kenar hatta bir vagon duruyor. Ben bir şey görmedim."
     }
    ],
    "news": [
@@ -982,6 +1066,10 @@
     }
    ],
    "notes": [
+    {
+     "text": "Kırmızı yün. Kaloriferin borusunda kuruyor.",
+     "if": "red_yarn"
+    },
     {
      "text": "Üst üste asılınca en doğru genelge çıktı.",
      "if": "both_side"
@@ -1008,7 +1096,7 @@
       "text": "Yumurta da karneye bağlandı. Tavuklar bilmiyor, yumurtluyorlar.",
       "sent_below": 150
      },
-     "Misha artık ‘babam gelince’ demiyor, ‘babam geçince’ diyor. Trenle geçiyorsun ya."
+     "Misha tren çizmeyi bıraktı, ev çiziyor. Bacası var, dumanı var. Kapısını unutmuş, söyleyince güldü."
     ]
    },
    "circular": {
@@ -1065,6 +1153,33 @@
      "id": "elin_17",
      "km": 124,
      "aboard": "ELIN"
+    },
+    {
+     "id": "kura_17",
+     "station": "TEMRA-2",
+     "at": [
+      "shift",
+      "free"
+     ],
+     "person": {
+      "name": "Kadın",
+      "role": "mother",
+      "model": "dokumaci"
+     },
+     "hello": "Buyurun, kâğıtlarımız tamam."
+    },
+    {
+     "id": "oleg_17",
+     "station": "SEVRAK-6",
+     "person": {
+      "name": "Oleg Brodek",
+      "role": "railwayman",
+      "model": "isci"
+     },
+     "hello": "Şef! Bir dakika, şunun altından çıkayım.",
+     "unless": [
+      "brodek_rejected"
+     ]
     }
    ],
    "news": [
@@ -1076,6 +1191,9 @@
     }
    ],
    "notes": [
+    {
+     "text": "Yeni Şehir'e uğurlanan: 117. Defter: “39 kişi. Bir kadın elimi tuttu.”"
+    },
     {
      "text": "Diş macunu tüpünün içinde bir film var. Naneli tarih.",
      "if": "elin_film"
@@ -1154,6 +1272,14 @@
     {
      "id": "isik_18",
      "km": 142
+    },
+    {
+     "id": "tutanak_18",
+     "wake": true
+    },
+    {
+     "id": "cevap_18",
+     "night": true
     }
    ],
    "news": [
@@ -1314,6 +1440,21 @@
     {
      "id": "bando_20",
      "wake": true
+    },
+    {
+     "id": "agafya_20",
+     "station": "TEMRA-2",
+     "at": [
+      "shift",
+      "free"
+     ],
+     "person": {
+      "name": "Agafya Lunin",
+      "role": "elder",
+      "model": "nine"
+     },
+     "hello": "Memur oğlum. Bugün posta yok, biliyorum.",
+     "if": "roman_letter"
     }
    ],
    "passengers": [
@@ -1429,6 +1570,11 @@
      "id": "yuri_21",
      "km": 140,
      "aboard": "YURI"
+    },
+    {
+     "id": "yuri_cam_21",
+     "km": 64.5,
+     "aboard": "YURI"
     }
    ],
    "news": [
@@ -1518,7 +1664,7 @@
       "text": "Masada bugün üç çatal, iki patates vardı. Annen ‘aç değilim’ dedi. Bu evde herkes bunu diyor.",
       "sent_below": 200
      },
-     "Misha’nın dişi düştü. Sana saklıyor, zarfa koyma dedim, ‘babam bilsin’ dedi. Bil."
+     "Köye fotoğrafçı geldi, herkes vesikalık çektirdi. Aynı ceketi sırayla giydik. Bizimki bulanık çıktı, sana yollamadım."
     ]
    },
    "circular": {
@@ -1562,6 +1708,26 @@
        "news_flag": "danil_caught"
       }
      }
+    },
+    {
+     "person": "VIKTOR",
+     "board": "TEMRA-2",
+     "exit": "KRASNA-7",
+     "dialogue": {
+      "platform_ask_destination": "Krasna-7. Çantam boş, isterseniz bakın. Bu ara bakılmasını seviyorum.",
+      "onboard_relaxed": "Çay? Olur. Şekersiz. Hatırlamışsınız."
+     },
+     "outcomes": {
+      "approve": {
+       "humanity": 1
+      },
+      "reject": {
+       "state_trust": -1
+      }
+     },
+     "unless": [
+      "viktor_harassed"
+     ]
     }
    ],
    "scenes": [
@@ -1569,6 +1735,11 @@
      "id": "danil_23",
      "km": 150,
      "aboard": "DANIL"
+    },
+    {
+     "id": "viktor_23",
+     "km": 112,
+     "aboard": "VIKTOR"
     }
    ],
    "news": [
@@ -1621,6 +1792,20 @@
       "model": "koylu"
      },
      "hello": "Memur bey! Sobalık odun lazım mı? Tahta da olur."
+    },
+    {
+     "id": "kura_24",
+     "station": "TEMRA-2",
+     "at": [
+      "shift",
+      "free"
+     ],
+     "person": {
+      "name": "Öğretmen",
+      "role": "citizen",
+      "model": "ogretmen"
+     },
+     "hello": "Affedersiniz, Yeni Şehir vagonu için…"
     }
    ],
    "news": [
@@ -1628,10 +1813,13 @@
      "headline": "OCAKLARDA SAYIM: HER ŞEY TAM",
      "body": "Gorny-3 taş ocağında yapılan sayımda eksik sandık bulunamadı. Bulunamayan sandıklar da sayıma katılmadı.",
      "subhead": "Rakamlar yerli yerinde",
-     "more": "Sayımı yapan memur rakamları ezbere bildiği için ödüllendirildi. Rakamlar ödül töreninden sonra değiştirildi."
+     "more": "Nüfus Dairesi yoksulluğun azaldığını bildirdi. Azalan yoksulların Yeni Şehir'de mutlu olduğu, mutluluktan yazamadıkları açıklandı."
     }
    ],
    "notes": [
+    {
+     "text": "Yeni Şehir'e uğurlanan: 157."
+    },
     {
      "text": "Bir sandık kapağı: bizim arma. Yatağın altında.",
      "if": "crate"
@@ -1649,6 +1837,10 @@
    "letter": {
     "from": "Vera · 3 Mart",
     "body": [
+     {
+      "text": "Mektubunun ortası karaydı, sonunda bizi öpmüşsün. Burada herkesinki öyle geliyor, alıştık.",
+      "if": "letter_warned"
+     },
      "Barajı duyduk. Elektrik o geceden beri yok. Muhtar kapı kapı dolaşıp ‘yabancı gördünüz mü’ diyor. Portakalı saydık.",
      {
       "text": "Mum aldım yolladığınla. Misha ışıkta ders çalışıyor, gölgesini öğretmen yapmış.",
@@ -1658,7 +1850,7 @@
       "text": "Akşamları soba kapağını açık bırakıyoruz, ışık olsun diye.",
       "sent_below": 200
      },
-     "İyi misin? Bir kelime yaz. Kelime seçemezsen tren çiz, Misha anlar."
+     "İyi misin? Bir kelime yaz. Kelime seçemezsen ev çiz, Misha anlar."
     ]
    },
    "circular": {
@@ -1736,10 +1928,25 @@
     {
      "id": "yuri_25",
      "km": 205,
-     "aboard": "YURI",
-     "stat": {
-      "yuri_trust": 3
-     }
+     "aboard": "YURI"
+    },
+    {
+     "id": "mila_25",
+     "station": "TEMRA-2",
+     "at": [
+      "shift",
+      "free"
+     ],
+     "person": {
+      "name": "Mila Orska",
+      "role": "citizen",
+      "model": "genc_kadin"
+     },
+     "hello": "Memur. Bugün satacak bir şeyim yok.",
+     "unless": [
+      "mila_reported",
+      "mila_gone"
+     ]
     }
    ],
    "news": [
@@ -1901,6 +2108,20 @@
     {
      "id": "yabancilar_27",
      "km": 105
+    },
+    {
+     "id": "numara_27",
+     "station": "TEMRA-2",
+     "at": [
+      "shift",
+      "free"
+     ],
+     "person": {
+      "name": "İşçi",
+      "role": "worker",
+      "model": "madenci"
+     },
+     "hello": "Buyur memur. Karnem yeni, buruşturma."
     }
    ],
    "news": [
@@ -1912,6 +2133,10 @@
     }
    ],
    "notes": [
+    {
+     "text": "Aynı numara, başka yüz.",
+     "if": "number_reused"
+    },
     {
      "text": "Bir akordeon peronda kaldı. Zimmet formu yokmuş.",
      "if": "foreigners_given"
@@ -1931,7 +2156,7 @@
    "letter": {
     "from": "Vera · 6 Mart",
     "body": [
-     "Bu mektup açılmış gelirse şaşırma, ben de senin mektubunu açılmış aldım. İki satırı boyalıydı. Güzel boyamışlar.",
+     "Bu mektup açılmış gelirse şaşırma, seninkiler de öyle geliyor. Biz de zarfı yapıştırmıyoruz artık, zamk pahalı.",
      {
       "text": "Biriktirdiğimizle inek almayı düşündük. Sonra ineğin de kâğıdı olduğunu öğrendik.",
       "sent": 250
@@ -1965,33 +2190,24 @@
      "line": "Işıkları gördün mü? Projektör. Sana bakmıyor. Bakıyorsa da dümdüz git."
     }
    ],
-   "passengers": [
-    {
-     "person": "VIKTOR",
-     "board": "TEMRA-2",
-     "exit": "SEKTOR-9",
-     "dialogue": {
-      "platform_ask_destination": "Sektör-9. Göreve. Bu sefer çantam yok, arayabilirsin.",
-      "onboard_relaxed": "Üçüncü sınıfta koltuk daha dürüst. Batıyor ve söylüyor."
-     },
-     "outcomes": {
-      "approve": {
-       "humanity": 1
-      },
-      "reject": {
-       "state_trust": 1
-      }
-     },
-     "unless": [
-      "viktor_harassed"
-     ]
-    }
-   ],
+   "passengers": [],
    "scenes": [
     {
-     "id": "viktor_28",
-     "km": 130,
-     "aboard": "VIKTOR"
+     "id": "mufettis_28",
+     "wake": true
+    },
+    {
+     "id": "oleg_28",
+     "station": "SEVRAK-6",
+     "person": {
+      "name": "Oleg Brodek",
+      "role": "railwayman",
+      "model": "isci"
+     },
+     "hello": "Şef. Çayın var mı?",
+     "unless": [
+      "brodek_rejected"
+     ]
     }
    ],
    "news": [
@@ -2004,8 +2220,8 @@
    ],
    "notes": [
     {
-     "text": "Sigorta patlamadan iki gün önce yenilenmiş.",
-     "if": "insurance"
+     "text": "Defterin kapağı biraz erken kapanıyor artık.",
+     "if": "page_cut"
     },
     {
      "text": "Sektör-9'da projektörler geceyi süpürüyor. Gece kalkmıyor."
@@ -2028,7 +2244,7 @@
       "text": "Yiyecek bulunuyor, merak etme. Merak et diye yazmıyorum.",
       "sent_below": 280
      },
-     "Sen bildiğin adrese yaz. Biz gelip alırız."
+     "Muhtar kura kâğıdı getirdi. Köyü bahara düzenleyeceklermiş. Yeni Şehir'de sıcak su akıyormuş. Sen gidenleri görüyorsun. Biz de yazılalım mı?"
     ]
    },
    "circular": {
@@ -2048,11 +2264,6 @@
      "line": "761, Km 64'te durma. Tekrar: durma."
     },
     {
-     "km": 68,
-     "line": "761, Km 64'te kaç saniye kaldın? Yirmi iki olmalıydı.",
-     "if": "wagon_opened"
-    },
-    {
      "km": 220,
      "line": "Korkuyor musun? Ben biraz. Bunu silmeyi biliyorum, silerim.",
      "who": "Gece memuru"
@@ -2060,8 +2271,12 @@
    ],
    "scenes": [
     {
-     "id": "muhur_29",
-     "km": 62.5
+     "id": "takdir_29",
+     "wake": true
+    },
+    {
+     "id": "cevap_29",
+     "night": true
     }
    ],
    "news": [
@@ -2074,16 +2289,7 @@
    ],
    "notes": [
     {
-     "text": "On yedi sandık. Boş vardı. Kimse saymadı.",
-     "if": "wagon_opened"
-    },
-    {
-     "text": "On yedi sandık, tam. Yürüyerek indiler.",
-     "if": "wagon_delivered"
-    },
-    {
-     "text": "Tık tık, iki, bir. Sonra dipçik.",
-     "if": "wagon_told"
+     "text": "“Biz de yazılalım mı?” Mektup masada, yüzü aşağı."
     }
    ]
   },
@@ -2143,9 +2349,29 @@
      "id": "yuri_30",
      "km": 58,
      "aboard": "YURI"
+    },
+    {
+     "id": "kura_30",
+     "station": "TEMRA-2",
+     "at": [
+      "shift",
+      "free"
+     ],
+     "person": {
+      "name": "Başçavuş",
+      "role": "soldier"
+     },
+     "hello": "Memur! Otuz yedi. Çabuk olsun, donuyorlar."
     }
    ],
    "news": [
+    {
+     "headline": "YABANCI YALANI ÇÖKTÜ",
+     "body": "Yabancı bir gazete Yeni Şehir'den bir kart yayımladı. Kartın gerçek olduğu, gazetenin ise yabancı olduğu saptandı.",
+     "subhead": "Pencere yerinde, saksı yerinde",
+     "more": "Kartın alıcısının neden bulunamadığı soruldu. Alıcı memnuniyetinden meşguldür.",
+     "if": "card_out"
+    },
     {
      "headline": "HATTA MİSAFİR ASKERLERİMİZ",
      "body": "Trenlere yerleştirilen askerler yolcularla kaynaştı. Yolcular ayağa kalktı, askerler oturdu.",
@@ -2154,6 +2380,9 @@
     }
    ],
    "notes": [
+    {
+     "text": "Yeni Şehir'e uğurlanan: 194. Defter: “37.”"
+    },
     {
      "text": "Bir ihtiyar sabaha kadar yatağının ucunda oturdu.",
      "if": "yuri_hidden"
@@ -2175,8 +2404,8 @@
       "text": "Evi yarıya kapattık, tek odada yaşıyoruz. Sıcak oluyor. Üçümüz sıkışınca kalabalık gibiyiz.",
       "sent_below": 200
      },
-     "Muhtar dedi ki, bahara köyü ‘düzenleyeceklermiş’. Yanımıza bir bavul almamız yetermiş.",
-     "Bavulu kapının yanına koydum. Boş. Koyacak şey bulamadım."
+     "Muhtar dedi ki, kurası çıkanın yanına bir bavul alması yetermiş. İki bavulumuz bile yok, ne kolay.",
+     "Misha bavulun içine girip oturdu. Sığıyor. Bir kış daha geçmese iyi."
     ]
    },
    "circular": {
@@ -2252,6 +2481,10 @@
    ],
    "notes": [
     {
+     "text": "Mavi panjurun arkasında oda yok.",
+     "if": "painted_city"
+    },
+    {
      "text": "Şekersiz içen biri varmış hâlâ. Birine söylemen gerek.",
      "if": "driver_met"
     },
@@ -2283,6 +2516,17 @@
     {
      "id": "izleyen_32",
      "km": 196
+    },
+    {
+     "id": "taahhut_32",
+     "wake": true
+    },
+    {
+     "id": "yuri_ev_32",
+     "km": 63.1,
+     "unless": [
+      "yuri_reported"
+     ]
     }
    ],
    "news": [
@@ -2294,6 +2538,10 @@
     }
    ],
    "notes": [
+    {
+     "text": "Karda bir sıra ayak izi, çamlara doğru.",
+     "if": "yuri_home"
+    },
     {
      "text": "Kırk ikinci sayfa: “Çay koydu.”",
      "below": {
@@ -2310,12 +2558,12 @@
     "from": "Vera · 11 Mart",
     "body": [
      "Kısa yazıyorum, kısa mektuplar daha az boyanıyor.",
-     "İyiyiz. Bavul dolu artık: ekmek, çorap, Misha'nın defteri.",
+     "Misha panjurun ne renk olduğunu sordu. Mavi dedim. Nereden bildiğimi sordu, muhtardaki resimden dedim.",
      {
       "text": "Paranı astara diktim. Kimin öğrettiğini sorma, burada herkes biliyor bunu.",
       "sent": 200
      },
-     "Tren çizimlerinde artık sen inmişsin. Kapının önünde duruyorsun."
+     "Sana bir şey söyleyecektim, unuttum. Demek ki güzel bir şeydi."
     ]
    },
    "circular": {
@@ -2345,6 +2593,20 @@
     {
      "id": "arsiv_33",
      "km": 150
+    },
+    {
+     "id": "dosya_33",
+     "station": "SEKTOR-9",
+     "at": [
+      "shift",
+      "evening"
+     ],
+     "person": {
+      "name": "Kasketli adam",
+      "role": "citizen",
+      "model": "memur"
+     },
+     "hello": "Oturacak mısınız? Bank uzun."
     }
    ],
    "news": [
@@ -2357,8 +2619,8 @@
    ],
    "notes": [
     {
-     "text": "Raflar boş. Toz, eşyaların yerini hatırlıyor.",
-     "if": "stripped"
+     "text": "İki isim. Yazı senin yazın.",
+     "if": "form_seen"
     },
     {
      "text": "Tutanak: “Direndi (sözlü).”",
@@ -2371,6 +2633,21 @@
    ]
   },
   "34": {
+   "letter": {
+    "from": "Vera · 12 Mart",
+    "body": [
+     {
+      "text": "Mektubun geldi. Çoğu karaydı, ama anladım. Merak etme, ne diyorsan o olacak. Bu ara yazmazsam kızma, işim çok.",
+      "if": "reply_dont"
+     },
+     {
+      "text": "Ben kararımı verdim, sana söylemem. Kötü bir şey değil, merak etme.",
+      "unless": [
+       "reply_dont"
+      ]
+     }
+    ]
+   },
    "circular": {
     "title": "Devlet Genelgesi #073",
     "body": [
@@ -2428,12 +2705,12 @@
    ],
    "notes": [
     {
-     "text": "Yarın Km 64'te on yedi kişi bekleyecek.",
-     "if": "promised"
+     "text": "Mila on gün dedi. Bahara on günden çok var.",
+     "if": "mila_word"
     },
     {
-     "text": "Vera ile Misha'ya da bilet yazılmış. Köprüde olacaklar.",
-     "if": "family_ticket"
+     "text": "Vera anlamış. Bu gece uyudun.",
+     "if": "reply_dont"
     },
     {
      "text": "Yarın fırtına var. Hat boş olacak."
@@ -2441,19 +2718,11 @@
    ]
   },
   "35": {
-   "letter": {
-    "from": "Vera · 13 Mart",
-    "body": [
-     "Radyo pazar gecesi fırtına var dedi. Pencereye lamba koydum, mavi değil, camı buzlu, öyle görünüyor.",
-     "Yazacak bir şey kalmadı, hepsini yaşarız sonra.",
-     "Eve gel ya da bizi eve çağır. İkisi de olur."
-    ]
-   },
    "circular": {
     "title": "Devlet Genelgesi #074",
     "body": [
-     "Sefer 761 her koşulda ana hattan gidecektir.",
-     "Km 64'te makas yoktur. Makas donarsa çözülecektir."
+     "Bu akşam Temra-2'den son kura yolcuları uğurlanacaktır. Bando hazırdır.",
+     "Kar planlanmıştır."
     ]
    },
    "radio": [
@@ -2463,11 +2732,11 @@
     },
     {
      "km": 60,
-     "line": "761, Km 64'te makas dönmüş olabilir. Ana hatta al. Doğudaki kol… doğuda kol yok."
+     "line": "761, Km 64. Hız otuz. Sebebi: zemin yumuşak. Biliyorsun artık."
     },
     {
      "km": 130,
-     "line": "Ana hattasın. İyi. Kaydettik. Sesin niye öyle?"
+     "line": "Bu akşam Temra-2'de iş var 761. Kırk bir kişi. İmza gerekmiyor, imzan bizde."
     },
     {
      "km": 300,
@@ -2475,50 +2744,10 @@
      "who": "Merkez"
     }
    ],
-   "fault": {
-    "km": 64,
-    "minutes": 15,
-    "must": true,
-    "final": true,
-    "line": "761, dur! Makas donmuş. Dur, in, ana hatta çevir. Yalnızca ana hatta."
-   },
-   "passengers": [
-    {
-     "person": "YURI",
-     "board": "TEMRA-2",
-     "exit": "SEKTOR-9",
-     "dialogue": {
-      "platform_ask_destination": "Bu gece fişim yok evladım. Bavulum var.",
-      "onboard_relaxed": "Kar aynı yağıyor. Ben değiştim, o değişmedi.",
-      "interrogate_error": "Bir gecelik demişlerdi. O gece bu gece bitsin istiyorum, o kadar."
-     },
-     "outcomes": {
-      "approve": {
-       "yuri_trust": 1
-      },
-      "reject": {
-       "state_trust": 1,
-       "yuri_trust": -1
-      },
-      "report": {
-       "state_trust": 2,
-       "yuri_trust": -99,
-       "news_flag": "yuri_reported"
-      }
-     },
-     "unless": [
-      "yuri_reported"
-     ],
-     "errors": [
-      "ERR_VOID_CARD"
-     ]
-    }
-   ],
    "scenes": [
     {
-     "id": "yuri_35",
-     "km": 59,
-     "aboard": "YURI"
+     "id": "kase_35",
+     "wake": true
     }
    ],
    "news": [
@@ -2531,7 +2760,7 @@
    ],
    "notes": [
     {
-     "text": "Otuz beş gün. Kol soğuktu, elin yapıştı."
+     "text": "Otuz beş gün. Bu akşam bir sefer daha var."
     }
    ]
   }
@@ -3344,54 +3573,12 @@
    "more": "İdare, haberi okuyan herkesin kendi hattında aynı uyanıklığı göstermesini bekler. Göstermeyenler de okunacaktır."
   },
   "last": {
-   "investigation": {
-    "title": "Soruşturma",
-    "subhead": "Göreve yeni bir memur atandı",
-    "body": "Sefer 761'in memuru görevinden ayrıldı. Böyle bir memurun görev yaptığına dair kayıt bulunamadığından ayrılış töreni yapılmadı.",
-    "more": "Yeni memur köyden geldi. Kasketi ütülü, yüzü umutlu. Kendisine Km 64'te neden yavaşlanacağı bildirildi: zemin yumuşak.",
-    "side": "Kabinde bulunan bir defterin son sayfası koparılmıştı. Sayfa aranıyor."
-   },
-   "going_home": {
-    "title": "Eve Dönüş",
-    "subhead": "Kullanılmayan hatta kullanılmayan tren",
-    "body": "Sefer 761 dün gece Km 64'te hattan çıktı. Haritada o yönde hat bulunmadığından trenin nereye gittiği hesaplanamadı.",
-    "more": "Kurtarma ekibi yolun sonunda dumanı tüten bir baca gördü. Baca kayıtlı olmadığı için duman da kaydedilmedi. Ekip çay içip döndü.",
-    "side": "Bir okurumuz soruyor: Yelnitsa neresidir? Böyle bir okurumuz yoktur."
-   },
-   "open_carriage": {
-    "title": "Açık Vagon",
-    "subhead": "Kapısı açık, sobası sıcak",
-    "body": "Sefer 761'in vagonu sınır köprüsünün ortasında boş bulundu. Rayda on yedi çift ayak izi sayıldı, hepsi aynı yöne gidiyordu.",
-    "more": "Fırtına sabaha doğru dindi. Kar izleri örttü. İdare, karı görev bilincinden ötürü kutladı.",
-    "side": "Karşı kıyıda ışıkların yandığı görüldü. Işıklar tarifede yoktur."
-   },
-   "golden_ticket": {
-    "title": "Altın Bilet",
-    "subhead": "Eski bir memur güneyde görüldü",
-    "body": "Sevrak-6 depolarında çıkan yangın iki gün sürdü. Yanan malların kayıtta olmadığı, dolayısıyla hiçbir şeyin yanmadığı açıklandı.",
-    "more": "Kayıtsız sandıkları taşıyan sefer araştırılıyor. Taşıyan memurun istifa ettiği, saatinin gişede kaldığı öğrenildi.",
-    "side": "Satılık: saat, az kullanılmış, iki dakika ileri."
-   },
-   "backfired_mercy": {
-    "title": "Ters Tepen Merhamet",
-    "subhead": "Sorumlular trenle geldi",
-    "body": "Son durakta çıkan yangın ve patlamaların sorumluları hat üzerinden taşındı. Kâğıtlarında birer harf yanlıştı.",
-    "more": "Sokağa çıkma yasağı süresizdir. Trenleri geçiren memurun adı açıklanmadı; memur kendi adını biliyor.",
-    "side": "Bir harfin önemi konulu konferans yarın. Katılım zorunludur."
-   },
-   "merit": {
-    "title": "Liyakat",
-    "subhead": "“Uyanık yurttaş” nişanı 761'e",
-    "body": "Yoldaş Makarov, Sefer 761'in memuruna nişanını kendi eliyle taktı. Memur gülümsemedi; ciddiyeti takdir edildi.",
-    "more": "Ödül alan memur Merkez telsiz odasına terfi etti. Hattı artık sesiyle koruyacak. Yerine köyden yeni bir memur geldi.",
-    "side": "Km 64 bölgesine ilişkin eski bir kayıp ilanı hâlâ yayında."
-   },
-   "endless_shift": {
-    "title": "Sonsuz Vardiya",
-    "subhead": "Her şey tarifeye uygun",
-    "body": "Haftalık kömür kotası aşıldı. Fırtına zamanında başlayıp zamanında bitti. Sefer 761 zamanında geldi, zamanında gitti.",
-    "more": "Yarın da aynı saatte, aynı perondan, aynı sefer yapılacaktır. Değişiklik olursa bildirilmeyecektir.",
-    "side": "Garda bir eldiven bulundu. Teki aranmıyor."
+   "son_kura": {
+    "title": "Son kura",
+    "subhead": "Kafile tarifeye uygun",
+    "body": "Temra-2 garında dün akşam kar yağdı. Bando saatinde başladı, saatinde sustu. Törende konuşma yapılmadı.",
+    "more": "Kura çekilişleri baharda sürecek. Yurttaşların yanlarına bir bavul almaları yeterlidir.",
+    "side": "Sefer 761'in dünkü yolcu sayısı sonraki sayımızda verilecektir."
    }
   }
  }

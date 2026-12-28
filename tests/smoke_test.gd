@@ -15,6 +15,9 @@ func _init() -> void:
 			"upgrades_and_events", "days_config", "world_arc", "route_map", "documents", "station_life", "towns"]:
 		_check(not (data.get(key) as Dictionary).is_empty(), "data/%s yüklendi" % key)
 
+	var new_city: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/yeni_sehir.json"))
+	_check(new_city is Dictionary and not (new_city as Dictionary).is_empty(), "data/yeni_sehir yüklendi")
+
 	_check(DKCampaignCalendar.date_for_day(data.days_config, 1) == "09.02.1987", "Gün 1 = 09.02.1987")
 	_check(DKCampaignCalendar.date_for_day(data.days_config, 35) == "15.03.1987", "Gün 35 = 15.03.1987")
 	_check(data.station_km("SEVRAK-6") == 108.0, "Sevrak-6 km 108")
@@ -86,10 +89,12 @@ func _init() -> void:
 	_check(str(paper.get("main_headline", "")) != "", "gazete manşeti: %s" % str(paper.get("main_headline", "")))
 	_check(str(state.resolve_ending()) != "", "final çözümlendi: %s" % str(state.resolve_ending()))
 
+	state.stats["suspicion"] = 50
+	_check(not state.is_arrested(), "şüphe dolunca tutuklanma yok")
 	state.stats["yuri_trust"] = 3
 	state.stats["mystery_clues"] = 5
 	state.stats["final_switch"] = "rusted_line"
-	_check(state.resolve_ending() == "going_home", "Eve Dönüş finali final_switch ile açılıyor")
+	_check(state.resolve_ending() == "son_kura", "her durumda tek final: son kura")
 
 	data.free()
 	print("\n%s" % ("TÜM TESTLER GEÇTİ" if _failures == 0 else "%d TEST BAŞARISIZ" % _failures))

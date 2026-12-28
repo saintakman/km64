@@ -72,7 +72,7 @@ Eş Vera, çocuk Misha ve anne köyde. Her mektup para istemez, çoğu sıradan 
 | Gorny-3 · Taş Sokağı | Taş evler, ocak basamakları, bitmemiş dev baş | Dört masalı lokanta, taş oyuncak tezgâhı |
 | Sektör-9 · Kapalı Yerleşim | Çift tel, projektör, barakalar, tören alanı | Dağıtım penceresi, sessiz yemekhane; çocuk yok |
 
-Akşam ve serbest saatte gezilir. Gün 2'den sonra vardiyada da: tren garda durdukça dükkânlar açık, harcanan dakika rötar payından (45 dk) düşer. Mallar döneme göre değişir (8–26 yabancı mal, 27'den sonra darlık). Kaynak: `data/town_life.json`.
+Akşam ve serbest saatte gezilir. Gün 2'den sonra vardiyada da: tren garda durdukça dükkânlar açık, harcanan dakika şimdilik rötar payından (45 dk) düşer (kalkacak, bkz. [[Yeni Şehir]]). Mallar döneme göre değişir (8–26 yabancı mal, 27'den sonra darlık). Kaynak: `data/town_life.json`.
 
 ## Sınırlar
 - **Kumar:** bahsi oyuncu koyar, ihtimal yazar, bir gecede en çok 20 R kaybedilir, borç en çok 60 R.

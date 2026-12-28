@@ -18,7 +18,7 @@ Yolcular her zaman istasyonda biner. Bu hata biniş yeriyle değil, **istasyona 
 Veri tarafında: `dark_settlements` listesi üreticiye bağlam olarak verilir.
 
 ## Açık nokta
-Km 14–41 arası köyler (Varnitsa, Lomka) yalnızca Bölüm 1'de sefer güzergâhında. Bkz. [[Açık Sorunlar]].
+Km 14–41 arası köyler (Berezna, Lomka) yalnızca Bölüm 1'de sefer güzergâhında. Bkz. [[Açık Sorunlar]].
 
 ## Durum (v0.01)
 - Fark edilenler: karanlık köy (gece ve gündüz), Km 38 mavi fener (gece), Km 64 kulübesinde ışık (tek sayılı günlerin gecesi). Metinler: `world_arc.window_observations` içindeki `note` ve `entry`.

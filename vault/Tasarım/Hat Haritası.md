@@ -18,7 +18,7 @@ Tek hat, **362 km**, Korvan'dan kuzeye. Kilometre direkleri Korvan garından say
 | Sektör-9 | 362 | Kapalı bölge | Hattın sonu |
 
 ## Hat kenarı köyler (durulmaz, deftere yazılabilir)
-Varnitsa 14 · Lomka 41 · Sedovo 57 · Kedrovka 131 · Ust-Belo 152 · Zarechye 198 · Kamenets 252 · Vysoka 296 · Baraka-3 322 · Kolonya 11 349
+Berezna 14 · Lomka 41 · Sedovo 57 · Kedrovka 131 · Ust-Belo 152 · Zarechye 198 · Kamenets 252 · Vysoka 296 · Baraka-3 322 · Kolonya 11 349
 
 `ERR_ORIGIN_CLAIM` kaynağı. Bkz. [[Seyir Defteri]].
 

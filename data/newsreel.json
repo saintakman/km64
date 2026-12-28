@@ -68,10 +68,10 @@
    }
   },
   {
-   "seconds": 6.0,
+   "seconds": 8.0,
    "set": "home",
    "act": "alone",
-   "text": "Altı dilekçe verdim. Altısı da aynı iki kelimeyle döndü.",
+   "text": "Altı dilekçe verdim. Altısı da aynı iki kelimeyle döndü. Yedincisi dilekçe değildi, kura kâğıdıydı.",
    "camera": {
     "from": [
      -0.4,
@@ -97,11 +97,11 @@
    }
   },
   {
-   "seconds": 4.6,
+   "seconds": 6.6,
    "set": "home",
    "act": "knock",
    "sound": "knock",
-   "text": "Bu saatte kapıyı yalnızca devlet çalar.",
+   "text": "Radyoda çekiliş vardı. En son tek numara okundu: “Demiryolları, bir memur.” Kapı çalındı.",
    "camera": {
     "from": [
      -1.9,
@@ -130,7 +130,7 @@
    "seconds": 6.0,
    "set": "home",
    "act": "officer",
-   "text": "“Yurttaş. Adınıza görev emri var. İtiraz makamı yoktur.”",
+   "text": "“Yurttaş, tebrikler. İtiraz makamı yoktur.”",
    "camera": {
     "from": [
      -0.75,
@@ -166,8 +166,8 @@
    "body": [
     "Sefer 761'in önceki makinisti, vatana olan sevgisinin azlığı nedeniyle görevinden alınmıştır.",
     "Kendisi hakkında soru sorulmayacaktır.",
-    "Yerine siz atandınız. 9 Şubat 1987 sabahı Korvan Garı'nda hazır bulunun.",
-    "Tren aynı zamanda konutunuzdur. Bu evi boşaltın."
+    "Yerine kurayla siz atandınız. 9 Şubat 1987 sabahı Korvan Garı'nda hazır bulunun.",
+    "Tren aynı zamanda konutunuzdur, bu evi boşaltın. Kefiliniz: ailenizdir."
    ]
   },
   {
@@ -281,7 +281,7 @@
   {
    "seconds": 7.4,
    "set": "land",
-   "text": "Kasabalarımızda soba sönmez, sofra toplanmaz, kapı kilitlenmez!",
+   "text": "İşte Yeni Şehir! Mavi panjur, kırmızı saksı. Kurası çıkana bir bavul yeter!",
    "camera": {
     "from": [
      -33.2,

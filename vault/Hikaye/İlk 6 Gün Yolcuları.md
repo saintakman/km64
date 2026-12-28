@@ -34,7 +34,7 @@ Gün 1 = 09.02.1987, Genelge #040. İlk 3 gün yalnızca mekanikleri öğretir: 
 ## Yolcular
 | Yolcu | Gün | Rol | Biniş → İniş | Ranza | Not |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| Oleg Brodek | 1 | İşçi, öğretici | Korvan → Temra-2 | 2/1 | Temiz. Vagonda açılır, Km 38'i anlatır. "Eskiden bir köy vardı" sözü tek cümlelik bir söylenti, oyuncudan bir şey istemez. Kuyu 2 — Havalandırma Ekibi, 07.11.1941. |
+| Oleg Brodek | 1 | İşçi, öğretici | Korvan → Temra-2 | 2/1 | Temiz. Vagonda açılır, Km 38'i anlatır. "Eskiden bir köy vardı" sözü tek cümlelik bir söylenti, oyuncudan bir şey istemez. Sevrak-6 Vagon Bakım Deposu, 07.11.1941. |
 | Nadia Kova | 2 | Vicdan testi | Korvan → Temra-2 | 3/1 | Fiş dünün tarihine kesilmiş. |
 | Viktor Salov | 4 | Yetki aşımı tuzağı | Korvan → Sevrak-6 | 1/1 | Bakanlık Kartı B. *"Çayın fena değil memur. Bunu kimseye söyleme."* |
 | Mila Orska | 6 | Kuzey Hattı | Temra-2 → Sevrak-6 | 3/2 | Fişte `ORSKO M.`, arkasında kırık makas. Rüşvet 150 R. |

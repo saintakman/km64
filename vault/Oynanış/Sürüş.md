@@ -8,7 +8,7 @@ tags: [km64, oynanis, mekanik]
 ## Hız ve zaman
 - Normal seyir **70–80 km/s**. Gündelik gözlemler (karanlık köy, Km 38 lambası) bu hızda yapılır, yalnızca o yöne bakmak gerekir (gözlem eşikleri 90 km/s'ye çıkarılmıştı).
 - **Zaman ölçeği:** Oyun saati 10 kat hızlı akar ve kilometre saatle ilerler: 50 km'lik etap 75 km/s ile yaklaşık 4 dakikadır. Manzara gerçek hızda akar, 1 km = 100 m manzara.
-- **Tarife payı:** her seferde 6–8 dakika. Oyuncu bunu yavaşlamaya, isteğe bağlı durağa ya da peronda kalkış saatini aşan sorguya harcar. Bkz. [[Kapı Masası]]. Pay bitince rötar başlar (−15 R).
+- **Tarife payı** (kalkacak, kod bekliyor, bkz. [[Yeni Şehir]])**:** her seferde 6–8 dakika. Oyuncu bunu yavaşlamaya, isteğe bağlı durağa ya da peronda kalkış saatini aşan sorguya harcar. Bkz. [[Kapı Masası]]. Pay bitince rötar başlar (−15 R).
 - Kritik anlar **doğal yavaşlama bölgelerinde** olur.
 
 | Bölge | Km | Hız |
@@ -50,6 +50,6 @@ Yavaşlama bölgelerinde fark etme süresini yarıya indirir.
 Eğitim günlerinde (Gün 1–3) yoktur. Zaman atlama ücretsiz. Atlanan yoldaki gözlemler deftere girmez.
 
 ## Kaçırmak ceza değil
-Kayıt yoksa ilgili hata üretilmez. Gizli final 12 kaynaktan 5'ini ister, aynı bilgiye başka yollar vardır.
+Kayıt yoksa ilgili hata üretilmez. Aynı bilgiye başka yollar vardır.
 
 Bağlantılar: [[Seyir Defteri]] · [[Hat Haritası]] · [[Ekonomi ve Yükseltmeler]] · [[MV-761]]

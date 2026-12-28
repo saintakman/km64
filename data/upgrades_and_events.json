@@ -11,7 +11,8 @@
     "suspicion_thresholds": {
       "warning": 2,
       "inspector": 4,
-      "arrest": 7
+      "arrest": 9999,
+      "notes": "Tutuklanma kalktı (2026-12-28 kararı): şüphe yalnızca ihtar ve müfettiş getirir. Kod eşiği okuduğu için erişilmez bir sayı duruyor."
     },
     "suspicion_decay": {
       "clean_days_required": 3,
@@ -298,107 +299,10 @@
   },
   "endings": [
     {
-      "id": "investigation",
-      "priority": 100,
-      "all": [
-        {
-          "stat": "suspicion",
-          "op": ">=",
-          "ref": "economy_defaults.suspicion_thresholds.arrest"
-        }
-      ],
-      "notes": "Kampanya ortasında da tetiklenebilir; peronda muhafızlar karşılar."
-    },
-    {
-      "id": "going_home",
-      "priority": 90,
-      "all": [
-        {
-          "stat": "mystery_clues",
-          "op": ">=",
-          "ref": "economy_defaults.mystery_clue_threshold"
-        },
-        {
-          "stat": "yuri_trust",
-          "op": ">=",
-          "ref": "economy_defaults.yuri_trust_for_home_ending"
-        },
-        {
-          "stat": "final_switch",
-          "op": "==",
-          "value": "rusted_line"
-        }
-      ],
-      "notes": "Gizli final. Yuri'yi paslı hattan silinmiş köye götürürsün."
-    },
-    {
-      "id": "open_carriage",
-      "priority": 80,
-      "all": [
-        {
-          "stat": "north_line_trust",
-          "op": ">=",
-          "value": 5
-        },
-        {
-          "stat": "final_switch",
-          "op": "==",
-          "value": "side_line"
-        }
-      ]
-    },
-    {
-      "id": "golden_ticket",
-      "priority": 70,
-      "all": [
-        {
-          "stat": "money",
-          "op": ">=",
-          "value": 1200
-        },
-        {
-          "stat": "bribes_taken",
-          "op": ">=",
-          "value": 4
-        }
-      ]
-    },
-    {
-      "id": "backfired_mercy",
-      "priority": 60,
-      "all": [
-        {
-          "stat": "saboteurs_approved",
-          "op": ">=",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "merit",
-      "priority": 50,
-      "all": [
-        {
-          "stat": "state_trust",
-          "op": ">=",
-          "value": 30
-        },
-        {
-          "stat": "suspicion",
-          "op": "<=",
-          "value": 1
-        },
-        {
-          "stat": "final_switch",
-          "op": "==",
-          "value": "main_line"
-        }
-      ]
-    },
-    {
-      "id": "endless_shift",
+      "id": "son_kura",
       "priority": 10,
-      "all": []
+      "all": [],
+      "notes": "Tek final: son kura seferi (story_scenes end_son_kura). Vera ile Misha trene gelir, damganın sonucu söylenmez."
     }
   ],
   "base_equipment": [

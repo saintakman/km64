@@ -69,7 +69,7 @@
           {"part": "fish_tank", "wall": "right", "at": 2.75},
           {"part": "stove", "x": 0.7, "z": 16.35}
         ],
-        "timetable": ["761  SEVRAK-6   22:50  TAM", "402  VARNITSA   06:15  KAR", "118  KORVAN     07:30  TAM"],
+        "timetable": ["761  SEVRAK-6   22:50  TAM", "402  BEREZNA    06:15  KAR", "118  KORVAN     07:30  TAM"],
         "pictures": ["baskan", "atlas", "gol", "huslar", "sicak", "semaver", "kar"],
         "paths": [[[1.15, 4.2], [1.15, 15.0]], [[1.8, 10.3], [4.6, 10.2]]],
         "stands": [[2.5, 15.4, 0.0], [3.2, 15.5, 0.1], [2.2, 4.7, 3.14]],

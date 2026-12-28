@@ -104,7 +104,7 @@
       "priority": 75,
       "trigger_flag": "brodek_rejected",
       "label": "Üretim Notu",
-      "body": "Sevrak-6 Kuyu 2 havalandırma ekibinin eksik personelle çalıştığı, gece vardiyasının iki saat geç başladığı bildirildi."
+      "body": "Sevrak-6 vagon bakım deposunun eksik personelle çalıştığı, gece vardiyasının iki saat geç başladığı bildirildi."
     },
     {
       "id": "NEWS_SIDE_NADIA_REJECTED",
@@ -210,33 +210,9 @@
     ]
   },
   "ending_headlines": {
-    "merit": {
-      "headline": "ÖRNEK DEMİRYOLCU ÖDÜLLENDİRİLDİ",
-      "sub": "Alt köşe: Km 64 bölgesine ilişkin eski bir kayıp ilanı hâlâ yayında."
-    },
-    "investigation": {
-      "headline": "SEFER 761 PERSONEL DEĞİŞİKLİĞİ",
-      "sub": "Disiplin ihlali gerekçesiyle görevlendirme sonlandırıldı."
-    },
-    "open_carriage": {
-      "headline": "KUZEY HATTINDA ARIZA: 761 NOLU SEFER ASKIDA",
-      "sub": "Terk edilmiş motorlu vagon sınır köprüsü yakınlarında boş bulundu."
-    },
-    "golden_ticket": {
-      "headline": "SEVRAK-6 DEPOLARINDA YANGIN",
-      "sub": "Kayıtsız malzemelere ilişkin sorumlular aranıyor."
-    },
-    "backfired_mercy": {
-      "headline": "HATTA İHANET: DİKKATSİZLİK AĞIR KAYBA YOL AÇTI",
-      "sub": "Son durakta çıkan olaylara ilişkin sokağa çıkma yasağı ilan edildi."
-    },
-    "endless_shift": {
-      "headline": "HAFTALIK KÖMÜR KOTASI %108 TAMAMLANDI",
-      "sub": "Sefer 761 sabah vardiyası aynı saatinde perondan kalkacaktır."
-    },
-    "going_home": {
-      "headline": "SEFER 761 KM 64'TE HATTAN ÇIKTI",
-      "sub": "Kurtarma ekipleri aracın boş olduğunu bildirdi. Kullanılmayan yan hatta kar temizliği yapılmayacak."
+    "son_kura": {
+      "headline": "SON KAFİLE UĞURLANDI",
+      "sub": "Temra-2'de kar altında tören. Yolcu sayısı ayrıca bildirilecek."
     }
   },
   "side_boxes_notes": "Gazete yalnızca o güne ait bayraklarla çağrılmalıdır (active_flags = bugünkü kararlar). Kalıcı bayraklar campaign_state içinde tutulur.",

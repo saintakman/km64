@@ -1,6 +1,7 @@
 extends SceneTree
 ## Km 64 — 35 günün tutarlılığı: her günün mektubu, haberi ve seferi var mı, adı geçen sahne, adım, kişi, gar ve fotoğraf bulunuyor mu,
-## istenen bayrağı bir yerde veren var mı, yedi finalin sahnesi ve son gazetesi hazır mı?
+## istenen bayrağı bir yerde veren var mı, tek finalin sahnesi ve son gazetesi hazır mı,
+## Yeni Şehir zinciri (yeni_sehir.json) akışla tutuyor mu?
 ## Çalıştırma (proje kökünden): godot --headless --script res://tests/campaign_test.gd
 
 var _failures := 0
@@ -41,6 +42,7 @@ func _initialize() -> void:
 		used["end_" + ending["id"]] = true
 		_check(scenes.has("end_" + ending["id"]), "%s finalinin sahnesi yok" % ending["id"])
 		_check(_json("newspapers").values().any(func(part: Variant) -> bool: return part is Dictionary and part.has(ending["id"])), "%s finalinin gazetesi yok" % ending["id"])
+	_new_city(book, scenes)
 	for id in scenes:
 		if id != "meta" and not used.has(id):
 			print("  not: %s sahnesi gün listesinde geçmiyor" % id)
@@ -49,6 +51,29 @@ func _initialize() -> void:
 	loader.free()
 	print("\n%s" % ("TÜM TESTLER GEÇTİ" if _failures == 0 else "%d TEST BAŞARISIZ" % _failures))
 	quit(0 if _failures == 0 else 1)
+
+
+## Kura vagonlarının toplamı tutuyor mu; her iz ve baskı yazıldığı günün akışında var mı, sırası geriye gidiyor mu?
+func _new_city(book: Dictionary, scenes: Dictionary) -> void:
+	var city := _json("yeni_sehir")
+	var total := 0
+	for wagon in city["lottery_wagons"]:
+		total += int(wagon["count"])
+		_check(scenes.has(wagon["scene"]), "Yeni Şehir: %s sahnesi yok" % wagon["scene"])
+		if not wagon.get("final", false):
+			_check(int(wagon["total"]) == total, "Yeni Şehir: %d. kura vagonunda toplam %d olmalı" % [wagon["n"], total])
+			_on_day(book, wagon)
+	var last := 0
+	for clue in city["trail"]:
+		_check(int(clue["day"]) > last and int(clue["pressure"]["day"]) >= int(clue["day"]), "Yeni Şehir: %s izinin sırası bozuk" % clue["id"])
+		last = int(clue["day"])
+		_on_day(book, clue)
+		_on_day(book, clue["pressure"])
+
+
+func _on_day(book: Dictionary, part: Dictionary) -> void:
+	var listed: Array = book["days"][str(int(part["day"]))].get("scenes", [])
+	_check(listed.any(func(entry: Dictionary) -> bool: return entry["id"] == part["scene"]), "Yeni Şehir: %s Gün %d akışında yok" % [part["scene"], part["day"]])
 
 
 ## Her adımın seçimi var, her "to" bir adıma gider, her adıma ulaşılır.

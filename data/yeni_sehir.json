@@ -1,0 +1,476 @@
+{
+ "meta": {
+  "schema_version": "1.0",
+  "notes": "“Yeni Şehir” hikâyesinin iskeleti: kura vagonları, yedi iz, baskılar, direnişler ve tek final. Kod bu dosyayı henüz okumaz; sahneler şimdilik campaign.json günlerine bağlı olarak yazıyla oynanır (scene alanı story_scenes.json içindedir). waits_for alanları ileride gün yerine kullanılacak sıradır.",
+  "rules": [
+   "Olay yerde bekler, kaçmaz. Süre baskısı ve bekleme cezası yoktur.",
+   "Sonraki kura vagonu, önündeki izler görülmeden gelmez. Oyun bunu duyurmaz.",
+   "Replikler bağı açıklamaz, bağı oyuncu kurar.",
+   "Vera ile Misha'nın yüzü ilk kez finalde görülür.",
+   "Finaldeki damganın sonucu söylenmez, sesi duyulmaz.",
+   "Oyuncu kahraman değildir: direniş tek bir insan için bir şey değiştirir, sonu değiştirmez.",
+   "Vicdan için ekranda çubuk ya da sayaç yoktur."
+  ]
+ },
+ "internal": {
+  "notes": "Perde arkası. Oyuncuya tek parça anlatılmaz.",
+  "place": "Sektör-9'un 18 km ötesinde şantiye, maden ve barakalar. On yıldır yapılıyor; biten tek şey raya bakan boyalı cephelerdir.",
+  "why": "Madende gönüllü kalmadı. Ev vaadi işçi bulmaktan ucuz; giden yoksul aile kayıttan düşer, yoksulluk azalmış görünür.",
+  "fate": "Gidenler öldürülmez, silinir: karneleri iptal edilir, numaraları başkasına verilir. Karnesiz olan bilet alamaz, mektup yollayamaz, dönemez.",
+  "first_passengers": "1977'de Yelnitsa'dan (Km 64) alınan 41 kişiye de aynı söz verildi.",
+  "lottery": "Kura hilesiz görünsün diye her çekilişte bir kişiye gerçek iş verilir. Memur, boşaltılacak Varnitsa'dan bilerek seçildi: ailesi köyde kalan memur kaçmaz."
+ },
+ "family": {
+  "village": "Varnitsa",
+  "new_code": "YRL-14",
+  "households": 63,
+  "where": "Güneyde, ayrı bir hatta, iki günlük yol. Km 0-362 hattının üstünde değildir.",
+  "members": [
+   "Vera",
+   "Misha",
+   "anne"
+  ],
+  "player_background": "Köyün demiryolu atölyesinde çalıştı, manevra lokomotifi kullandı."
+ },
+ "people": {
+  "ROMAN": {
+   "name": "Roman Lunin",
+   "age": 24,
+   "card_no": "KV 41-2207",
+   "notes": "İlk kura yolcularından. Annesine evin anahtarını yollayacaktı."
+  },
+  "AGAFYA": {
+   "name": "Agafya Lunin",
+   "age": 61,
+   "notes": "Roman'ın annesi. Okuma bilmez, Temra-2 bekleme salonunda oturur."
+  },
+  "STEPAN": {
+   "name": "Stepan Sorin",
+   "notes": "Marangoz. Yeni evine takmak için pirinç kapı kolu taşır."
+  },
+  "ILKA": {
+   "name": "Ilka Sorin",
+   "notes": "Stepan'ın karısı."
+  },
+  "DARIA": {
+   "name": "Daria Sorin",
+   "age": 8,
+   "notes": "Ayakkabı bağlarından biri kırmızı yün, biri beyaz."
+  }
+ },
+ "wagon": {
+  "id": "761-K",
+  "attach": "TEMRA-2",
+  "detach": "Haftanın son garı; askerî lokomotif kuzeye götürür.",
+  "totals_line": "Yeni Şehir'e uğurlanan: %d"
+ },
+ "lottery_wagons": [
+  {
+   "n": 1,
+   "count": 38,
+   "total": 38,
+   "day": 4,
+   "scene": "kura_4",
+   "waits_for": [],
+   "mood": "Bando, bayraklar, iki şeker.",
+   "logbook": "38 kişi. Hava güzel."
+  },
+  {
+   "n": 2,
+   "count": 40,
+   "total": 78,
+   "day": 8,
+   "scene": "kura_8",
+   "waits_for": [
+    "viktor_6"
+   ],
+   "mood": "Sorin ailesi, kapı kolu, şarkı.",
+   "logbook": "40 kişi. Şarkı söylediler."
+  },
+  {
+   "n": 3,
+   "count": 39,
+   "total": 117,
+   "day": 17,
+   "scene": "kura_17",
+   "waits_for": [
+    "photo",
+    "postcard",
+    "wagon"
+   ],
+   "mood": "Bando küçülmüş.",
+   "logbook": "39 kişi. Bir kadın elimi tuttu."
+  },
+  {
+   "n": 4,
+   "count": 40,
+   "total": 157,
+   "day": 24,
+   "scene": "kura_24",
+   "waits_for": [
+    "suitcase"
+   ],
+   "mood": "Hoparlörden bando sesi.",
+   "logbook": "40 kişi."
+  },
+  {
+   "n": 5,
+   "count": 37,
+   "total": 194,
+   "day": 30,
+   "scene": "kura_30",
+   "waits_for": [
+    "number",
+    "cevap_29"
+   ],
+   "mood": "Pencereler boyalı, kapı mühürlü, Viktor yolcu.",
+   "logbook": "37."
+  },
+  {
+   "n": 6,
+   "count": 41,
+   "day": 35,
+   "scene": "end_son_kura",
+   "waits_for": [
+    "painted_city",
+    "own_signature",
+    "vera_answer"
+   ],
+   "mood": "Bando geri gelmiş. Listedekiler 39, yedekten 2.",
+   "final": true,
+   "notes": "Toplam yazılmaz."
+  }
+ ],
+ "trail": [
+  {
+   "id": "photo",
+   "n": 1,
+   "title": "Fotoğraf",
+   "place": "Temra-2 bekleme salonu",
+   "day": 10,
+   "scene": "agafya_10",
+   "waits_for": [
+    "kura_8"
+   ],
+   "action": "Agafya'yla konuş, gişeye sor",
+   "pressure": {
+    "what": "Görev kâğıdında yeni satır: yolcunun varışı memurun görev alanı dışındadır",
+    "day": 11,
+    "scene": "satir_11"
+   }
+  },
+  {
+   "id": "postcard",
+   "n": 2,
+   "title": "Kartpostal",
+   "place": "Temra-2 pazarı",
+   "day": 12,
+   "scene": "kartpostal_12",
+   "waits_for": [
+    "photo"
+   ],
+   "action": "Kartı sesli oku, ikinci kartla karşılaştır",
+   "pressure": {
+    "what": "Merkezin gece yoklaması",
+    "day": 12,
+    "scene": "yoklama_12"
+   }
+  },
+  {
+   "id": "wagon",
+   "n": 3,
+   "title": "Vagon",
+   "place": "Tayga-9 makas sahası",
+   "day": 16,
+   "scene": "vagon_16",
+   "waits_for": [
+    "postcard"
+   ],
+   "action": "Fenerle boş 761-K'yı ara",
+   "pressure": {
+    "what": "“Vagon boş ve temizdi” tutanağı ve mühürlü kayıt kutusu",
+    "day": 18,
+    "scene": "tutanak_18",
+    "also": [
+     "kayit_19"
+    ]
+   }
+  },
+  {
+   "id": "suitcase",
+   "n": 4,
+   "title": "Bir bavul",
+   "place": "Km 64 ve Yuri'nin ranzası",
+   "day": 21,
+   "scene": "yuri_cam_21",
+   "also": [
+    "yuri_25"
+   ],
+   "waits_for": [
+    "kura_17"
+   ],
+   "action": "Yuri'yi dinle, karbon kopyayı bul",
+   "pressure": {
+    "what": "Viktor, Vera'ya yazılan mektupları gösterir",
+    "day": 23,
+    "scene": "viktor_23"
+   }
+  },
+  {
+   "id": "number",
+   "n": 5,
+   "title": "Numara",
+   "place": "Kapı masası",
+   "day": 27,
+   "scene": "numara_27",
+   "waits_for": [
+    "kura_24",
+    "mila_25"
+   ],
+   "action": "Karneyi seyir defteriyle karşılaştır",
+   "pressure": {
+    "what": "Müfettiş sayfayı keser, ertesi gün takdir belgesi",
+    "day": 28,
+    "scene": "mufettis_28",
+    "also": [
+     "takdir_29"
+    ]
+   }
+  },
+  {
+   "id": "painted_city",
+   "n": 6,
+   "title": "Boyalı şehir",
+   "place": "Sektör-9 peronu",
+   "day": 31,
+   "scene": "supurgeci_31",
+   "waits_for": [
+    "kura_30"
+   ],
+   "action": "Tel örgüye yürü, süpürgeciyle konuş",
+   "pressure": {
+    "what": "Askerler ve aile adları yazılı gizlilik taahhüdü",
+    "day": 32,
+    "scene": "taahhut_32"
+   }
+  },
+  {
+   "id": "own_signature",
+   "n": 7,
+   "title": "Kendi imzan",
+   "place": "Sektör-9 bekleme salonu",
+   "day": 33,
+   "scene": "dosya_33",
+   "waits_for": [
+    "painted_city"
+   ],
+   "action": "Bankta kalan dosyayı oku",
+   "pressure": {
+    "what": "Görev kâğıdında imza yeri dolu gelir",
+    "day": 35,
+    "scene": "kase_35"
+   }
+  }
+ ],
+ "letters": {
+  "notes": "Mektuplar okunur ve karalanır. Viktor önceden söyler: “Silmeyiz, kısaltırız.”",
+  "early_warning": {
+   "day": 18,
+   "scene": "cevap_18",
+   "flag": "letter_warned",
+   "answer_day": 25
+  },
+  "question": {
+   "day": 29,
+   "scene": "cevap_29",
+   "answer_day": 34,
+   "replies": [
+    {
+     "flag": "reply_dont",
+     "text": "Sakın gelmeyin",
+     "arrives_as": "gel"
+    },
+    {
+     "flag": "reply_wait",
+     "text": "Her şey yolunda, bekleyin",
+     "arrives_as": "Bekleyin"
+    },
+    {
+     "flag": "reply_none",
+     "text": "Hiç yazma",
+     "arrives_as": null
+    }
+   ]
+  }
+ },
+ "documents": [
+  {
+   "id": "settlement_right",
+   "name": "Yerleşim Hak Belgesi",
+   "who": "Kura yolcuları, Yol Fişiyle birlikte",
+   "notes": "Varış: Yeni Şehir. Dönüş: gerekmez."
+  },
+  {
+   "id": "family_declaration",
+   "name": "Aile Bildirim Formu",
+   "who": "Memur, ilk gün",
+   "notes": "Madde 7/c tek imzayla havaleyi ve kura başvurusunu bağlar. Oyun buna dikkat çekmez."
+  },
+  {
+   "id": "postcard",
+   "name": "Yeni Şehir kartı",
+   "who": "Yakınlar",
+   "notes": "Hepsi aynı resim, aynı el yazısı, aynı cümle."
+  }
+ ],
+ "cabin_remembers": {
+  "notes": "Kabinde sessizce birikir, finale kadar durur. Sayaç, ödül, bildirim yok. Oyuncu almadığını görmez. Modelleri henüz yok.",
+  "items": [
+   {
+    "what": "İki şeker",
+    "flag": "candy",
+    "where": "raf"
+   },
+   {
+    "what": "Kırmızı yün bağ",
+    "flag": "red_yarn",
+    "where": "kalorifer borusu"
+   },
+   {
+    "what": "Roman'ın yarım mektubu",
+    "flag": "roman_letter",
+    "where": "masa; Agafya'ya verildiyse tozsuz bir dikdörtgen"
+   },
+   {
+    "what": "Yuri'nin fotoğrafı",
+    "flag": "photo",
+    "where": "çivi, biraz eğri"
+   },
+   {
+    "what": "Viktor'un eldivenleri",
+    "flag": "viktor_gloves",
+    "where": "raf"
+   }
+  ]
+ },
+ "resistances": [
+  {
+   "what": "Kura yolcusunu kâğıt hatası yüzünden reddetmek",
+   "now": "Aile kızar, evini teslim etmiştir",
+   "why_not": "Sonraki kurada düzgün kâğıtla gelir",
+   "status": "kod bekliyor"
+  },
+  {
+   "what": "“Gitmeyin” diye fısıldamak",
+   "now": "Biri inanır, peronda kalır",
+   "why_not": "Yeri yedekten dolar",
+   "scenes": [
+    "kura_17",
+    "kura_24"
+   ]
+  },
+  {
+   "what": "Yarım mektubu Agafya'ya okumak",
+   "now": "Bir daha salonda oturmaz, finalde yoktur",
+   "why_not": "Şikâyet edeceği makam “kayıt yok” der",
+   "scenes": [
+    "agafya_20"
+   ]
+  },
+  {
+   "what": "Adları deftere yazmak, numarayı Mila'ya vermek",
+   "now": "Roman'ın adı bir yerde daha yazılı kalır",
+   "why_not": "Bu kış kimseyi geri getirmez",
+   "scenes": [
+    "mila_25"
+   ]
+  },
+  {
+   "what": "Kartı Elin'e vermek",
+   "now": "Yabancı gazetede çıkar",
+   "why_not": "Kuzeyin Sesi “yabancı yalanı” diye yazar",
+   "scenes": [
+    "elin_26"
+   ]
+  },
+  {
+   "what": "Yuri'yi Km 64'te indirmek",
+   "now": "Köyünün yerine yürür",
+   "why_not": "Yalnızca Yuri için bir şey değişir",
+   "scenes": [
+    "yuri_ev_32"
+   ]
+  },
+  {
+   "what": "Vera'ya “Sakın gelmeyin” yazmak",
+   "now": "Karalanmış ulaşır",
+   "why_not": "Okunan tek kelime “gel”dir",
+   "scenes": [
+    "cevap_29"
+   ]
+  }
+ ],
+ "final": {
+  "scene": "end_son_kura",
+  "place": "Temra-2, akşam, kar",
+  "choices": [
+   "Onay",
+   "Red"
+  ],
+  "difference": "Onay: bakış Vera'da, şarkı yaklaşır. Red: bakış Misha'nın resminde, şarkı uzaklaşır.",
+  "after": "Karanlık, yalnızca “KM 64”. Damga sesi yok."
+ },
+ "cutscenes": {
+  "notes": "5-20 saniye, memurun gözünden, Boşluk ile geçilir. Kod ve sahne işi, başlanmadı.",
+  "list": [
+   {
+    "at": "kura_4",
+    "what": "Lokomotif vagonu alır, kırmızı arka lamba karda küçülür"
+   },
+   {
+    "at": "agafya_10",
+    "what": "Bankta oturan kadın kasketi görünce yavaşça ayağa kalkar"
+   },
+   {
+    "at": "kartpostal_12",
+    "what": "Bakış ikinci karta kayar"
+   },
+   {
+    "at": "vagon_16",
+    "what": "Fener kaloriferin arkasında durur, el kırmızı yünü çeker"
+   },
+   {
+    "at": "yuri_cam_21",
+    "what": "Camda üst üste çamlar ve afiş; nefes ikisini de örter"
+   },
+   {
+    "at": "mufettis_28",
+    "what": "Cetvel, bıçak, tek düz çizgi"
+   },
+   {
+    "at": "supurgeci_31",
+    "what": "Rüzgâr eser, güneşli sokak dalgalanır"
+   },
+   {
+    "at": "dosya_33",
+    "what": "Kasketli adam yürür, dönüp bakmaz; dosya bankta kalır"
+   },
+   {
+    "at": "end_son_kura",
+    "what": "Masaya bırakılan iki karne, sonra kalkan bakış"
+   }
+  ]
+ },
+ "waiting_for_code": [
+  "Olayların gün yerine yerle ve waits_for sırasıyla açılması; kalkış, rötar ve bekleme cezalarının kalkması",
+  "761-K vagonunun modeli, bağlanması, içi ve yolcuları",
+  "Yerleşim Hak Belgesi, Aile Bildirim Formu ve kartpostalın kapı masasında gerçek belge olması",
+  "Seyir defterinde yolcu adı ve karne numarası listesi",
+  "Mesai kartında ayrı “uğurlanan” satırı (şimdilik gün sonu notu)",
+  "Kabinde kalan eşyaların modelleri",
+  "Sektör-9'daki boyalı sokak, Yeni Şehir afişi",
+  "Ara sahneler",
+  "Final sahnesi, Vera ve Misha'nın modelleri; finalden sonra gazete ve sayım kartının gösterilmemesi",
+  "Kabindeki aile fotoğrafında yüzlerin finalden önce görünmemesi"
+ ]
+}

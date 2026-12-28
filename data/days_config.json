@@ -79,7 +79,7 @@
         29,
         35
       ],
-      "notes": "Gün 29: Sıkıyönetim Mührü. Gün 35: Son Makas (Yuri: 'Beni eve götürür müsün?'). Gün 29'dan itibaren 1. Kompartımanda askerler kalır; kullanılabilir ranza 14'e düşer (ctx.blocked_compartments = [1]).",
+      "notes": "Gün 29: Sıkıyönetim ve Vera'nın sorusu. Gün 35: son kura seferi (tek final). Gün 29'dan itibaren 1. Kompartımanda askerler kalır; kullanılabilir ranza 14'e düşer (ctx.blocked_compartments = [1]).",
       "scope_tier": "B_reduced"
     }
   ],

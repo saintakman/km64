@@ -126,7 +126,12 @@
     "Nadia Kova",
     "Viktor Salov",
     "Mila Orska",
-    "Yuri Demski"
+    "Yuri Demski",
+    "Roman Lunin",
+    "Agafya Lunin",
+    "Stepan Sorin",
+    "Ilka Sorin",
+    "Daria Sorin"
   ],
   "cities": [
     {
@@ -192,7 +197,7 @@
     {
       "id": "PL_SEVRAK_MINE",
       "name": "Sevrak-6 Maden İdaresi",
-      "workshop": "Kuyu 2 — Havalandırma Ekibi",
+      "workshop": "Sevrak-6 Vagon Bakım Deposu",
       "city_code": "SEVRAK-6",
       "type": "work"
     },

@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema_version": "1.0",
-  "notes": "35 günün seçimli sahneleri; biçimi encounters.json ile aynıdır. Hangi gün, nerede açılacağı campaign.json içindedir. Seçim koşulları: if, unless, stat (en az), below (en çok), aboard, owns. body satırı {text, if...} olabilir. switch son makasın yönüdür. end_* finallerdir."
+  "notes": "35 günün seçimli sahneleri; biçimi encounters.json ile aynıdır. Hangi gün, nerede açılacağı campaign.json içindedir. Seçim koşulları: if, unless, stat (en az), below (en çok), aboard, owns. body satırı {text, if...} olabilir. end_son_kura tek finaldir. Kura vagonları, izler ve baskılar için: yeni_sehir.json."
  },
  "nadia_2": {
   "start": {
@@ -381,8 +381,8 @@
   "start": {
    "title": "Oleg Brodek",
    "body": [
-    "Oleg Brodek kömür tozunun içinden gülüyor: ilk gün Temra'ya götürdüğün adam.",
-    "“Şef! Havalandırmayı onardık, iki gün çalıştı, bayrak çektiler, durdu. Gel, birahanede bir tek at. Ben ısmarlıyorum, borçla.”"
+    "Oleg Brodek bir vagonun altından çıkıyor, yağ içinde gülüyor: ilk gün Temra'ya götürdüğün adam.",
+    "“Şef! Freni onardık, iki gün tuttu, bayrak çektiler, bıraktı. Gel, birahanede bir tek at. Ben ısmarlıyorum, borçla.”"
    ],
    "choices": [
     {
@@ -871,7 +871,11 @@
   "ok": {
    "title": "Merkez",
    "body": [
-    "“İyi. Uyanık olduğun kaydedildi. Uyanık olmadığın zamanlar ayrıca kaydedilecek.” Müzik yarım kaldığı yerden değil, baştan başladı."
+    "“İyi. Uyanık olduğun kaydedildi. Uyanık olmadığın zamanlar ayrıca kaydedilecek.” Müzik yarım kaldığı yerden değil, baştan başladı.",
+    {
+     "text": "Sonra, kâğıttan okur gibi: “Kartpostal okumak yorucudur 761. Gözlerini yola sakla.”",
+     "if": "card_read"
+    }
    ],
    "choices": [
     {
@@ -1962,7 +1966,7 @@
    "title": "Boş kompartıman",
    "body": [
     "Yuri yastığını düzeltip indi mi, uyudu mu, göremedin. Ranzasında karnesi duruyor. İçinde pelür kâğıda bir karbon kopya.",
-    "“ÖZEL SEFER 761. 14 Şubat 1977. Yolcu: 41. Dönüş: yok.” Altında imza değil, kaşe var."
+    "“ÖZEL SEFER 761. 14 Şubat 1977. Yolcu: 41. Varış: Yeni Şehir. Dönüş: yok.” En altta, silik: “Yanlarına bir bavul almaları yeterlidir.”"
    ],
    "choices": [
     {
@@ -2014,7 +2018,8 @@
     {
      "text": "“Filmim sende mi hâlâ? Diş macunu.”",
      "if": "elin_film"
-    }
+    },
+    "Posta gözünde, alıcısı bulunamadığı için geri dönmüş bir kart duruyor: mavi panjur, kırmızı saksı. “Fotoğraf çekmem yasak,” diyor. “Çekilmiş bir fotoğrafı almam da yasak mı?”"
    ],
    "choices": [
     {
@@ -2033,6 +2038,15 @@
      "stats": {
       "humanity": 1
      }
+    },
+    {
+     "text": "Kartı ver",
+     "to": "card",
+     "stats": {
+      "humanity": 1,
+      "north_line_trust": 1
+     },
+     "flag": "card_out"
     },
     {
      "text": "Sizi Krasna'da kim karşılayacak?",
@@ -2078,6 +2092,17 @@
      "stats": {
       "humanity": 1
      }
+    }
+   ]
+  },
+  "card": {
+   "title": "Elin Marsh",
+   "body": [
+    "Kartı ters çeviriyor, okuyor, ağzını oynatmadan. Not defterinin yanık kapağının arasına koyuyor. “Alıcısı bulunmuş oldu,” diyor."
+   ],
+   "choices": [
+    {
+     "text": "İyi yolculuklar."
     }
    ]
   }
@@ -2147,142 +2172,6 @@
    "choices": [
     {
      "text": "Yola bak."
-    }
-   ]
-  }
- },
- "viktor_28": {
-  "needs": {
-   "aboard": "VIKTOR"
-  },
-  "start": {
-   "title": "Viktor Salov",
-   "body": [
-    "Üçüncü sınıf bir palto, kesik köşeli kart yok. Çantanın bileğinde bıraktığı iz duruyor.",
-    "“Bakanlık kaldırılmadı, birleştirildi. Biz birleşmedik. Sektör-9'a ‘göreve’ gidiyorum. Dönüş hanesi boş, sen bilirsin öyle kâğıtları.”"
-   ],
-   "choices": [
-    {
-     "text": "Çayın hâlâ fena değil diyecek misiniz?",
-     "to": "tea",
-     "if": "viktor_friend"
-    },
-    {
-     "text": "Çantada ne vardı?",
-     "to": "bag"
-    },
-    {
-     "text": "Yerinize geçin."
-    }
-   ]
-  },
-  "tea": {
-   "title": "Viktor Salov",
-   "body": [
-    "“En iyisi.” Bardağı iki eliyle tutuyor, artık öyle tutuyor. “Çantada barajın sigorta kâğıtları vardı memur. Patlamadan iki gün önce yenilenmiş. İki gün.” Bardağı geri veriyor. “Bunu herkese söyle.”"
-   ],
-   "choices": [
-    {
-     "text": "Söylerim.",
-     "flag": "insurance",
-     "stats": {
-      "humanity": 1,
-      "north_line_trust": 1
-     }
-    }
-   ]
-  },
-  "bag": {
-   "title": "Viktor Salov",
-   "body": [
-    "“Kâğıt.” Düşünüyor. “On dokuz yıl kâğıt taşıdım. Ağırlığından hepsini önemli sandım.”"
-   ],
-   "choices": [
-    {
-     "text": "İyi yolculuklar."
-    }
-   ]
-  }
- },
- "muhur_29": {
-  "start": {
-   "title": "Mühürlü vagon",
-   "body": [
-    "Arkaya bir vagon daha bağladılar: penceresiz, kurşun mühürlü, Sektör-9'a. Askerler 1 numaraya yerleşti.",
-    {
-     "text": "Kapı kolunda bir kâğıt parçası: “Km 64'te yirmi saniye dur. Gerisi bizden. M.”",
-     "unless": [
-      "mila_gone",
-      "mila_reported"
-     ]
-    },
-    "Vagonun içinden, düzenli aralıklarla, tık tık. İki, bir."
-   ],
-   "choices": [
-    {
-     "text": "Km 64'te dur",
-     "to": "stop",
-     "unless": [
-      "mila_gone",
-      "mila_reported"
-     ],
-     "stats": {
-      "north_line_trust": 2,
-      "suspicion": 2,
-      "humanity": 1
-     },
-     "flag": "wagon_opened"
-    },
-    {
-     "text": "Durma. Emir Sektör-9.",
-     "to": "go",
-     "stats": {
-      "state_trust": 2
-     },
-     "flag": "wagon_delivered"
-    },
-    {
-     "text": "Askerlere tıkırtıyı söyle",
-     "to": "tell",
-     "stats": {
-      "state_trust": 3,
-      "humanity": -2
-     },
-     "flag": "wagon_told"
-    }
-   ]
-  },
-  "stop": {
-   "title": "Km 64",
-   "body": [
-    "Yirmi saniye saydın. On ikincide kar gıcırdadı, on beşincide mühür kırıldı, on dokuzuncuda biri gövdeye avucuyla iki kere vurdu: git. Askerler kâğıt oynuyordu.",
-    "Vagon Sektör-9'a boş vardı. Kâğıtta “17 sandık” yazıyordu. Kimse saymadı, çünkü sayarsa eksik çıkacaktı."
-   ],
-   "choices": [
-    {
-     "text": "Yola devam."
-    }
-   ]
-  },
-  "go": {
-   "title": "Km 64",
-   "body": [
-    "Otuzla geçtin. Çamların arasında bir fener yandı, bekledi, söndü. Sektör-9'da kâğıt imzalandı: “17 sandık, tam.” Sandıklar yürüyerek indi."
-   ],
-   "choices": [
-    {
-     "text": "Yola devam."
-    }
-   ]
-  },
-  "tell": {
-   "title": "Başçavuş",
-   "body": [
-    "“Duymadım,” diyor. “Sen de duymadın.” Gidip vagonun duvarına dipçikle vuruyor. Tıkırtı kesiliyor. Sessizlik Sektör-9'a kadar sürüyor."
-   ],
-   "choices": [
-    {
-     "text": "Kabine dön."
     }
    ]
   }
@@ -2370,8 +2259,8 @@
   "start": {
    "title": "Süpürgeci",
    "body": [
-    "Sektör-9'un peronunu süpüren adam trenin sesini duyunca süpürgeyi bıraktı. Tamponlara, sonra üçüncü tekerleğe bakıyor.",
-    "“Üçüncü teker soğukta öter. Yağlamadılar mı hâlâ?” Kimse sana üçüncü tekeri söylememişti."
+    "Tel örgünün arkasında, projektörlerin altında güneşli bir sokak: mavi panjur, kırmızı saksı. Rüzgâr esince sokak titriyor. Yandan bakınca tahta, çivi, onların arkasında barakalar ve kuleler.",
+    "Peronu süpüren adam sokağa değil, üçüncü tekerleğe bakıyor. “Soğukta öter. Yağlamadılar mı hâlâ?” Kimse sana üçüncü tekeri söylememişti."
    ],
    "choices": [
     {
@@ -2389,6 +2278,10 @@
      "if": "notebook"
     },
     {
+     "text": "Şu sokak nedir?",
+     "to": "handle"
+    },
+    {
      "text": "Kolay gelsin."
     }
    ]
@@ -2399,6 +2292,10 @@
     "“Hayır.” Çok hızlı söylüyor. “Burada kimse bir şey tanımaz.” Süpürgeyi alıyor, aynı yeri bir daha süpürüyor."
    ],
    "choices": [
+    {
+     "text": "Şu sokak nedir?",
+     "to": "handle"
+    },
     {
      "text": "Kolay gelsin."
     }
@@ -2416,23 +2313,54 @@
      "stats": {
       "humanity": 2,
       "north_line_trust": 1
-     }
+     },
+     "to": "handle"
     }
    ]
   },
   "sixty": {
    "title": "Süpürgeci",
    "body": [
-    "Süpürge duruyor. Gözlerini kaldırmıyor. “İyi,” diyor. “Biri baktıkça orası var.” Sonra düdük çalıyor, adam sırasına giriyor. Sırtında ad değil, numara var: 761."
+    "Süpürge duruyor. Gözlerini kaldırmıyor. “İyi,” diyor. “Biri baktıkça orası var.” Sırtında ad değil, numara var: 761."
    ],
    "choices": [
     {
-     "text": "Kapıyı kapat.",
+     "text": "Şu sokak nedir?",
      "flag": "driver_met",
      "stats": {
       "humanity": 1,
       "north_line_trust": 1
-     }
+     },
+     "to": "handle"
+    }
+   ]
+  },
+  "handle": {
+   "title": "Süpürgeci",
+   "body": [
+    "Önlüğünün cebinden pirinç bir kapı kolu çıkarıyor. “Bir marangoz verdi. ‘Takacak kapı bulursan tak,’ dedi. Üç haftadır bakıyorum. Burada kapı yok.”"
+   ],
+   "choices": [
+    {
+     "text": "Neden bir şey yapmadınız?",
+     "to": "did",
+     "flag": "painted_city"
+    },
+    {
+     "text": "Kolay gelsin.",
+     "flag": "painted_city"
+    }
+   ]
+  },
+  "did": {
+   "title": "Süpürgeci",
+   "body": [
+    "Sana bakıyor. “Yaptım. Bir gece treni durdurdum, hepsini indirdim. Ertesi gece aynı kırk kişiyi başka bir memur götürdü. O geçiciydi. Sonra kurayla kalıcısını buldular.”",
+    "Süpürgeye dönüyor. “Hoş geldin.”"
+   ],
+   "choices": [
+    {
+     "text": "Trene dön."
     }
    ]
   }
@@ -2578,13 +2506,11 @@
    ],
    "choices": [
     {
-     "text": "Her şeyi ver",
+     "text": "Listeyi imzala",
      "to": "all",
      "stats": {
       "state_trust": 2
-     },
-     "strip": true,
-     "flag": "stripped"
+     }
     },
     {
      "text": "Kendi eşyanı ver, ötekileri sakla",
@@ -2609,7 +2535,7 @@
   "all": {
    "title": "Kabin",
    "body": [
-    "Sandık kapandı. Kabin ilk günkü gibi: ranza, soba, saat. Sana ait tek şey, raftaki tozun olmadığı yerler."
+    "Memur tek tek yazdı, hiçbirini almadı. “Toplayacak araç gelecek,” dedi. Araç kayıtlı değildi. Eşyalar yerinde duruyor, artık numaralı."
    ],
    "choices": [
     {
@@ -2735,42 +2661,50 @@
    "title": "Mila Orska",
    "body": [
     "Saçını kesmiş, gözlüğü yok. Yine de aynı duruyor: gidecek gibi.",
-    "“Yarın fırtına var, hat boş olacak. Km 64'teki kolu doğuya çevirirsen üç kilometre sonra bir makas daha var. Oradan sınır köprüsüne çıkılıyor. On yedi kişi bekliyor. Beklemeyi biliyorlar, merak etme.”"
+    {
+     "text": "“On iki isim oldu,” diyor. “Senin verdiğinle.”",
+     "if": "number_given"
+    }
    ],
    "choices": [
     {
-     "text": "Orada olacağım.",
-     "to": "yes",
+     "text": "Varnitsa'da ailem var.",
+     "to": "word",
+     "if": "number_given"
+    },
+    {
+     "text": "Varnitsa'da ailem var.",
+     "to": "sorry",
+     "unless": [
+      "number_given"
+     ]
+    },
+    {
+     "text": "Kendine dikkat et.",
+     "to": "bye"
+    }
+   ]
+  },
+  "word": {
+   "title": "Mila Orska",
+   "body": [
+    "Bir süre düşünüyor. “On gün sonra o tarafa giden bir tanıdığım var. Haber götürür. Kâğıtla değil, ağızla.”",
+    "Fazlasını söylemiyor. Elinden gelen bu."
+   ],
+   "choices": [
+    {
+     "text": "On gün.",
+     "flag": "mila_word",
      "stats": {
       "north_line_trust": 1
-     },
-     "flag": "promised"
-    },
-    {
-     "text": "Söz veremem.",
-     "to": "maybe"
-    },
-    {
-     "text": "Benim bir köyüm, bir de çocuğum var.",
-     "to": "home"
+     }
     }
    ]
   },
-  "yes": {
+  "sorry": {
    "title": "Mila Orska",
    "body": [
-    "Elini uzatıyor. İlk kez el sıkışıyorsunuz, eli de seninki gibi: yağ, buz, nasır. “Olmazsan da anlarız,” diyor. “Hat böyledir.”"
-   ],
-   "choices": [
-    {
-     "text": "Yarın."
-    }
-   ]
-  },
-  "maybe": {
-   "title": "Mila Orska",
-   "body": [
-    "“Söz istemedim. Saat verdim.”"
+    "“Orada kimsem yok,” diyor. “Olsa söylerdim. Ben isim topluyorum, insan değil.” İkincisini söylerken yüzüne bakmıyor."
    ],
    "choices": [
     {
@@ -2778,160 +2712,14 @@
     }
    ]
   },
-  "home": {
+  "bye": {
    "title": "Mila Orska",
    "body": [
-    "“Biliyorum. Varnitsa. Misha yedi yaşında, tren çiziyor.” Tehdit değil, sesinden belli. “Onlara da bilet yazdık. Trenin durursa, onlar da köprüde olacak.”"
+    "Elini uzatıyor. İlk kez el sıkışıyorsunuz, eli de seninki gibi: yağ, buz, nasır."
    ],
    "choices": [
     {
-     "text": "…",
-     "stats": {
-      "north_line_trust": 1
-     },
-     "flag": "family_ticket"
-    }
-   ]
-  }
- },
- "yuri_35": {
-  "needs": {
-   "aboard": "YURI"
-  },
-  "start": {
-   "title": "Yuri Demski",
-   "body": [
-    "Bavulu var. İlk kez. Küçük, köşeleri demirli, 77'den.",
-    "“Beni eve götürür müsün?”"
-   ],
-   "choices": [
-    {
-     "text": "Orada ev yok, Yuri.",
-     "to": "none"
-    },
-    {
-     "text": "Yol açıksa.",
-     "to": "yes",
-     "stats": {
-      "yuri_trust": 1
-     }
-    },
-    {
-     "text": "Bilmiyorum.",
-     "to": "dunno"
-    }
-   ]
-  },
-  "none": {
-   "title": "Yuri Demski",
-   "body": [
-    "“Ev taş değil ki evladım.” Bavulu kucağında, pencereye dönüyor. “Ben götür dedim. Var mı demedim.”"
-   ],
-   "choices": [
-    {
-     "text": "Kabine dön."
-    }
-   ]
-  },
-  "yes": {
-   "title": "Yuri Demski",
-   "body": [
-    "“Açık,” diyor. “Paslı ama açık. Rayı kimse kaldırmadı. Unuttular sanıyorlar, ben biri bilerek bıraktı diyorum.”"
-   ],
-   "choices": [
-    {
-     "text": "Kabine dön."
-    }
-   ]
-  },
-  "dunno": {
-   "title": "Yuri Demski",
-   "body": [
-    "“Bilmiyorum iyi laftır,” diyor. “On yıldır duymamıştım.”"
-   ],
-   "choices": [
-    {
-     "text": "Kabine dön."
-    }
-   ]
-  }
- },
- "final_switch": {
-  "start": {
-   "title": "Donmuş Makas #12",
-   "body": [
-    "Tipi yüzüne çarpıyor. Kol buz, elin yapışıyor. Önünde iki yol var: haritadaki ve öteki. Kulübede ışık yanıyor.",
-    "Telsiz arkada, açık kapıdan bağırıyor: “761, neden durdun? 761!”"
-   ],
-   "choices": [
-    {
-     "text": "Kolu bırak. Ana hat.",
-     "to": "main"
-    },
-    {
-     "text": "Doğuya çevir: sınır köprüsüne",
-     "to": "side",
-     "stat": {
-      "north_line_trust": 5
-     }
-    },
-    {
-     "text": "Doğuya çevir: Yuri'yi eve götür",
-     "to": "rust",
-     "aboard": "YURI",
-     "stat": {
-      "yuri_trust": 3,
-      "mystery_clues": 5
-     }
-    }
-   ]
-  },
-  "main": {
-   "title": "Ana hat",
-   "body": [
-    "Kol yerinde. Yirmi iki saniyede geçilen yerden bu gece de yirmi iki saniyede geçeceksin."
-   ],
-   "choices": [
-    {
-     "text": "Trene bin.",
-     "switch": "main_line"
-    },
-    {
-     "text": "Bir daha düşün",
-     "to": "start"
-    }
-   ]
-  },
-  "side": {
-   "title": "Yan hat",
-   "body": [
-    "Kol önce inat ediyor, sonra bir çığlıkla dönüyor. Pas karın üstüne dökülüyor, kırmızı. Makas dili öteki raya yapışıyor."
-   ],
-   "choices": [
-    {
-     "text": "Farları söndür, yürü.",
-     "switch": "side_line"
-    },
-    {
-     "text": "Kolu geri al",
-     "to": "start"
-    }
-   ]
-  },
-  "rust": {
-   "title": "Paslı hat",
-   "body": [
-    "İkiniz çekiyorsunuz kolu. Yetmiş iki yaşında adamın gücü bitmiyor. Makas dönüyor. Sağda, çamların arasında, on yıldır kimsenin geçmediği bir karanlık açılıyor.",
-    "“Yavaş,” diyor Yuri. “Çocuklar olurdu yolda.”"
-   ],
-   "choices": [
-    {
-     "text": "Yavaş.",
-     "switch": "rusted_line"
-    },
-    {
-     "text": "Kolu geri al",
-     "to": "start"
+     "text": "İyi geceler."
     }
    ]
   }
@@ -3023,234 +2811,1669 @@
    ]
   }
  },
- "end_investigation": {
+ "aile_formu_2": {
   "start": {
-   "title": "Soruşturma",
+   "title": "Aile Bildirim Formu",
+   "paper": true,
    "body": [
-    "Peronda bando yok. Dört muhafız var, biri çantanı taşıyor, nazikçe. Kabinin kapısında yeni bir memur, elinde bir mektup: köyden, ona yazılmış.",
-    "Göz göze geliyorsunuz. Bir şey söylemek istiyorsun, ne söyleneceğini biliyorsun: “Km 64'te yavaş geç.” Muhafız dirseğini tutuyor."
+    "Görev kâğıdının yanında bir form daha duruyor. Köye para yollayabilmek için doldurulurmuş.",
+    "Eşin adı: Vera. Çocuğun adı: Misha. Kayıtlı yer: Varnitsa. Meslek: atölye işçisi, manevra lokomotifi kullanır."
    ],
    "choices": [
     {
-     "text": "Devam",
-     "to": "p1"
+     "text": "İmzala",
+     "to": "done",
+     "flag": "family_form"
+    },
+    {
+     "text": "Arkasını çevir",
+     "to": "back"
     }
    ]
   },
-  "p1": {
-   "title": "Soruşturma",
+  "back": {
+   "title": "Arka yüz",
+   "paper": true,
    "body": [
-    "Oda sıcak. Masada bir dosya, kırk bir sayfa. “Adınız?” diye soruyorlar. Söylüyorsun. Yazıp üstünü çiziyorlar. “Öyle biri yok,” diyorlar, kaba değil, yardımcı olmak ister gibi.",
-    {
-     "text": "Bir ay sonra Sektör-9'da bir peronda süpürge veriyorlar. Yanındaki adam üçüncü tekerin sesini tanıyor. Konuşmuyorsunuz. Tren gelince ikiniz de aynı anda başınızı kaldırıyorsunuz.",
-     "if": "driver_met"
-    },
-    "Vera'nın üç mektubu geri dönüyor. Zarfın üstünde: “Alıcı bulunamadı. Hiç bulunmamıştır.”"
+    "Küçük puntoyla on iki madde. Hepsi aynı ağır dille yazılmış.",
+    "“7/b: Havale masrafı gönderene aittir.”",
+    "“7/c: Beyan olunan hane efradı, İş ve İskân Nizamnamesi'nin 4. maddesinde sayılan hizmetler bakımından müracaatını ifa etmiş addolunur.”",
+    "“7/ç: Mürekkebin rengi mavidir.”"
    ],
    "choices": [
     {
-     "text": "Son."
+     "text": "İmzala",
+     "to": "done",
+     "flag": "family_form"
+    }
+   ]
+  },
+  "done": {
+   "title": "Aile Bildirim Formu",
+   "body": [
+    "İmzan kâğıda biraz büyük geldi. Köye artık para gidebilir."
+   ],
+   "choices": [
+    {
+     "text": "Çantaya koy"
     }
    ]
   }
  },
- "end_going_home": {
+ "kura_4": {
   "start": {
-   "title": "Eve Dönüş",
+   "title": "761-K",
    "body": [
-    "Paslı hat çamların arasından geçiyor. Ağaçlar sıra sıra, aynı boyda. Tren onların arasından bir çocuğun saçını tarar gibi ilerliyor. Altıncı kilometrede ray bitiyor.",
-    "Kar düz. Altında sokaklar olduğunu ayağın söylüyor: burası sert, burası sert, burası ev."
+    "Trenin arkasına bayraklarla süslü bir vagon bağladılar. Üstünde yazıyor: 761-K. Bando çalıyor, davulcu üşüyor, tempo tutuyor.",
+    "Otuz sekiz kişi. Kapıya her ailenin yalnızca büyüğü geliyor, elinde iki kâğıt: Yol Fişi ve Yerleşim Hak Belgesi. Varış: Yeni Şehir. Dönüş hanesinde “gerekmez” yazıyor.",
+    "En önde genç bir adam var. “Roman Lunin. Evin anahtarını alınca annemi de aldıracağım. Damgayı düz basar mısınız? Çerçeveletecek.”"
    ],
    "choices": [
     {
-     "text": "Devam",
-     "to": "p1"
+     "text": "Düz bas",
+     "to": "straight",
+     "stats": {
+      "humanity": 1
+     }
+    },
+    {
+     "text": "Bas",
+     "to": "stamp"
+    },
+    {
+     "text": "Dönüş hanesi neden dolu değil?",
+     "to": "back"
     }
    ]
   },
-  "p1": {
-   "title": "Eve Dönüş",
+  "back": {
+   "title": "Roman Lunin",
    "body": [
-    "Temel taşlarının ortasında tek bir kulübe duruyor. Kapısı açık, sobası sıcak, masada iki bardak. Kimse yok. Yuri kimseyi aramıyor.",
-    "“Okul şurada,” diyor boşluğu gösterip. “Bizimki şu. Kapı doğuya bakardı.” Olmayan kapının önünde ayaklarını silkeliyor, giriyor."
+    "“Dolu ya,” diyor, gösteriyor. “Gerekmez yazıyor. İnsan evinden nereye döner?”"
    ],
    "choices": [
     {
-     "text": "Devam",
-     "to": "p2"
+     "text": "Düz bas",
+     "to": "straight",
+     "stats": {
+      "humanity": 1
+     }
+    },
+    {
+     "text": "Bas",
+     "to": "stamp"
     }
    ]
   },
-  "p2": {
-   "title": "Eve Dönüş",
+  "straight": {
+   "title": "Roman Lunin",
    "body": [
-    "Sabah olunca kar üstünde bir sıra ayak izi var, okula giden. Bir de dumanı tüten bir baca. Kabinde, saatin yanında, soldan üçüncü çocuk gülüyor: fotoğraf düz duruyor.",
+    "Kâğıdı ışığa tutuyor. “Cetvelle basmış gibi. Annem görünce ağlar şimdi buna.”"
+   ],
+   "choices": [
     {
-     "text": "Naneli bir kutunun içindeki film o bahar başka bir ülkede basıldı. Altında tek kelime vardı: Yelnitsa.",
+     "text": "Sıradaki.",
+     "to": "candy"
+    }
+   ]
+  },
+  "stamp": {
+   "title": "Roman Lunin",
+   "body": [
+    "Mürekkep biraz sola kaymış. Yine de teşekkür ediyor. Hepsi teşekkür ediyor."
+   ],
+   "choices": [
+    {
+     "text": "Sıradaki.",
+     "to": "candy"
+    }
+   ]
+  },
+  "candy": {
+   "title": "761-K",
+   "body": [
+    "Otuz sekiz damga. Son binen kadın cebine iki şeker koyuyor. “Çocuğun vardır.”",
+    "Son durakta vagon ayrılacak, askerî bir lokomotif onu kuzeye götürecek. Camlardan el sallıyorlar. Sen de sallıyorsun, neden sallamayasın."
+   ],
+   "choices": [
+    {
+     "text": "Kapıyı kapat.",
+     "flag": "candy"
+    }
+   ]
+  }
+ },
+ "viktor_6": {
+  "start": {
+   "title": "Viktor Salov",
+   "body": [
+    "Gişe memuru maaşının iki gündür eksik yattığını söylüyor. Kurayla gelen memurun adı çizelgede yokmuş. “İtiraz makamı yok.”",
+    "Arkadaki masada Viktor Salov oturuyor. Kâğıda bakıyor, cebinden kalemini çıkarıyor, tek satır yazıyor."
+   ],
+   "choices": [
+    {
+     "text": "Ne yazdınız?",
+     "to": "wrote"
+    },
+    {
+     "text": "Teşekkür ederim.",
+     "to": "thanks"
+    }
+   ]
+  },
+  "wrote": {
+   "title": "Viktor Salov",
+   "body": [
+    "“Adınızı. Yazılmayan adam eksik ödenir, yazılan adam tam. Dairede öğrendiğim tek şey bu.”"
+   ],
+   "choices": [
+    {
+     "text": "Teşekkür ederim.",
+     "to": "thanks"
+    }
+   ]
+  },
+  "thanks": {
+   "title": "Viktor Salov",
+   "body": [
+    "“Aile formunuz da bir çekmecede uyuyormuş, onu da öne aldırdım. Paranız köye daha çabuk gider.”",
+    "Gişe memuru farkı sayıyor, bu kez yüzüne bakarak. Salov karşılığında bir şey istemiyor. “Çayı şekersiz içerim,” diyor yalnızca."
+   ],
+   "choices": [
+    {
+     "text": "Aklımda tutarım.",
+     "gain": 20,
+     "flag": "viktor_helped"
+    }
+   ]
+  }
+ },
+ "kura_8": {
+  "start": {
+   "title": "761-K",
+   "body": [
+    "İkinci kura vagonu. Kırk kişi, bayraklar aynı bayraklar, ütülenmiş.",
+    "Marangoz Stepan Sorin, karısı Ilka, sekiz yaşında bir kız. Adamın bavulu küçüklüğüne göre ağır."
+   ],
+   "choices": [
+    {
+     "text": "Bavulu açar mısınız?",
+     "to": "bag"
+    },
+    {
+     "text": "Senin adın ne?",
+     "to": "daria"
+    },
+    {
+     "text": "Bas, geçsinler.",
+     "to": "go"
+    }
+   ]
+  },
+  "bag": {
+   "title": "Stepan Sorin",
+   "body": [
+    "Çamaşırların arasında, beze sarılı, parlatılmış pirinç bir kapı kolu.",
+    "“Evin kapısı devletten, kolu benden. Bir yerin bizim olduğunu elim bilsin istedim.”"
+   ],
+   "choices": [
+    {
+     "text": "Yasak listesinde kapı kolu yok.",
+     "to": "daria",
+     "stats": {
+      "humanity": 1
+     }
+    },
+    {
+     "text": "Kapatın, geçin.",
+     "to": "daria"
+    }
+   ]
+  },
+  "daria": {
+   "title": "Daria",
+   "body": [
+    "“Daria.” Ayakkabılarını gösteriyor. Bağının biri kopmuş, annesi yerine kırmızı yün geçirmiş. “Yeni Şehir'de ikisi de kırmızı olacak.”"
+   ],
+   "choices": [
+    {
+     "text": "Yakışmış.",
+     "to": "go"
+    },
+    {
+     "text": "Sıradaki.",
+     "to": "go"
+    }
+   ]
+  },
+  "go": {
+   "title": "761-K",
+   "body": [
+    "Kapı kapandı. Arkadaki vagondan şarkı geliyor. Sözlerini herkes biliyor, sen de biliyormuşsun."
+   ],
+   "choices": [
+    {
+     "text": "Yola."
+    }
+   ]
+  }
+ },
+ "agafya_10": {
+  "start": {
+   "title": "Yaşlı kadın",
+   "body": [
+    "Bekleme salonunun kapısında, kasketini görünce ayağa kalkmış. Elinde bir vesikalık, köşeleri parmak izinden yumuşamış.",
+    "“Oğlum sizin trenle gitti. İner inmez yazacaktı. O sözünü tutar. Gördünüz mü onu?”",
+    "Fotoğraftaki Roman Lunin. Damgasını sen basmıştın."
+   ],
+   "choices": [
+    {
+     "text": "Gördüm, iyiydi.",
+     "to": "fine"
+    },
+    {
+     "text": "Sorarım.",
+     "to": "ask",
+     "stats": {
+      "humanity": 1
+     }
+    },
+    {
+     "text": "…",
+     "to": "silent"
+    }
+   ]
+  },
+  "fine": {
+   "title": "Agafya Lunin",
+   "body": [
+    "“İyiydi,” diye tekrarlıyor, ezberler gibi. “Zayıf mıydı biraz?” Cevabı beklemeden yerine oturuyor. Posta öğleden sonra gelirmiş."
+   ],
+   "choices": [
+    {
+     "text": "Gişeye sor",
+     "to": "desk"
+    },
+    {
+     "text": "Trene dön."
+    }
+   ]
+  },
+  "ask": {
+   "title": "Agafya Lunin",
+   "body": [
+    "“Ben de sordum. Bana cevap vermediler, size verirler. Sizin kasketiniz var.”"
+   ],
+   "choices": [
+    {
+     "text": "Gişeye sor",
+     "to": "desk"
+    },
+    {
+     "text": "Trene dön."
+    }
+   ]
+  },
+  "silent": {
+   "title": "Agafya Lunin",
+   "body": [
+    "Fotoğrafı koynuna koyuyor. “Trende yüz çok, tabii,” diyor. Seni teselli ediyor."
+   ],
+   "choices": [
+    {
+     "text": "Gişeye sor",
+     "to": "desk"
+    },
+    {
+     "text": "Trene dön."
+    }
+   ]
+  },
+  "desk": {
+   "title": "Gişe",
+   "body": [
+    "“Lunin, Roman.” Memur kâğıda bakmıyor. “Vardı.” Nereye? “Vardığı yere.” Pencereyi indiriyor, camın arkasında durmaya devam ediyor."
+   ],
+   "choices": [
+    {
+     "text": "Trene dön.",
+     "flag": "asked_desk"
+    }
+   ]
+  }
+ },
+ "satir_11": {
+  "start": {
+   "title": "Görev kâğıdı",
+   "paper": true,
+   "body": [
+    "Bu sabah kâğıtta yeni bir satır var, ötekilerle aynı daktiloyla yazılmış:",
+    "“Yolcunun varışı, memurun görev alanı dışındadır.”",
+    {
+     "text": "Kimse kızmadı. Yalnızca, gişede sorduğunu biliyorlar.",
+     "if": "asked_desk"
+    }
+   ],
+   "choices": [
+    {
+     "text": "İmzala"
+    },
+    {
+     "text": "Kim ekledi bunu?",
+     "to": "who"
+    }
+   ]
+  },
+  "who": {
+   "title": "Görevli",
+   "body": [
+    "“Hangisini?” Kâğıda bakıyor. “O satır hep vardı.”"
+   ],
+   "choices": [
+    {
+     "text": "İmzala"
+    }
+   ]
+  }
+ },
+ "kartpostal_12": {
+  "start": {
+   "title": "Agafya Lunin",
+   "body": [
+    "Bugün sevinçli. “Geldi! Ben okuma bilmem. Siz okuyun, sesli okuyun.”",
+    "Kartın önünde mavi panjurlu bir pencere, içinde kırmızı saksı. Arkasında düzgün bir el yazısı: “Sevgili karıcığım, evimiz sıcak. Penceremiz güneye bakıyor. Yakında görüşürüz.”",
+    "Roman evli değildi."
+   ],
+   "choices": [
+    {
+     "text": "Yazdığı gibi oku",
+     "to": "asis"
+    },
+    {
+     "text": "“Sevgili anneciğim” diye oku",
+     "to": "mother",
+     "stats": {
+      "humanity": 1
+     }
+    }
+   ]
+  },
+  "asis": {
+   "title": "Agafya Lunin",
+   "body": [
+    "“Karıcığım mı?” Bir süre düşünüyor. “Evlenmiş demek. Haber verse darılmazdım.” Kartı katlamıyor, düz tutuyor."
+   ],
+   "choices": [
+    {
+     "text": "Kartı geri ver.",
+     "to": "second",
+     "flag": "card_read"
+    }
+   ]
+  },
+  "mother": {
+   "title": "Agafya Lunin",
+   "body": [
+    "“Anneciğim,” diyor senin sesinle. “Güneye bakıyormuş. Bizimki duvara bakardı.” Bir daha okutuyor. İkinci sefer daha kolay oluyor."
+   ],
+   "choices": [
+    {
+     "text": "Kartı geri ver.",
+     "to": "second",
+     "flag": "card_read"
+    }
+   ]
+  },
+  "second": {
+   "title": "Pazar tezgâhı",
+   "body": [
+    "Yandaki tezgâhta başka bir kadın bir kart tutuyor. Aynı pencere, aynı saksı. Ters çeviriyor. Aynı el yazısı, aynı cümle. O da gülümsüyor."
+   ],
+   "choices": [
+    {
+     "text": "Trene dön."
+    }
+   ]
+  }
+ },
+ "vagon_16": {
+  "start": {
+   "title": "Kenar hat",
+   "body": [
+    "761-K boş dönmüş, makas sahasının ucunda bekliyor. Zemini hortumla yıkamışlar, su buz tutmuş.",
+    "Camların içi de buzlu. Fenerini yakıp giriyorsun. Temizleyenler yalnızca yere bakmış."
+   ],
+   "choices": [
+    {
+     "text": "Kaloriferin arkası",
+     "to": "shoe"
+    },
+    {
+     "text": "Koltukların altı",
+     "to": "bench"
+    },
+    {
+     "text": "Geri dön."
+    }
+   ]
+  },
+  "shoe": {
+   "title": "Kalorifer",
+   "body": [
+    "Borunun arkasına bir çocuk ayakkabısı sıkışmış. Bağı kırmızı yün."
+   ],
+   "choices": [
+    {
+     "text": "Bağı çöz, cebine koy",
+     "to": "bench",
+     "flag": "red_yarn"
+    },
+    {
+     "text": "Yerinde bırak",
+     "to": "bench"
+    }
+   ]
+  },
+  "bench": {
+   "title": "Koltuğun altı",
+   "body": [
+    "Çocuk boyunda bir yere, çivi gibi bir şeyle kazınmış: “DARIA. 4 GECE.”",
+    "Son duraktan ötesi en çok bir gecelik yol."
+   ],
+   "choices": [
+    {
+     "text": "Kaplamanın arasına bak",
+     "to": "letter",
+     "flag": "daria_seen"
+    }
+   ]
+  },
+  "letter": {
+   "title": "Tahta kaplama",
+   "body": [
+    "Arada katlanmış bir kâğıt. “Anne, burada ev yok. Bize dediler ki önce” Cümle orada bitiyor. Kâğıdın geri kalanı boş."
+   ],
+   "choices": [
+    {
+     "text": "Al",
+     "to": "out",
+     "flag": "roman_letter"
+    },
+    {
+     "text": "Yerine koy",
+     "to": "out"
+    }
+   ]
+  },
+  "out": {
+   "title": "Kenar hat",
+   "body": [
+    "Dışarı çıkınca feneri söndürmeyi unutmuşsun. Bekçi ışığa değil, karda bıraktığın izlere bakıyor."
+   ],
+   "choices": [
+    {
+     "text": "Trene dön."
+    }
+   ]
+  }
+ },
+ "kura_17": {
+  "start": {
+   "title": "761-K",
+   "body": [
+    "Aynı vagon, yeni bayraklar. Bando küçülmüş: bir davul, bir trompet. Otuz dokuz kişi.",
+    "Bir kadın damgadan sonra elini bırakmıyor. “Ömrünüz uzun olsun.”"
+   ],
+   "choices": [
+    {
+     "text": "Sizin de.",
+     "to": "wave"
+    },
+    {
+     "text": "…",
+     "to": "wave"
+    },
+    {
+     "text": "Gitmeyin.",
+     "to": "whisper",
+     "if": "daria_seen"
+    }
+   ]
+  },
+  "whisper": {
+   "title": "Kadın",
+   "body": [
+    "“Neden?” Sen cevabı ararken gözü kasketine kayıyor. “Siz gördünüz de mi konuşuyorsunuz?” Görmedin. Kadın çocuğunu alıp biniyor."
+   ],
+   "choices": [
+    {
+     "text": "…",
+     "to": "wave",
+     "stats": {
+      "humanity": 1
+     }
+    }
+   ]
+  },
+  "wave": {
+   "title": "761-K",
+   "body": [
+    "Cebindeki şeker bugün ağırlık yapıyor.",
+    "Camlardan el sallıyorlar."
+   ],
+   "choices": [
+    {
+     "text": "El salla"
+    },
+    {
+     "text": "Başını çevir"
+    }
+   ]
+  }
+ },
+ "oleg_17": {
+  "start": {
+   "title": "Oleg Brodek",
+   "body": [
+    "Vagonun altından çıkıyor, ellerini siliyor. Bezi elinden kirli.",
+    "“Buna su basmamışlar şef. Uzun yola giden vagona su basılır. Unutmuşlardır.”"
+   ],
+   "choices": [
+    {
+     "text": "Unutmuşlardır.",
+     "to": "forgot"
+    },
+    {
+     "text": "Hep mi unutuyorlar?",
+     "to": "always"
+    }
+   ]
+  },
+  "forgot": {
+   "title": "Oleg Brodek",
+   "body": [
+    "“Yazdım kâğıda. ‘Su: yok.’ Biri altına ‘gerekmez’ yazmış.” Omuz silkiyor. “Kısa yoldur belki.”"
+   ],
+   "choices": [
+    {
+     "text": "Kolay gelsin, Oleg."
+    }
+   ]
+  },
+  "always": {
+   "title": "Oleg Brodek",
+   "body": [
+    "Bezi katlıyor, cebine koyuyor, çıkarıp bir daha katlıyor. “Ben tekere bakarım şef. Teker iyi.”"
+   ],
+   "choices": [
+    {
+     "text": "Kolay gelsin, Oleg."
+    }
+   ]
+  }
+ },
+ "tutanak_18": {
+  "start": {
+   "title": "Tutanak",
+   "paper": true,
+   "body": [
+    "“761-K sayılı vagon tarafımca görülmüş, boş ve temiz bulunmuştur.” Altında adın yazılı, imza yeri açık.",
+    "Tarih dün değil, vagona girdiğin gün."
+   ],
+   "choices": [
+    {
+     "text": "İmzala",
+     "to": "sign"
+    },
+    {
+     "text": "Kâğıdı geri it",
+     "to": "wait"
+    }
+   ]
+  },
+  "wait": {
+   "title": "Tutanak",
+   "body": [
+    "Sefer başlamadı. Kimse gelmedi, kimse sormadı. Ertesi sabah aynı kâğıt aynı yerdeydi, tarihi düzeltilmişti: bugün."
+   ],
+   "choices": [
+    {
+     "text": "İmzala",
+     "to": "sign"
+    }
+   ]
+  },
+  "sign": {
+   "title": "Tutanak",
+   "body": [
+    "“Temizdi,” dedi görevli mürekkebi üflerken. “Buz tutmuştu, ama temizdi.”"
+   ],
+   "choices": [
+    {
+     "text": "Kabine dön.",
+     "stats": {
+      "state_trust": 1
+     }
+    }
+   ]
+  }
+ },
+ "cevap_18": {
+  "start": {
+   "title": "Vera'ya mektup",
+   "body": [
+    "Üç satır yazdın: kar, soba, Misha'nın çizdiği ev.",
+    "Kâğıtta bir satırlık yer var."
+   ],
+   "choices": [
+    {
+     "text": "“Kuraya acele etmeyin” diye ekle",
+     "to": "add",
+     "flag": "letter_warned",
+     "stats": {
+      "humanity": 1
+     }
+    },
+    {
+     "text": "“Sizi öperim” yaz, kapat",
+     "to": "close"
+    }
+   ]
+  },
+  "add": {
+   "title": "Vera'ya mektup",
+   "body": [
+    "Cümleyi sona değil, ortaya yazdın. Ortada daha az göze batar sandın. Sonuna da “sizi öperim” koydun."
+   ],
+   "choices": [
+    {
+     "text": "Zarfı kapat."
+    }
+   ]
+  },
+  "close": {
+   "title": "Vera'ya mektup",
+   "body": [
+    "Zarf ince. Tartsalar yalnızca kâğıt çıkar."
+   ],
+   "choices": [
+    {
+     "text": "Zarfı kapat."
+    }
+   ]
+  }
+ },
+ "agafya_20": {
+  "start": {
+   "title": "Agafya Lunin",
+   "body": [
+    "Aynı bankta. Kartı cam çerçeveye koymuş, dizinde tutuyor.",
+    "Cebinde oğlunun yarım mektubu var."
+   ],
+   "choices": [
+    {
+     "text": "Mektubu ona oku",
+     "to": "read",
+     "stats": {
+      "humanity": 2,
+      "suspicion": 1
+     },
+     "flag": "agafya_told"
+    },
+    {
+     "text": "Bir şey söyleme",
+     "to": "keep"
+    }
+   ]
+  },
+  "read": {
+   "title": "Agafya Lunin",
+   "body": [
+    "“Anne, burada ev yok. Bize dediler ki önce”",
+    "“Önce ne?” diyor. Kâğıdı çeviriyorsun, arkası boş.",
+    "Mektubu alıyor, katlıyor, koynuna koyuyor. Çerçeveyi bankta bırakıyor. Gişede ona “kayıt yok” diyecekler."
+   ],
+   "choices": [
+    {
+     "text": "Trene dön."
+    }
+   ]
+  },
+  "keep": {
+   "title": "Agafya Lunin",
+   "body": [
+    "“Güneye bakıyormuş penceresi,” diyor. Sana artık her gün aynı cümleyi söylüyor. Sen de her gün ilk kez duymuş gibi yapıyorsun."
+   ],
+   "choices": [
+    {
+     "text": "Trene dön."
+    }
+   ]
+  }
+ },
+ "yuri_cam_21": {
+  "needs": {
+   "aboard": "YURI"
+  },
+  "start": {
+   "title": "Yuri Demski",
+   "body": [
+    "Km 64. Yuri koridorda, pencerenin önünde. Camda iki görüntü üst üste: dışarıda çamlar, içeride arkasındaki afiş. Mavi panjur, kırmızı saksı. “Yanınıza bir bavul almanız yeterlidir.”",
+    "Uzun uzun bakıyor. Dışarıya mı, afişe mi, belli değil.",
+    "“Bir bavul,” diyor. “Hâlâ bir bavul mu diyorlar?”"
+   ],
+   "choices": [
+    {
+     "text": "Ne demek istediniz?",
+     "to": "ask"
+    },
+    {
+     "text": "Yanında dur",
+     "to": "stand",
+     "stats": {
+      "yuri_trust": 1
+     }
+    }
+   ]
+  },
+  "ask": {
+   "title": "Yuri Demski",
+   "body": [
+    "Paltosunu ilikliyor. “Hiç evladım. Ben o akşam sobayı söndürmemiştim. Onu düşünüyorum.”"
+   ],
+   "choices": [
+    {
+     "text": "Kabine dön."
+    }
+   ]
+  },
+  "stand": {
+   "title": "Yuri Demski",
+   "body": [
+    "Nefesi camı buğulandırıyor, iki görüntü de gidiyor. Km 64 geçiyor. Koluyla silmiyor."
+   ],
+   "choices": [
+    {
+     "text": "Kabine dön."
+    }
+   ]
+  }
+ },
+ "viktor_23": {
+  "needs": {
+   "aboard": "VIKTOR"
+  },
+  "start": {
+   "title": "Viktor Salov",
+   "body": [
+    "Çayını şekersiz içiyor. Bardağı bırakınca cebinden iki zarf çıkarıyor, dizinde düzeltiyor. Senin Vera'ya yazdıkların.",
+    "“Eşinizin yazısı sizinkinden güzel. Merak etmeyin, biz mektup silmeyiz memur. Kısaltırız.”"
+   ],
+   "choices": [
+    {
+     "text": "Kim okuyor bunları?",
+     "to": "who"
+    },
+    {
+     "text": "Neden bana gösteriyorsunuz?",
+     "to": "why"
+    },
+    {
+     "text": "Çayınız soğuyor.",
+     "to": "tea"
+    }
+   ]
+  },
+  "who": {
+   "title": "Viktor Salov",
+   "body": [
+    "“Yirmi yaşında bir kız. İyi çocuktur. Bazılarında ağlıyor, sonra kısaltıyor.”"
+   ],
+   "choices": [
+    {
+     "text": "Çayınız soğuyor.",
+     "to": "tea"
+    }
+   ]
+  },
+  "why": {
+   "title": "Viktor Salov",
+   "body": [
+    "“Bir daha yazarken yer kaybetmeyin diye.” Bunu dostça söylüyor. Belki de dostça."
+   ],
+   "choices": [
+    {
+     "text": "Çayınız soğuyor.",
+     "to": "tea"
+    }
+   ]
+  },
+  "tea": {
+   "title": "Viktor Salov",
+   "body": [
+    "Zarfları cebine, kalemin yanına koyuyor.",
+    {
+     "text": "Maaşını düzelten kalem.",
+     "if": "viktor_helped"
+    }
+   ],
+   "choices": [
+    {
+     "text": "İyi geceler.",
+     "flag": "letters_shown"
+    }
+   ]
+  }
+ },
+ "kura_24": {
+  "start": {
+   "title": "761-K",
+   "body": [
+    "Kırk kişi. Bando yok, hoparlörden bando sesi geliyor. Plak bir yerde atlıyor, kimse bakmıyor.",
+    "Tahta valizli genç bir öğretmen damgayı beklerken soruyor: “Orada okul varmış, doğru mu?”"
+   ],
+   "choices": [
+    {
+     "text": "Doğru.",
+     "to": "yes"
+    },
+    {
+     "text": "Bilmiyorum.",
+     "to": "dunno"
+    },
+    {
+     "text": "Gitmeyin.",
+     "to": "whisper",
+     "if": "daria_seen"
+    }
+   ]
+  },
+  "yes": {
+   "title": "Öğretmen",
+   "body": [
+    "Gözünü senden ayırmadan dinliyor. Bir kelimeyi bu kadar uzun dinlemek zor. “Teşekkür ederim,” diyor."
+   ],
+   "choices": [
+    {
+     "text": "Bas."
+    }
+   ]
+  },
+  "dunno": {
+   "title": "Öğretmen",
+   "body": [
+    "Gözünü senden ayırmadan dinliyor. “Dürüst cevap,” diyor. Yine de biniyor. Valizinde tebeşir varmış."
+   ],
+   "choices": [
+    {
+     "text": "Bas."
+    }
+   ]
+  },
+  "whisper": {
+   "title": "Öğretmen",
+   "body": [
+    "Gözünü senden ayırmadan dinliyor. Sonra valizini yere bırakıyor, eldivenini arar gibi yapıyor, sıradan çıkıyor.",
+    "Görevli yedek listeden bir ad okuyor. Kırk kişi."
+   ],
+   "choices": [
+    {
+     "text": "Bas.",
+     "flag": "one_stayed",
+     "stats": {
+      "humanity": 1,
+      "suspicion": 1
+     }
+    }
+   ]
+  }
+ },
+ "mila_25": {
+  "start": {
+   "title": "Mila Orska",
+   "body": [
+    "Kucağında paketler var. Bu kez paket uzatmıyor, bir isim söylüyor: “Roman Lunin.”",
+    "“Bindiği günü ve karne numarasını istiyorum. Birinin kaybolduğunu kanıtlamak için önce orada olduğunu kanıtlamam gerek.”"
+   ],
+   "choices": [
+    {
+     "text": "Yeni Şehir'de ne var?",
+     "to": "what"
+    },
+    {
+     "text": "Seyir defterini aç",
+     "to": "book"
+    }
+   ]
+  },
+  "what": {
+   "title": "Mila Orska",
+   "body": [
+    "Başını sallıyor. “Bilmiyorum. Elimde on bir isim var, hepsi bu.”"
+   ],
+   "choices": [
+    {
+     "text": "Seyir defterini aç",
+     "to": "book"
+    }
+   ]
+  },
+  "book": {
+   "title": "Seyir defteri",
+   "body": [
+    "Dördüncü gün. “Lunin R. · KV 41-2207.” Yanına kendi yazınla düşmüşsün: “38 kişi. Hava güzel.”"
+   ],
+   "choices": [
+    {
+     "text": "Numarayı ver",
+     "to": "give",
+     "flag": "number_given",
+     "stats": {
+      "north_line_trust": 1,
+      "suspicion": 1,
+      "humanity": 1
+     }
+    },
+    {
+     "text": "Bakmadım.",
+     "to": "no",
+     "flag": "number_seen"
+    },
+    {
+     "text": "…",
+     "to": "no",
+     "flag": "number_seen"
+    }
+   ]
+  },
+  "give": {
+   "title": "Mila Orska",
+   "body": [
+    "Yazmıyor, iki kere tekrarlıyor. “On iki,” diyor sonra. İsimleri sayıyor."
+   ],
+   "choices": [
+    {
+     "text": "Trene dön."
+    }
+   ]
+  },
+  "no": {
+   "title": "Mila Orska",
+   "body": [
+    "“Bakmadığını duydum,” diyor. Paketi uzatıyor. “Al bari, görenler alışveriş sansın.” Numarayı artık biliyorsun."
+   ],
+   "choices": [
+    {
+     "text": "Trene dön."
+    }
+   ]
+  }
+ },
+ "numara_27": {
+  "start": {
+   "title": "Karne",
+   "paper": true,
+   "body": [
+    "Sıradan bir işçi. Fişi doğru, tarihi doğru, fotoğraf kendisi.",
+    "Karne numarası: KV 41-2207."
+   ],
+   "choices": [
+    {
+     "text": "Seyir defterini aç",
+     "to": "book"
+    },
+    {
+     "text": "Onayla",
+     "to": "stamp"
+    }
+   ]
+  },
+  "book": {
+   "title": "Seyir defteri",
+   "body": [
+    "Dördüncü gün. “Lunin R. · KV 41-2207.”",
+    {
+     "text": "Mila için baktığın satır.",
      "if": [
-      "film_kept"
+      "number_given"
      ]
     },
     {
-     "text": "Elin Marsh'ın gazetesi o bahar tek kelimelik bir manşet attı: Yelnitsa.",
+     "text": "Mila için baktığın satır.",
      "if": [
-      "film_out"
+      "number_seen"
      ]
     },
-    "Yirmi iki saniyede geçilen yerde bir tren duruyor. Kimse onu geri çekmeye gelmedi. Gelseler haritaya bakacaklardı."
+    "Fotoğraf başka, isim başka, numara aynı."
    ],
    "choices": [
     {
-     "text": "Son."
-    }
-   ]
-  }
- },
- "end_open_carriage": {
-  "start": {
-   "title": "Açık Vagon",
-   "body": [
-    "Farlar sönük. Üçüncü kilometrede ikinci makas, elle, karanlıkta. Çamlar seyreliyor, bir köprünün demirleri görünüyor. On yedi kişi rayın iki yanında duruyor, kıpırdamadan, ağaç sanılsın diye.",
-    "Mila sayıyor. Bu kez inerken de sayıyor."
-   ],
-   "choices": [
-    {
-     "text": "Devam",
-     "to": "p1"
+     "text": "Bu karneyi ne zaman aldın?",
+     "to": "when"
     }
    ]
   },
-  "p1": {
-   "title": "Açık Vagon",
+  "when": {
+   "title": "İşçi",
    "body": [
+    "“Dün verdiler. Eskisi boşa çıkmış, öyle dediler.” Karnesine bakıyor. “Numara boşa çıkar mı?”"
+   ],
+   "choices": [
     {
-     "text": "On sekizinci bir kadın, on dokuzuncu bir çocuk. Çocuğun elinde bir resim: tren, içinde boyu vagondan uzun bir adam. “Kısaymışsın,” diyor Misha.",
-     "if": "family_ticket"
+     "text": "Onayla",
+     "to": "stamp"
     },
     {
-     "text": "Vera'ya bir mektup yazıyorsun, zarfın üstüne köyün adını, yalnızca adını. Mila cebine koyuyor. “Gidiyor,” diyor. “Yavaş gidiyor.”",
-     "unless": "family_ticket"
+     "text": "Geç otur.",
+     "to": "stamp"
+    }
+   ]
+  },
+  "stamp": {
+   "title": "Kapı masası",
+   "body": [
+    "Belgesi geçerli. Adamın bir suçu yok. Teşekkür ediyor."
+   ],
+   "choices": [
+    {
+     "text": "Sıradaki.",
+     "flag": "number_reused"
+    }
+   ]
+  }
+ },
+ "mufettis_28": {
+  "start": {
+   "title": "Müfettiş",
+   "body": [
+    "Seyir defterini istiyor. Bağırmıyor. Dördüncü güne kadar sayfa sayfa çeviriyor.",
+    "Cetvelini koyuyor, bıçağını çıkarıyor, sayfayı tek düz çizgiyle kesiyor. “Fazla sayfa ağırlık yapar.”"
+   ],
+   "choices": [
+    {
+     "text": "O sayfada ne vardı?",
+     "to": "what"
     },
-    "Köprünün ortasında tren duruyor. Ötesinde ray var, onların rayı, dört parmak daha geniş. Buradan sonra yürünüyor.",
-    "Sandalyene son kez oturuyorsun. Radyoda müzik yok, sobada köz var. Kapıyı açık bırakıyorsun: içerisi biraz daha ısınsın diye değil, soğusun diye de değil. Açık dursun diye."
+    {
+     "text": "…",
+     "to": "gone"
+    }
+   ]
+  },
+  "what": {
+   "title": "Müfettiş",
+   "body": [
+    "Sayfayı katlayıp cebine koyuyor. “Hangi sayfada?”"
    ],
    "choices": [
     {
-     "text": "Son."
+     "text": "…",
+     "to": "gone"
+    }
+   ]
+  },
+  "gone": {
+   "title": "Seyir defteri",
+   "body": [
+    "Defter kapanınca eksik belli olmuyor. Yalnızca kapak biraz erken geliyor.",
+    {
+     "text": "Roman'ın adı bir yerde daha yazılı.",
+     "if": "number_given"
+    }
+   ],
+   "choices": [
+    {
+     "text": "Kabine dön.",
+     "flag": "page_cut"
     }
    ]
   }
  },
- "end_golden_ticket": {
+ "oleg_28": {
   "start": {
-   "title": "Altın Bilet",
+   "title": "Oleg Brodek",
    "body": [
-    "Çantanda bin iki yüz rubleden fazlası var ve hiçbiri maaş değil. Sabah istifa dilekçesini yazıyorsun, tek satır. Memur okuyor, saatine bakıyor, senin saatine. “Güzel saat,” diyor. Saat onda kalıyor.",
-    "Bilet gişesinde “güney” diyorsun. Gişedeki kadın yüzüne bakmadan: “Güney nereye?” İlk kez kimse sana nereye gideceğini söylememiş."
+    "Çayını senin basamağında içiyor. Bugün hiçbir şey olmadı. Dün de olmamıştı.",
+    "“Eskiden her şeyi sorardın şef. Kaç gündür sormuyorsun.”"
    ],
    "choices": [
     {
-     "text": "Devam",
-     "to": "p1"
+     "text": "Teker nasıl?",
+     "to": "wheel"
+    },
+    {
+     "text": "…",
+     "to": "wheel"
     }
    ]
   },
-  "p1": {
-   "title": "Altın Bilet",
+  "wheel": {
+   "title": "Oleg Brodek",
    "body": [
-    "Varnitsa'da sobanın borusu yeni, Misha'nın çizmeleri yeni, Vera'nın bakışı eski. “Nereden bu?” diye soruyor. “Trenden,” diyorsun. Doğru.",
-    "O gece Sevrak-6'da bir depo yanıyor. Kaçak geçirdiğin sandıkların nereye gittiğini hiç sormamıştın. Radyo söylüyor, sen kapatıyorsun. Müzik zaten yasaktı."
+    "“Teker iyi,” diyor. Bardağı geri verirken bırakmıyor bir an. “Sen?”"
    ],
    "choices": [
     {
-     "text": "Son."
+     "text": "İyi."
     }
    ]
   }
  },
- "end_backfired_mercy": {
+ "takdir_29": {
   "start": {
-   "title": "Ters Tepen Merhamet",
+   "title": "TAKDİR BELGESİ",
+   "paper": true,
    "body": [
-    "Son garda duman var. Adlarını hatırlıyorsun: kâğıtlarında bir harf yanlıştı, elleri üşüyordu, bindirdin. İki kere bindirdin.",
-    "Belki onlardı, belki değildi. Gazete onlardı diyor, gazete hep birileriydi der. Ama bu kez sen de sayıyorsun."
+    "“Sefer 761 memuru, defterini sade tutması nedeniyle takdir edilmiştir.”",
+    "Çerçeve ayrıca gelecekmiş."
    ],
    "choices": [
     {
-     "text": "Devam",
-     "to": "p1"
-    }
-   ]
-  },
-  "p1": {
-   "title": "Ters Tepen Merhamet",
-   "body": [
-    "Sokağa çıkma yasağı ilan ediliyor. Tren boş kalkıyor, ışıkları açık. Merkez soruyor: “761, uyanık mısın?”",
-    "Uyanıksın. Otuz beş gün boyunca iyi kalpli olduğunu düşünmüştün. Belki öyleydin. Kış bununla ilgilenmiyor."
-   ],
-   "choices": [
+     "text": "Çekmeceye koy"
+    },
     {
-     "text": "Son."
+     "text": "Duvara as"
     }
    ]
   }
  },
- "end_merit": {
+ "cevap_29": {
   "start": {
-   "title": "Liyakat",
+   "title": "Vera'ya cevap",
    "body": [
-    "Tören salonu, kırmızı masa, su bardağı. Yoldaş Makarov'un eli kuru ve sıcak. Demiryolcu çocuğu; elini sıkarken nasırına bakıyor, bir an gerçek bir şey söyleyecek gibi oluyor.",
-    "“Uyanık yurttaş,” diyor onun yerine. Madalyayı takıyorlar. İğnesi ceketi geçiyor."
+    "“Biz de yazılalım mı?”",
+    "Köyde telefon yok. İzin kâğıdın hattın dışına çıkmıyor. Elindeki tek yol, okunan bir mektup."
    ],
    "choices": [
     {
-     "text": "Devam",
-     "to": "p1"
+     "text": "“Sakın gelmeyin” yaz",
+     "to": "dont",
+     "flag": "reply_dont"
+    },
+    {
+     "text": "“Her şey yolunda, bekleyin” yaz",
+     "to": "wait",
+     "flag": "reply_wait"
+    },
+    {
+     "text": "Yazma",
+     "to": "none",
+     "flag": "reply_none"
     }
    ]
   },
-  "p1": {
-   "title": "Liyakat",
+  "dont": {
+   "title": "Vera'ya cevap",
    "body": [
-    "Vera gazeteden kesip duvara asıyor. Misha fotoğrafa bakıyor: “Gülmüyorsun.” Terfi geliyor: Merkez, telsiz odası, gece vardiyası. Sıcak, penceresiz.",
-    "İlk gece yeni memura soruyorsun: “761. Uyanık mısın?” Uzun bir sessizlik. Sonra genç bir ses: “Km 64'te neden yavaşlıyoruz efendim?”",
-    "Formda o soruya ayrılmış yer yok. “Zemin yumuşak,” diyorsun."
+    "İki kelime. Üstünü çizmedin, altını çizdin. Sonra altını çizdiğine pişman oldun: göze batar."
    ],
    "choices": [
     {
-     "text": "Son."
+     "text": "Zarfı kapat."
+    }
+   ]
+  },
+  "wait": {
+   "title": "Vera'ya cevap",
+   "body": [
+    "Düzgün bir cümle oldu. Kimsenin kısaltmasına gerek yok."
+   ],
+   "choices": [
+    {
+     "text": "Zarfı kapat."
+    }
+   ]
+  },
+  "none": {
+   "title": "Kabin",
+   "body": [
+    "Kâğıt masada boş kaldı. Sabaha kadar ışığı söndürmedin, belki bir cümle bulursun diye."
+   ],
+   "choices": [
+    {
+     "text": "Işığı kıs."
     }
    ]
   }
  },
- "end_endless_shift": {
+ "kura_30": {
   "start": {
-   "title": "Sonsuz Vardiya",
+   "title": "761-K",
    "body": [
-    "Sabah 07:10. Soba sönmüş, su donmuş, tarife asılmış. Otuz altıncı gün, birinci gün gibi başlıyor: kapının karşısında bir görev kâğıdı.",
-    "Peronda beş kişi. Tarih, isim, güzergâh. Bir adamın fişi dünün. “Yarın gelirsin,” diyorsun, duyunca kendi sesini tanımıyorsun."
+    "Pencereleri boyamışlar, kapıyı dışarıdan mühürlemişler. Bando sesi de yok. Otuz yedi kişi.",
+    "İkisi gelmek istemediğini söylüyor. Kâğıtları tam."
    ],
    "choices": [
     {
-     "text": "Devam",
-     "to": "p1"
+     "text": "Kâğıtlarına bak",
+     "to": "viktor"
+    },
+    {
+     "text": "Gelmek istemiyorlar, dedi.",
+     "to": "tell",
+     "stats": {
+      "humanity": 1
+     }
     }
    ]
   },
-  "p1": {
-   "title": "Sonsuz Vardiya",
+  "tell": {
+   "title": "Başçavuş",
    "body": [
-    "Km 64, hız otuz. Yirmi iki saniye. Çamlar bu yıl biraz daha uzun.",
+    "“İstemek hanesi yok formda,” diyor, bakıp doğruladıktan sonra. “Tarih doğru mu? Doğru. İsim doğru mu?”"
+   ],
+   "choices": [
     {
-     "text": "Duvardaki fotoğrafta güneş var. Soldan üçüncü çocuk eğri duruyor yine.",
+     "text": "Doğru.",
+     "to": "viktor"
+    }
+   ]
+  },
+  "viktor": {
+   "title": "Viktor Salov",
+   "body": [
+    "Sıranın ortasında Viktor Salov var. Kesik köşeli kart yok. Elinde Yerleşim Hak Belgesi.",
+    "“Kura bana da çıktı memur. Girmediğim bir kura.” Biletini uzatıyor. “Basın. Siz basmazsanız sabah başkası basar. Bizim dairede buna süreklilik denir.”"
+   ],
+   "choices": [
+    {
+     "text": "Bas",
+     "to": "gloves"
+    },
+    {
+     "text": "Çantanızda ne vardı?",
+     "to": "bag"
+    },
+    {
+     "text": "Listeye nasıl girdiniz?",
+     "to": "why"
+    }
+   ]
+  },
+  "why": {
+   "title": "Viktor Salov",
+   "body": [
+    "“Listeler bizim odada yapılırdı,” diyor. Cevap değil. Biletini düzeltiyor."
+   ],
+   "choices": [
+    {
+     "text": "Bas",
+     "to": "gloves"
+    }
+   ]
+  },
+  "bag": {
+   "title": "Viktor Salov",
+   "body": [
+    "Gülümsüyor. “Barajın sigorta kâğıtları. Patlamadan iki gün önce yenilenmiş. İki gün.” Sesini alçaltmıyor. “Artık herkese söyleyebilirsiniz.”"
+   ],
+   "choices": [
+    {
+     "text": "Bas",
+     "to": "gloves",
+     "flag": "insurance",
+     "stats": {
+      "north_line_trust": 1
+     }
+    }
+   ]
+  },
+  "gloves": {
+   "title": "Kapı masası",
+   "body": [
+    "Biniyor. Eldivenleri masada kalmış. Unutmuş, ya da bırakmış."
+   ],
+   "choices": [
+    {
+     "text": "Rafa koy",
+     "flag": "viktor_gloves"
+    },
+    {
+     "text": "Masada bırak"
+    }
+   ]
+  }
+ },
+ "taahhut_32": {
+  "start": {
+   "title": "Gizlilik taahhüdü",
+   "paper": true,
+   "body": [
+    "“Görev sırasında görülen, duyulan ve anlaşılan hususlar görülmemiş, duyulmamış ve anlaşılmamış sayılacaktır.”",
+    "En alttaki satır tanıdık: “Kefiliniz: ailenizdir.” Bu kez isimler de yazılı: Vera. Misha."
+   ],
+   "choices": [
+    {
+     "text": "İmzala",
+     "to": "sign"
+    },
+    {
+     "text": "Bir daha oku",
+     "to": "again"
+    }
+   ]
+  },
+  "again": {
+   "title": "Gizlilik taahhüdü",
+   "paper": true,
+   "body": [
+    "Bir daha okuyunca kısalmıyor. İsimler doğru yazılmış, Misha'nın doğum günü bile doğru."
+   ],
+   "choices": [
+    {
+     "text": "İmzala",
+     "to": "sign"
+    }
+   ]
+  },
+  "sign": {
+   "title": "Kabin",
+   "body": [
+    "Askerlerden biri kalemi geri istiyor. “Zimmetli,” diyor, özür diler gibi."
+   ],
+   "choices": [
+    {
+     "text": "Yola."
+    }
+   ]
+  }
+ },
+ "yuri_ev_32": {
+  "start": {
+   "title": "Yuri Demski",
+   "body": [
+    "Fişi yok, masaya hiç gelmedi. Koridorun ucunda, elinde küçük bir bavul. Köşeleri demirli, 77'den.",
+    "Km 64'e bir kilometre var. “Beni eve götürür müsün evladım?”"
+   ],
+   "choices": [
+    {
+     "text": "Km 64'te dur",
+     "to": "stop",
+     "stats": {
+      "yuri_trust": 1,
+      "humanity": 1,
+      "suspicion": 1
+     },
+     "flag": "yuri_home"
+    },
+    {
+     "text": "Orada ev yok, amca.",
+     "to": "none"
+    },
+    {
+     "text": "Duramam.",
+     "to": "none"
+    }
+   ]
+  },
+  "stop": {
+   "title": "Km 64",
+   "body": [
+    "Basamağı kendi indiriyor. Karda duruyor, bir yöne bakıyor, sonra emin oluyor. Çamların arasına yürüyor. Dönüp bakmıyor.",
+    {
+     "text": "Kabindeki fotoğraf çivisinde, biraz eğri. Düzeltmiyorsun.",
      "if": "photo"
-    },
-    "Mektup gelmiş. Kar pencerenin yarısında, Misha tren çizmiş, içinde sen varsın. Yazmazsan kızmayacaklar. Bir gün yazacaksın.",
-    "Kapıyı kapatıyorsun. Rüzgâr kesiliyor. Bir an, yalnızca bir an, içerisi sıcak."
+    }
    ],
    "choices": [
     {
-     "text": "Son."
+     "text": "Kolu ileri al."
+    }
+   ]
+  },
+  "none": {
+   "title": "Yuri Demski",
+   "body": [
+    "“Ev taş değil ki evladım. Ben götür dedim. Var mı demedim.”",
+    "Hız otuza düşünce kapının sesini duydun. Geriye baktığında koridorda kimse yoktu, basamakta kar vardı."
+   ],
+   "choices": [
+    {
+     "text": "Kapıyı kapat.",
+     "flag": "yuri_home"
+    }
+   ]
+  }
+ },
+ "dosya_33": {
+  "start": {
+   "title": "Kasketli adam",
+   "body": [
+    "Bekleme salonunda yanına oturuyor. Kasketi dizinde. Haftaya emekliymiş.",
+    "“Yirmi dokuz yıldır yazıyorum, tek satırımı okuyan olmadı. Şimdi çay içmeye gideceğim. Dosyan bankta kalacak. Unutkan adamım.”"
+   ],
+   "choices": [
+    {
+     "text": "Dosyayı aç",
+     "to": "list"
+    }
+   ]
+  },
+  "list": {
+   "title": "Birinci kâğıt",
+   "paper": true,
+   "body": [
+    "“Varnitsa, yeni adıyla YRL-14. 63 hane. Sevk: bahar.” Tarihi, senin kuradan üç hafta önce.",
+    "Kenarında kurşun kalemle: “Kura memuru bu köyden seçilsin. Demiryolu bilgisi olan biri var.”"
+   ],
+   "choices": [
+    {
+     "text": "Öteki kâğıdı çevir",
+     "to": "form",
+     "flag": "list_seen"
+    }
+   ]
+  },
+  "form": {
+   "title": "İkinci kâğıt",
+   "paper": true,
+   "body": [
+    "Aile Bildirim Formu. Yazı senin, imza senin. Arka yüzü üste gelmiş, 7/c'nin altı kırmızı kalemle çizilmiş.",
+    "Üstünde bir damga: BAŞVURU KABUL EDİLDİ. Yanında iki isim: Vera, Misha."
+   ],
+   "choices": [
+    {
+     "text": "Dosyayı bankta bırak",
+     "to": "leave",
+     "flag": "form_seen"
+    },
+    {
+     "text": "Formu cebine koy",
+     "to": "take",
+     "flag": "form_seen"
+    }
+   ]
+  },
+  "leave": {
+   "title": "Bekleme salonu",
+   "body": [
+    "Adam çayını bitirmiş, uzaktan geliyor. Dosyayı koltuğunun altına alıyor. “Kalmış mı burada?” diyor. “Kalmış.”"
+   ],
+   "choices": [
+    {
+     "text": "Trene dön."
+    }
+   ]
+  },
+  "take": {
+   "title": "Bekleme salonu",
+   "body": [
+    "Adam dosyayı tartıyor, bir kâğıtlık eksiği eliyle buluyor. “Nüshası vardır,” diyor yumuşakça. “Her şeyin nüshası vardır.”"
+   ],
+   "choices": [
+    {
+     "text": "Trene dön."
+    }
+   ]
+  }
+ },
+ "kase_35": {
+  "start": {
+   "title": "Görev kâğıdı",
+   "paper": true,
+   "body": [
+    "Bugünkü kâğıtta imza yeri dolu. İmzan basılmış, kaşe olarak. Senin attığından daha düzgün.",
+    "“Kura yolcusu: 41.”"
+   ],
+   "choices": [
+    {
+     "text": "Kalemi yerine koy."
+    }
+   ]
+  }
+ },
+ "end_son_kura": {
+  "start": {
+   "title": "Son kura seferi",
+   "body": [
+    "Temra-2, akşam, kar. Görev kâğıdında “Kura yolcusu: 41” yazıyor. Altında bir not: “Listedekiler 39. Yedekten 2, kapıda bildirilecek.”",
+    "Bando geri gelmiş, bu kez gerçek bando. Bayraklar yeni. Kapıyı açıyorsun, masayı kuruyorsun."
+   ],
+   "choices": [
+    {
+     "text": "İlk belgeyi al",
+     "to": "queue"
+    }
+   ]
+  },
+  "queue": {
+   "title": "Kapı masası",
+   "body": [
+    "Belge, soru, damga. Belge, soru, damga.",
+    {
+     "text": "Agafya Lunin de sırada. “Roman'ın yanına gidiyorum,” diyor. “Bana da çıktı.” Çerçevesi koltuğunun altında.",
+     "unless": "agafya_told"
+    },
+    {
+     "text": "Listede Agafya Lunin'in adı çizilmiş. Yerine tanımadığın bir kadın gelmiş, onun da oğlu varmış.",
+     "if": "agafya_told"
+    },
+    "Son aileyi de yerleştiriyorsun. Otuz dokuz. Peron boşalıyor, bando susuyor."
+   ],
+   "choices": [
+    {
+     "text": "Kâğıdı düzelt",
+     "to": "cards"
+    }
+   ]
+  },
+  "cards": {
+   "title": "İki karne",
+   "paper": true,
+   "body": [
+    "Eğilmişken masaya eldivenli bir el iki karne bırakıyor.",
+    "Kayıtlı yer: YRL-14.",
+    "Çeviriyorsun. Vesikalık. İsim: Vera.",
+    "İkincisi bir çocuğun. Misha."
+   ],
+   "choices": [
+    {
+     "text": "Başını kaldır",
+     "to": "face"
+    }
+   ]
+  },
+  "face": {
+   "title": "Vera ve Misha",
+   "body": [
+    "İkisi de basamağın dibinde. Vera'nın kirpiklerinde kar var, gülmemek için dudağını ısırıyor. Misha dayanamıyor:",
+    "“Sürpriz!”"
+   ],
+   "choices": [
+    {
+     "text": "…",
+     "to": "talk"
+    }
+   ]
+  },
+  "talk": {
+   "title": "Vera",
+   "body": [
+    "“Söylemedim, yüzünü görmek istedim. Bize de çıktı! Senin hattının ucunda ev vermişler. Bahara demişlerdi, muhtara yalvardım, iki kişilik yer açılmış, öne aldılar.”",
+    {
+     "text": "Sesini alçaltıyor. “Mektubunu karalamışlardı. Bir tek kelime okunuyordu.” Kâğıdı açıyor. İki siyah lekenin arasında üç harf: gel",
+     "if": "reply_dont"
+    },
+    {
+     "text": "Sesini alçaltıyor. “Bekleyin yazmışsın. Sekiz aydır bekliyoruz. Bu kez beklemeyelim dedim.”",
+     "if": "reply_wait"
+    },
+    {
+     "text": "Sesini alçaltıyor. “Yazmayınca anladım, yoruldun. Biz gelelim dedim.”",
+     "unless": [
+      "reply_dont",
+      "reply_wait"
+     ]
+    },
+    "“Annen baharda gelecek. Yaşlılara ayrı vagon varmış.” Elindeki bavul küçük. Bir bavul yetermiş."
+   ],
+   "choices": [
+    {
+     "text": "…",
+     "to": "misha"
+    }
+   ]
+  },
+  "misha": {
+   "title": "Misha",
+   "body": [
+    "Koynundan bir resim çıkarıyor: bir tren, yanında bir ev. Pencerenin panjuru mavi, saksısı kırmızı. Bu kez kapısını da çizmiş.",
+    "Bileti masaya kendi koyuyor, iki eliyle düzeltiyor. “Baba, bizimkini sen bas.”"
+   ],
+   "choices": [
+    {
+     "text": "…",
+     "to": "stamp"
+    }
+   ]
+  },
+  "stamp": {
+   "title": "Kapı masası",
+   "body": [
+    "Barikattaki asker saatine değil, sana bakıyor. Arkada 761-K'nın kapısı açık, içerisi aydınlık ve sıcak. Şarkı söylüyorlar.",
+    "Vera gülümseyerek bekliyor. Kar yağıyor."
+   ],
+   "choices": [
+    {
+     "text": "Onay",
+     "to": "yes"
+    },
+    {
+     "text": "Red",
+     "to": "no"
+    }
+   ]
+  },
+  "yes": {
+   "title": "Kapı masası",
+   "body": [
+    "Kaşe elinde. El kalkıyor, havada duruyor. Vera'nın yüzüne bakıyorsun. Vagondaki şarkı biraz yaklaşıyor."
+   ],
+   "choices": [
+    {
+     "text": "…",
+     "to": "dark"
+    }
+   ]
+  },
+  "no": {
+   "title": "Kapı masası",
+   "body": [
+    "Kaşe elinde. El kalkıyor, havada duruyor. Misha'nın resmine bakıyorsun. Vagondaki şarkı biraz uzaklaşıyor."
+   ],
+   "choices": [
+    {
+     "text": "…",
+     "to": "dark"
+    }
+   ]
+  },
+  "dark": {
+   "title": "KM 64",
+   "body": [],
+   "choices": [
+    {
+     "text": "…"
     }
    ]
   }

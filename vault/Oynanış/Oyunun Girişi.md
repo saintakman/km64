@@ -14,7 +14,7 @@ Bir otomatik, üç elle kayıt yuvası var. Tren farklı bir gara girince oyun k
 Kaydedilenler: gün, saat, trenin yeri ve hızı, sıradaki ve trendeki yolcular, seyir defteri, harita işaretleri, eşyalar, radyo, öğretici adımı. Kod: `scripts/save_slots.gd`, `scripts/save_card.gd`. Dosyalar: `user://kayitlar`. Test: `tests/save_test.gd`.
 
 ## Açılış filmi
-Yaklaşık 99 saniye, Boşluk geçer. Kaynak: `data/newsreel.json`. Kod: `scripts/newsreel.gd`, plato `scripts/film_set.gd`.
+Yaklaşık 103 saniye, Boşluk geçer. Kaynak: `data/newsreel.json`. Kod: `scripts/newsreel.gd`, plato `scripts/film_set.gd`.
 
 1. **Karlanma (2–3 sn):** tüplü televizyon açılır.
 2. **Ev:** Korvan'ın kenar mahallesinde derme çatma bir oda. Memurumuzu görürüz.
@@ -23,11 +23,11 @@ Yaklaşık 99 saniye, Boşluk geçer. Kaynak: `data/newsreel.json`. Kod: `script
 >
 > Köydeki eve her ay para yollayacaktım. Bu ay yalnızca mektup yollayabildim.
 >
-> Altı dilekçe verdim. Altısı da aynı iki kelimeyle döndü.
+> Altı dilekçe verdim. Altısı da aynı iki kelimeyle döndü. Yedincisi dilekçe değildi, kura kâğıdıydı.
 >
-> Bu saatte kapıyı yalnızca devlet çalar.
+> Radyoda çekiliş vardı. En son tek numara okundu: “Demiryolları, bir memur.” Kapı çalındı.
 >
-> “Yurttaş. Adınıza görev emri var. İtiraz makamı yoktur.”
+> “Yurttaş, tebrikler. İtiraz makamı yoktur.”
 >
 > Bir adam işini kaybetti, ben iş buldum. Nedenini sormadım.
 
@@ -37,9 +37,9 @@ Yaklaşık 99 saniye, Boşluk geçer. Kaynak: `data/newsreel.json`. Kod: `script
 >
 > Kendisi hakkında soru sorulmayacaktır.
 >
-> Yerine siz atandınız. 9 Şubat 1987 sabahı Korvan Garı'nda hazır bulunun.
+> Yerine kurayla siz atandınız. 9 Şubat 1987 sabahı Korvan Garı'nda hazır bulunun.
 >
-> Tren aynı zamanda konutunuzdur. Bu evi boşaltın.
+> Tren aynı zamanda konutunuzdur, bu evi boşaltın. Kefiliniz: ailenizdir.
 
 4. **Güneşin Hattı:** devletin renkli filmi. Çiçekli tren, saray gibi gar, pırıl pırıl kasaba, gülen insanlar. Bu güzellik oyunun hiçbir yerinde yoktur.
 
@@ -47,7 +47,7 @@ Yaklaşık 99 saniye, Boşluk geçer. Kaynak: `data/newsreel.json`. Kod: `script
 >
 > Garlarımız saraydır! Peronda kuyruk değil, çiçek olur.
 >
-> Kasabalarımızda soba sönmez, sofra toplanmaz, kapı kilitlenmez!
+> İşte Yeni Şehir! Mavi panjur, kırmızı saksı. Kurası çıkana bir bavul yeter!
 >
 > Burada herkes güler. Gülmek için gereken sebep devletçe karşılanır.
 >

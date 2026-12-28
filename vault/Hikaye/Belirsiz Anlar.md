@@ -9,7 +9,7 @@ tags: [km64, hikaye, ton]
 | :-- | :-- | :-- |
 | **Şapkalı silüet** | Arıza sırasında 30 m ötede treni izleyip şapkasını çıkaran bir karartı | Tahliyeden sonra ormanda kalmış bir köylü ya da orman bekçisi |
 | **1977 hava durumu** | Km 64 sonrası telsizde eski tarihli bir anons, kaset bandı sesiyle kesilir | Yetkisiz bir vericinin arşiv kasetlerini yayınlaması (gazete bunu ima eder) |
-| **Kulübedeki ışık** | Kimsenin olmaması gereken Km 64 kulübesinde ışık | Köye gizlice dönmüş biri. Finalde bile kim olduğu söylenmez, yalnızca sobanın sıcak olduğu görülür. |
+| **Kulübedeki ışık** | Kimsenin olmaması gereken Km 64 kulübesinde ışık | Köye gizlice dönmüş biri. Kim olduğu hiç söylenmez. |
 
 ## Kural
 Yeni bir an eklemeden önce [[Dünya ve Ton#Yeni sahne testi]] testini uygula. Sahne testi geçmiyorsa an eklenmez.

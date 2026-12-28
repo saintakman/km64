@@ -115,9 +115,9 @@
   "en": "The evening is yours. The town is behind the station. Go to bed to end the day.",
   "de": "Der Abend gehört dir. Die Stadt liegt hinter dem Bahnhof. Geh ins Bett, um den Tag zu beenden."
  },
- "Altı dilekçe verdim. Altısı da aynı iki kelimeyle döndü.": {
-  "en": "I filed six petitions. All six came back with the same two words.",
-  "de": "Sechs Gesuche habe ich gestellt. Alle sechs kamen mit denselben zwei Worten zurück."
+ "Altı dilekçe verdim. Altısı da aynı iki kelimeyle döndü. Yedincisi dilekçe değildi, kura kâğıdıydı.": {
+  "en": "I filed six petitions. All six came back with the same two words. The seventh was no petition, it was a lottery slip.",
+  "de": "Sechs Gesuche habe ich gestellt. Alle sechs kamen mit denselben zwei Worten zurück. Das siebte war kein Gesuch, es war ein Los."
  },
  "Ampul panosu": {
   "en": "Bulb board",
@@ -311,9 +311,9 @@
   "en": "Made for this game with ElevenLabs Music",
   "de": "Für dieses Spiel mit ElevenLabs Music erstellt"
  },
- "Bu saatte kapıyı yalnızca devlet çalar.": {
-  "en": "At this hour only the state knocks.",
-  "de": "Um diese Zeit klopft nur der Staat."
+ "Radyoda çekiliş vardı. En son tek numara okundu: “Demiryolları, bir memur.” Kapı çalındı.": {
+  "en": "The draw was on the radio. One last number was read: “Railways, one official.” There was a knock at the door.",
+  "de": "Im Radio lief die Ziehung. Zuletzt eine einzige Nummer: „Eisenbahn, ein Beamter.“ Es klopfte."
  },
  "Bu seferin görev kâğıdı henüz gelmedi.": {
   "en": "The duty sheet for this run has not arrived yet.",
@@ -799,9 +799,9 @@
   "en": "You bought the postcard. It will hang at the head of your bed.",
   "de": "Du hast die Postkarte gekauft. Sie hängt jetzt am Kopfende deines Bettes."
  },
- "Kasabalarımızda soba sönmez, sofra toplanmaz, kapı kilitlenmez!": {
-  "en": "In our towns no stove goes cold, no table is cleared, no door is locked!",
-  "de": "In unseren Städten erlischt kein Ofen, leert sich kein Tisch, schließt keine Tür!"
+ "İşte Yeni Şehir! Mavi panjur, kırmızı saksı. Kurası çıkana bir bavul yeter!": {
+  "en": "Behold the New City! Blue shutters, red flowerpots. Win the draw and one suitcase is enough!",
+  "de": "Seht die Neue Stadt! Blaue Läden, rote Blumentöpfe. Wer das Los zieht, braucht nur einen Koffer!"
  },
  "Katla, cebine koy": {
   "en": "Fold it, pocket it",
@@ -1419,9 +1419,9 @@
   "en": "Tailor",
   "de": "Schneider"
  },
- "Tren aynı zamanda konutunuzdur. Bu evi boşaltın.": {
-  "en": "The train is also your residence. Vacate this house.",
-  "de": "Der Zug ist zugleich Ihre Wohnung. Räumen Sie dieses Haus."
+ "Tren aynı zamanda konutunuzdur, bu evi boşaltın. Kefiliniz: ailenizdir.": {
+  "en": "The train is also your residence, vacate this house. Your guarantor: your family.",
+  "de": "Der Zug ist zugleich Ihre Wohnung, räumen Sie dieses Haus. Ihr Bürge: Ihre Familie."
  },
  "Tren durunca biniş kapısını aç.": {
   "en": "When the train has stopped, open the boarding door.",
@@ -1567,9 +1567,9 @@
   "en": "A new game overwrites the autosave. Slots stay.",
   "de": "Ein neues Spiel ersetzt den Autosave. Die Plätze bleiben."
  },
- "Yerine siz atandınız. 9 Şubat 1987 sabahı Korvan Garı'nda hazır bulunun.": {
-  "en": "You are appointed in his place. Report to Korvan Station on the morning of 9 February 1987.",
-  "de": "Sie treten an seine Stelle. Melden Sie sich am Morgen des 9. Februar 1987 am Bahnhof Korvan."
+ "Yerine kurayla siz atandınız. 9 Şubat 1987 sabahı Korvan Garı'nda hazır bulunun.": {
+  "en": "You are appointed in his place by lottery. Report to Korvan Station on the morning of 9 February 1987.",
+  "de": "Sie treten durch Losentscheid an seine Stelle. Melden Sie sich am Morgen des 9. Februar 1987 am Bahnhof Korvan."
  },
  "Yol Fişi (Form Y-7)": {
   "en": "Travel Slip (form Y-7)",
@@ -1879,9 +1879,9 @@
   "en": "“You're going north in that jacket?”",
   "de": "„In der Jacke willst du in den Norden?“"
  },
- "“Yurttaş. Adınıza görev emri var. İtiraz makamı yoktur.”": {
-  "en": "“Citizen. There is a duty order in your name. There is no office for objections.”",
-  "de": "„Bürger. Ein Dienstbefehl auf Ihren Namen. Eine Beschwerdestelle gibt es nicht.“"
+ "“Yurttaş, tebrikler. İtiraz makamı yoktur.”": {
+  "en": "“Citizen, congratulations. There is no office for objections.”",
+  "de": "„Bürger, herzlichen Glückwunsch. Eine Beschwerdestelle gibt es nicht.“"
  },
  "Mesai kartı": {
   "en": "Time card",

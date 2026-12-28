@@ -3,7 +3,7 @@ tags: [km64, hikaye, ipucu]
 ---
 # İpuçları
 
-**13 kaynak, 4 kanal.** Gizli final için 5 ipucu ve Yuri güveni ≥ 3 gerekir. Kaçırmak ceza değildir: kayıt yoksa ilgili hata da üretilmez, aynı bilgiye başka yollar vardır (Brodek'in sohbeti, gazete, telsiz).
+**13 kaynak, 4 kanal.** Km 64'ün hikâyesini tamamlar, bir finali açmaz. Ana hikâyenin yedi izi ayrıdır, bkz. [[Yeni Şehir]]. Kaçırmak ceza değildir: kayıt yoksa ilgili hata da üretilmez, aynı bilgiye başka yollar vardır (Brodek'in sohbeti, gazete, telsiz).
 
 | Kanal | Kaynaklar |
 | :-- | :-- |

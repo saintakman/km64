@@ -8,7 +8,7 @@
     ],
     "incident": {
       "date": "1977 kışı",
-      "summary_internal": "Sevrak izabe tesisinin sızıntısından sonra Km 64'teki köy (resmî kodu KM64-YRL) bir gecede tahliye edildi. Köylüler Sefer 761'in özel tahliye seferiyle dağıtıldı; köy yıkıldı, yerine çam dikildi, karneler sonradan geçersiz sayıldı. Sevrak 1980'de Sevrak-6 adını aldı. Oyun bunu hiçbir zaman tek bir metinle anlatmaz; oyuncu parçalardan birleştirir."
+      "summary_internal": "Sevrak izabe tesisinin sızıntısından sonra Km 64'teki köy (resmî kodu KM64-YRL) bir gecede tahliye edildi. Köylüler Sefer 761'in özel tahliye seferiyle dağıtıldı; köy yıkıldı, yerine çam dikildi, karneler sonradan geçersiz sayıldı. Sevrak 1980'de Sevrak-6 adını aldı. Oyun bunu hiçbir zaman tek bir metinle anlatmaz; oyuncu parçalardan birleştirir. Köylülere “Yeni Şehir” sözü verildi: yanlarına bir bavul almaları yeterliydi. Bugünkü kura yolcularına verilen sözle aynıdır (yeni_sehir.json)."
     },
     "clue_rule": "İpucu yalnızca grants_clue ile kazanılır, revokes_clue ile kaybedilir; aynı ID iki kez sayılmaz.",
     "channels": {
@@ -58,7 +58,7 @@
       },
       {
         "id": "CF_KEEPSAKES",
-        "what": "Kabine iğnelenen hatıralar",
+        "what": "Kabine iğnelenen hatıralar (Gün 33'te listelenir, kaldırılmaz)",
         "threatened_on_day": 33
       },
       {
@@ -106,7 +106,7 @@
       {
         "day": 33,
         "id": "ER_PERSONAL_ITEMS",
-        "what": "Kişisel eşya yasağı genelgesi. Hatıralar kaldırılır ya da saklanır; müfettiş gelirse saklananlar bulunabilir (+1 şüphe)."
+        "what": "Kişisel eşya yasağı genelgesi. Eşyalar listeye yazılır ama kabinden kaldırılmaz: insanlardan kalanlar finale kadar yerinde durur."
       }
     ]
   },
@@ -127,7 +127,7 @@
       "id": "AM_KM64_HUT_LIGHT",
       "where": "Km 64 makas kulübesi, bazı geceler",
       "what": "Kimsenin olmaması gereken kulübede ışık.",
-      "possible_explanation": "Köye dönüp gizlice yaşayan biri. Gün 35 paslı hat finalinde ışığın kimin olduğu yine söylenmez; sadece sobanın sıcak olduğu görülür."
+      "possible_explanation": "Köye dönüp gizlice yaşayan biri. Işığın kimin olduğu hiç söylenmez."
     }
   ],
   "yuri_thread": {
@@ -169,7 +169,7 @@
         "exit": "KRASNA-7",
         "platform_line": "Krasna-7. Artık Sevrak'ta durmuyorsunuz ya.",
         "pivot": "Geçersiz Karne",
-        "beat": "Bu sabahki genelgeyle karnesi geçersizdir. Peronda sana uzatırken elleri titrer; sorgu kartı otomatik açılmaz, sen açarsın.",
+        "beat": "Bu sabahki genelgeyle karnesi geçersizdir. Peronda sana uzatırken elleri titrer; sorgu kartı otomatik açılmaz, sen açarsın. Km 64'te camdaki Yeni Şehir afişine bakar: 'Bir bavul. Hâlâ bir bavul mu diyorlar?' Açıklamaz (4. iz).",
         "choices": {
           "let_ride": {
             "suspicion": 1,
@@ -193,11 +193,8 @@
         "day": 25,
         "board": "TEMRA-2",
         "exit": "KRASNA-7",
-        "beat": "Karnesinin içinde katlanmış ince bir kâğıt unutur: 1977 tarihli tahliye emrinin karbon kopyası.",
-        "grants_clue": "CLUE_EVAC_ORDER_COPY",
-        "requires_any": [
-          "yuri_trust>=3"
-        ]
+        "beat": "Ranzasında 1977 tahliye emrinin karbon kopyası kalır: 41 yolcu, varış Yeni Şehir, dönüş yok, bir bavul yeterli. Güven şartı yoktur, 4. izin ikinci yarısıdır.",
+        "grants_clue": "CLUE_EVAC_ORDER_COPY"
       },
       {
         "day": 30,
@@ -214,10 +211,9 @@
         }
       },
       {
-        "day": 35,
-        "board": "TEMRA-2",
-        "pivot": "Son Makas",
-        "beat": "'Beni eve götürür müsün?' Paslı hattın makası Km 64'te. Kararı fiziksel olarak, tipide makas kolunu çevirerek verirsin."
+        "day": 32,
+        "board": null,
+        "beat": "Fişsiz, elinde 77'den kalma bavulla koridorda belirir: 'Beni eve götürür müsün?' Km 64'te iner, çamların arasına yürür, dönüp bakmaz. Bir daha gelmez; kabindeki fotoğrafı kalır."
       }
     ]
   },
@@ -317,7 +313,7 @@
         25,
         25
       ],
-      "how": "Yuri, Gün 25 (yuri_trust ≥ 3)."
+      "how": "Yuri'nin ranzasında, Gün 25."
     },
     {
       "id": "KEEPSAKE_OLD_LEDGER_PAGE",
@@ -511,7 +507,7 @@
       "km": 64,
       "max_speed_kmh": 999,
       "lost_if_skipped": false,
-      "feeds": "final_switch"
+      "feeds": null
     },
     {
       "id": "OBS_MIRROR_LISTENER",

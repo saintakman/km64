@@ -14,7 +14,7 @@ tags: [km64, oynanis, ekonomi]
 | Maaş | +60 R (gün sonu) |
 | Hatasız gün primi (Gün 1) | +5 R |
 | Yanlış karar (Gün 1) | −8 R |
-| Rötar cezası | −15 R |
+| Rötar cezası (kalkacak) | −15 R |
 | Uyandırmama cezası | −20 R |
 | Rüşvet | Yolcuya göre (ör. Mila Orska 150 R) |
 | İhbar ödülü (Yuri, Gün 21) | +30 R |

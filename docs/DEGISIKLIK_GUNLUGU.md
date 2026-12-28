@@ -1,6 +1,13 @@
 # Değişiklik Günlüğü
 
 ## Yayımlanmamış
+- **Yeni Şehir hikâyesi (veri ve notlar):** Memurluk kuradan çıkar. Beş kura vagonu, yedi iz ve ardından gelen baskılar 35 güne yerleşti, yazıyla oynanır (`data/yeni_sehir.json`, `campaign.json`, `story_scenes.json`). Oyun kodu ve sahneler değişmedi.
+- **Tek final:** Yedi final yerine son kura seferi (`end_son_kura`). Son Makas seçimi, Mila'nın köprüsü ve 17 sandıklı vagon kalktı.
+- **Tutuklanma kalktı:** Şüphe yalnızca ihtar ve müfettiş getirir.
+- **Kişiler:** Oleg vagon bakımcısı, Viktor kura yolcusu, Yuri Gün 32'de Km 64'te iner. Yeni: Roman ve Agafya Lunin, Sorin ailesi.
+- **Yerler:** Varnitsa hattın dışına taşındı, Km 14'teki köy Berezna oldu.
+- **Film ve mektuplar:** Açılış filmi kurayı anlatır (tr, en, de). Vera'nın son mektupları umutlu.
+- **Test:** `campaign_test` kura toplamlarını ve izlerin sırasını da denetler.
 
 ## v0.09
 - **Gökyüzü ve ışık:** bulutlu gök kubbesi, gündüz güneş gölgesi, gece en yakın iki lambanın gölgesi, köşe karartması (SSAO ve ağa işlenen AO), yeni renk ayarı (`scripts/sky_dome.gd`, `daylight.gd`, `lamp_shadows.gd`).

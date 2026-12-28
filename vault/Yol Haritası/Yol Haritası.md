@@ -20,6 +20,12 @@ Depo: https://github.com/saintakman/km64
 - [x] **Yaşam sistemi (GDD v4.3).** 35 günün hepsi oynanıyor → [[Yaşam Sistemi]]
 - [ ] **Faz 2 — Gün 1 Vertical Slice.** → [[İlk 6 Gün Yolcuları]]
 - [ ] **35 günün hikâyesi ve yedi kasaba.** Oynanıyor, kişinin denemesi bekleniyor → [[35 Gün]]
+- [ ] **Yeni Şehir hikâyesi.** → [[Yeni Şehir]]
+  - [x] 1. Notlar, vault ve `data/` (yazıyla oynanır)
+  - [ ] 2. Olayları yer başlatır; süre ve bekleme cezaları kalkar
+  - [ ] 3. Kura vagonu 761-K
+  - [ ] 4. İzler, diyaloglar ve yeni belgeler sahnede
+  - [ ] 5. Ara sahneler ve final sahnesi
 - [ ] **Faz 3 — A katmanı (Bölüm 1–2), sonra B katmanı (Bölüm 3–4).** → [[Kampanya Haftaları]]
 - [ ] **Faz 4 — Cila, Steam demosu (Gün 1–3).**
 

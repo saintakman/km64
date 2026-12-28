@@ -8,7 +8,6 @@ tags: [km64, oynanis, sistem]
 | :-- | :-- |
 | 2 | İhtar |
 | 4 | Müfettiş biner ve seyir defterini okur |
-| 7 | Tutuklama, Soruşturma finali |
 
 Art arda **3 temiz günde** şüphe 1 azalır (`end_day()`).
 
@@ -32,7 +31,10 @@ state.apply_outcome({"money": 150, "suspicion": 1, "bribes_taken": 1, "news_flag
 state.apply_outcome({"yuri_trust": 1, "grants_clue": "CLUE_YURI_VILLAGE_NAME"})
 ```
 
+## Tutuklanma yok
+Şüphe yalnızca baskıyı artırır; oyuncu her durumda finali görür. `upgrades_and_events.json` içindeki `arrest` eşiği erişilmez bir sayıdır (9999), kod değişmedi.
+
 ## Finalle bağ
-Koşullar yapılandırılmıştır: `all: [{stat, op, value|ref}]`. Bkz. [[Finaller]].
+Tek final var ve koşulu yok. Bkz. [[Finaller]].
 
 Bağlantılar: [[Örtbas Maddeleri]] · [[Teknik Mimari]] · [[Oynanış]]

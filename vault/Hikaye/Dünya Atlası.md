@@ -33,6 +33,6 @@ Kaynak: kişinin "Km 64: Dünya, Devlet ve Coğrafya Atlası" belgesi. Ad öneri
 **Sabotaj:** Yabancı bir örgüt, devletin içinden biri ya da yanlış suçlu. Gün 24'teki sandık kapağı ikinci ihtimali gösterir, oyun doğrulamaz.
 
 ## Aile kasabası
-**Varnitsa:** eski kereste tesisi ve bakım atölyesi olan küçük bir demiryolu yerleşimi. Vera, Misha ve anne orada.
+**Varnitsa:** eski kereste tesisi ve bakım atölyesi olan küçük bir demiryolu yerleşimi. Vera, Misha ve anne orada. Güneyde, ayrı bir hatta, iki günlük yoldadır; Sefer 761'in hattında değildir. Yeni adı YRL-14, 63 hane.
 
 Bağlantılar: [[Dünya ve Ton]] · [[35 Gün]] · [[Hat Haritası]]
